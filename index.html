@@ -282,7 +282,6 @@
   const P = C.packages;
   const minPrice = Math.min(...P.map(p => p.price));
   document.getElementById("stickyFrom").textContent = `Packages from $${minPrice}, one time`;
-  document.getElementById("heroBuy").innerHTML = `Get featured <span class="btn-from">from $${minPrice}</span>`;
   if (C.statsCaption) { const sc = document.getElementById("statsCap"); sc.textContent = C.statsCaption; sc.hidden = false; }
 
   // ---- Packages ----
