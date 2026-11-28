@@ -1873,3 +1873,24 @@ footer .legal a:hover{text-decoration:underline}
 .claim-note p{margin:0;font-size:15px;line-height:1.55;color:var(--text-2);max-width:60ch}
 .claim-note a,.claim-inline a{color:var(--peach-ink);font-weight:700;text-underline-offset:3px}
 .claim-inline{margin:12px 0 0;padding:12px 14px;border-left:3px solid var(--peach);background:#fff;border-radius:0 10px 10px 0;font-size:15px;line-height:1.5;color:var(--text-2);max-width:60ch}
+
+/* Crawler-readable profile copy (replaced by the full profile when the page script runs) */
+.pf-static{padding:calc(var(--nav-h) + 24px) 0 48px;max-width:760px}
+.pf-static h1{font-family:var(--display);font-size:clamp(40px,7vw,72px);line-height:1;text-transform:uppercase;margin:10px 0 8px}
+.pf-static h2{font-size:20px;margin:28px 0 10px}
+.pf-static-facts{font-weight:700;margin:0}.pf-static-size,.pf-static-hl{margin:4px 0 0;color:var(--text-2)}
+.pf-static img{display:block;width:min(100%,320px);height:auto;margin:18px 0;border-radius:14px}
+.pf-static dl{margin:0;display:grid;grid-template-columns:max-content 1fr;gap:6px 14px}.pf-static dt{font-weight:800}.pf-static dd{margin:0}
+.pf-static p{line-height:1.6}
+.pf-crumbs{font-size:13.5px;color:var(--text-3)}.pf-crumbs a{color:inherit}
+.lp-crumbs{color:var(--on-ink-3);margin-bottom:10px}
+/* Baseball player features landing page */
+.lp .lp-cta{margin-top:18px;display:flex;flex-wrap:wrap;gap:10px}
+.lp-body section{margin:40px 0}
+.lp-body h2{font-size:clamp(26px,3vw,34px);margin:0 0 14px}
+.lp-body h3{font-size:17px;margin:18px 0 4px}
+.lp-list,.lp-steps{padding-left:20px;line-height:1.65;max-width:68ch}.lp-list li,.lp-steps li{margin:6px 0}
+.lp-ex{list-style:none;padding:0;margin:0 0 12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.lp-ex a{display:block;color:var(--text);text-decoration:none}.lp-ex img{width:100%;height:auto;aspect-ratio:1080/1432;object-fit:cover;border-radius:12px;display:block;background:var(--paper-2)}
+.lp-ex b{display:block;margin-top:8px}.lp-ex span{font-size:13.5px;color:var(--text-2)}
+.lp .pricing{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}

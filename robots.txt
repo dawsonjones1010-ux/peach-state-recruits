@@ -1,10 +1,38 @@
 User-agent: *
 Allow: /
-Disallow: /peach-state-recruits/admin.html
-Disallow: /peach-state-recruits/account.html
 Disallow: /admin.html
 Disallow: /account.html
-Disallow: /peach-state-recruits/admin-recruiting.html
 Disallow: /admin-recruiting.html
+
+# AI search and assistant crawlers are welcome on public pages.
+User-agent: GPTBot
+Allow: /
+Disallow: /admin.html
+Disallow: /account.html
+Disallow: /admin-recruiting.html
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /admin.html
+Disallow: /account.html
+Disallow: /admin-recruiting.html
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Bingbot
+Allow: /
 
 Sitemap: https://peachstaterecruits.com/sitemap.xml

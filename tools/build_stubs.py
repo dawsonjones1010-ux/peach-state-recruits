@@ -25,7 +25,18 @@ def cfg(key):
     m = re.search(key + r':\s*"([^"]*)"', open("config.js", encoding="utf-8").read())
     return m.group(1) if m else ""
 
+def from_rows(rows):
+    return [{"slug": r["slug"], "name": r["name"], "sport": r.get("sport"), "position": r.get("position"),
+             "gradYear": r.get("grad_year"), "school": r.get("school"), "team": r.get("team"),
+             "location": r.get("location"), "headline": r.get("headline") or "", "cover": r.get("cover_url") or "",
+             "report": r.get("report") or "", "coachReport": r.get("coach_report") or "",
+             "height": r.get("height") or "", "weight": r.get("weight") or "",
+             "updated": (r.get("updated_at") or r.get("posted_at") or "")[:10]} for r in rows]
+
 def load_players():
+    rows_file = os.environ.get("PSR_ROWS_FILE")  # a saved copy of the players table (same fields as the REST API)
+    if rows_file:
+        return from_rows(json.load(open(rows_file, encoding="utf-8")))
     url, key = cfg("supabaseUrl"), cfg("supabaseAnonKey")
     if (not FROM_JSON) and url and key:
         try:
@@ -33,17 +44,14 @@ def load_players():
                                          headers={"apikey": key, "Authorization": f"Bearer {key}"})
             rows = json.load(urllib.request.urlopen(req, timeout=20))
             if rows:
-                return [{"slug": r["slug"], "name": r["name"], "sport": r.get("sport"), "position": r.get("position"),
-                         "gradYear": r.get("grad_year"), "school": r.get("school"), "team": r.get("team"),
-                         "location": r.get("location"), "headline": r.get("headline") or "", "cover": r.get("cover_url") or "",
-                         "updated": (r.get("updated_at") or r.get("posted_at") or "")[:10]} for r in rows]
+                return from_rows(rows)
         except Exception as e:
             print("database unavailable, using players.json:", e, file=sys.stderr)
     out = []
     for p in json.load(open("players.json", encoding="utf-8")):
         if p.get("active") is False or p.get("sample"):
             continue
-        out.append({**p, "cover": p.get("coverImage") or "", "updated": ""})
+        out.append({**p, "cover": p.get("coverImage") or "", "updated": "", "report": p.get("report") or "", "coachReport": p.get("coachReport") or ""})
     return out
 
 def clean(t):  # drop emoji for image text
@@ -104,7 +112,11 @@ def search_description(p):
     who = ", ".join(x for x in [pos, cls] if x)
     where = ", ".join(x for x in [p.get("school") or p.get("team"), p.get("location")] if x)
     d = p["name"] + (f" ({who})" if who else "") + (f" from {where}" if where else "") + "."
-    return d + " Baseball highlight video, measurables and scouting report on Peach State Recruits."
+    full = d + " Baseball highlights and scouting report."
+    if len(full) <= 158:
+        return full
+    short = p["name"] + (f" ({who})" if who else "") + (f" from {p.get('location')}" if p.get("location") else "") + ". Baseball highlights and scouting report."
+    return short if len(short) <= 158 else short[:155].rsplit(" ", 1)[0] + "…"
 
 def person_jsonld(p, url, img):
     """schema.org ProfilePage about the player, so search engines read the profile as a person."""
@@ -115,6 +127,40 @@ def person_jsonld(p, url, img):
     person["description"] = desc
     data = {"@context": "https://schema.org", "@type": "ProfilePage", "url": url, "mainEntity": person}
     if p.get("updated"): data["dateModified"] = p["updated"]
+    return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False).replace("</", "<\\/") + "</script>"
+
+EMOJI = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F\u200d]+")
+
+def static_profile(p, img):
+    """The profile as plain HTML inside <main>, so crawlers that don't run JavaScript (Bing, AI search)
+    read the player's name, details, write-up and coach summary. The page script replaces it on load."""
+    e = lambda t: html.escape(str(t or ""), quote=True)
+    cls = f"Class of {p['gradYear']}" if p.get("gradYear") else ""
+    facts = [x for x in [p.get("position"), cls, p.get("school"), p.get("team"), p.get("location")] if x]
+    size = ", ".join(x for x in [p.get("height"), p.get("weight")] if x)
+    paras = [EMOJI.sub("", x).strip() for x in re.split(r"\n\s*\n|\n", p.get("report") or "") if x.strip()]
+    if paras and "|" in paras[0]:
+        paras = paras[1:]
+    coach = [l.strip() for l in (p.get("coachReport") or "").split("\n") if l.strip()]
+    def coach_row(l):
+        k, _, v = l.partition(":")
+        return f"<dt>{e(k)}</dt><dd>{e(v.strip())}</dd>" if v else f"<dd>{e(l)}</dd>"
+    hl = EMOJI.sub("", p.get("headline") or "").strip()
+    return (f'<div class="wrap pf-static"><nav class="pf-crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / '
+            f'<a href="players.html">Players</a> / <span>{e(p["name"])}</span></nav>'
+            f'<h1>{e(p["name"])}</h1><p class="pf-static-facts">{e(" · ".join(["Baseball"] + facts))}</p>'
+            + (f'<p class="pf-static-size">{e(size)}</p>' if size else "")
+            + (f'<p class="pf-static-hl">{e(hl)}</p>' if hl else "")
+            + (f'<img src="{e(img)}" alt="{e(p["name"])} feature cover" width="540" height="716" loading="eager">' if img else "")
+            + (f'<h2>Coach summary</h2><dl>{"".join(coach_row(l) for l in coach)}</dl>' if coach else "")
+            + (f'<h2>Feature write-up</h2>{"".join(f"<p>{e(x)}</p>" for x in paras)}' if paras else "")
+            + '<p><a href="players.html">See all featured players</a> · <a href="index.html#packages">Get featured</a></p></div>')
+
+def breadcrumb_jsonld(p, url):
+    data = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE + "/"},
+        {"@type": "ListItem", "position": 2, "name": "Players", "item": SITE + "/players.html"},
+        {"@type": "ListItem", "position": 3, "name": p["name"], "item": url}]}
     return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False).replace("</", "<\\/") + "</script>"
 
 def local_cover(cover):
@@ -149,7 +195,7 @@ def main():
         keep.add(slug)
         cls = f"Class of {p['gradYear']}" if p.get("gradYear") else ""
         bits = [x for x in ["Baseball", p.get("position"), cls] if x]
-        title = f"{p['name']} | {' · '.join(bits)} | Peach State Recruits"
+        title = f"{p['name']} | {' · '.join(bits[1:]) or 'Baseball'} | Peach State Recruits"
         where = p.get("school") or p.get("team") or p.get("location") or ""
         hl = (p.get("headline") or "").strip()
         if hl and hl[-1].isalnum():
@@ -180,7 +226,8 @@ def main():
 <meta name="twitter:title" content="{e(p['name'] + ' | Peach State Recruits')}">
 <meta name="twitter:description" content="{e(desc)}">
 <meta name="twitter:image" content="{e(img)}">
-{person_jsonld(p, url, img)}'''
+{person_jsonld(p, url, img)}
+{breadcrumb_jsonld(p, url)}'''
         out = re.sub(r"<title>.*?</title>\s*<meta name=\"description\"[^>]*>", lambda m: "<!--og-->", tpl, count=1, flags=re.S)
         out = re.sub(r'<meta property="og:image"[^>]*>\s*<meta property="og:type"[^>]*>\s*<meta name="twitter:card"[^>]*>\s*<meta name="twitter:image"[^>]*>', "", out, count=1)
         out = out.replace("<!--og-->", meta, 1)
@@ -188,13 +235,16 @@ def main():
         # Static base (the page lives at player/<slug>/), so every asset resolves on first fetch
         out = re.sub(r"<script>\(function\(\)\{var m=location\.pathname.*?</script>", '<base href="../../">', out, count=1)
         assert '<base href="../../">' in out, slug
+        cover_src = (lc[:-4] + "-640.jpg" if lc and os.path.exists(lc[:-4] + "-640.jpg") else lc) or (p.get("cover") or "")
+        assert '<main id="app" tabindex="-1"></main>' in out, slug
+        out = out.replace('<main id="app" tabindex="-1"></main>', f'<main id="app" tabindex="-1">{static_profile(p, cover_src)}</main>', 1)
         assert "og:title" in out and out.count('property="og:image"') == 1, slug
         os.makedirs(f"player/{slug}", exist_ok=True)
         open(f"player/{slug}/index.html", "w", encoding="utf-8").write(out)
     for f in os.listdir("images/og"):
         if f.endswith(".jpg") and f[:-4] not in keep:
             os.remove(os.path.join("images/og", f))
-    urls = [f"  <url><loc>{SITE}/</loc></url>", f"  <url><loc>{SITE}/players.html</loc></url>", f"  <url><loc>{SITE}/find-my-level.html</loc></url>", f"  <url><loc>{SITE}/recruiting-roadmap.html</loc></url>", f"  <url><loc>{SITE}/colleges.html</loc></url>", f"  <url><loc>{SITE}/camps.html</loc></url>", f"  <url><loc>{SITE}/email-coach.html</loc></url>"] + [f"  <url><loc>{SITE}/player/{s}/</loc>{f'<lastmod>{updated[s]}</lastmod>' if updated.get(s) else ''}</url>" for s in sorted(keep)]
+    urls = [f"  <url><loc>{SITE}/</loc></url>", f"  <url><loc>{SITE}/players.html</loc></url>", f"  <url><loc>{SITE}/find-my-level.html</loc></url>", f"  <url><loc>{SITE}/recruiting-roadmap.html</loc></url>", f"  <url><loc>{SITE}/colleges.html</loc></url>", f"  <url><loc>{SITE}/camps.html</loc></url>", f"  <url><loc>{SITE}/email-coach.html</loc></url>", f"  <url><loc>{SITE}/baseball-player-features.html</loc></url>"] + [f"  <url><loc>{SITE}/player/{s}/</loc>{f'<lastmod>{updated[s]}</lastmod>' if updated.get(s) else ''}</url>" for s in sorted(keep)]
     open("sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(urls) + "\n</urlset>\n")
     print(f"built {len(keep)} player pages:", ", ".join(sorted(keep)))
 
