@@ -1864,7 +1864,8 @@ footer .legal a:hover{text-decoration:underline}
   .path-steps a{padding:12px 14px 12px 54px}
   .path-steps a::before{left:16px;top:12px;font-size:30px}
   .path-steps span{font-size:14px}
-  .hx-stage{height:min(92vw,400px)}
+  .hx-stage{height:min(112vw,480px)}
+  .hs-card{top:42%}
   .hx .stats{margin-top:20px;padding-top:16px}
 }
 

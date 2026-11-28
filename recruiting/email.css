@@ -5,3 +5,4 @@
 @media print{.ec-context,.ec-topline>a,.ec-review,.ec-export-actions,.ec-account-actions,.ec-sources{display:none}.ec-layout{display:block}.ec-output{position:static}.ec-editor{border:0}.ec-editor textarea{height:auto;min-height:600px}.ec-page header,.ec-page footer{display:none}}
 
 .ec-communication.is-shutdown{border-left:4px solid #a8410c;background:#fff0e5}.ec-communication a{font-weight:700;text-underline-offset:3px}
+.ec-details{margin:10px 0 14px}
