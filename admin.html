@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Inter:wght@400;500;600;700;800&family=Kaushan+Script&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=58">
+<link rel="stylesheet" href="styles.css?v=59">
 </head>
 <body class="admin-body">
 <header class="nav">
@@ -81,7 +81,7 @@
     </div>
 
     <nav class="dash-tabs" aria-label="Dashboard sections">
-      <a href="#overview" class="on">Overview</a><a href="#orders">Orders</a><a href="#playersSec">Players</a><a href="#instagram">Instagram</a><a href="#levelReviews">Level reviews</a><a href="#visitors">Visitors</a>
+      <a href="#overview" class="on">Overview</a><a href="#orders">Orders</a><a href="#playersSec">Players</a><a href="#instagram">Instagram</a><a href="#levelReviews">Level reviews</a><a href="#freeAccounts">Free accounts</a><a href="#visitors">Visitors</a>
     </nav>
 
     <!-- Overview -->
@@ -191,6 +191,26 @@
       </div>
       <p class="muted small">Sent from Find My Level only when a player taps "Send my metrics to Peach State for a free look". Reply to them on Instagram.</p>
       <div id="lrList" class="order-list lr-list"></div>
+    </div>
+    <!-- Free accounts: every sign-up and the free tools they've used (admin-only RPC) -->
+    <div id="freeAccounts" class="panel-box dash-sec">
+      <div class="row-between">
+        <h2>Free accounts <span class="muted small" id="faCount"></span></h2>
+        <div class="portal-actions">
+          <button class="btn btn-line btn-sm" id="faCsv" type="button">Download CSV</button>
+          <button class="btn btn-line btn-sm" id="faRefresh" type="button">Refresh</button>
+        </div>
+      </div>
+      <p class="muted small">Everyone who has signed up for a login: My Recruiting, Find My Level saves, Email Coach drafts. Featured-player logins and admins are tagged so you can tell them apart from free users. Times are Eastern.</p>
+      <div class="kpis fa-kpis" id="faKpis"></div>
+      <div class="filter-row">
+        <input id="faSearch" class="search" placeholder="Search by email, username or name" aria-label="Search accounts">
+        <div class="chips" id="faChips"></div>
+      </div>
+      <div class="fa-scroll"><table class="fa-table" id="faTable"><thead><tr>
+        <th scope="col">Email</th><th scope="col">Username</th><th scope="col">Type</th><th scope="col">Signed up</th><th scope="col">Last sign-in</th><th scope="col">Confirmed</th><th scope="col">Free features used</th>
+      </tr></thead><tbody id="faBody"></tbody></table></div>
+      <p class="form-msg" id="faMsg" hidden></p>
     </div>
     <!-- Visitors (cookie-free page counts from shared.js) -->
     <div id="visitors" class="panel-box dash-sec">
@@ -397,6 +417,7 @@
     loadVisitors();
     renderOverview();
     loadAccounts();
+    loadFreeAccounts();
   }
 
   // ---------- Player of the Week ----------
@@ -516,6 +537,64 @@
   }
   $("visDays").addEventListener("change", loadVisitors);
   $("visRefresh").addEventListener("click", loadVisitors);
+  // ---------- Free accounts (admin-only RPC: admin_free_accounts) ----------
+  let faData = null, faChip = "all";
+  const faET = (iso) => iso ? new Date(iso).toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }) + " ET" : "Never";
+  const faType = (a) => a.is_admin ? "Admin" : a.featured_slug ? "Featured player" : "Free";
+  const faUsed = (a) => {
+    const bits = [];
+    if (a.has_profile) bits.push("Profile" + ([a.first_name, a.last_name].some(Boolean) ? `: ${[a.first_name, a.last_name].filter(Boolean).join(" ")}` : "") + ([a.grad_year, a.position].some(Boolean) ? ` (${[a.grad_year, a.position].filter(Boolean).join(" ")})` : ""));
+    if (a.saved_schools) bits.push(`${a.saved_schools} saved school${a.saved_schools === 1 ? "" : "s"}`);
+    if (a.saved_camps) bits.push(`${a.saved_camps} saved camp${a.saved_camps === 1 ? "" : "s"}`);
+    if (a.level_results) bits.push(`${a.level_results} level result${a.level_results === 1 ? "" : "s"}`);
+    if (a.email_drafts) bits.push(`${a.email_drafts} email draft${a.email_drafts === 1 ? "" : "s"}`);
+    return bits;
+  };
+  async function loadFreeAccounts() {
+    const { data, error } = await sb.rpc("admin_free_accounts");
+    if (error || !data) { P.msg($("faMsg"), "Couldn't load accounts: " + (error ? error.message : "no data"), "err"); return; }
+    P.msg($("faMsg"), "", "");
+    faData = data; renderFreeAccounts();
+  }
+  function faFiltered() {
+    const q = $("faSearch").value.trim().toLowerCase();
+    return (faData ? faData.accounts : []).filter(a => {
+      if (faChip === "free" && faType(a) !== "Free") return false;
+      if (faChip === "featured" && !a.featured_slug) return false;
+      if (faChip === "admin" && !a.is_admin) return false;
+      if (faChip === "unconfirmed" && a.confirmed) return false;
+      return !q || [a.email, a.username, a.first_name, a.last_name, a.featured_name].join(" ").toLowerCase().includes(q);
+    });
+  }
+  function renderFreeAccounts() {
+    if (!faData) return;
+    const d = faData, kpi = (label, v, sub) => `<div class="kpi"><span>${esc(label)}</span><b>${esc(v)}</b><small>${esc(sub)}</small></div>`;
+    $("faCount").textContent = `${d.total} total`;
+    $("faKpis").innerHTML = [kpi("Total accounts", d.total, `${d.free} free, ${d.featured_logins} featured, ${d.admins} admin`), kpi("New in 24 hours", d.new_24h, "sign-ups"), kpi("New in 7 days", d.new_7d, "sign-ups")].join("");
+    const opts = [["all", "All"], ["free", "Free users"], ["featured", "Featured logins"], ["admin", "Admins"], ["unconfirmed", "Not confirmed"]];
+    $("faChips").innerHTML = opts.map(([k, l]) => `<button type="button" class="chip${faChip === k ? " on" : ""}" data-fa-chip="${k}">${esc(l)}</button>`).join("");
+    const list = faFiltered();
+    $("faBody").innerHTML = list.length ? list.map(a => {
+      const used = faUsed(a), t = faType(a);
+      return `<tr><td data-l="Email">${esc(a.email || "(no email)")}</td><td data-l="Username">${a.username ? esc(a.username) : '<span class="muted">none</span>'}</td>
+        <td data-l="Type"><span class="fa-tag fa-${t === "Free" ? "free" : t === "Admin" ? "admin" : "feat"}">${esc(t)}</span>${a.featured_slug ? ` <a class="small" href="player/${esc(a.featured_slug)}/" target="_blank" rel="noopener">${esc(a.featured_name || a.featured_slug)}</a>` : ""}</td>
+        <td data-l="Signed up">${esc(faET(a.created_at))}</td><td data-l="Last sign-in">${esc(faET(a.last_sign_in_at))}</td>
+        <td data-l="Confirmed">${a.confirmed ? "Yes" : "No"}</td>
+        <td data-l="Free features used">${used.length ? used.map(esc).join(" · ") : '<span class="muted">Nothing yet</span>'}</td></tr>`;
+    }).join("") : `<tr><td colspan="7" class="muted">${d.accounts.length ? "Nothing matches that search." : "No accounts yet."}</td></tr>`;
+  }
+  $("faSearch").addEventListener("input", renderFreeAccounts);
+  $("faChips").addEventListener("click", (e) => { const c = e.target.closest("[data-fa-chip]"); if (c) { faChip = c.dataset.faChip; renderFreeAccounts(); } });
+  $("faRefresh").addEventListener("click", loadFreeAccounts);
+  $("faCsv").addEventListener("click", () => {
+    const cell = (v) => { let t = String(v == null ? "" : v); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
+    const head = ["Email", "Username", "Type", "Featured player", "Signed up (ET)", "Last sign-in (ET)", "Confirmed", "Name", "Class", "Position", "Saved schools", "Saved camps", "Level results", "Email drafts"];
+    const rows = faFiltered().map(a => [a.email, a.username, faType(a), a.featured_name, faET(a.created_at), faET(a.last_sign_in_at), a.confirmed ? "yes" : "no", [a.first_name, a.last_name].filter(Boolean).join(" "), a.grad_year, a.position, a.saved_schools, a.saved_camps, a.level_results, a.email_drafts]);
+    const csv = [head, ...rows].map(r => r.map(cell).join(",")).join("\r\n");
+    const url = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv" }));
+    const a = document.createElement("a"); a.href = url; a.download = "peach-state-accounts-" + new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" }) + ".csv"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+  });
+
   // ---------- Level reviews ----------
   let reviews = [];
   const LR_LABEL = { maxFb: "Max FB", typFb: "Typical FB", maxEv: "Max EV", avgEv: "Avg EV", sixty: "60", ifVelo: "IF velo", ofVelo: "OF velo", cVelo: "C velo", pop: "Pop", fbSpin: "FB spin", bbSpin: "BB spin", extension: "Ext", ivb: "IVB", batSpeed: "Bat speed", thirty: "30", strikePct: "Strike %", era: "ERA", whip: "WHIP", avg: "AVG", obp: "OBP", slg: "SLG", heightIn: "Height (in)", weightLb: "Weight" };
