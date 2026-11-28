@@ -668,23 +668,31 @@
     return `<p class="lvl-eval-k">Your college baseball recruiting evaluation</p>
       <h2 class="lvl-res-title" id="read${idx}" tabindex="-1">${titleHtml(read)}</h2><p class="lvl-flag">${esc(flag)}</p>`;
   }
+  // A maxed-out level reads as "Above benchmark", not a flat 100 that looks more certain than the evidence.
+  const fmtFit = (l) => l.display >= 100 ? "Above benchmark" : `${l.display}/100`;
+  function confChip(conf) {
+    if (!conf) return "";
+    const tip = conf.missing && conf.missing.length ? ` Would strengthen this: ${(conf.missing[0].replace(/\.$/, "").replace(/^./, c => c.toLowerCase()))}.` : "";
+    return `<p class="lvl-conf-chip"><span>Confidence: <b>${esc(conf.label)}</b></span>${esc(tip)}</p>`;
+  }
   function matchSection(fit, M) {
     const lv = (k) => fit.levels.find(l => l.key === k);
     const anchor = lv(fit.primary || fit.closest), stretch = fit.stretch ? lv(fit.stretch) : null, juco = lv("juco");
     const tiles = LADDER.map(lv).map(l => l.score == null
       ? `<li data-level="${l.key}"><b>${esc(l.short)}</b><span class="lvl-match-na">Needs more data</span></li>`
-      : `<li data-level="${l.key}" data-score="${l.display}"${l.key === anchor.key ? ' class="is-hl"' : ""}><b>${esc(l.short)}</b><span class="lvl-match-pct">${l.display}<small>/100</small></span><small class="lvl-cls-${CLS_CLASS[l.classification]}">${esc(l.classification)}</small><span class="lvl-tile-bar" aria-hidden="true"><i style="width:${l.display}%"></i></span></li>`).join("");
+      : `<li data-level="${l.key}" data-score="${l.display}"${l.key === anchor.key ? ' class="is-hl"' : ""}><b>${esc(l.short)}</b><span class="lvl-match-pct">${l.display >= 100 ? `Above<small> benchmark</small>` : `${l.display}<small>/100</small>`}</span><small class="lvl-cls-${CLS_CLASS[l.classification]}">${esc(l.classification)}</small><span class="lvl-tile-bar" aria-hidden="true"><i style="width:${l.display}%"></i></span></li>`).join("");
     const also = fit.also.map(k => lv(k).short);
     const tie = fit.ties.length ? `<p class="lvl-best-a lvl-tie">Your ${esc(anchor.short)} score ties with ${esc(fit.ties.map(k => lv(k).short).join(" and "))}. When scores tie, the higher category is listed as the target and the tie is shown here, so nothing is hidden.</p>` : "";
     if (fit.peakOnly || fit.ipZero) return peakOnlySection(fit, M, tiles, juco);
     return `<section class="lvl-match" aria-label="Your college fit">
-        <p class="lvl-pill-h">Your best college match</p>
+        <p class="lvl-pill-h">Where your numbers line up</p>
         <div class="lvl-fit-row">${pRing(anchor.display, anchor.short, anchor.classification)}
           <div class="lvl-best">
             ${fit.primary ? `<p class="lvl-best-k">Primary recruiting target${fit.provisional ? " (provisional)" : ""}</p><p class="lvl-best-l">${esc(anchor.label)}</p>`
               : `<p class="lvl-best-k">Primary recruiting target</p><p class="lvl-best-l">Further evaluation needed</p><p class="lvl-best-a">No level reaches 85 with its core benchmarks met. Closest category: <b>${esc(anchor.label)}</b>.</p>`}
-            <p class="lvl-best-s">${anchor.display}/100 · ${esc(anchor.classification)}</p>
-            <p class="lvl-best-a"><b>Stretch target:</b> ${stretch ? `${esc(stretch.label)} (${stretch.display}/100, ${esc(stretch.classification.toLowerCase())})` : esc(fit.stretchReason || "Not established with current data.")}</p>
+            ${confChip(fit.confidence)}
+            <p class="lvl-best-s">${anchor.display}/100 benchmark alignment · ${esc(anchor.classification)}</p>
+            <p class="lvl-best-a"><b>Stretch target:</b> ${stretch ? `${esc(stretch.label)} (${esc(fmtFit(stretch))}, ${esc(stretch.classification.toLowerCase())})` : esc(fit.stretchReason || "Not established with current data.")}</p>
             ${also.length ? `<p class="lvl-best-a"><b>Additional opportunities:</b> ${esc(also.join(", "))}</p>` : ""}
             ${tie}
             ${fit.provisional ? `<p class="lvl-best-a lvl-prov">Provisional: there isn't enough complete, recent, well-documented data to stand behind this target yet. See Evaluation confidence below.</p>` : ""}
@@ -780,7 +788,7 @@
       if (l.score == null) return `<details class="lvl-lexp"><summary><b>${esc(l.label)}</b><span>Not scored</span></summary><p class="lvl-note-sm">Not enough benchmarked data for this level.</p></details>`;
       const parts = l.used.map(u => `<li>${esc(catLabel[u.key] || u.key)}: ${Math.round(u.score)} × ${Math.round(u.share * 100)}% = ${(u.score * u.share).toFixed(1)}</li>`).join("");
       const adj = l.adjustments.map(a => `<li>${esc(a.label)}: ${a.points}</li>`).join("");
-      return `<details class="lvl-lexp" data-level="${l.key}"><summary><b>${esc(l.label)}</b><span>${l.display}/100 · ${esc(l.classification)}</span></summary>
+      return `<details class="lvl-lexp" data-level="${l.key}"><summary><b>${esc(l.label)}</b><span>${esc(fmtFit(l))} · ${esc(l.classification)}</span></summary>
         <ul class="lvl-list">${parts}<li>Weighted score: ${l.base != null ? l.base.toFixed(1) : l.score.toFixed(1)}</li>${adj}<li><b>Final: ${l.score.toFixed(1)}, shown as ${l.display}</b></li></ul>
         <p class="lvl-note-sm">${l.coreOk ? "Core benchmarks are reasonably met here." : "A core benchmark isn't reasonably met here, so this level can't be your primary target yet."}${l.provisional ? " JUCO weights are provisional." : ""} Categories with no score are left out and their weight is shared across the rest.</p></details>`;
     }).join("");

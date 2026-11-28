@@ -73,3 +73,16 @@
 .st-card span{display:block;font-size:15px;line-height:1.5;color:#4a5361}
 .st-check-head{padding:40px 0 0}.st-check-head p{margin:-8px 0 0;font-size:16px;color:#4a5361;max-width:60ch}
 @media (max-width:720px){.st-cards{grid-template-columns:1fr}.st-step{grid-template-columns:36px minmax(0,1fr);gap:12px;padding:16px}.st-n{width:36px;height:36px;font-size:16px}}
+/* Start Here step 2 checklist + step 3 email list */
+.st-checks li{padding:0}
+.st-check{flex:1;min-width:0;display:flex;align-items:center;gap:14px;padding:14px 0;cursor:pointer}
+.st-check input{position:absolute;opacity:0;width:1px;height:1px}
+.st-box{flex:none;width:28px;height:28px;border-radius:8px;border:2px solid #9aa3b2;background:#fff;display:grid;place-items:center;transition:background .12s,border-color .12s}
+.st-check input:checked+.st-box{background:var(--peach);border-color:var(--peach)}
+.st-list .st-box{margin:0;display:block;background-position:center;background-repeat:no-repeat;background-size:18px 18px}
+.st-check input:checked+.st-box{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 12.5l5 5L20 6.5' fill='none' stroke='%2311151c' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.st-check input:focus-visible+.st-box{outline:3px solid #11151c;outline-offset:2px}
+.st-txt{min-width:0}.st-txt b{display:block;font-weight:800;color:#11151c}
+.st-info{flex:none;font-size:14px;font-weight:700;color:#5b6472;padding:10px 4px;text-underline-offset:3px}
+.st-name{display:block;font-weight:800;color:#11151c}
+.st-email-done{background:#fff;border:1.5px solid #c9cfd8}

@@ -1847,3 +1847,23 @@ footer .legal a:hover{text-decoration:underline}
 .hx-start{margin:14px 0 0;font-size:15px;line-height:1.5;color:#c9d2e3;max-width:46ch}
 .hx-start a{color:#fff;font-weight:700;text-underline-offset:3px}
 .foot-social{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px}
+
+/* Free-tools pathway strip (home, right under hero) */
+.path-strip{background:var(--paper);border-bottom:1px solid var(--line);padding:clamp(22px,3vw,34px) 0}
+.path-strip h2{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:clamp(24px,2.6vw,32px);line-height:1;margin:0 0 16px}
+.path-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;counter-reset:step}
+.path-steps li{counter-increment:step}
+.path-steps a{position:relative;display:block;height:100%;padding:16px 18px 16px 64px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--text);text-decoration:none;transition:border-color .15s}
+.path-steps a::before{content:counter(step);position:absolute;left:18px;top:14px;font-family:var(--display);font-size:34px;line-height:1;color:var(--peach-ink)}
+.path-steps a:hover{border-color:var(--ink)}
+.path-steps a:focus-visible{outline:3px solid var(--peach);outline-offset:2px}
+.path-steps b{display:block;font-size:17px;line-height:1.3}
+.path-steps span{display:block;margin-top:4px;font-size:14.5px;line-height:1.45;color:var(--text-2)}
+@media(max-width:760px){
+  .path-steps{grid-template-columns:1fr;gap:8px}
+  .path-steps a{padding:12px 14px 12px 54px}
+  .path-steps a::before{left:16px;top:12px;font-size:30px}
+  .path-steps span{font-size:14px}
+  .hx-stage{height:min(92vw,400px)}
+  .hx .stats{margin-top:20px;padding-top:16px}
+}

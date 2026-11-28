@@ -248,3 +248,7 @@
 .lvl-welcome .btn-line{color:#fff;border-color:rgba(255,255,255,.35);background:transparent}
 .lvl-acct-line{margin:12px 0 0;padding:12px 14px;border-radius:12px;background:#f3f5f8;font-size:14.5px;line-height:1.45;color:#3b4350}
 .lvl-acct-line a{color:#11151c}
+/* Confidence sits beside the target, not buried below it */
+.lvl-conf-chip{margin:8px 0 10px;font-size:14px;line-height:1.5;color:rgba(255,255,255,.8)}
+.lvl-conf-chip span{display:inline-block;margin-right:6px;padding:3px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.3);color:#fff;font-size:13px}
+.lvl-pfit .lvl-match-pct{white-space:nowrap}
