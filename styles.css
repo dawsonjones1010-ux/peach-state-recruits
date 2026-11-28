@@ -1867,3 +1867,9 @@ footer .legal a:hover{text-decoration:underline}
   .hx-stage{height:min(92vw,400px)}
   .hx .stats{margin-top:20px;padding-top:16px}
 }
+
+/* "Featured before? Get your login" notes */
+.claim-note{padding:22px 0;background:var(--paper);border-top:1px solid var(--line)}
+.claim-note p{margin:0;font-size:15px;line-height:1.55;color:var(--text-2);max-width:60ch}
+.claim-note a,.claim-inline a{color:var(--peach-ink);font-weight:700;text-underline-offset:3px}
+.claim-inline{margin:12px 0 0;padding:12px 14px;border-left:3px solid var(--peach);background:#fff;border-radius:0 10px 10px 0;font-size:15px;line-height:1.5;color:var(--text-2);max-width:60ch}

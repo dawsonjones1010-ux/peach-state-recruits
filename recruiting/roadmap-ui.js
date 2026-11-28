@@ -7,9 +7,8 @@
   const KEY='psr_roadmap_v1',tabs=[['plan','My next steps'],['video','Film checklist'],['camp','Check a camp'],['cost','Compare costs']];
   const fresh=()=>({version:1,stage:'junior',position:'IF',done:{},film:{},camp:{},campCosts:{},schools:[{},{}]});
   let state=fresh(),remember=false,storageMessage='';
-  try{
-    const raw=localStorage.getItem(KEY);
-    if(raw){const v=JSON.parse(raw);if(v.version===1){
+  let acct=false;
+  function normalize(v){const state=fresh();if(!v||v.version!==1)return null;
       if(R.STAGES[v.stage])state.stage=v.stage;
       if(['P','C','IF','OF','1B'].includes(v.position))state.position=v.position;
       for(const id of Object.keys(R.TASKS))if(v.done?.[id]===true)state.done[id]=true;
@@ -17,11 +16,25 @@
       for(const [id]of R.CAMP_QUESTIONS)if(['yes','no','unknown'].includes(v.camp?.[id]))state.camp[id]=v.camp[id];
       for(const k of ['registration','travel','hotel','other','budget'])if(R.number(v.campCosts?.[k])!==null)state.campCosts[k]=String(v.campCosts[k]);
       state.schools=[0,1].map(i=>{const s=v.schools?.[i]||{},out={};for(const k of ['tuition','housing','other','gifts','loans','work','budget'])if(R.number(s[k])!==null)out[k]=String(s[k]);for(const k of ['name','terms'])if(typeof s[k]==='string')out[k]=s[k].slice(0,k==='name'?100:500);out.basis=s.basis==='offer'?'offer':'estimate';return out;});
-      remember=true;storageMessage='Your saved worksheet was restored on this device.';
-    }else storageMessage='This saved worksheet uses an unsupported version. Start fresh or clear it below.';}
+      return state;}
+  try{
+    const raw=localStorage.getItem(KEY);
+    if(raw){const v=normalize(JSON.parse(raw));if(v){state=v;remember=true;storageMessage='Your saved worksheet was restored on this device.';}
+    else storageMessage='This saved worksheet uses an unsupported version. Start fresh or clear it below.';}
   }catch(e){storageMessage='Your saved worksheet could not be read. You can use the tools now and clear the saved copy below.';}
+  // Signed in: the worksheet lives in the account (any device). A worksheet kept on this device before signing in moves into the account.
+  const W=window.PSRWork;
+  (W?W.load('roadmap'):Promise.resolve({signedIn:false})).then(r=>{
+    if(!r.signedIn)return;
+    acct=true;const v=r.value&&normalize(r.value);
+    if(v){state=v;storageMessage='Your worksheet is saved to your account.';}
+    else if(remember){W.save('roadmap',state);storageMessage='Your worksheet from this device was added to your account.';}
+    else storageMessage='Signed in: your worksheet saves to your account as you go.';
+    try{localStorage.removeItem(KEY);}catch(_){}
+  }).catch(()=>{}).then(boot);
+  function boot(){
   const money=n=>n===null?'Not calculated':new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2}).format(n);
-  function save(){if(!remember)return;try{localStorage.setItem(KEY,JSON.stringify(state));$('#saveStatus').textContent='Saved on this device. This worksheet does not sync to My Recruiting.';}catch(e){remember=false;$('#rememberPlan').checked=false;$('#saveStatus').textContent='This browser could not save the worksheet. Keep this tab open or export a copy.';}}
+  function save(){if(acct){$('#saveStatus').textContent='Saving to your account…';W.save('roadmap',state,ok=>{$('#saveStatus').textContent=ok?'Saved to your account.':'Couldn’t save to your account. Check your connection; your work stays in this tab.';});return;}if(!remember)return;try{localStorage.setItem(KEY,JSON.stringify(state));$('#saveStatus').textContent='Saved on this device. This worksheet does not sync to My Recruiting.';}catch(e){remember=false;$('#rememberPlan').checked=false;$('#saveStatus').textContent='This browser could not save the worksheet. Keep this tab open or export a copy.';}}
   function source(id){const s=R.SOURCES.find(x=>x.id===id);return s?`<a class="rm-source" href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>`:'';}
   function calendar(){const d=C.status();return `<div class="rm-calendar rm-calendar-${d.type}"><span class="rm-kicker">NCAA D1 baseball · ${esc(d.season)}</span><h3>${esc(d.label)}</h3><p>${esc(d.text)}</p><p class="rm-caption">${esc(d.date||'Date unavailable')} · Class-year restrictions also apply. ${d.type==='unknown'?'Coverage: Aug 1, 2026–Jul 31, 2027. ':''}<a href="${esc(d.source)}" target="_blank" rel="noopener">Official calendar</a></p></div>`;}
   function numField(key,label,obj,attrs=''){return `<label class="rc-field">${label}<input class="rc-input" inputmode="decimal" type="number" min="0" max="1000000" step="0.01" name="${key}" value="${esc(obj[key]??'')}" placeholder="Unknown" ${attrs}></label>`;}
@@ -47,7 +60,7 @@
       <div class="rm-cost-grid">${state.schools.map((row,i)=>`<form class="rm-panel rm-school" data-school="${i}"><h3>School ${i+1}</h3><label class="rc-field">School name<input class="rc-input" name="name" maxlength="100" value="${esc(row.name||'')}" placeholder="Enter a college"></label><label class="rc-field">Figures are from<select class="rc-select" name="basis"><option value="estimate"${row.basis!=='offer'?' selected':''}>An estimate / net-price calculator</option><option value="offer"${row.basis==='offer'?' selected':''}>A written financial aid offer</option></select></label><div class="rc-grid2">${numField('tuition','Tuition + mandatory fees / year ($)',row)}${numField('housing','Housing + meals / year ($)',row)}${numField('other','Books, travel + other / year ($)',row)}${numField('gifts','Total grants + scholarships / year ($)',row)}</div><p class="rm-caption">Enter the combined gift-aid total once. Enter 0 if no gift aid is offered; do not add loans to this field.</p><details><summary>Financing, budget and renewal terms</summary><div class="rc-grid2">${numField('loans','Loans offered / year ($)',row)}${numField('work','Work-study offered / year ($)',row)}${numField('budget','Family annual budget ($)',row)}</div><label class="rc-field">Source, award year and conditions<textarea class="rc-textarea rm-terms" name="terms" maxlength="500" placeholder="e.g. Official 2027–28 offer; confirm renewal GPA, stacking and roster conditions">${esc(row.terms||'')}</textarea></label></details><div class="rm-cost-result" data-cost-result="${i}" aria-live="polite"></div></form>`).join('')}</div>
       <div class="rm-panel rm-fit"><h3>Cost is one part of fit</h3><div class="rm-fit-grid"><div><h4>Academics</h4><p>Confirm your major, admission requirements, academic support and whether you would want to attend without baseball.</p></div><div><h4>Baseball</h4><p>Ask whether the program is recruiting your class/position and what roster status and evaluation remain. Counting current players does not reveal open spots.</p></div><div><h4>Written terms</h4><p>Confirm annual aid, stacking, renewal, injury/roster conditions and school deadlines. DIII can offer merit/need aid, but not athletic scholarships.</p></div></div><p class="rm-caption">${source('clu')} · ${source('d3')}</p></div>
     </section>
-    <div class="rm-save"><label class="rc-check"><input type="checkbox" id="rememberPlan"${remember?' checked':''}><span>Keep my worksheet on this device</span></label><button class="rc-btn sm" type="button" id="clearPlan">Clear worksheet</button><p id="saveStatus" class="rm-caption" role="status">${esc(storageMessage||'Optional. Otherwise your work lasts only while this page stays open. No account needed.')} This worksheet is separate from My Recruiting.</p></div>
+    <div class="rm-save"><label class="rc-check"${acct?' hidden':''}><input type="checkbox" id="rememberPlan"${remember?' checked':''}><span>Keep my worksheet on this device</span></label><button class="rc-btn sm" type="button" id="clearPlan">Clear worksheet</button><p id="saveStatus" class="rm-caption" role="status">${acct?esc(storageMessage):`${esc(storageMessage||'Optional. Otherwise your work lasts only while this page stays open.')} <a href="my-recruiting.html">Sign in</a> to save it to your account and use it on any device.`}</p></div>
     <details class="rm-sources"><summary>Sources and how to use this guide</summary><p>Guidance reviewed November 20, 2026. The steps and film/camp checklists are PSR editorial planning tools informed by the sources below. They do not certify eligibility, predict offers or identify available roster spots. Rules and dates come from governing bodies; program examples are not universal requirements.</p>${R.SOURCES.map(s=>`<p><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a><span>${esc(s.use)}</span></p>`).join('')}<p>Contact and visit limits also depend on class year, recruiting calendar, school compliance and individual exceptions. Graduated, transfer, international and nontraditional-calendar athletes should confirm their own pathway with the school.</p></details>`;
   function renderPlan(focus){
     const all=R.plan(state.stage,state.done),next=all.filter(t=>!t.done).slice(0,3),count=all.filter(t=>t.done).length;
@@ -68,9 +81,10 @@
   $$('.rm-school').forEach(form=>form.addEventListener('input',e=>{state.schools[Number(form.dataset.school)][e.target.name]=e.target.value;renderCosts();save();}));
   $$('form').forEach(f=>f.addEventListener('submit',e=>e.preventDefault()));
   $('#rememberPlan').onchange=e=>{remember=e.target.checked;if(remember)save();else{try{localStorage.removeItem(KEY);$('#saveStatus').textContent='Saved copy removed. Your current worksheet remains in this tab.';}catch(err){$('#saveStatus').textContent='Could not remove the saved copy. Clear this site’s browser data to remove it.';}}};
-  $('#clearPlan').onclick=()=>{if(!window.confirm('Clear this worksheet and its saved copy?'))return;try{localStorage.removeItem(KEY);}catch(e){$('#saveStatus').textContent='Could not remove the saved copy. Clear this site’s browser data to remove it.';return;}state=fresh();remember=false;$('#rememberPlan').checked=false;$('#stage').value=state.stage;$('#position').value=state.position;$$('#campForm select').forEach(s=>s.value='unknown');$$('#campForm input,.rm-school input,.rm-school textarea').forEach(x=>x.value='');$$('.rm-school select').forEach(x=>x.value='estimate');renderPlan();renderFilm();renderCamp();renderCosts();$('#saveStatus').textContent='Worksheet cleared.';};
+  $('#clearPlan').onclick=()=>{if(!window.confirm('Clear this worksheet and its saved copy?'))return;try{localStorage.removeItem(KEY);}catch(e){$('#saveStatus').textContent='Could not remove the saved copy. Clear this site’s browser data to remove it.';return;}state=fresh();remember=false;$('#rememberPlan').checked=false;if(acct)W.save('roadmap',null);$('#stage').value=state.stage;$('#position').value=state.position;$$('#campForm select').forEach(s=>s.value='unknown');$$('#campForm input,.rm-school input,.rm-school textarea').forEach(x=>x.value='');$$('.rm-school select').forEach(x=>x.value='estimate');renderPlan();renderFilm();renderCamp();renderCosts();$('#saveStatus').textContent='Worksheet cleared.';};
   $('#copyPlan').onclick=async()=>{const rows=R.plan(state.stage,state.done),d=C.status();const text=['Peach State Recruits — recruiting plan',R.STAGES[state.stage].label,R.STAGES[state.stage].focus,'',...rows.map(t=>`${t.done?'[x]':'[ ]'} ${t.title}\n${t.body}\n${new URL(t.href,location.href).href}`),'',`DI baseball calendar: ${d.label} (${d.date})`,d.text,d.source,'','PSR planning guidance; not eligibility certification or a prediction of an offer.'].join('\n');if(window.PSR?.copyText)await window.PSR.copyText(text,'Plan copied');};
   $('#printPlan').onclick=()=>window.print();
   window.addEventListener('hashchange',hashTab);renderPlan();renderFilm();renderCamp();renderCosts();hashTab();
   window.PSR?.initNav();
+  }
 })();

@@ -232,7 +232,7 @@
         return rows[0] || { user_id: u.id, contact_email: u.email, metrics: {}, prep: {}, levels_of_interest: [], regions: [] };
       },
       async saveProfile(p) {
-        const u = await this.getUser(); if (!u) throw new Error("Sign in first."); const row = Object.assign({}, p, { user_id: u.id }); delete row.created_at; delete row.updated_at;
+        const u = await this.getUser(); if (!u) throw new Error("Sign in first."); const row = Object.assign({}, p, { user_id: u.id }); delete row.created_at; delete row.updated_at; delete row.workspace;
         return must(sb.from("recruit_profiles").upsert(row).select().single());
       },
       table,

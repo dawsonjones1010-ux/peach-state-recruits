@@ -14,7 +14,10 @@
   const PICK_KEY = "psr_start_picks_v1", SENT_KEY = "psr_start_emailed_v1";
   const readSet = k => { try { const v = JSON.parse(localStorage.getItem(k) || "[]"); return Array.isArray(v) ? v.filter(x => typeof x === "string") : []; } catch (_) { return []; } };
   const writeSet = (k, a) => { try { localStorage.setItem(k, JSON.stringify(a)); } catch (_) {} };
-  let picks = readSet(PICK_KEY), sent = readSet(SENT_KEY);
+  let picks = readSet(PICK_KEY), sent = readSet(SENT_KEY), acct = false;
+  const cleanList = a => Array.isArray(a) ? a.filter(x => typeof x === "string" && x.length < 120).slice(0, 60) : [];
+  // Signed in: the list lives in the account. Signed out: on this device.
+  function persist() { if (acct && window.PSRWork) window.PSRWork.save("start", { picks, sent }); else { writeSet(PICK_KEY, picks); writeSet(SENT_KEY, sent); } }
 
   function when(iso) { const d = new Date(iso); return isNaN(d) ? "" : `${MON[d.getMonth()]} ${d.getDate()}`; }
   function step(n, state, title, body) {
@@ -45,7 +48,7 @@
     const byslug = slug => (programs || []).find(p => p.slug === slug);
     const done = picks.filter(x => sent.includes(x)).length;
     box.innerHTML = `<p>Send each coach a short, personal email with your real measurements and a link to your video. We write the first draft. You review it and send it from your own email.</p>
-      <p class="st-meta"><b>${done} of ${picks.length} emailed</b></p>
+      <p class="st-meta"><b>${done} of ${picks.length} emailed</b> · ${acct ? "Saved to your account." : `Saved on this device. <a href="my-recruiting.html">Sign in</a> to keep your list on every device.`}</p>
       <ul class="st-list">${picks.map(slug => { const p = byslug(slug); const name = p ? p.name : slug.replace(/-/g, " "); const did = sent.includes(slug);
         return `<li><div><b class="st-name">${did ? "✓ " : ""}${esc(name)}</b><span>${did ? "Email opened. Mark it sent in My Recruiting after you send it." : (p ? esc((L.BAND_LABELS[p.band] || p.level) + ", " + p.state) : "")}</span></div><a class="st-email${did ? " st-email-done" : ""}" href="email-coach.html?from=level&school=${encodeURIComponent(slug)}" data-st-email data-st-slug="${esc(slug)}" data-track="college_email_click">${did ? "Open again" : "Write email"}</a></li>`; }).join("")}</ul>`;
   }
@@ -64,7 +67,7 @@
     document.getElementById("stState").addEventListener("change", e => { try { localStorage.setItem((P && P.STATE_KEY) || "psr_home_state", e.target.value); } catch (_) {} drawPicks(); const s = document.getElementById("stState"); if (s) s.focus(); });
     box.querySelectorAll('.st-checks input').forEach(cb => cb.addEventListener("change", () => {
       picks = cb.checked ? picks.concat(cb.value).filter((x, i, a) => a.indexOf(x) === i) : picks.filter(x => x !== cb.value);
-      writeSet(PICK_KEY, picks); updateCount(); drawEmails(); updateStep3();
+      persist(); updateCount(); drawEmails(); updateStep3();
     }));
   }
   function updateCount() { const m = document.querySelector("#stPicks .st-meta"); if (m) m.innerHTML = `Check the schools you want to contact. ${picks.length ? `<b>${picks.length} picked.</b>` : ""}`; }
@@ -79,12 +82,21 @@
     }
   }
   render();
+  // Signed in: load the account's list; a list made on this device before signing in moves into the account.
+  if (window.PSRWork) window.PSRWork.load("start").then(r => {
+    if (!r.signedIn) return;
+    acct = true;
+    if (r.value) { picks = cleanList(r.value.picks); sent = cleanList(r.value.sent); }
+    else if (picks.length || sent.length) window.PSRWork.save("start", { picks, sent });
+    try { localStorage.removeItem(PICK_KEY); localStorage.removeItem(SENT_KEY); } catch (_) {}
+    render();
+  }).catch(() => {});
   // Signed in on a new device: bring the latest result over from the account.
   if (window.PSRLevelSync) window.PSRLevelSync.current().then(s => { if ((s && s.t) !== (sum && sum.t)) { sum = s || null; render(); } }).catch(() => {});
   // Carry the player's numbers into Email Coach, the same way Find My Level does.
   root.addEventListener("click", e => {
     const a = e.target.closest && e.target.closest("[data-st-email]");
-    if (a && a.dataset.stSlug && !sent.includes(a.dataset.stSlug)) { sent = sent.concat(a.dataset.stSlug); writeSet(SENT_KEY, sent); setTimeout(drawEmails, 300); }
+    if (a && a.dataset.stSlug && !sent.includes(a.dataset.stSlug)) { sent = sent.concat(a.dataset.stSlug); persist(); setTimeout(drawEmails, 300); }
     if (a && sum && sum.handoff) { try { sessionStorage.setItem("psr_email_handoff_v2", JSON.stringify(Object.assign({}, sum.handoff, { created_at: new Date().toISOString() }))); } catch (_) {} }
   });
 })();
