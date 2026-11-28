@@ -73,12 +73,14 @@
       ${recovery ? "" : `<label class="rc-field">Username<input class="rc-input" id="acctUser" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" pattern="[A-Za-z0-9_.]{3,20}" maxlength="20" placeholder="Not set"><span class="rc-small">Sign in with this instead of your email. 3 to 20 letters, numbers, dots or underscores.</span></label>
       <button class="rc-btn" type="button" id="acctUserSave">Save username</button>
       <hr class="rc-hr">`}
+      ${recovery ? "" : `<label class="rc-field"><span>Current password</span><input class="rc-input" id="acctPwOld" type="password" autocomplete="current-password"></label>`}
       <label class="rc-field"><span>New password <span class="rc-muted">(8+ characters)</span></span><input class="rc-input" id="acctPw" type="password" autocomplete="new-password" minlength="8"></label>
+      <label class="rc-field"><span>New password again</span><input class="rc-input" id="acctPw2" type="password" autocomplete="new-password" minlength="8"></label>
       <button class="rc-btn primary" type="button" id="acctPwSave">${recovery ? "Save new password" : "Change password"}</button>
       <p class="rc-small" id="acctMsg" role="status" aria-live="polite"></p>
       <div class="rc-row" style="justify-content:flex-end"><button class="rc-btn" value="close">Close</button></div>
     </form>`, d => {
-      const msg = t => { $("#acctMsg", d).textContent = t; };
+      const msg = (t, ok) => { const m = $("#acctMsg", d); m.textContent = t; m.classList.toggle("rc-gate-err", !ok && !/saved|changed/i.test(t)); };
       const ui = $("#acctUser", d);
       if (ui) api.getUsername().then(u => { if (u) ui.value = u; }).catch(() => {});
       if (ui) $("#acctUserSave", d).onclick = async () => {
@@ -88,7 +90,10 @@
       $("#acctPwSave", d).onclick = async () => {
         const pi = $("#acctPw", d);
         if (!pi.value || !pi.reportValidity()) { msg("Use a password with at least 8 characters."); return; }
-        try { await api.updatePassword(pi.value); pi.value = ""; try { sessionStorage.removeItem("psr_pw_recovery"); } catch (_) {} msg("Password changed."); } catch (e) { msg(e.message); }
+        if (pi.value !== $("#acctPw2", d).value) { msg("The two new passwords don't match."); return; }
+        const old = $("#acctPwOld", d);
+        if (old && !old.value) { msg("Enter your current password."); return; }
+        try { await api.updatePassword(pi.value, old ? old.value : undefined); if (old) old.value = ""; $("#acctPw2", d).value = ""; pi.value = ""; try { sessionStorage.removeItem("psr_pw_recovery"); } catch (_) {} msg("Password changed."); } catch (e) { msg(e.message); }
       };
     });
   }

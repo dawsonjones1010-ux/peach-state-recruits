@@ -194,9 +194,16 @@
         }
         return { emailSent: true };
       },
-      async updatePassword(password) {
+      async updatePassword(password, current) {
         if (String(password || "").length < 8) throw new Error("Use a password with at least 8 characters.");
-        const { error } = await sb.auth.updateUser({ password });
+        if (current !== undefined) {
+          // Changing (not recovering) a password: confirm the current one first.
+          const { data: s } = await sb.auth.getSession(); const email = s.session && s.session.user.email;
+          if (!email) throw new Error("Sign in first.");
+          const { error: bad } = await sb.auth.signInWithPassword({ email, password: String(current || "") });
+          if (bad) throw new Error(/too many|rate/i.test(bad.message || "") ? "Too many tries. Wait a few minutes and try again." : "Your current password isn't right.");
+        }
+        const { error } = await sb.auth.updateUser({ password, data: { must_change_password: false } });
         if (error) throw new Error(/different|same/i.test(error.message || "") ? "Pick a password you haven't used here before." : (error.message || "Couldn't change the password."));
       },
       async getUsername() {

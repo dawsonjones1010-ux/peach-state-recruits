@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Inter:wght@400;500;600;700;800&family=Kaushan+Script&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=62">
+<link rel="stylesheet" href="styles.css?v=63">
 </head>
 <body>
 <header class="nav">
@@ -132,6 +132,16 @@
       </div>
       <p class="small muted">Everything above is yours to change. The Peach State write-up, headline, feature post link and your package are managed by us. Message us on Instagram if one of those needs a change.</p>
     </form>
+    <details class="panel-box pw-change">
+      <summary><b>Change password</b></summary>
+      <form id="chgPwForm" class="form" novalidate>
+        <label>Current password<input type="password" id="curPw" autocomplete="current-password" required></label>
+        <label>New password <span class="hint" style="display:inline">(at least 8 characters)</span><input type="password" id="chgPw" minlength="8" maxlength="72" autocomplete="new-password" required></label>
+        <label>New password again<input type="password" id="chgPw2" minlength="8" maxlength="72" autocomplete="new-password" required></label>
+        <button class="btn btn-ink" type="submit" id="chgPwSave">Change password</button>
+        <p class="form-msg" id="chgPwMsg" hidden></p>
+      </form>
+    </details>
   </section>
 
   <section id="noProfile" class="panel-box narrow" hidden>
@@ -203,6 +213,27 @@
       forcePw = false; $("pwForm").reset(); P.msg($("pwMsg"), "", "");
       loadProfile();
     } catch (err) { msg("Couldn't save your password. Check your connection and try again."); }
+    finally { btn.disabled = false; }
+  });
+
+  $("chgPwForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const cur = $("curPw").value, pw = $("chgPw").value, pw2 = $("chgPw2").value, bad = (t) => P.msg($("chgPwMsg"), t, "err");
+    if (!cur) return bad("Enter your current password.");
+    if (pw.length < PW_MIN) return bad(`Use at least ${PW_MIN} characters for the new password.`);
+    if (pw.length > PW_MAX) return bad(`Use ${PW_MAX} characters or fewer.`);
+    if (pw !== pw2) return bad("The two new passwords don't match.");
+    const btn = $("chgPwSave"); btn.disabled = true; P.msg($("chgPwMsg"), "Checking...", "");
+    try {
+      const { data } = await sb.auth.getUser();
+      const email = data && data.user && data.user.email;
+      if (!email) return bad("Your sign-in expired. Sign out and sign in again.");
+      const { error: wrong } = await sb.auth.signInWithPassword({ email, password: cur });
+      if (wrong) return bad(/too many|rate/i.test(wrong.message || "") ? "Too many tries. Wait a few minutes and try again." : "Your current password isn't right.");
+      const { error } = await sb.auth.updateUser({ password: pw, data: { must_change_password: false } });
+      if (error) return bad(/different from the old/i.test(error.message || "") ? "Pick a new password that's different from your current one." : "Couldn't change your password: " + error.message);
+      $("chgPwForm").reset(); P.msg($("chgPwMsg"), "Password changed.", "ok");
+    } catch (err) { bad("Couldn't change your password. Check your connection and try again."); }
     finally { btn.disabled = false; }
   });
 

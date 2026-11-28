@@ -1930,3 +1930,4 @@ footer .legal a:hover{text-decoration:underline}
 .bulk-list{display:grid;gap:12px;margin-top:14px;max-height:60vh;overflow:auto}
 .bulk-item{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff}
 .bulk-item pre{white-space:pre-wrap;font:inherit;font-size:14px;margin:8px 0;background:var(--paper);padding:10px;border-radius:8px}
+.pw-change{margin-top:18px}.pw-change summary{cursor:pointer}.pw-change .form{margin-top:14px}
