@@ -274,7 +274,36 @@ def default_coach_report(meta: dict) -> str:
     if meas:
         parts[0] = parts[0].rstrip(".") + f". {meas}."
     parts[0] = re.sub(r"\s+", " ", parts[0]).replace("..", ".").strip()
-    return parts[0]
+    parts.extend(writeup_sections(meta.get("report") or ""))
+    return "\n".join(parts)
+
+
+# Labeled coach-summary lines built only from the approved write-up: the hitting, defense, pitching
+# and accomplishment paragraphs, emojis removed. The intro and the closing "prospect to watch" line are skipped.
+_EMOJI = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F\u200d]+")
+_SECTION_RULES = (
+    ("Pitching", re.compile(r"\b(on the mound|from the mound|fastball|left-hander works|right-hander works|ERA|strik(e|ing) out|innings)\b", re.I)),
+    ("Hitting", re.compile(r"\b(at the plate|in the box|batter'?s box|offensively|exit velo|hitter|swing|barrel|\.\d{3}\b)", re.I)),
+    ("Defense", re.compile(r"\b(defensively|on the dirt|behind the plate|at (first|second|third) base|at shortstop|in the outfield|glove)\b", re.I)),
+)
+_CLOSING = re.compile(r"\b(prospect|name|arm|pitcher|infielder|outfielder|catcher) (to (watch|follow|know|monitor)|worth)|keep(ing)? (an eye|tabs)|belongs on|don.t want to sleep", re.I)
+
+
+def writeup_sections(report: str) -> list[str]:
+    paras = [p.strip() for p in re.split(r"\n\s*\n|\n", str(report or "")) if p.strip()]
+    if paras and "|" in paras[0]:
+        paras = paras[1:]  # header line: name | position | class | size | school
+    out, used = [], set()
+    for i, para in enumerate(paras):
+        text = re.sub(r"\s+", " ", _EMOJI.sub("", para)).strip(" -")
+        if not text or i == 0 or _CLOSING.search(text):
+            continue
+        for label, rx in _SECTION_RULES:
+            if label not in used and rx.search(text):
+                out.append(f"{label}: {text}")
+                used.add(label)
+                break
+    return out
 
 
 def build_entry(slug: str, src: dict | None = None, site: str = SITE) -> dict:

@@ -180,6 +180,17 @@ class JsonAndSqlTests(unittest.TestCase):
         self.assertNotIn("upside", e["coachReport"])
         self.assertNotIn(".444", e["coachReport"])
 
+    def test_coach_report_sections_come_from_the_writeup(self):
+        report = ("Colin Lopez | C/3B | 2030\n\n🔥 Colin Lopez is a hard-working 2030 prospect.\n\n"
+                  "💥 In the batter's box, Lopez wrapped up his fall with a .444 average.\n\n"
+                  "⚡️ Behind the plate and at the hot corner, Colin gives his team flexibility.\n\n"
+                  "With two-position value, Lopez is a 2030 Illinois name to follow.")
+        out = pp.default_coach_report({"gradYear": 2030, "position": "C/3B", "location": "Lemont, Illinois", "report": report})
+        self.assertIn("Hitting: In the batter's box, Lopez wrapped up his fall with a .444 average.", out)
+        self.assertIn("Defense: Behind the plate", out)
+        self.assertNotIn("name to follow", out)
+        self.assertNotIn("🔥", out)
+
     def test_share_slugs_prefers_incoming(self):
         players = [
             {"slug": "colin-lopez", "active": True, "showOnHome": True, "coverImage": "x"},
