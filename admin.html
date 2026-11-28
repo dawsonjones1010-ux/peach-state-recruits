@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Inter:wght@400;500;600;700;800&family=Kaushan+Script&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=61">
+<link rel="stylesheet" href="styles.css?v=62">
 </head>
 <body class="admin-body">
 <header class="nav">
@@ -146,7 +146,7 @@
     <div id="playersSec" class="panel-box dash-sec">
       <div class="row-between">
         <h2>Players</h2>
-        <button class="btn btn-line btn-sm" id="addPlayer2">+ Add a player by hand</button>
+        <div class="portal-actions"><button class="btn btn-peach btn-sm" id="bulkLogins">Make logins for all players</button><button class="btn btn-line btn-sm" id="addPlayer2">+ Add a player by hand</button></div>
       </div>
       <div class="filter-row">
         <input id="search" class="search" placeholder="Search by name, school, position or email" aria-label="Search players">
@@ -284,18 +284,27 @@
   </form>
 </dialog>
 
+<!-- Bulk logins dialog -->
+<dialog id="bulkDlg" class="dlg narrow-dlg">
+  <div class="row-between"><h2>Logins for featured players</h2><button class="btn btn-line btn-sm" type="button" id="closeBulk">Close</button></div>
+  <p class="muted small">Makes a username and temporary password for every published player who doesn't have a login yet. Copy each message and DM it to that player. <b>Passwords are shown only once</b>, so copy them before closing. Players pick their own password the first time they sign in.</p>
+  <button class="btn btn-peach btn-block" type="button" id="bulkGo">Create logins</button>
+  <p class="form-msg" id="bulkMsg" hidden></p>
+  <div id="bulkList" class="bulk-list"></div>
+</dialog>
+
 <!-- Login dialog -->
 <dialog id="loginDlg" class="dlg narrow-dlg">
   <form id="giveLogin" class="form">
     <div class="row-between"><h2>Give a login</h2><button class="btn btn-line btn-sm" type="button" id="closeLogin">Close</button></div>
     <p class="muted" id="loginFor"></p>
-    <label>Their email (a parent's, for athletes under 18). Used only to sign in, never shown on the profile<input type="email" id="loginEmail" required></label>
-    <button class="btn btn-peach btn-block" type="submit">Create login link</button>
+    <label>Their email (optional; a parent's for athletes under 18). Leave blank to sign in with a username only. Never shown on the profile<input type="email" id="loginEmail"></label>
+    <button class="btn btn-peach btn-block" type="submit">Create login</button>
     <p class="form-msg" id="giveMsg" hidden></p>
     <div id="linkBox" hidden>
-      <p class="small muted">Send this link by DM or text. It signs them in once, then they create a password. It expires after about an hour, so send it right away. You can make a new one any time.</p>
-      <textarea id="linkOut" rows="3" readonly></textarea>
-      <button class="btn btn-line btn-block" type="button" id="copyLink">Copy link</button>
+      <p class="small muted">DM this to them. The password is temporary: they'll pick their own the first time they sign in. Making a new login later gives a new temporary password.</p>
+      <textarea id="linkOut" rows="6" readonly></textarea>
+      <button class="btn btn-line btn-block" type="button" id="copyLink">Copy message</button>
     </div>
   </form>
 </dialog>
@@ -839,7 +848,7 @@
           <a class="btn btn-line btn-sm" href="player.html#${encodeURIComponent(p.slug)}" target="_blank" rel="noopener">View</a>
           <button class="btn btn-line btn-sm" data-edit="${p.id}">Edit</button>
           <button class="btn btn-line btn-sm" data-toggle="${p.id}">${p.published ? "Hide" : "Show"}</button>
-          <button class="btn btn-peach btn-sm" data-login="${p.id}">${p.owner_email ? "New login link" : "Give login"}</button>
+          <button class="btn btn-peach btn-sm" data-login="${p.id}">${p.owner_id ? "New login" : "Give login"}</button>
         </div>
       </div>`).join("") : `<p class="muted empty-note">${players.length ? "No players match." : "No players yet. Add one by hand, or connect Instagram and press Sync now."}</p>`;
   }
@@ -980,13 +989,39 @@
     e.preventDefault();
     P.msg($("giveMsg"), "Creating...", "");
     try {
-      const j = await api("player-login", { method: "POST", body: JSON.stringify({ playerId: loginTarget.id, email: $("loginEmail").value, site: window.PSR.siteBase() }) });
-      P.msg($("giveMsg"), `Login ready for ${j.email}. Send them this link (it works once):`, "ok");
-      $("linkOut").value = j.link || ""; $("linkBox").hidden = !j.link;
+      const j = await api("player-login", { method: "POST", body: JSON.stringify({ playerId: loginTarget.id, email: $("loginEmail").value }) });
+      P.msg($("giveMsg"), j.existingAccount ? `Done. ${j.email} already had an account, so its password was reset to the temporary one below.` : `Login ready${j.email ? " for " + j.email : ""}.`, "ok");
+      $("linkOut").value = loginMessage(j);
+      $("linkBox").hidden = false;
       await loadPlayers(); renderOverview();
     } catch (err) { P.msg($("giveMsg"), err.message, "err"); }
   });
-  $("copyLink").addEventListener("click", () => window.PSR.copyText($("linkOut").value, "Link copied"));
+  const loginMessage = (j) => `Your Peach State Recruits login is ready!\n\nGo to peachstaterecruits.com/account.html\nUsername: ${j.username}\nTemporary password: ${j.password}\n\nYou'll pick your own password when you sign in, then you can update your photo, stats and videos anytime.`;
+  $("bulkLogins").addEventListener("click", () => { $("bulkList").innerHTML = ""; P.msg($("bulkMsg"), `${players.filter(p => p.published && !p.owner_id).length} published players don't have a login yet.`, ""); $("bulkGo").disabled = false; $("bulkDlg").showModal(); });
+  $("closeBulk").addEventListener("click", () => { if ($("bulkList").children.length && !confirm("Close? The temporary passwords won't be shown again.")) return; $("bulkDlg").close(); });
+  $("bulkGo").addEventListener("click", async () => {
+    const todo = players.filter(p => p.published && !p.owner_id);
+    if (!todo.length) return P.msg($("bulkMsg"), "Every published player already has a login.", "ok");
+    $("bulkGo").disabled = true;
+    let done = 0;
+    for (const p of todo) {
+      P.msg($("bulkMsg"), `Creating ${done + 1} of ${todo.length}…`, "");
+      try {
+        const j = await api("player-login", { method: "POST", body: JSON.stringify({ playerId: p.id }) });
+        const box = document.createElement("div"); box.className = "bulk-item";
+        const msg = loginMessage(j);
+        box.innerHTML = `<b>${esc(p.name)}</b> <span class="muted small">@${esc((p.player_instagram || [])[0] || "")}</span><pre>${esc(msg)}</pre>`;
+        const btn = document.createElement("button"); btn.type = "button"; btn.className = "btn btn-line btn-sm"; btn.textContent = "Copy message";
+        btn.onclick = () => { window.PSR.copyText(msg, "Copied"); btn.textContent = "Copied ✓"; };
+        box.appendChild(btn); $("bulkList").appendChild(box); done++;
+      } catch (err) {
+        const box = document.createElement("div"); box.className = "bulk-item"; box.innerHTML = `<b>${esc(p.name)}</b> <span class="form-msg err">${esc(err.message)}</span>`; $("bulkList").appendChild(box);
+      }
+    }
+    P.msg($("bulkMsg"), `Made ${done} of ${todo.length} logins. Copy each message below before closing.`, "ok");
+    await loadPlayers(); renderOverview();
+  });
+  $("copyLink").addEventListener("click", () => window.PSR.copyText($("linkOut").value, "Message copied"));
 
   // Section tabs: highlight the section in view
   const tabs = [...document.querySelectorAll(".dash-tabs a")];

@@ -1927,3 +1927,6 @@ footer .legal a:hover{text-decoration:underline}
 .fa-tag.fa-feat{background:rgba(255,138,76,.18);color:#a24510}
 .fa-tag.fa-admin{background:var(--ink);color:#fff}
 @media (max-width:640px){.fa-kpis{grid-template-columns:1fr}.fa-kpis .kpi:first-child{grid-column:auto}}
+.bulk-list{display:grid;gap:12px;margin-top:14px;max-height:60vh;overflow:auto}
+.bulk-item{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff}
+.bulk-item pre{white-space:pre-wrap;font:inherit;font-size:14px;margin:8px 0;background:var(--paper);padding:10px;border-radius:8px}

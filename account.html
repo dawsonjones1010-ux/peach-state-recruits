@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Inter:wght@400;500;600;700;800&family=Kaushan+Script&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=61">
+<link rel="stylesheet" href="styles.css?v=62">
 </head>
 <body>
 <header class="nav">
@@ -36,7 +36,7 @@
     <p class="claim-inline"><b>Featured by us before but no login yet?</b> DM <a href="https://instagram.com/peachstaterecruits" target="_blank" rel="noopener">@peachstaterecruits</a> on Instagram from the player’s or a parent’s account and we’ll send your login link.</p>
     <p class="small"><b>Looking for My Recruiting?</b> Saved schools, coach emails and your level use the regular sign-in. <a href="my-recruiting.html#signin">Sign in here</a>.</p>
     <form id="loginForm" class="form">
-      <label>Email<input type="email" id="email" autocomplete="email" required></label>
+      <label>Username or email<input type="text" id="email" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" required></label>
       <label>Password<input type="password" id="password" autocomplete="current-password"></label>
       <button class="btn btn-peach btn-block" type="submit">Sign in</button>
       <button class="btn btn-line btn-block" type="button" id="magic">Email me a sign-in link instead</button>
@@ -48,7 +48,7 @@
   <!-- Required step: a password must be set before the profile editor opens -->
   <section id="setPw" class="panel-box narrow" hidden>
     <h2>Create your password</h2>
-    <p class="muted">Required before you can edit your profile. You'll use your email and this password to sign in from now on.</p>
+    <p class="muted">Required before you can edit your profile. Pick your own password to replace the temporary one. From now on, sign in with your username or email and this password.</p>
     <form id="pwForm" class="form" novalidate>
       <label>New password <span class="hint" style="display:inline">(at least 8 characters)</span><input type="password" id="newPw" minlength="8" maxlength="72" autocomplete="new-password" required></label>
       <label>Type it again<input type="password" id="newPw2" minlength="8" maxlength="72" autocomplete="new-password" required></label>
@@ -157,13 +157,25 @@
   $("loginForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!$("password").value) return P.msg($("loginMsg"), "Enter your password, or use the sign-in link button.", "err");
-    const { error } = await sb.auth.signInWithPassword({ email: $("email").value.trim(), password: $("password").value });
-    if (error) P.msg($("loginMsg"), "That email and password don't match. Try the sign-in link instead.", "err");
+    const id = $("email").value.trim(), pw = $("password").value;
+    let error = null;
+    if (id.includes("@")) ({ error } = await sb.auth.signInWithPassword({ email: id, password: pw }));
+    else {
+      // Username sign-in goes through the account function, which looks up the email privately.
+      try {
+        const key = C.supabasePublishableKey || C.supabaseAnonKey;
+        const res = await fetch(C.supabaseUrl.replace(/\/$/, "") + "/functions/v1/account", { method: "POST", headers: { "Content-Type": "application/json", apikey: key, Authorization: "Bearer " + key }, body: JSON.stringify({ action: "login", username: id.toLowerCase(), password: pw }) });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok || !body.session) error = new Error(body.error || "Wrong username or password.");
+        else ({ error } = await sb.auth.setSession(body.session));
+      } catch (e) { error = new Error("Couldn't reach the server. Check your connection and try again."); }
+    }
+    if (error) P.msg($("loginMsg"), /too many/i.test(error.message) ? error.message : "Wrong username/email or password. Check the login we sent you, or DM @peachstaterecruits for a new one.", "err");
     else start();
   });
   $("magic").addEventListener("click", async () => {
     const email = $("email").value.trim();
-    if (!email) return P.msg($("loginMsg"), "Enter your email first.", "err");
+    if (!email || !email.includes("@")) return P.msg($("loginMsg"), "Enter your email (not your username) first.", "err");
     const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: window.PSR.siteBase() + "/account.html" } });
     P.msg($("loginMsg"), error ? "We couldn't email a sign-in link to that address. Message us on Instagram and we'll send you a new login link." : "Check your email for a sign-in link.", error ? "err" : "ok");
   });
@@ -180,7 +192,7 @@
     if (pw !== pw2) return msg("The two passwords don't match.");
     const btn = $("pwSave"); btn.disabled = true; P.msg($("pwMsg"), "Saving...", "");
     try {
-      const { error } = await sb.auth.updateUser({ password: pw });
+      const { error } = await sb.auth.updateUser({ password: pw, data: { must_change_password: false } });
       if (error) {
         const m = String(error.message || "");
         return msg(/different from the old/i.test(m) ? "That's already your password. You're all set; refresh the page to continue."
@@ -202,7 +214,8 @@
     $("signOut").hidden = false;
     let has = false;
     try { const r = await sb.rpc("has_password"); has = !r.error && r.data === true; } catch (e) { has = false; }
-    if (forcePw || !has) return show("setPw");
+    const mustChange = !!(data.session.user && data.session.user.user_metadata && data.session.user.user_metadata.must_change_password);
+    if (forcePw || !has || mustChange) return show("setPw");
     loadProfile();
   }
 
