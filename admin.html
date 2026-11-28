@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Inter:wght@400;500;600;700;800&family=Kaushan+Script&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=63">
+<link rel="stylesheet" href="styles.css?v=64">
 </head>
 <body class="admin-body">
 <header class="nav">
@@ -203,12 +203,18 @@
       </div>
       <p class="muted small">Everyone who has signed up for a login: My Recruiting, Find My Level saves, Email Coach drafts. Featured-player logins and admins are tagged so you can tell them apart from free users. Times are Eastern.</p>
       <div class="kpis fa-kpis" id="faKpis"></div>
+      <div class="fa-usage">
+        <div class="row-between"><h3>What signed-in users do</h3>
+          <select id="faUseDays" aria-label="Feature usage period"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select></div>
+        <p class="muted small" id="faUseNote"></p>
+        <div class="dash-grid"><div><h4>Features used</h4><div class="bars" id="faUseFeatures"></div></div><div><h4>Pages viewed while signed in</h4><div class="bars" id="faUsePages"></div></div></div>
+      </div>
       <div class="filter-row">
         <input id="faSearch" class="search" placeholder="Search by email, username or name" aria-label="Search accounts">
         <div class="chips" id="faChips"></div>
       </div>
       <div class="fa-scroll"><table class="fa-table" id="faTable"><thead><tr>
-        <th scope="col">Email</th><th scope="col">Username</th><th scope="col">Type</th><th scope="col">Signed up</th><th scope="col">Last sign-in</th><th scope="col">Confirmed</th><th scope="col">Free features used</th>
+        <th scope="col">Email</th><th scope="col">Username</th><th scope="col">Type</th><th scope="col">Signed up</th><th scope="col">Last sign-in</th><th scope="col">Confirmed</th><th scope="col">Last active</th><th scope="col">Free features used</th><th scope="col">Activity</th>
       </tr></thead><tbody id="faBody"></tbody></table></div>
       <p class="form-msg" id="faMsg" hidden></p>
     </div>
@@ -309,6 +315,19 @@
   </form>
 </dialog>
 
+<!-- Account activity dialog (timeline of one account) -->
+<dialog id="actDlg" class="dlg">
+  <div class="form">
+    <div class="row-between"><h2 id="actTitle">Account activity</h2><button class="btn btn-line btn-sm" type="button" id="closeAct">Close</button></div>
+    <p class="muted small" id="actSub"></p>
+    <div class="kpis fa-kpis" id="actKpis"></div>
+    <h3>Features used</h3><div class="bars" id="actCounts"></div>
+    <h3>Timeline <span class="muted small">(newest first, Eastern time)</span></h3>
+    <ol class="act-list" id="actList"></ol>
+    <p class="form-msg" id="actMsg" hidden></p>
+  </div>
+</dialog>
+
 <!-- Order dialog -->
 <dialog id="orderDlg" class="dlg">
   <form id="orderForm" class="form grid-form" method="dialog">
@@ -336,7 +355,7 @@
 <div class="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js?v=49"></script>
-<script src="shared.js?v=42"></script>
+<script src="shared.js?v=43"></script>
 <script src="portal.js?v=28"></script>
 <script>
 (async function () {
@@ -426,7 +445,7 @@
     loadVisitors();
     renderOverview();
     loadAccounts();
-    loadFreeAccounts();
+    loadFreeAccounts(); loadFeatureUsage();
   }
 
   // ---------- Player of the Week ----------
@@ -589,20 +608,70 @@
         <td data-l="Type"><span class="fa-tag fa-${t === "Free" ? "free" : t === "Admin" ? "admin" : "feat"}">${esc(t)}</span>${a.featured_slug ? ` <a class="small" href="player/${esc(a.featured_slug)}/" target="_blank" rel="noopener">${esc(a.featured_name || a.featured_slug)}</a>` : ""}</td>
         <td data-l="Signed up">${esc(faET(a.created_at))}</td><td data-l="Last sign-in">${esc(faET(a.last_sign_in_at))}</td>
         <td data-l="Confirmed">${a.confirmed ? "Yes" : "No"}</td>
-        <td data-l="Free features used">${used.length ? used.map(esc).join(" · ") : '<span class="muted">Nothing yet</span>'}</td></tr>`;
-    }).join("") : `<tr><td colspan="7" class="muted">${d.accounts.length ? "Nothing matches that search." : "No accounts yet."}</td></tr>`;
+        <td data-l="Last active">${a.last_active ? esc(faET(a.last_active)) : '<span class="muted">No activity yet</span>'}</td>
+        <td data-l="Free features used">${used.length ? used.map(esc).join(" · ") : '<span class="muted">Nothing yet</span>'}</td>
+        <td data-l="Activity"><button class="btn btn-line btn-sm" type="button" data-act="${esc(a.id)}">View${a.activity ? ` (${a.activity})` : ""}</button></td></tr>`;
+    }).join("") : `<tr><td colspan="9" class="muted">${d.accounts.length ? "Nothing matches that search." : "No accounts yet."}</td></tr>`;
   }
   $("faSearch").addEventListener("input", renderFreeAccounts);
   $("faChips").addEventListener("click", (e) => { const c = e.target.closest("[data-fa-chip]"); if (c) { faChip = c.dataset.faChip; renderFreeAccounts(); } });
-  $("faRefresh").addEventListener("click", loadFreeAccounts);
+  $("faRefresh").addEventListener("click", () => { loadFreeAccounts(); loadFeatureUsage(); });
   $("faCsv").addEventListener("click", () => {
     const cell = (v) => { let t = String(v == null ? "" : v); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
-    const head = ["Email", "Username", "Type", "Featured player", "Signed up (ET)", "Last sign-in (ET)", "Confirmed", "Name", "Class", "Position", "Saved schools", "Saved camps", "Level results", "Email drafts"];
-    const rows = faFiltered().map(a => [a.email, a.username, faType(a), a.featured_name, faET(a.created_at), faET(a.last_sign_in_at), a.confirmed ? "yes" : "no", [a.first_name, a.last_name].filter(Boolean).join(" "), a.grad_year, a.position, a.saved_schools, a.saved_camps, a.level_results, a.email_drafts]);
+    const head = ["Email", "Username", "Type", "Featured player", "Signed up (ET)", "Last sign-in (ET)", "Last active (ET)", "Activity events", "Confirmed", "Name", "Class", "Position", "Saved schools", "Saved camps", "Level results", "Email drafts"];
+    const rows = faFiltered().map(a => [a.email, a.username, faType(a), a.featured_name, faET(a.created_at), faET(a.last_sign_in_at), a.last_active ? faET(a.last_active) : "", a.activity || 0, a.confirmed ? "yes" : "no", [a.first_name, a.last_name].filter(Boolean).join(" "), a.grad_year, a.position, a.saved_schools, a.saved_camps, a.level_results, a.email_drafts]);
     const csv = [head, ...rows].map(r => r.map(cell).join(",")).join("\r\n");
     const url = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv" }));
     const a = document.createElement("a"); a.href = url; a.download = "peach-state-accounts-" + new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" }) + ".csv"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
   });
+
+  // ---------- Account activity (admin-only RPCs: admin_account_activity, admin_feature_usage) ----------
+  const ACT_LABEL = {
+    account_created: "Created the account", sign_in: "Signed in", password_set: "Set a password", profile_saved: "Saved their My Recruiting profile",
+    workspace_saved: "Updated a Recruiting Roadmap worksheet", saved_school_add: "Saved a school", saved_school_remove: "Removed a saved school",
+    saved_camp_add: "Saved a camp", saved_camp_remove: "Removed a saved camp", email_draft_saved: "Saved an email draft", email_drafted: "Drafted a coach email",
+    email_handoff: "Opened their email app", email_opened: "Opened an email", college_email_click: "Clicked Email coach", fml_result: "Ran Find My Level",
+    fml_share: "Shared a Find My Level result", fml_offer_click: "Clicked a Find My Level offer", level_saved: "Saved a Find My Level result to their account",
+    package_click: "Clicked a package", camp_click: "Clicked a camp", player_profile_edit: "Edited their featured profile", video_added: "Added a video to their profile",
+    video_removed: "Removed a video from their profile", page_view: "Viewed a page"
+  };
+  const actName = (a) => ACT_LABEL[a] || a.replace(/_/g, " ");
+  const actFields = (d) => String(d || "").split(".").filter(Boolean).map(x => x.replace(/_/g, " ")).join(", ");
+  function actText(e) {
+    const d = e.detail;
+    if (e.action === "page_view") return "Viewed " + pageName(e.path);
+    if (d === "earlier") return actName(e.action) + " (from earlier records)";
+    if (e.action === "profile_saved" || e.action === "player_profile_edit") return actName(e.action) + (d === "created" ? " (first save)" : d ? ": " + actFields(d) : "");
+    if (e.action === "password_set") return d === "changed" ? "Changed their password" : actName(e.action);
+    return actName(e.action) + (d ? ` (${d.replace(/[-_]/g, " ")})` : "");
+  }
+  async function loadFeatureUsage() {
+    const days = Number($("faUseDays").value) || 30;
+    const { data, error } = await sb.rpc("admin_feature_usage", { p_days: days });
+    if (error || !data) { $("faUseNote").textContent = "Couldn't load feature usage: " + (error ? error.message : "no data"); return; }
+    const real = (data.features || []).filter(f => !["account_created"].includes(f.action));
+    $("faUseNote").textContent = `${data.active_users} signed-in ${data.active_users === 1 ? "person" : "people"} active in the last ${data.days} days, ${data.events} recorded actions. Live tracking started 11/28/2026; older actions come from the saved records.`;
+    visBars("faUseFeatures", real, r => `${actName(r.action)} · ${r.users} ${r.users === 1 ? "person" : "people"}`, r => r.events);
+    visBars("faUsePages", data.pages || [], r => `${pageName(r.path)} · ${r.users} ${r.users === 1 ? "person" : "people"}`, r => r.views);
+  }
+  async function openActivity(id) {
+    const a = (faData ? faData.accounts : []).find(x => x.id === id) || {};
+    $("actTitle").textContent = a.email || "Account activity"; $("actSub").textContent = faType(a) + (a.username ? " · @" + a.username : "");
+    $("actKpis").innerHTML = ""; $("actCounts").innerHTML = ""; $("actList").innerHTML = ""; P.msg($("actMsg"), "Loading…", "");
+    $("actDlg").showModal();
+    const { data, error } = await sb.rpc("admin_account_activity", { p_user: id, p_limit: 300 });
+    if (error || !data) { P.msg($("actMsg"), "Couldn't load activity: " + (error ? error.message : "no data"), "err"); return; }
+    P.msg($("actMsg"), "", "");
+    const kpi = (label, v, sub) => `<div class="kpi"><span>${esc(label)}</span><b>${esc(v)}</b><small>${esc(sub)}</small></div>`;
+    $("actKpis").innerHTML = [kpi("Last active", data.last_active ? faET(data.last_active).replace(/, \d{4}/, "") : "Never", "most recent action"), kpi("Actions recorded", data.total, "all time"), kpi("Last sign-in", data.last_sign_in_at ? faET(data.last_sign_in_at).replace(/, \d{4}/, "") : "Never", "")].join("");
+    const counts = Object.entries(data.counts || {}).map(([k, v]) => ({ k, v })).sort((x, y) => y.v - x.v);
+    visBars("actCounts", counts, r => actName(r.k), r => r.v);
+    $("actList").innerHTML = (data.events || []).length ? data.events.map(e => `<li><time>${esc(faET(e.t))}</time><span>${esc(actText(e))}</span></li>`).join("") : `<li class="muted">No activity recorded yet.</li>`;
+    if (data.total > (data.events || []).length) $("actList").insertAdjacentHTML("beforeend", `<li class="muted">Showing the latest ${data.events.length} of ${data.total}.</li>`);
+  }
+  $("faBody").addEventListener("click", (e) => { const b = e.target.closest("[data-act]"); if (b) openActivity(b.dataset.act); });
+  $("closeAct").addEventListener("click", () => $("actDlg").close());
+  $("faUseDays").addEventListener("change", loadFeatureUsage);
 
   // ---------- Level reviews ----------
   let reviews = [];

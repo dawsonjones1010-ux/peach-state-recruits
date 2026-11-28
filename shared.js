@@ -521,6 +521,20 @@
     if (new URLSearchParams(loc.search).has("demo") || navigator.globalPrivacyControl === true || navigator.doNotTrack === "1") return false;
     return true;
   }
+  // When someone is signed in, send their login token with the count so the database can record which account
+  // it was (it reads the user id from the verified token, never from anything the page sends). Signed out: anonymous as before.
+  function loginToken() {
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (/^sb-[a-z0-9]+-auth-token$/.test(k)) {
+          const t = JSON.parse(localStorage.getItem(k) || "null");
+          if (t && t.access_token && t.expires_at * 1000 > Date.now() + 15000) return t.access_token;
+        }
+      }
+    } catch (e) {}
+    return null;
+  }
   function pagePath() {
     const loc = window.location, base = new URL(siteBase() + "/").pathname;
     let path = loc.pathname.startsWith(base) ? "/" + loc.pathname.slice(base.length) : loc.pathname;
@@ -536,7 +550,7 @@
       const d = detail ? String(detail).toLowerCase().replace(/[^a-z0-9_.-]/g, "-").slice(0, 40) : null;
       fetch(`${C().supabaseUrl}/rest/v1/site_events`, {
         method: "POST", keepalive: true,
-        headers: { apikey: C().supabaseAnonKey, Authorization: `Bearer ${C().supabaseAnonKey}`, "Content-Type": "application/json", Prefer: "return=minimal" },
+        headers: { apikey: C().supabaseAnonKey, Authorization: `Bearer ${loginToken() || C().supabaseAnonKey}`, "Content-Type": "application/json", Prefer: "return=minimal" },
         body: JSON.stringify({ path: pagePath().slice(0, 120), action, detail: d, first_page: false })
       }).catch(() => {});
     } catch (e) {}
@@ -567,7 +581,7 @@
       const device = w < 600 ? "phone" : w < 1024 ? "tablet" : "desktop";
       fetch(`${C().supabaseUrl}/rest/v1/site_events`, {
         method: "POST", keepalive: true,
-        headers: { apikey: C().supabaseAnonKey, Authorization: `Bearer ${C().supabaseAnonKey}`, "Content-Type": "application/json", Prefer: "return=minimal" },
+        headers: { apikey: C().supabaseAnonKey, Authorization: `Bearer ${loginToken() || C().supabaseAnonKey}`, "Content-Type": "application/json", Prefer: "return=minimal" },
         body: JSON.stringify({ path: path.slice(0, 120), ref, utm_source: tag("utm_source", 40), utm_medium: tag("utm_medium", 40), utm_campaign: tag("utm_campaign", 60), device, first_page: first })
       }).catch(() => {});
     } catch (e) {}
