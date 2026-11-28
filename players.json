@@ -1,5 +1,70 @@
 [
   {
+    "slug": "landon-schmeelk",
+    "active": true,
+    "name": "Landon Schmeelk",
+    "sport": "Baseball",
+    "position": "SS/UTL",
+    "gradYear": 2029,
+    "school": "Walton High School",
+    "team": "East Cobb Select",
+    "location": "Georgia",
+    "coverImage": "images/players/landon-schmeelk.jpg",
+    "headline": "LANDON SCHMEELK IS A GEORGIA BAT TO KNOW⚾️📈",
+    "playerInstagram": [
+      "landon_schmeelk_11"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "5'8\""
+      },
+      {
+        "label": "Weight",
+        "value": "145 lb"
+      },
+      {
+        "label": "Position",
+        "value": "SS/UTL"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Landon Schmeelk | SS/UTL | 2029 | 5’8 | 145 | Walton High School\n\n⚾️ Landon Schmeelk is a promising 2029 shortstop out of Walton High School in Georgia who brings a competitive edge and the versatility to help all over the diamond. Suiting up with East Cobb Select, he keeps sharpening his game against quality competition.\n\n💥 Offensively, Schmeelk has a knack for squaring up the baseball and driving it with authority to the pull side. His barrel feel and mature plan in the box make him a tough out, with plenty of untapped strength still to come.\n\n🧤 At shortstop, he plays with sure hands, quick feet and good instincts, and his athleticism lets him slide into a utility role wherever his team needs him.\n\nPairing a polished bat with a reliable glove all over the field, Schmeelk is a 2029 Georgia name worth following. 📈",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactEmail": "",
+    "contactInstagram": "peachstaterecruits",
+    "contactName": "Peach State Recruits",
+    "postUrl": "https://www.instagram.com/peachstaterecruits/p/DgRFP4DoUF3/",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/landon-schmeelk/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/landon-schmeelk/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/landon-schmeelk/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2029 SS/UTL from Georgia. Walton High School; East Cobb Select. 5'8\", 145 lb.\nHitting: Offensively, Schmeelk has a knack for squaring up the baseball and driving it with authority to the pull side. His barrel feel and mature plan in the box make him a tough out, with plenty of untapped strength still to come.\nDefense: At shortstop, he plays with sure hands, quick feet and good instincts, and his athleticism lets him slide into a utility role wherever his team needs him.",
+    "featuredRank": null,
+    "featureDate": "2026-11-28"
+  },
+  {
     "slug": "teagan-leach",
     "active": true,
     "name": "Teagan Leach",
