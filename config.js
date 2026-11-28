@@ -55,9 +55,9 @@ window.PSR_CONFIG = {
   // Card payment links. Create each one in Stripe (Payment Links) or Square,
   // then paste the link here. If a link is empty, the button opens an Instagram DM instead.
   paymentLinks: {
-    basic: "",
-    pro: "",
-    elite: "",
+    basic: "https://buy.stripe.com/28E5kvbo47GKdqq7EYf7i00",
+    pro: "https://buy.stripe.com/bJefZ92Ry9OSdqq0cwf7i01",
+    elite: "https://buy.stripe.com/00w9AL63Ke582LM0cwf7i02",
     profile: "",
     team: ""
   },
