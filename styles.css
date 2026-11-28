@@ -537,7 +537,7 @@ footer .legal span:last-child{max-width:60em}
 .form-foot{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
 .form-msg{font-size:15px;margin:0;color:var(--text-2)}
 .form-msg.ok{color:var(--green)}
-.form-msg.err{color:var(--red)}
+.form-msg.err{color:#c81e1e;font-weight:600}
 .inline-form{grid-template-columns:200px 1fr auto;align-items:end;margin-top:16px}
 .acct-list{display:grid;gap:10px;margin-top:14px}
 .acct{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:4px;background:var(--paper)}

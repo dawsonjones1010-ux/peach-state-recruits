@@ -78,7 +78,7 @@
         if (!form.reportValidity()) return;
         const button = $("button[type=submit]", form);
         if (button.disabled) return;
-        button.disabled = true; msg.textContent = "";
+        button.disabled = true; msg.textContent = ""; msg.classList.remove("rc-gate-err");
         const val = n => (form.elements.namedItem(n) || {}).value || "";
         try {
           if (mode === "forgot") {
@@ -91,7 +91,7 @@
             : await api.signUp({ email: val("email"), username: val("username").trim(), password: val("password"), consent: form.elements.namedItem("consent").checked });
           if (r && r.signedIn) { if (opts.onSignedIn) opts.onSignedIn(); }
           else { mode = "signin"; draw(true); $("#rcGateMsg", el).textContent = (r && r.message) || "Account created. Sign in to continue."; }
-        } catch (err) { msg.textContent = err.message; }
+        } catch (err) { msg.textContent = err.message; msg.classList.add("rc-gate-err"); }
         finally { if (button.isConnected) button.disabled = false; }
       });
     }
