@@ -81,7 +81,7 @@ window.PSR_CONFIG = {
     {
       id: "pro",
       name: "Pro Feature",
-      price: 49,
+      price: 49.99,
       unit: "one time",
       tagline: "Your feature plus a highlight video you can send to coaches.",
       clips: "Up to 8 clips",
@@ -95,7 +95,7 @@ window.PSR_CONFIG = {
     {
       id: "elite",
       name: "Elite Recruiting Kit",
-      price: 99,
+      price: 99.99,
       unit: "one time",
       tagline: "Your video, stats and contact information in one shareable link.",
       clips: "Unlimited clips",
