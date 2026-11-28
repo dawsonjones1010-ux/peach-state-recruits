@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Inter:wght@400;500;600;700;800&family=Kaushan+Script&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=60">
+<link rel="stylesheet" href="styles.css?v=61">
 </head>
 <body>
 <header class="nav">
@@ -45,14 +45,14 @@
     <p class="small muted">Don't have a login? Peach State Recruits creates one for you with your Elite package or profile page.</p>
   </section>
 
-  <!-- First visit: set a password -->
+  <!-- Required step: a password must be set before the profile editor opens -->
   <section id="setPw" class="panel-box narrow" hidden>
     <h2>Create your password</h2>
-    <p class="muted">So you can sign in any time with your email and password.</p>
-    <form id="pwForm" class="form">
-      <label>New password<input type="password" id="newPw" minlength="8" autocomplete="new-password" required></label>
-      <button class="btn btn-peach btn-block" type="submit">Save password</button>
-      <button class="btn btn-line btn-block" type="button" id="skipPw">Skip for now</button>
+    <p class="muted">Required before you can edit your profile. You'll use your email and this password to sign in from now on.</p>
+    <form id="pwForm" class="form" novalidate>
+      <label>New password <span class="hint" style="display:inline">(at least 8 characters)</span><input type="password" id="newPw" minlength="8" maxlength="72" autocomplete="new-password" required></label>
+      <label>Type it again<input type="password" id="newPw2" minlength="8" maxlength="72" autocomplete="new-password" required></label>
+      <button class="btn btn-peach btn-block" type="submit" id="pwSave">Save password</button>
       <p class="form-msg" id="pwMsg" hidden></p>
     </form>
   </section>
@@ -159,7 +159,7 @@
     if (!$("password").value) return P.msg($("loginMsg"), "Enter your password, or use the sign-in link button.", "err");
     const { error } = await sb.auth.signInWithPassword({ email: $("email").value.trim(), password: $("password").value });
     if (error) P.msg($("loginMsg"), "That email and password don't match. Try the sign-in link instead.", "err");
-    else start(false);
+    else start();
   });
   $("magic").addEventListener("click", async () => {
     const email = $("email").value.trim();
@@ -169,21 +169,40 @@
   });
   $("signOut").addEventListener("click", async () => { await sb.auth.signOut(); location.reload(); });
 
+  const PW_MIN = 8, PW_MAX = 72;
+  let forcePw = false;
   $("pwForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const { error } = await sb.auth.updateUser({ password: $("newPw").value });
-    if (error) return P.msg($("pwMsg"), error.message, "err");
-    try { localStorage.setItem("psr_pw_set", "1"); } catch (e) {}
-    loadProfile();
+    const pw = $("newPw").value, pw2 = $("newPw2").value, msg = (t) => P.msg($("pwMsg"), t, "err");
+    if (!pw) return msg("Enter a password.");
+    if (pw.length < PW_MIN) return msg(`Use at least ${PW_MIN} characters. Yours has ${pw.length}.`);
+    if (pw.length > PW_MAX) return msg(`Use ${PW_MAX} characters or fewer.`);
+    if (pw !== pw2) return msg("The two passwords don't match.");
+    const btn = $("pwSave"); btn.disabled = true; P.msg($("pwMsg"), "Saving...", "");
+    try {
+      const { error } = await sb.auth.updateUser({ password: pw });
+      if (error) {
+        const m = String(error.message || "");
+        return msg(/different from the old/i.test(m) ? "That's already your password. You're all set; refresh the page to continue."
+          : /weak|easy|pwned|least|characters|short|too common/i.test(m) ? "That password is too weak. Try a longer one with a mix of letters and numbers."
+          : /session|jwt|not authenticated|sign.?in/i.test(m) ? "Your sign-in expired. Tap Sign out, then use your login link or \"Email me a sign-in link\" again."
+          : "Couldn't save your password: " + m);
+      }
+      forcePw = false; $("pwForm").reset(); P.msg($("pwMsg"), "", "");
+      loadProfile();
+    } catch (err) { msg("Couldn't save your password. Check your connection and try again."); }
+    finally { btn.disabled = false; }
   });
-  $("skipPw").addEventListener("click", loadProfile);
 
-  async function start(fromLink) {
+  // Every time the page loads while signed in: no password on the account yet means the Create-your-password step
+  // comes first (closing the tab after a login link doesn't skip it). has_password() reports only the caller's own account.
+  async function start() {
     const { data } = await sb.auth.getSession();
     if (!data.session) return show("signIn");
     $("signOut").hidden = false;
-    let pwSet = false; try { pwSet = localStorage.getItem("psr_pw_set") === "1"; } catch (e) {}
-    if (fromLink && !pwSet) return show("setPw");
+    let has = false;
+    try { const r = await sb.rpc("has_password"); has = !r.error && r.data === true; } catch (e) { has = false; }
+    if (forcePw || !has) return show("setPw");
     loadProfile();
   }
 
@@ -381,13 +400,15 @@
       show("signIn");
       return P.msg($("loginMsg"), "That login link has expired or was already used. Enter your email and tap \"Email me a sign-in link\", or ask Peach State Recruits for a new link.", "err");
     }
-    try { localStorage.removeItem("psr_pw_set"); } catch (e) {}
-    return start(true);
+    return start();
   }
   // Arriving from an emailed sign-in link
   const fromLink = /access_token|type=(invite|magiclink|recovery)|code=/.test(location.hash + location.search);
-  sb.auth.onAuthStateChange((evt) => { if (evt === "SIGNED_IN" && fromLink) start(true); });
-  start(fromLink);
+  sb.auth.onAuthStateChange((evt) => {
+    if (evt === "PASSWORD_RECOVERY") { forcePw = true; start(); }
+    else if (evt === "SIGNED_IN" && fromLink) start();
+  });
+  start();
 })();
 </script>
 </body>
