@@ -1150,6 +1150,7 @@ footer .logo{margin-bottom:12px}
   .hx-copy{display:contents}
   .hx-stage{order:2}
   .hx .stats{order:3}
+  .hx .stats-cap{order:4}
   .hx-title{font-size:clamp(64px,19vw,104px);margin:16px 0 18px}
   .hx-lead{font-size:16.5px}
   .hx-cta{margin-top:24px}
