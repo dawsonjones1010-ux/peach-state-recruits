@@ -3,7 +3,7 @@
 // that opens account.html directly (no redirect-URL setting needed).
 const SB = Deno.env.get("SUPABASE_URL")!;
 const KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const DEFAULT_SITE = "https://dawsonjones1010-ux.github.io/peach-state-recruits";
+const DEFAULT_SITE = "https://peachstaterecruits.com";
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",

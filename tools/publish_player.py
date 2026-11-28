@@ -12,7 +12,7 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-SITE = "https://dawsonjones1010-ux.github.io/peach-state-recruits"
+SITE = "https://peachstaterecruits.com"
 ET = ZoneInfo("America/New_York")
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 CLIP_LIMITS = {"basic": 3, "pro": 8, "elite": None, "free": 3}

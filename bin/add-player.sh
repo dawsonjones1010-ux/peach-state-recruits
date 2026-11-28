@@ -129,7 +129,7 @@ do_commit_push() {
 
 do_live_check() {
   [[ $DRY -eq 1 ]] && { log "dry-run: skip live check"; return 0; }
-  local site="https://dawsonjones1010-ux.github.io/peach-state-recruits"
+  local site="https://peachstaterecruits.com"
   python3 - "$site" "${SLUGS[@]}" <<'LIVECHECK'
 import re, sys, time, urllib.request
 site = sys.argv[1].rstrip("/")

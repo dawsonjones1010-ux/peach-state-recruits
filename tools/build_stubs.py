@@ -17,7 +17,7 @@ from io import BytesIO
 
 DEFAULT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROOT = os.path.abspath(os.environ.get("PSR_ROOT") or DEFAULT_ROOT)
-SITE = "https://dawsonjones1010-ux.github.io/peach-state-recruits"
+SITE = "https://peachstaterecruits.com"
 FROM_JSON = os.environ.get("PSR_PLAYERS_FROM", "").lower() in {"json", "players.json", "1", "true"}
 os.chdir(ROOT)
 

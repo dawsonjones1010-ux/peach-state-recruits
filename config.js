@@ -12,7 +12,7 @@ window.PSR_CONFIG = {
   supabaseAnonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVxZ2hlbmJxc2J2aWZ6a3prZHdmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ5NTY5MjEsImV4cCI6MjExMDUzMjkyMX0.pwif5mJfKb1Lxmz7ydJ2BizPl-jiOHb1mnQzoxCgTig",
   // Your site address, e.g. "https://peachstaterecruits.com". Leave empty to use wherever the site is
   // currently opened (GitHub Pages today). Profile links, QR codes and the URLs shown on the site use this.
-  siteUrl: "",
+  siteUrl: "https://peachstaterecruits.com",
   logoImage: "images/logo-160.png",                // badge in the nav/footer (full-size cutout: images/logo.png, original: images/logo-original.jpg)
   email: "peachstaterecruitshq@gmail.com",                                      // <-- add your business email (shown in the footer if filled)
   instagram: "peachstaterecruits",                  // main account handle (no @)

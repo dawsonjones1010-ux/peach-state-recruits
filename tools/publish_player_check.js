@@ -15,7 +15,7 @@ if (!baseArg || !slugs.length) {
   fail("usage: node tools/publish_player_check.js <baseUrl> <slug> [<slug>...]");
 }
 const BASE = baseArg.replace(/\/?$/, "/");
-const SITE = "https://dawsonjones1010-ux.github.io/peach-state-recruits/";
+const SITE = "https://peachstaterecruits.com/";
 
 async function statusOf(request, url) {
   const res = await request.get(url, { timeout: 60000 });
