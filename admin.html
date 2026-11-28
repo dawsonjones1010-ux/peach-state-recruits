@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Inter:wght@400;500;600;700;800&family=Kaushan+Script&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=56">
+<link rel="stylesheet" href="styles.css?v=57">
 </head>
 <body class="admin-body">
 <header class="nav">
@@ -247,6 +247,7 @@
     <label>Views as of<input id="e_views_as_of" placeholder="Nov 17, 2026"></label>
     <label>Feature posted on<input id="e_feature_date" type="date"><span class="hint">Shown only when filled in.</span></label>
     <label>Homepage featured example<select id="e_featured_rank"><option value="">Not featured</option><option value="1">Example #1</option><option value="2">Example #2</option><option value="3">Example #3</option></select><span class="hint">Needs an Instagram post link. Picking a number takes that slot from whoever had it.</span></label>
+    <label>Package (sets how many videos their login can hold)<select id="e_package"><option value="free">Free · up to 3 videos</option><option value="basic">Basic $25 · up to 3 videos</option><option value="pro">Pro $49 · up to 8 videos</option><option value="elite">Elite $99 · unlimited videos</option></select><span class="hint">Players can't change this themselves.</span></label>
     <label>Instagram account (for "Message" button)<input id="e_ig_account"></label>
     <div class="wide cover-edit">
       <div class="cover-preview" id="e_coverPreview"></div>
@@ -322,7 +323,7 @@
   const PKGS = [...(C.packages || []).map(p => ({ id: p.name.replace(/ Feature| Recruiting Kit/, ""), price: p.price })),
     { id: "Profile", price: (C.profileAddon || {}).price || 49 }, { id: "Team", price: (C.team || {}).price || 349 }];
   const money = (n) => "$" + Number(n || 0).toLocaleString(undefined, { maximumFractionDigits: 0 });
-  let players = [], orders = [], views = [], editing = null, loginTarget = null, editingOrder = null, chip = "all", signUpMode = false;
+  let players = [], pkgs = {}, orders = [], views = [], editing = null, loginTarget = null, editingOrder = null, chip = "all", signUpMode = false;
 
   // ---------- Auth ----------
   async function token() { return (await sb.auth.getSession()).data.session?.access_token; }
@@ -441,7 +442,10 @@
   async function loadPlayers() {
     const { data, error } = await sb.from("players").select("*").order("posted_at", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false });
     if (error) { $("players").innerHTML = `<p class="form-msg err">${esc(error.message)}</p>`; return; }
-    players = data || []; renderPlayers(); fillPlayerSelect(); renderPotw();
+    players = data || [];
+    const { data: pk } = await sb.from("player_packages").select("player_id,package");
+    pkgs = Object.fromEntries((pk || []).map(r => [r.player_id, r.package]));
+    renderPlayers(); fillPlayerSelect(); renderPotw();
   }
   async function loadIntake() {
     const { data, error } = await sb.from("order_intake").select("*").order("created_at", { ascending: false }).limit(60);
@@ -788,6 +792,7 @@
     $("e_academics").value = P.pairsToText(p && p.academics);
     $("e_links").value = P.linksToText(p && p.links);
     $("e_player_instagram").value = ((p && p.player_instagram) || []).map(h => "@" + h).join(", ");
+    $("e_package").value = (p && pkgs[p.id]) || "basic";
     $("e_published").checked = p ? p.published : true;
     $("e_show_on_home").checked = p ? p.show_on_home : false;
     $("e_cover").value = ""; $("e_video").value = "";
@@ -858,6 +863,8 @@
         row.posted_at = new Date().toISOString();
         ({ data: saved } = await sb.from("players").insert(row).select().single().throwOnError());
       }
+      await sb.from("player_packages").upsert({ player_id: saved.id, package: $("e_package").value, updated_at: new Date().toISOString() }).throwOnError();
+      pkgs[saved.id] = $("e_package").value;
       const cover = pendingCover || $("e_cover").files[0], video = $("e_video").files[0];
       const files = {};
       if (cover) {
@@ -887,7 +894,7 @@
   // ---------- Logins ----------
   function openLogin(p) {
     loginTarget = p;
-    $("loginFor").textContent = `For ${p.name}. They'll be able to edit their contact email, stats, academics, links and video, but not their name, class or scouting report.`;
+    $("loginFor").textContent = `For ${p.name}. They can edit everything on their profile (name, class, position, school, team, hometown, metrics, stats, Instagram, photo, links, videos up to their package), but not the write-up, headline, feature post link or package.`;
     $("loginEmail").value = p.owner_email || p.contact_email || "";
     $("linkBox").hidden = true; P.msg($("giveMsg"), "", "");
     $("loginDlg").showModal();

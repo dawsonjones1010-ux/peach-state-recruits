@@ -695,10 +695,26 @@ def cmd_upsert_json(args) -> int:
     return 0
 
 
+def package_sql(pairs: list[tuple[str, str]]) -> str:
+    """Private package record (drives the clip cap on the player's own login). Kept out of players.json and the
+    public players table; only the owner dashboard and the player can read it."""
+    out = ["BEGIN;"]
+    for slug, pkg in pairs:
+        out.append(
+            "INSERT INTO public.player_packages (player_id, package)\n"
+            f"SELECT id, {dollar(pkg)} FROM public.players WHERE slug = {dollar(slug)}\n"
+            "ON CONFLICT (player_id) DO UPDATE SET package = EXCLUDED.package, updated_at = NOW();"
+        )
+    out.append("COMMIT;")
+    return "\n".join(out) + "\n"
+
+
 def cmd_emit_sql(args) -> int:
     in_root = Path(args.players_in) if args.players_in else None
-    entries = [build_entry(s, load_input(s, in_root)) for s in args.slugs]
+    sources = {s: load_input(s, in_root) for s in args.slugs}
+    entries = [build_entry(s, sources[s]) for s in args.slugs]
     sql = emit_sql(entries)
+    sql += "\n" + package_sql([(s, normalize_package(sources[s]["meta"].get("package"))) for s in args.slugs])
     Path(args.out).write_text(sql, encoding="utf-8")
     print(args.out)
     return 0

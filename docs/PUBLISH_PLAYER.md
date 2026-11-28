@@ -42,7 +42,7 @@ players-in/colin-lopez/
 
 Aliases accepted: `title` / `headline`, `writeup` / `report`, `positions` / `position`, `travelTeam` / `team`, `cityState` / `location`, `igHandle` / `playerInstagram`.
 
-- **package** controls the clip cap only and is not shown on the site: Basic = 3, Pro = 8, Elite = unlimited, Free = 3.
+- **package** controls the clip cap only and is not shown on the site: Basic = 3, Pro = 8, Elite = unlimited, Free = 3. The emitted SQL also writes it to the private `player_packages` table (never to `players.json` or the public players table). The database enforces the cap on the player's own login; the owner dashboard's Package selector changes it later. Players can edit their own profile fields through their login (see `supabase/migrations/20261128_player_self_edit.sql`) but never the write-up, headline, feature link, package, slug or admin flags.
 - **report** is the approved write-up. The pipeline does not edit it (a trailing `#peachstaterecruits` is stripped).
 - **coachReport** is optional. If omitted, a one-line Profile entry is built from the structured fields only (name, year, position, school, team, location, height, weight). No scouting language is invented.
 - Height / weight are normalized to `5'6"` and `150 lb`.

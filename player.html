@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=56">
+<link rel="stylesheet" href="styles.css?v=57">
 </head>
 <body>
 <a class="skip" href="#app">Skip to profile</a>
@@ -158,7 +158,9 @@
 
     // Essentials first: class, position, then the player's measurables
     const ms = (p.measurables || []).filter(m => !/^position$/i.test(m.label));
-    const keys = [...(p.gradYear ? [{ label: "Class", value: p.gradYear }] : []), ...(p.position ? [{ label: "Position", value: p.position }] : []), ...ms].slice(0, 6);
+    const allKeys = [...(p.gradYear ? [{ label: "Class", value: p.gradYear }] : []), ...(p.position ? [{ label: "Position", value: p.position }] : []), ...ms];
+    const keys = allKeys.slice(0, 6);
+    const moreMs = allKeys.slice(6).filter(m => m.value);
     const facts = [["School", p.school], ["Team", p.team], ["Hometown", p.location]].filter(x => x[1]);
     // Contact: the family's approved email when set; otherwise honestly via Peach State's Instagram
     const viaPSR = !p.contactEmail;
@@ -178,6 +180,9 @@
         <h3>${esc(p.stats.title || "Stats")}</h3>
         <div style="overflow-x:auto"><table><thead><tr>${p.stats.columns.map(c => `<th scope="col">${esc(c)}</th>`).join("")}</tr></thead>
         <tbody>${p.stats.rows.map(r => `<tr>${r.map(v => `<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+        <p class="note">Provided by the player or family.</p></div>` : "";
+    const metricsBox = moreMs.length ? `<div class="box"><h3>More metrics</h3>
+        <div class="kv">${moreMs.map(m => `<div><span>${esc(m.label)}</span><b>${esc(m.value)}</b></div>`).join("")}</div>
         <p class="note">Provided by the player or family.</p></div>` : "";
     const acadBox = (p.academics || []).length ? `<div class="box"><h3>Academics</h3>
         <div class="kv">${p.academics.map(a => `<div><span>${esc(a.label)}</span><b>${esc(a.value)}</b></div>`).join("")}</div></div>` : "";
@@ -231,7 +236,7 @@
               <p class="note">${coachHtml ? "Summarized from the Peach State Recruits feature, which was written from the player's film." : "Written by Peach State Recruits from the player's film."}</p></section>` : ""}
           </div>
           <aside class="pf-side side" aria-label="Player details">
-            ${coverBox}${statsBox}${acadBox}${linksBox}${qrBox}
+            ${coverBox}${statsBox}${metricsBox}${acadBox}${linksBox}${qrBox}
             <div class="cta-mini no-print"><h3>Want a profile like this?</h3><p>Built from your film in a few days.</p><a class="btn btn-peach" href="${base}index.html#packages">Get featured</a></div>
           </aside>
         </div>

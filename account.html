@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Inter:wght@400;500;600;700;800&family=Kaushan+Script&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=56">
+<link rel="stylesheet" href="styles.css?v=57">
 </head>
 <body>
 <header class="nav">
@@ -80,6 +80,15 @@
         </div>
       </fieldset>
       <fieldset>
+        <legend>About you</legend>
+        <label>Name shown on your profile<input id="f_name" maxlength="80" autocomplete="off" required></label>
+        <label>Class of (graduation year)<input id="f_grad_year" type="number" inputmode="numeric" min="2024" max="2040" placeholder="2029"></label>
+        <label>Position(s)<input id="f_position" maxlength="30" placeholder="SS/RHP"></label>
+        <label>Bats<select id="f_bats"><option value="">Not listed</option><option>R</option><option>L</option><option>S</option></select></label>
+        <label>Throws<select id="f_throws"><option value="">Not listed</option><option>R</option><option>L</option></select></label>
+        <label>Your Instagram handle<input id="f_player_instagram" maxlength="70" placeholder="@yourhandle" autocapitalize="none" autocomplete="off"><span class="hint">Shown on your profile. Add up to 3, separated by commas. This is the only public way to reach you directly.</span></label>
+      </fieldset>
+      <fieldset>
         <legend>Contact</legend>
         <label>Contact email shown to coaches<input type="email" id="f_contact_email" placeholder="parent@email.com"><span class="hint">For athletes under 18, use a parent's email.</span></label>
         <label>Contact name<input id="f_contact_name" placeholder="e.g. The Chase family"></label>
@@ -88,13 +97,13 @@
         <legend>School and team</legend>
         <label>High school<input id="f_school"></label>
         <label>Club or travel team<input id="f_team"></label>
-        <label>City, state<input id="f_location" placeholder="Atlanta, GA"></label>
+        <label>Hometown (city, state)<input id="f_location" placeholder="Atlanta, GA"></label>
       </fieldset>
       <fieldset>
-        <legend>Measurables</legend>
+        <legend>Metrics</legend>
         <label>Height<input id="f_height" placeholder="6'2&quot;"></label>
         <label>Weight<input id="f_weight" placeholder="185 lb"></label>
-        <label class="wide">More (one per line, "Label: value")<textarea id="f_measurables" rows="4" placeholder="FB Velo: 86 mph&#10;60 time: 6.9"></textarea></label>
+        <label class="wide">More metrics (one per line, "Label: value")<textarea id="f_measurables" rows="4" placeholder="FB Velo: 86 mph&#10;60 time: 6.9"></textarea></label>
       </fieldset>
       <fieldset>
         <legend>Stats</legend>
@@ -110,6 +119,7 @@
       <fieldset id="videosFs">
         <legend>Your videos</legend>
         <p class="wide small muted" style="margin:0">Add highlights for coaches. Videos show on your profile as soon as you add them (no need to tap Save).</p>
+        <p class="wide small" id="vmCap" style="margin:0"></p>
         <div class="wide vm-list" id="vmList"></div>
         <div class="wide vm-add">
           <label>Paste a video link (YouTube, Hudl, Vimeo or Instagram)<input type="url" id="vmUrl" inputmode="url" autocomplete="off" placeholder="https://youtu.be/..."></label>
@@ -125,7 +135,7 @@
         <button class="btn btn-peach" type="submit">Save changes</button>
         <p class="form-msg" id="saveMsg" hidden></p>
       </div>
-      <p class="small muted">Your name, position, class and scouting report come from your Peach State feature. Message us on Instagram to change them.</p>
+      <p class="small muted">Everything above is yours to change. The Peach State write-up, headline, feature post link and your package are managed by us. Message us on Instagram if one of those needs a change.</p>
     </form>
   </section>
 
@@ -147,7 +157,7 @@
   const show = (id) => ["signIn", "setPw", "editor", "noProfile", "notReady"].forEach(s => $(s).hidden = s !== id);
   if (!P.ready) return show("notReady");
   const sb = P.sb;
-  let player = null;
+  let player = null, pkg = "basic";
 
   $("loginForm").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -189,6 +199,10 @@
     const { data, error } = await sb.from("players").select("*").eq("owner_id", user.id).limit(1);
     if (error || !data || !data.length) return show("noProfile");
     player = data[0];
+    try {
+      const { data: pk } = await sb.from("player_packages").select("package").eq("player_id", player.id).maybeSingle();
+      pkg = (pk && pk.package) || "basic";
+    } catch (e) { pkg = "basic"; }
     fill(player);
     show("editor");
   }
@@ -197,8 +211,11 @@
     $("pName").textContent = p.name;
     $("pClass").textContent = [p.grad_year ? "Class of " + p.grad_year : "", p.school || p.team].filter(Boolean).join(" | ");
     $("viewBtn").href = "player.html#" + encodeURIComponent(p.slug);
-    ["contact_email", "contact_name", "school", "team", "location", "height", "weight"].forEach(k => $("f_" + k).value = p[k] || "");
-    const base = new Set(["Height", "Weight"]);
+    ["name", "grad_year", "position", "contact_email", "contact_name", "school", "team", "location", "height", "weight"].forEach(k => $("f_" + k).value = p[k] || "");
+    $("f_player_instagram").value = (p.player_instagram || []).map(h => "@" + h).join(", ");
+    const metric = (label) => ((p.measurables || []).find(m => String(m.label).toLowerCase() === label) || {}).value || "";
+    $("f_bats").value = metric("bats"); $("f_throws").value = metric("throws");
+    const base = new Set(["Height", "Weight", "Bats", "Throws", "Position"]);
     $("f_measurables").value = P.pairsToText((p.measurables || []).filter(m => !base.has(m.label)));
     const s = P.statsToFields(p.stats);
     $("f_stats_title").value = s.title; $("f_stats_cols").value = s.cols; $("f_stats_row").value = s.row;
@@ -218,7 +235,19 @@
     videos = error ? [] : data;
     renderVideos();
   }
+  // Video cap follows the package (Basic/Free 3, Pro 8, Elite unlimited). The database enforces it too.
+  const capFor = () => (pkg === "elite" ? null : pkg === "pro" ? 8 : 3);
+  const pkgName = () => ({ free: "Free", basic: "Basic", pro: "Pro", elite: "Elite" }[pkg] || "Basic");
+  const videoCount = () => videos.length + (player.video_url ? 1 : 0);
+  function atCap() { const c = capFor(); return c !== null && videoCount() >= c; }
+  function renderCap() {
+    const c = capFor(), n = videoCount(), full = atCap();
+    $("vmCap").textContent = c === null ? `${pkgName()} package: unlimited videos (${n} on your profile).`
+      : `${pkgName()} package: ${n} of ${c} videos used.${full ? " Remove one to add another." : ""}`;
+    ["vmUrl", "vmFile", "vmAddLink", "vmUpload"].forEach(id => $(id).disabled = full);
+  }
   function renderVideos() {
+    renderCap();
     const items = videos.map(v => ({ v, html: window.PSR.videoHtml(v, player.name) }));
     if (player.video_url) items.push({ legacy: true, html: window.PSR.videoHtml({ kind: "file", url: player.video_url }, player.name) });
     $("vmList").innerHTML = items.length
@@ -242,6 +271,7 @@
     } catch (err) { P.msg($("vmMsg"), "Couldn't remove it: " + (err.message || err), "err"); }
   }
   async function addLink() {
+    if (atCap()) return P.msg($("vmMsg"), `Your ${pkgName()} package allows up to ${capFor()} videos. Remove one to add another.`, "err");
     const v = window.PSR.parseVideo($("vmUrl").value);
     if (!v) return P.msg($("vmMsg"), "Paste a full link, like https://youtu.be/... or a Hudl link.", "err");
     const { error } = await sb.from("player_videos").insert({ player_id: player.id, kind: v.kind, url: v.url });
@@ -253,6 +283,7 @@
   $("vmAddLink").addEventListener("click", addLink);
   $("vmUrl").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); addLink(); } });
   $("vmUpload").addEventListener("click", async () => {
+    if (atCap()) return P.msg($("vmMsg"), `Your ${pkgName()} package allows up to ${capFor()} videos. Remove one to add another.`, "err");
     const file = $("vmFile").files[0];
     if (!file) return P.msg($("vmMsg"), "Choose a video file first.", "err");
     const ext = (file.name.split(".").pop() || "").toLowerCase();
@@ -311,9 +342,19 @@
     P.msg($("saveMsg"), "Saving...", "");
     try {
       const height = $("f_height").value.trim(), weight = $("f_weight").value.trim();
-      const measurables = [height && { label: "Height", value: height }, weight && { label: "Weight", value: weight }]
-        .filter(Boolean).concat(P.textToPairs($("f_measurables").value));
+      const name = $("f_name").value.trim();
+      if (!name) throw new Error("Enter your name.");
+      const position = $("f_position").value.trim(), bats = $("f_bats").value, thr = $("f_throws").value;
+      const gy = $("f_grad_year").value.trim();
+      if (gy && !(/^\d{4}$/.test(gy) && +gy >= 2024 && +gy <= 2040)) throw new Error("Enter your graduation year, like 2029.");
+      const handles = $("f_player_instagram").value.split(/[\s,]+/).map(h => h.replace(/^@/, "").trim()).filter(Boolean);
+      if (handles.length > 3 || handles.some(h => !/^[\w.]{1,30}$/.test(h))) throw new Error("Instagram handles use letters, numbers, dots and underscores. Add up to 3.");
+      const measurables = [height && { label: "Height", value: height }, weight && { label: "Weight", value: weight },
+        bats && { label: "Bats", value: bats }, thr && { label: "Throws", value: thr }]
+        .filter(Boolean).concat(P.textToPairs($("f_measurables").value).filter(m => !/^(height|weight|bats|throws|position)$/i.test(m.label)))
+        .concat(position ? [{ label: "Position", value: position }] : []);
       const update = {
+        name, grad_year: gy ? +gy : null, position: position || null, player_instagram: handles,
         contact_email: $("f_contact_email").value.trim() || null,
         contact_name: $("f_contact_name").value.trim() || null,
         school: $("f_school").value.trim() || null, team: $("f_team").value.trim() || null,
