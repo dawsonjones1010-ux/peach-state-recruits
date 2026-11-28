@@ -188,7 +188,7 @@
         const { error } = await sb.auth.resetPasswordForEmail(String(email || "").trim().toLowerCase(), { redirectTo: site.replace(/\/$/, "") + "/my-recruiting.html" });
         if (error) {
           const code = String(error.code || ""), msg = String(error.message || "");
-          if (code === "email_address_not_authorized" || /not authorized|smtp|sending/i.test(msg)) throw new Error("Password reset emails aren't turned on yet. DM @peachstaterecruits on Instagram from the account's owner and we'll reset it for you.");
+          if (code === "email_address_not_authorized" || /not authorized|smtp|sending/i.test(msg)) throw new Error("Password reset emails are temporarily down. DM @peachstaterecruits on Instagram with your account email and we'll reset your password.");
           if (error.status === 429 || /rate limit/i.test(msg)) throw new Error("Too many reset emails were sent. Try again in an hour.");
           throw new Error(msg || "Couldn't send the reset email. Try again.");
         }
