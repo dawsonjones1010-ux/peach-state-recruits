@@ -343,9 +343,7 @@ def build_entry(slug: str, src: dict | None = None, site: str = SITE) -> dict:
         "stats": None,
         "academics": [],
         "links": [],
-        "contactEmail": "",
         "contactInstagram": "peachstaterecruits",
-        "contactName": "Peach State Recruits",
         "postUrl": "",
         "account": "peachstaterecruits",
         "showOnHome": True,
@@ -358,7 +356,7 @@ def build_entry(slug: str, src: dict | None = None, site: str = SITE) -> dict:
 
 PRESERVE_ON_UPDATE = (
     "postUrl", "featuredRank", "highlights", "links", "academics", "stats",
-    "contactName", "account", "showOnHome", "active", "video",
+    "account", "showOnHome", "active", "video",
 )
 
 

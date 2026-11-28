@@ -45,7 +45,7 @@ To add a profile by hand, copy one block in `players.json`, change the details a
 - `coverImage`: path to the feature cover you made, e.g. `images/marcus-reed.jpg` (put the file in an `images` folder). If left empty, a branded cover is generated automatically.
 - `video.youtube`: just the YouTube video ID (the part after `v=`). Upload the highlight as **Unlisted** on YouTube.
 - `measurables`, `stats`, `academics`: any labels you want. Use whatever baseball labels you want (e.g. Exit velo, 60 time, FB velo).
-- `contactEmail`: **the parent's approved email for athletes under 18.** Never add a home address or phone number.
+- Contact: Instagram is the only public contact. Profiles never carry an email, phone number or home address (`contactEmail` is no longer used).
 
 Delete the three sample players once you have real ones.
 

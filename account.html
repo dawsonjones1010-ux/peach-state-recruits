@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Inter:wght@400;500;600;700;800&family=Kaushan+Script&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=57">
+<link rel="stylesheet" href="styles.css?v=58">
 </head>
 <body>
 <header class="nav">
@@ -32,7 +32,7 @@
   <!-- Sign in -->
   <section id="signIn" class="panel-box narrow" hidden>
     <h1 class="edge">Featured player login</h1>
-    <p class="muted">For players with a Peach State profile page. Sign in to update your profile, stats, contact email and videos.</p>
+    <p class="muted">For players with a Peach State profile page. Sign in to update your profile, metrics and videos.</p>
     <p class="claim-inline"><b>Featured by us before but no login yet?</b> DM <a href="https://instagram.com/peachstaterecruits" target="_blank" rel="noopener">@peachstaterecruits</a> on Instagram from the player’s or a parent’s account and we’ll send your login link.</p>
     <p class="small"><b>Looking for My Recruiting?</b> Saved schools, coach emails and your level use the regular sign-in. <a href="my-recruiting.html#signin">Sign in here</a>.</p>
     <form id="loginForm" class="form">
@@ -89,11 +89,6 @@
         <label>Your Instagram handle<input id="f_player_instagram" maxlength="70" placeholder="@yourhandle" autocapitalize="none" autocomplete="off"><span class="hint">Shown on your profile. Add up to 3, separated by commas. This is the only public way to reach you directly.</span></label>
       </fieldset>
       <fieldset>
-        <legend>Contact</legend>
-        <label>Contact email shown to coaches<input type="email" id="f_contact_email" placeholder="parent@email.com"><span class="hint">For athletes under 18, use a parent's email.</span></label>
-        <label>Contact name<input id="f_contact_name" placeholder="e.g. The Chase family"></label>
-      </fieldset>
-      <fieldset>
         <legend>School and team</legend>
         <label>High school<input id="f_school"></label>
         <label>Club or travel team<input id="f_team"></label>
@@ -148,7 +143,7 @@
 <div class="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js?v=48"></script>
-<script src="shared.js?v=41"></script>
+<script src="shared.js?v=42"></script>
 <script src="portal.js?v=28"></script>
 <script>
 (async function () {
@@ -211,7 +206,7 @@
     $("pName").textContent = p.name;
     $("pClass").textContent = [p.grad_year ? "Class of " + p.grad_year : "", p.school || p.team].filter(Boolean).join(" | ");
     $("viewBtn").href = "player.html#" + encodeURIComponent(p.slug);
-    ["name", "grad_year", "position", "contact_email", "contact_name", "school", "team", "location", "height", "weight"].forEach(k => $("f_" + k).value = p[k] || "");
+    ["name", "grad_year", "position", "school", "team", "location", "height", "weight"].forEach(k => $("f_" + k).value = p[k] || "");
     $("f_player_instagram").value = (p.player_instagram || []).map(h => "@" + h).join(", ");
     const metric = (label) => ((p.measurables || []).find(m => String(m.label).toLowerCase() === label) || {}).value || "";
     $("f_bats").value = metric("bats"); $("f_throws").value = metric("throws");
@@ -355,8 +350,6 @@
         .concat(position ? [{ label: "Position", value: position }] : []);
       const update = {
         name, grad_year: gy ? +gy : null, position: position || null, player_instagram: handles,
-        contact_email: $("f_contact_email").value.trim() || null,
-        contact_name: $("f_contact_name").value.trim() || null,
         school: $("f_school").value.trim() || null, team: $("f_team").value.trim() || null,
         location: $("f_location").value.trim() || null, height: height || null, weight: weight || null,
         measurables,

@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Inter:wght@400;500;600;700;800&family=Kaushan+Script&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=57">
+<link rel="stylesheet" href="styles.css?v=58">
 </head>
 <body class="admin-body">
 <header class="nav">
@@ -240,8 +240,6 @@
     <label class="wide">Stat values (same order)<input id="e_stats_row"></label>
     <label class="wide">Academics (one per line, "Label: value")<textarea id="e_academics" rows="2"></textarea></label>
     <label class="wide">Links (one per line, "Label | https://...")<textarea id="e_links" rows="2"></textarea></label>
-    <label>Contact email<input id="e_contact_email" type="email"></label>
-    <label>Contact name<input id="e_contact_name"></label>
     <label>Instagram post link<input id="e_post_url"></label>
     <label>Feature views (from Instagram insights, e.g. 22.9K)<input id="e_views"><span class="hint">Shown on the homepage example only when filled in.</span></label>
     <label>Views as of<input id="e_views_as_of" placeholder="Nov 17, 2026"></label>
@@ -271,7 +269,7 @@
   <form id="giveLogin" class="form">
     <div class="row-between"><h2>Give a login</h2><button class="btn btn-line btn-sm" type="button" id="closeLogin">Close</button></div>
     <p class="muted" id="loginFor"></p>
-    <label>Their email (a parent's, for athletes under 18)<input type="email" id="loginEmail" required></label>
+    <label>Their email (a parent's, for athletes under 18). Used only to sign in, never shown on the profile<input type="email" id="loginEmail" required></label>
     <button class="btn btn-peach btn-block" type="submit">Create login link</button>
     <p class="form-msg" id="giveMsg" hidden></p>
     <div id="linkBox" hidden>
@@ -309,7 +307,7 @@
 <div class="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js?v=48"></script>
-<script src="shared.js?v=41"></script>
+<script src="shared.js?v=42"></script>
 <script src="portal.js?v=28"></script>
 <script>
 (async function () {
@@ -780,7 +778,7 @@
     }
   });
 
-  const F = ["name", "sport", "position", "grad_year", "school", "team", "location", "slug", "height", "weight", "report", "contact_email", "contact_name", "post_url", "views", "views_as_of", "ig_account", "headline", "coach_report", "feature_date", "featured_rank"];
+  const F = ["name", "sport", "position", "grad_year", "school", "team", "location", "slug", "height", "weight", "report", "post_url", "views", "views_as_of", "ig_account", "headline", "coach_report", "feature_date", "featured_rank"];
   function openEdit(p) {
     editing = p || null;
     $("editTitle").textContent = p ? `Edit ${p.name}` : "Add a player";
@@ -854,7 +852,6 @@
       row.player_instagram = $("e_player_instagram").value.split(/[\s,]+/).map(h => h.replace(/^@/, "").trim()).filter(h => /^[\w.]{1,30}$/.test(h));
       row.published = $("e_published").checked;
       row.show_on_home = $("e_show_on_home").checked;
-      if (!row.contact_name) row.contact_name = "Peach State Recruits";
 
       let saved;
       if (editing) {
@@ -895,7 +892,7 @@
   function openLogin(p) {
     loginTarget = p;
     $("loginFor").textContent = `For ${p.name}. They can edit everything on their profile (name, class, position, school, team, hometown, metrics, stats, Instagram, photo, links, videos up to their package), but not the write-up, headline, feature post link or package.`;
-    $("loginEmail").value = p.owner_email || p.contact_email || "";
+    $("loginEmail").value = p.owner_email || "";
     $("linkBox").hidden = true; P.msg($("giveMsg"), "", "");
     $("loginDlg").showModal();
   }

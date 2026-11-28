@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=57">
+<link rel="stylesheet" href="styles.css?v=58">
 </head>
 <body>
 <a class="skip" href="#app">Skip to profile</a>
@@ -72,7 +72,7 @@
 </header>
 <main id="app" tabindex="-1"><div class="wrap pf-static"><nav class="pf-crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / <a href="players.html">Players</a> / <span>Dylan Herbert</span></nav><h1>Dylan Herbert</h1><p class="pf-static-facts">Baseball · SS / 2B · Class of 2029 · Kellenberg Memorial High School · Long Island Dodger Nation · Seaford, NY</p><p class="pf-static-size">5&#x27;6&quot;, 130 lb</p><p class="pf-static-hl">Dylan Herbert has huge pop</p><img src="images/players/dylan-herbert-640.jpg" alt="Dylan Herbert feature cover" width="540" height="716" loading="eager"><h2>Coach summary</h2><dl><dt>Profile</dt><dd>2029 middle infielder from Seaford, NY. Kellenberg Memorial High School; Long Island Dodger Nation. 5&#x27;6&quot;, 130 lb.</dd><dt>Hitting</dt><dd>Right-handed hitter with a contact-first approach. Has driven the ball for extra bases.</dd><dt>Baserunning</dt><dd>Speed and instincts to take extra bases.</dd><dt>Defense</dt><dd>Plays shortstop and second base; has also played third base and the outfield.</dd></dl><h2>Feature write-up</h2><p>Dylan Herbert is a 2029 middle infielder out of Seaford, New York who brings elite energy, versatility and a well-rounded game to the diamond. The Kellenberg Memorial and Long Island Dodger Nation infielder is a very fast, twitchy athlete who impacts the game in a variety of ways.</p><p>At the plate, the right-handed hitter has a contact-first approach with great pop, consistently putting the ball in play while showing the ability to drive it for extra bases. As he continues to add strength, his offensive profile has plenty of room to grow.</p><p>Once on base, Herbert becomes a constant threat. His speed and instincts let him take extra bases and put pressure on the defense every time he reaches.</p><p>Defensively, Herbert handles shortstop and second base, and he has also seen time at third base and in the outfield. His quick-twitch athleticism and versatility give his team plenty of ways to use him.</p><p>With game-changing speed, a contact bat and plenty of projection left, Herbert is a 2029 New York infielder worth keeping an eye on!</p><p><a href="players.html">See all featured players</a> · <a href="index.html#packages">Get featured</a></p></div></main>
 <aside class="claim-note" aria-label="Featured player login">
-  <div class="wrap"><p><b>Is this your profile?</b> DM <a href="https://instagram.com/peachstaterecruits" target="_blank" rel="noopener">@peachstaterecruits</a> on Instagram for your free login. Then update your photo, stats, videos and contact info anytime.</p></div>
+  <div class="wrap"><p><b>Is this your profile?</b> DM <a href="https://instagram.com/peachstaterecruits" target="_blank" rel="noopener">@peachstaterecruits</a> on Instagram for your free login. Then update your photo, metrics and videos anytime.</p></div>
 </aside>
 <footer>
   <div class="wrap">
@@ -98,7 +98,7 @@
 </dialog>
 
 <script src="config.js?v=48"></script>
-<script src="shared.js?v=41"></script>
+<script src="shared.js?v=42"></script>
 <script>
 (async function () {
   const C = window.PSR_CONFIG, PSR = window.PSR, { esc, coverOrImage, photoFrame, toast, ICON } = PSR;
@@ -174,14 +174,11 @@
     const moreMs = allKeys.slice(6).filter(m => m.value);
     const facts = [["School", p.school], ["Team", p.team], ["Hometown", p.location]].filter(x => x[1]);
     // Contact: the family's approved email when set; otherwise honestly via Peach State's Instagram
-    const viaPSR = !p.contactEmail;
     const dm = p.contactInstagram || p.account || C.instagram;
-    const contactHref = p.contactEmail ? `mailto:${esc(p.contactEmail)}?subject=${subject}` : `https://ig.me/m/${esc(dm)}`;
-    const contactAttr = p.contactEmail ? "" : ext$;
-    const contactLabel = p.contactEmail ? `Email ${esc(p.contactName && !/^peach state/i.test(p.contactName) ? p.contactName : (/^peach state/i.test(p.contactName || "") ? "Peach State" : "the family"))}` : "Contact via Peach State";
-    const contactBtn = `<a class="btn btn-peach btn-lg" href="${contactHref}" ${contactAttr}>${p.contactEmail ? ICON.mail : ICON.ig}${contactLabel}</a>`;
-    const contactShort = `<a class="btn btn-peach" href="${contactHref}" ${contactAttr}>${p.contactEmail ? ICON.mail : ICON.ig}${p.contactEmail ? "Email" : "Contact via PSR"}</a>`;
-    const contactNote = p.contactEmail ? `Approved contact: ${esc(p.contactEmail)}` : `No family contact listed yet. Messages go to @${esc(dm)} on Instagram and we pass them along.`;
+    const contactHref = `https://ig.me/m/${esc(dm)}`;
+    const contactBtn = `<a class="btn btn-peach btn-lg" href="${contactHref}" ${ext$}>${ICON.ig}Contact via Peach State</a>`;
+    const contactShort = `<a class="btn btn-peach" href="${contactHref}" ${ext$}>${ICON.ig}Contact via PSR</a>`;
+    const contactNote = `No family contact listed yet. Messages go to @${esc(dm)} on Instagram and we pass them along.`;
 
     const handles = (p.playerInstagram || []).map(h => String(h).replace(/^@/, "")).filter(h => /^[\w.]{1,30}$/.test(h));
     const coverBox = `<div class="box pf-coverbox"><h3>Instagram feature</h3><div class="pf-cover-sm">${photoFrame(p, { sizes: "(max-width: 980px) 60vw, 300px" })}</div>
