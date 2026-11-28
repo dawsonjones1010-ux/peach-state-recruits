@@ -1894,3 +1894,23 @@ footer .legal a:hover{text-decoration:underline}
 .lp-ex a{display:block;color:var(--text);text-decoration:none}.lp-ex img{width:100%;height:auto;aspect-ratio:1080/1432;object-fit:cover;border-radius:12px;display:block;background:var(--paper-2)}
 .lp-ex b{display:block;margin-top:8px}.lp-ex span{font-size:13.5px;color:var(--text-2)}
 .lp .pricing{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+
+/* Owner dashboard: order details from the after-payment form */
+.intake-list{display:grid;gap:14px}
+.intake{border:1px solid var(--line);border-radius:14px;padding:16px;background:#fff}
+.intake.is-done{opacity:.6}
+.intake h3{margin:0;font-size:18px}
+.intake-dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;margin:10px 0}.intake-dl dt{font-weight:700;color:var(--text-2)}.intake-dl dd{margin:0}
+.intake p{margin:10px 0 0;overflow-wrap:anywhere}
+/* After-payment order form */
+.od-form{display:grid;gap:14px;max-width:640px}
+.od-form fieldset{border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:0;display:grid;gap:12px}
+.od-form legend{font-weight:800;padding:0 6px}
+.od-form label{display:grid;gap:6px;font-weight:600;font-size:15px}
+.od-form input,.od-form select,.od-form textarea{font:inherit;font-size:16px;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;width:100%}
+.od-form .od-check{display:flex;gap:10px;align-items:flex-start;font-weight:500}.od-form .od-check input{width:22px;height:22px;flex:none;margin-top:2px}
+.od-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.od-grid{grid-template-columns:1fr}}
+.od-hint{font-weight:400;font-size:13.5px;color:var(--text-2)}
+.od-files{list-style:none;padding:0;margin:0;font-size:14px;color:var(--text-2)}
+.od-status{font-weight:700}.od-status.err{color:#b42318}
+.od-done{border:1.5px solid var(--peach);border-radius:14px;padding:20px;background:#fff;max-width:640px}

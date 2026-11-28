@@ -123,6 +123,11 @@
     </div>
 
     <!-- Orders -->
+    <div id="intakeBox" class="panel-box dash-sec" hidden>
+      <div class="row-between"><h2>New order details</h2><span class="muted small" id="intakeCount"></span></div>
+      <p class="muted small">What buyers sent after paying on Stripe: player info, links and clips. Match each one to its Stripe payment, then log it under Orders. Clip links open for 1 hour.</p>
+      <div id="intakeList" class="intake-list"></div>
+    </div>
     <div id="orders" class="panel-box dash-sec">
       <div class="row-between">
         <h2>Orders</h2>
@@ -389,7 +394,7 @@
     const h = new Date().getHours();
     $("greet").textContent = h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
     $("todayLine").textContent = new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
-    await Promise.all([loadPlayers(), loadOrders(), loadViews(), loadPotw(), loadReviews()]);
+    await Promise.all([loadPlayers(), loadOrders(), loadViews(), loadPotw(), loadReviews(), loadIntake()]);
     loadVisitors();
     renderOverview();
     loadAccounts();
@@ -438,6 +443,36 @@
     if (error) { $("players").innerHTML = `<p class="form-msg err">${esc(error.message)}</p>`; return; }
     players = data || []; renderPlayers(); fillPlayerSelect(); renderPotw();
   }
+  async function loadIntake() {
+    const { data, error } = await sb.from("order_intake").select("*").order("created_at", { ascending: false }).limit(60);
+    if (error) return;
+    const box = $("intakeBox"), list = $("intakeList"), e = esc;
+    box.hidden = false;
+    const open = data.filter(r => r.status !== "done").length;
+    $("intakeCount").textContent = data.length ? `${open} not done, ${data.length} total` : "None yet";
+    if (!data.length) { list.innerHTML = '<p class="muted">When someone pays and fills in the order form, it shows up here.</p>'; return; }
+    const signed = {};
+    await Promise.all(data.flatMap(r => (r.files || []).map(async f => {
+      const { data: u } = await sb.storage.from("order-uploads").createSignedUrl(f.path, 3600);
+      if (u) signed[f.path] = u.signedUrl;
+    })));
+    const row = (k, v) => v ? `<dt>${e(k)}</dt><dd>${e(v)}</dd>` : "";
+    const links = t => e(t || "").replace(/https?:\/\/[^\s<]+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`).replace(/\n/g, "<br>");
+    list.innerHTML = data.map(r => `<article class="intake ${r.status === "done" ? "is-done" : ""}">
+      <div class="row-between"><h3>${e(r.player_name)} <span class="muted small">${e(r.package)} · ${new Date(r.created_at).toLocaleString()}</span></h3>
+      <select class="mini-select" data-intake="${e(r.id)}" aria-label="Status for ${e(r.player_name)}">${["new", "in_progress", "done"].map(s => `<option value="${s}"${r.status === s ? " selected" : ""}>${s === "in_progress" ? "In progress" : s === "new" ? "New" : "Done"}</option>`).join("")}</select></div>
+      <dl class="intake-dl">${row("Buyer", r.buyer_name)}${row("Email", r.buyer_email)}${row("Phone", r.buyer_phone)}${row("Class", r.grad_year)}${row("Position", r.position)}${row("School", r.school)}${row("Team", r.team)}${row("From", r.location)}${row("Size", [r.height, r.weight].filter(Boolean).join(", "))}${row("Player IG", r.player_instagram)}${row("Parent approved public page", r.parent_ok ? "Yes" : "No")}</dl>
+      ${r.stats ? `<p><b>Stats & measurables</b><br>${e(r.stats).replace(/\n/g, "<br>")}</p>` : ""}
+      ${r.clip_links ? `<p><b>Clip links</b><br>${links(r.clip_links)}</p>` : ""}
+      ${(r.files || []).length ? `<p><b>Uploaded files</b><br>${r.files.map(f => signed[f.path] ? `<a href="${signed[f.path]}" target="_blank" rel="noopener">${e(f.name || f.path)}</a>` : e(f.name || f.path)).join("<br>")}</p>` : ""}
+      ${r.notes ? `<p><b>Notes</b><br>${e(r.notes).replace(/\n/g, "<br>")}</p>` : ""}
+    </article>`).join("");
+    list.querySelectorAll("[data-intake]").forEach(sel => sel.onchange = async () => {
+      const { error } = await sb.from("order_intake").update({ status: sel.value }).eq("id", sel.dataset.intake);
+      window.PSR.toast(error ? "Couldn't update: " + error.message : "Updated"); loadIntake();
+    });
+  }
+
   async function loadOrders() {
     const { data, error } = await sb.from("orders").select("*").order("created_at", { ascending: false }).limit(500);
     orders = error ? [] : (data || []);

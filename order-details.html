@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Send your order details | Peach State Recruits</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Send the player info and clips for your Peach State Recruits feature.">
+<link rel="canonical" href="https://peachstaterecruits.com/order-details.html">
+<meta property="og:image" content="https://peachstaterecruits.com/images/share.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+<link rel="icon" sizes="any" href="favicon.ico">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<meta name="theme-color" content="#070b14">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=55">
+<link rel="stylesheet" href="recruiting/rec.css?v=45">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="index.html" id="logo" aria-label="Peach State Recruits home"><img class="logo-mark" src="images/logo-160.png" alt="" width="44" height="44" decoding="async"><span class="logo-text"><b>Peach State</b> Recruits</span></a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="players.html">Players</a>
+      <a href="recruiting-roadmap.html">Start Here</a>
+      <a href="find-my-level.html" class="nav-level">Find My Level</a>
+      <a href="colleges.html">Colleges</a>
+      <a href="email-coach.html">Email Coach</a>
+      <a href="index.html#packages">Packages</a>
+    </nav>
+    <div class="nav-right">
+      <a class="btn btn-peach btn-sm" href="index.html#packages">Get featured</a>
+      <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Menu"><span></span></button>
+    </div>
+  </div>
+  <nav class="mobile-menu" id="mobileMenu" aria-label="Mobile">
+    <p class="mm-label" id="mmTools">Recruiting tools</p>
+    <ul class="mm-list" aria-labelledby="mmTools">
+      <li><a href="recruiting-roadmap.html">Start Here</a></li>
+      <li><a href="find-my-level.html">Find My Level</a></li>
+      <li><a href="colleges.html">College Finder</a></li>
+      <li><a href="camps.html">Camp Finder</a></li>
+      <li><a href="email-coach.html">Email Coach</a></li>
+      <li><a href="my-recruiting.html">My Recruiting</a></li>
+    </ul>
+    <p class="mm-label" id="mmPsr">Peach State</p>
+    <ul class="mm-list" aria-labelledby="mmPsr">
+      <li><a href="index.html#examples">Featured Examples</a></li>
+      <li><a href="players.html">All Players</a></li>
+      <li><a href="index.html#packages">Packages &amp; Prices</a></li>
+      <li><a href="index.html#faq">FAQ</a></li>
+    </ul>
+    <a class="btn btn-peach btn-block" href="index.html#packages">Get featured</a>
+  </nav>
+</header>
+<main id="main" class="rc-page">
+<section class="rc-intro">
+  <div class="rc-wrap">
+    <h1>Thanks for your order</h1>
+    <p id="odLead">Now send us what we need to build the feature. It takes about 5 minutes. You'll get a reply from @peachstaterecruits or by email once we start.</p>
+  </div>
+</section>
+<div class="rc-wrap rc-body">
+  <form id="odForm" class="od-form" novalidate>
+    <fieldset><legend>Your order</legend>
+      <label>Package<select name="package" id="odPkg" required><option value="basic">Basic Feature ($25)</option><option value="pro">Pro Feature ($49)</option><option value="elite">Elite Recruiting Kit ($99)</option><option value="other">Something else</option></select></label>
+    </fieldset>
+    <fieldset><legend>Your contact info</legend>
+      <label>Your name<input name="buyer_name" required maxlength="120" autocomplete="name"></label>
+      <div class="od-grid">
+        <label>Email<input name="buyer_email" type="email" required maxlength="200" autocomplete="email"><span class="od-hint">Use the email you paid with so we can match your order.</span></label>
+        <label>Phone (optional)<input name="buyer_phone" type="tel" maxlength="40" autocomplete="tel"></label>
+      </div>
+    </fieldset>
+    <fieldset><legend>The player</legend>
+      <label>Player's full name<input name="player_name" required maxlength="120"></label>
+      <div class="od-grid">
+        <label>Graduation year<input name="grad_year" type="number" min="2024" max="2045" inputmode="numeric" required></label>
+        <label>Position(s)<input name="position" maxlength="60" placeholder="e.g. SS/RHP" required></label>
+        <label>High school<input name="school" maxlength="160"></label>
+        <label>Travel team<input name="team" maxlength="160"></label>
+        <label>City, state<input name="location" maxlength="160" placeholder="e.g. Marietta, GA"></label>
+        <label>Player's Instagram (optional)<input name="player_instagram" maxlength="60" placeholder="@handle"><span class="od-hint">For the collab post.</span></label>
+        <label>Height<input name="height" maxlength="20" placeholder="e.g. 6'1&quot;"></label>
+        <label>Weight<input name="weight" maxlength="20" placeholder="e.g. 175"></label>
+      </div>
+      <label>Stats, measurables and accomplishments<textarea name="stats" rows="4" maxlength="3000" placeholder="e.g. Exit velo 92, 60 time 6.85, OF arm 86. Hit .380 this summer. All-region. Committed to ..."></textarea><span class="od-hint">Only real numbers. Say where they came from if you know (PG event, team stats).</span></label>
+    </fieldset>
+    <fieldset><legend>Clips and cover photo</legend>
+      <label>Upload clips and one photo for the cover<input type="file" id="odFiles" multiple accept="video/mp4,video/quicktime,video/x-m4v,video/webm,image/jpeg,image/png,image/heic,image/heif,image/webp"><span class="od-hint">Up to 15 files, 50 MB each. Bigger videos: share a link below instead.</span></label>
+      <ul class="od-files" id="odList"></ul>
+      <label>Or paste links (YouTube, Hudl, Google Drive, iCloud)<textarea name="clip_links" rows="3" maxlength="3000" placeholder="One link per line. Make sure they open without a sign-in."></textarea></label>
+    </fieldset>
+    <fieldset><legend>Anything else</legend>
+      <label>Notes (optional)<textarea name="notes" rows="3" maxlength="3000" placeholder="Anything you want highlighted, or a deadline."></textarea></label>
+      <label class="od-check"><input type="checkbox" name="parent_ok" id="odOk" required><span>I'm the player (18+) or a parent/guardian, and I approve this content being posted on Instagram and on a public player profile page.</span></label>
+    </fieldset>
+    <button class="btn btn-peach btn-lg" type="submit" id="odSubmit">Send order details</button>
+    <p class="od-status" id="odStatus" role="status" aria-live="polite"></p>
+  </form>
+  <div class="od-done" id="odDone" hidden tabindex="-1"><h2>Got it. You're all set.</h2><p>We have your order details. We'll reach out from @peachstaterecruits on Instagram or by email when we start, and we'll send you the feature to approve before it posts.</p><p>Questions anytime: DM <a href="https://ig.me/m/peachstaterecruits" target="_blank" rel="noopener">@peachstaterecruits</a>.</p><p>While you wait, try the free tools: <a href="find-my-level.html">Find My Level</a> · <a href="colleges.html">College Finder</a> · <a href="email-coach.html">Email Coach</a>.</p></div>
+</div>
+</main>
+<footer>
+  <div class="wrap">
+    <div>
+      <div class="logo" id="footLogo"><img class="logo-mark" src="images/logo-160.png" alt="" width="44" height="44" decoding="async"><span class="logo-text"><b>Peach State</b> Recruits</span></div>
+      <p style="max-width:28em">A baseball media brand creating player features, highlight videos and recruiting profiles for high school and travel ball players.</p>
+    </div>
+    <div>
+      <h5>Recruiting tools</h5>
+      <a href="recruiting-roadmap.html">Start Here</a>
+      <a href="find-my-level.html">Find My Level</a>
+      <a href="colleges.html">College Finder</a>
+      <a href="camps.html">Camp Finder</a>
+      <a href="email-coach.html">Email Coach</a>
+      <a href="my-recruiting.html">My Recruiting</a>
+    </div>
+    <div>
+      <h5>Explore</h5>
+      <a href="index.html#examples">Examples</a>
+      <a href="index.html#packages">Packages</a>
+      <a href="baseball-player-features.html">Player features</a>
+      <a href="players.html">All players</a>
+      <a href="index.html#faq">FAQ</a>
+      <a href="account.html" rel="nofollow">Featured player login</a>
+    </div>
+    <div class="legal">
+      <span id="copy"></span>
+      <span><a href="privacy.html">Privacy Policy</a> &middot; <a href="terms.html">Terms</a></span>
+      <span>We create player content and recruiting tools. We are not a recruiting agency and do not guarantee college interest, offers or scholarships. School and camp details can change. Always confirm on the official page.</span>
+    </div>
+  </div>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js?v=41"></script>
+<script src="shared.js?v=41"></script>
+<script src="recruiting/order-details.js?v=1"></script>
+
+<script>document.getElementById("copy").textContent = "\u00a9 " + new Date().getFullYear() + " Peach State Recruits"; try { window.PSR.logoMark(window.PSR_CONFIG || {}); window.PSR.initNav(); } catch (e) {}</script>
+</body>
+</html>
