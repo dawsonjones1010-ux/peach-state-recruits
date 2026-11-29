@@ -77,6 +77,7 @@
       async resetPassword() { return { emailSent: true }; },
       async updatePassword() {},
       async getUsername() { return null; },
+      async myFeaturedProfile() { return null; },
       async setUsername(u) { return u; },
       async signOut() { const s = read(); s.session = null; write(s); listeners.forEach(f => f()); },
       async isAdmin() { const u = me(); return !!(u && /^admin@/.test(u.email || "")); },
@@ -160,7 +161,12 @@
     }
     return {
       mode: "live",
-      async getUser() { const { data, error } = await sb.auth.getSession(); if (error) throw error; return data.session ? { id: data.session.user.id, email: data.session.user.email } : null; },
+      async getUser() { const { data, error } = await sb.auth.getSession(); if (error) throw error; const u = data.session && data.session.user; return u ? { id: u.id, email: /@login\.peachstaterecruits\.com$/i.test(u.email || "") ? "" : u.email, mustChangePassword: !!(u.user_metadata && u.user_metadata.must_change_password) } : null; },
+      async myFeaturedProfile() {
+        const { data: s } = await sb.auth.getSession(); if (!s.session) return null;
+        const { data } = await sb.from("players").select("slug,name").eq("owner_id", s.session.user.id).limit(1).maybeSingle();
+        return data || null;
+      },
       onAuth(cb) { return sb.auth.onAuthStateChange(() => { setTimeout(() => Promise.resolve().then(cb).catch(e => console.error("Recruiting session refresh failed", e)), 0); }); },
       // Password sign-in. Email goes straight to Supabase Auth; a username is resolved on the server
       // (account edge function) so emails are never exposed.
@@ -267,7 +273,7 @@
     const blocked = async () => { throw new Error(message); };
     return {
       mode: "unavailable", unavailableReason: message,
-      getUser: async () => null, onAuth() {}, signIn: blocked, signUp: blocked, resetPassword: blocked, updatePassword: blocked, getUsername: async () => null, setUsername: blocked, signOut: async () => {}, isAdmin: async () => false,
+      getUser: async () => null, onAuth() {}, signIn: blocked, signUp: blocked, resetPassword: blocked, updatePassword: blocked, getUsername: async () => null, myFeaturedProfile: async () => null, setUsername: blocked, signOut: async () => {}, isAdmin: async () => false,
       async listPrograms() { return (await loadFallback()).programs.filter(p => p.record_status !== "hidden"); },
       async listCamps() { const d = await loadFallback(); return attachLevels(d.camps.filter(c => c.record_status !== "hidden"), d.programs); },
       async listRules() { return (await loadFallback()).rules.filter(r => r.record_status !== "hidden"); },

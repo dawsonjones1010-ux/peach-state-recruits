@@ -868,6 +868,7 @@
     notes.push(comp ? `Stats are against ${comp.toLowerCase()} competition. They're scored at face value; a coach will weigh who you faced.` : "Stats are taken at face value. Strikeouts against weak competition mean less than fewer strikeouts against ranked teams, so a coach will adjust for who you faced. Add your level of competition above.");
     return `<div class="lvl-board lvl-pboard">${head}
         ${matchSection(fit, PF)}
+        ${lockOpen()}
         ${standoutsSection(fit)}
         ${categoriesSection(fit, anchor, `Measured against ${anchor.label} expectations. Fastball velocity carries the most weight, and your sitting velocity counts three times as much as your peak. A sitting fastball below a level's range also takes points off there.`)}
         ${confidenceSection(fit.confidence)}
@@ -875,6 +876,7 @@
         ${pitcherInfoHtml(fit)}
         ${prioritiesSection(fit, fit.classContext ? `<p class="lvl-pclass">${esc(fit.classContext.text)}</p>` : "")}
         ${outlookHtml([["typFb", "Sitting fastball", false, "mph"], ["maxFb", "Peak fastball", false, "mph"]])}
+        ${lockClose()}
         <p class="pro-source-note">Ranges: ${esc(PF.SOURCE.name)} v${esc(PF.SOURCE.version)} (${esc(PF.SOURCE.asOf)}). ${esc(PF.SOURCE.note)} Scoring weights are Peach State Recruits' provisional settings (model ${esc(FC.MODEL_VERSION)}).</p>
       </div>`;
   }
@@ -926,17 +928,16 @@
       ${read.panels.map(panelHtml).join("")}${collegeHtml(read.college)}${idx === 0 ? advancedHtml() : ""}`;
     return `<section class="lvl-read" aria-labelledby="read${idx}" data-read="${idx}">
       ${pitcherBoard(read, fit, idx)}
-      ${pitcherWhatIfHtml(idx, fit)}
-      ${picksHtml(at, idx)}
+      ${unlocked ? pitcherWhatIfHtml(idx, fit) + picksHtml(at, idx) : ""}
       ${taps}
       <div class="lvl-likeyou no-print" data-likeyou="${idx}" hidden></div>
       <div class="lvl-share no-print"><button class="btn btn-line" type="button" data-share="${idx}">Share my result</button><div class="lvl-share-out" id="shareOut${idx}" hidden></div></div>
-      ${numbersStrip(read)}
+      ${unlocked ? `${numbersStrip(read)}
       ${fit.enough ? levelExplainSection(fit, PF, PF.CAT_LABEL) : ""}
       ${sec("plevels", "What each level looks for in a pitcher", pitcherLevelsGuide(fit))}
       ${sec("age-frame", "Same-grade, height and weight context", youngHtml(read, idx) + frameHtml(read, idx))}
       ${crossCheckHtml(read)}
-      ${sec("compare", "How you compare with committed players", compare)}
+      ${sec("compare", "How you compare with committed players", compare)}` : ""}
     </section>`;
   }
 
@@ -974,12 +975,14 @@
     const tk = read.family === "C" ? "pop" : read.family === "OF" ? "ofVelo" : "ifVelo";
     return `<div class="lvl-board lvl-pboard">${head}
         ${matchSection(fit, QF)}
+        ${lockOpen()}
         ${standoutsSection(fit)}
         ${categoriesSection(fit, anchor, `Measured against ${anchor.label} targets. What matters most for your position: ${fit.focus.toLowerCase()}. Each category is scored only from metrics that have a published benchmark.`)}
         ${confidenceSection(fit.confidence)}
         ${whereSection(positionWhereRows(fit, anchor, stretch), anchor, stretch, fit.confidence, notes)}
         ${prioritiesSection(fit, cls ? `<p class="lvl-pclass">${esc(cls.text)}</p>` : "")}
         ${outlookHtml([["maxEv", "Max exit velocity", false, "mph"], ["sixty", "60-yard dash", true, "s"], [tk, read.family === "C" ? "Pop time" : "Throwing velocity", read.family === "C", read.family === "C" ? "s" : "mph"]])}
+        ${lockClose()}
         <p class="pro-source-note">Targets: <a href="https://www.nextcommit.ai/downloads/college-baseball-recruiting-standards-by-division.pdf" target="_blank" rel="noopener">NextCommit</a>, with gaps filled from NextCommit's catcher page, TP College Showcase, Uncommitted University, GoBig Recruiting and NCSA. The scoring weights are Peach State Recruits' provisional model for your position (model ${esc(FC.MODEL_VERSION)}).</p>
       </div>`;
   }
@@ -1009,9 +1012,7 @@
       ${read.panels.map(panelHtml).join("")}${collegeHtml(read.college)}${idx === 0 ? advancedHtml() : ""}`;
     return `<section class="lvl-read" aria-labelledby="read${idx}" data-read="${idx}">
       ${positionBoard(read, fit, idx)}
-      ${positionWhatIfHtml(read, idx, fit)}
-      ${picksHtml(at, idx)}
-      ${fit.enough ? levelExplainSection(fit, QF, QF.CAT_LABEL) : ""}
+      ${unlocked ? positionWhatIfHtml(read, idx, fit) + picksHtml(at, idx) + (fit.enough ? levelExplainSection(fit, QF, QF.CAT_LABEL) : "") : ""}
       <section class="lvl-onetap no-print" aria-label="Your next steps">
         <p class="lvl-cta2-t">Your next steps</p>
         <div class="lvl-onetap-grid">
@@ -1024,10 +1025,10 @@
       </section>
       <div class="lvl-likeyou no-print" data-likeyou="${idx}" hidden></div>
       <div class="lvl-share no-print"><button class="btn btn-line" type="button" data-share="${idx}">Share my result</button><div class="lvl-share-out" id="shareOut${idx}" hidden></div></div>
-      ${numbersStrip(read)}
+      ${unlocked ? `${numbersStrip(read)}
       ${sec("age-frame", "Same-grade, height and weight context", youngHtml(read, idx) + frameHtml(read, idx))}
       ${crossCheckHtml(read)}
-      ${sec("compare", "How you compare with committed players", compare)}
+      ${sec("compare", "How you compare with committed players", compare)}` : ""}
     </section>`;
   }
 
@@ -1099,6 +1100,16 @@
   // Short summary of the latest result for Start Here (and future pages). This device only.
   const SUMMARY_KEY = "psr_level_summary_v1";
   let acctStatus = "";
+  // Soft gate: the main level and confidence are free; the full report needs a free account.
+  let unlocked = false;
+  function lockOpen() { return unlocked ? "" : `<div class="lvl-lock" aria-hidden="true" inert>`; }
+  function lockClose() {
+    if (unlocked) return "";
+    return `</div>${`<div class="lvl-lock-cta no-print"><p class="lvl-lock-t">See your full report</p>
+      <p>How each of your skills grades, exactly what to improve and by how much, colleges that match your level, and your result saved to your account.</p>
+      <a class="btn btn-peach btn-lg" href="my-recruiting.html?next=fml#create" data-lock-cta>Create a free account</a>
+      <p class="lvl-note-sm">Already have one? <a href="my-recruiting.html?next=fml#signin">Sign in</a>. Featured players use the same login.</p></div>`}`;
+  }
   // One line under the level board: saved to the account, or sign in to keep it on any device.
   function paintAcct() {
     app.querySelectorAll(".lvl-acct-line").forEach(p => {
@@ -1412,6 +1423,8 @@
     if (state.step === 4) {
       app.querySelectorAll(".lvl-read[data-read]").forEach(arrangeRead);
       app.querySelectorAll(".lvl-read[data-read] > .lvl-board").forEach(b => { if (!b.nextElementSibling || !b.nextElementSibling.classList.contains("lvl-acct-line")) b.insertAdjacentHTML("afterend", `<p class="lvl-acct-line no-print" role="status"></p>`); });
+      if (!unlocked && window.PSRLevelSync) window.PSRLevelSync.signedIn().then(on => { if (on && !unlocked) { unlocked = true; render(); } }).catch(() => {});
+      app.querySelectorAll("[data-lock-cta]").forEach(a => a.addEventListener("click", () => { try { window.PSR && window.PSR.track && window.PSR.track("fml_unlock_click", ""); } catch (_) {} }));
       if (!acctStatus && window.PSRLevelSync) window.PSRLevelSync.signedIn().then(on => { if (!acctStatus) { acctStatus = on && state.saved && state.saved.synced ? "saved" : "signedout"; paintAcct(); } });
       paintAcct();
       openMore.forEach(k => { const d = app.querySelector(`.lvl-more[data-more="${k}"]`); if (d) d.open = true; });
@@ -1492,7 +1505,21 @@
     // Before we know who is signed in, show only a signed-out result from this device.
     try { const s = window.PSRLevelSync ? window.PSRLevelSync.anon() : JSON.parse(localStorage.getItem(SUMMARY_KEY) || "null"); if (s && s.v === 1 && !s.owner) state.saved = s; } catch (_) {}
     render();
+    const back = /[?&]unlocked=1/.test(location.search);
+    if (back && window.PSRLevelSync) {
+      // Just signed up or in from the "full report" button: unlock and reopen the result they were looking at.
+      window.PSRLevelSync.signedIn().then(async on => {
+        if (!on) return;
+        unlocked = true;
+        const anon = window.PSRLevelSync.anon();
+        if (anon && anon.input) { try { await window.PSRLevelSync.importAnon(); } catch (_) {} state.saved = Object.assign({}, anon, { synced: true }); acctStatus = "saved"; }
+        else { const cur = await window.PSRLevelSync.current().catch(() => null); if (cur && cur.input) state.saved = cur; }
+        try { history.replaceState(null, "", location.pathname); } catch (_) {}
+        if (state.saved && state.saved.input) reopenSaved(); else render();
+      }).catch(() => {});
+    }
     if (window.PSRLevelSync) window.PSRLevelSync.current().then(s => {
+      if (back) return;
       const next = s && s.input ? s : null;
       if ((next && next.t) !== (state.saved && state.saved.t)) { state.saved = next; if (state.step === 1 && !state.result) render(); }
     }).catch(() => {});

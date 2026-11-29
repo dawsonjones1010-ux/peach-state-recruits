@@ -103,13 +103,16 @@
     const counts = { saved: S.saved.length, emails: S.drafts.filter(d => d.status === "draft").length, tracker: L.dueFollowUps(S.comms, today()).length, camps: S.savedCamps.length };
     $("#app").innerHTML = `
       ${U.demoBanner(api)}
-      <div class="rc-userbar"><p>Signed in as <b>${esc(S.user.email || "")}</b></p><span class="rc-row"><button class="rc-btn sm" id="acctBtn">Account</button><button class="rc-btn sm" id="signOut">Sign out</button></span></div>
+      <div class="rc-userbar"><p>Signed in${S.user.email ? ` as <b>${esc(S.user.email)}</b>` : ` as <b id="rcWho"></b>`}</p><span class="rc-row"><a class="rc-btn sm primary" id="myFeat" href="account.html" hidden>Edit my featured profile</a><button class="rc-btn sm" id="acctBtn">Account</button><button class="rc-btn sm" id="signOut">Sign out</button></span></div>
       <nav class="rc-tabs" role="tablist" aria-label="My Recruiting">${TABS.map(([k, l]) => `<a class="rc-tab" role="tab" href="#${k}" aria-selected="${k === tab}">${l}${counts[k] ? `<span class="rc-count">${counts[k]}</span>` : ""}</a>`).join("")}</nav>
       <div id="tab"></div>`;
     $("#signOut").onclick = async () => { if (window.PSRLevelSync) window.PSRLevelSync.forgetAccount(); await api.signOut(); location.hash = "signin"; start(); };
     $("#acctBtn").onclick = () => accountDialog(false);
     let recovering = false; try { recovering = sessionStorage.getItem("psr_pw_recovery") === "1"; } catch (_) {}
-    if (recovering) accountDialog(true);
+    // A featured player's first sign-in uses a temporary password: they pick their own before anything else.
+    if (recovering || S.user.mustChangePassword) accountDialog(true);
+    if (!S.user.email) api.getUsername().then(u => { const w = $("#rcWho"); if (w && u) w.textContent = u; }).catch(() => {});
+    if (api.myFeaturedProfile) api.myFeaturedProfile().then(p => { const a = $("#myFeat"); if (a && p) { a.hidden = false; a.title = "Edit " + p.name + "'s profile page"; } }).catch(() => {});
     ({ plan: renderPlan, saved: renderSaved, emails: renderEmails, tracker: renderTracker, camps: renderCamps, profile: renderProfile })[tab]();
   }
 
@@ -501,6 +504,7 @@
       U.renderGate($("#gate"), api, { mode: /^#signin/.test(location.hash) ? "signin" : "create", title: "Sign in or create a free account", text: "Free. Save schools, write coach emails, track replies and get your next steps. Your information is private to your account.", onSignedIn: start });
       return;
     }
+    if (/[?&]next=fml\b/.test(location.search)) { location.replace("find-my-level.html?unlocked=1"); return; }
     try { await loadAll(generation); } catch (e) { $("#app").innerHTML = `<div class="rc-empty">Couldn't load your workspace: ${esc(e.message)}</div>`; return; }
     if (generation === loadGeneration) shell();
   }
