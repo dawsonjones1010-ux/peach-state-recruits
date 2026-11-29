@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=64">
+<link rel="stylesheet" href="styles.css?v=65">
 </head>
 <body>
 <a class="skip" href="#app">Skip to profile</a>
@@ -70,7 +70,7 @@
     <a class="btn btn-peach btn-block" href="index.html#packages">Get featured</a>
   </nav>
 </header>
-<main id="app" tabindex="-1"><div class="wrap pf-static"><nav class="pf-crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / <a href="players.html">Players</a> / <span>Noah Baskin</span></nav><h1>Noah Baskin</h1><p class="pf-static-facts">Baseball · RHP/OF · Class of 2030 · Edmond North High School · Performance Baseball - Riley · Edmond, Oklahoma</p><p class="pf-static-size">5&#x27;11&quot;, 190 lb</p><p class="pf-static-hl">NOAH BASKIN IS A MOUND PRESENCE</p><img src="images/players/noah-baskin-640.jpg" alt="Noah Baskin feature cover" width="540" height="716" loading="eager"><h2>Coach summary</h2><dl><dt>Profile</dt><dd>2030 right-handed pitcher and outfielder from Edmond, Oklahoma. Edmond North High School; Performance Baseball - Riley. 5&#x27;11&quot;, 190 lb, physical, mature frame.</dd><dt>Pitching</dt><dd>Confident, aggressive approach on the mound. Attacks hitters without fear. Sturdy build and a steady presence on the rubber.</dd><dt>Hitting</dt><dd>Has shown the ability to barrel the ball and give his lineup another threat.</dd><dt>Defense</dt><dd>Also plays the outfield, giving his team two-way versatility.</dd></dl><h2>Feature write-up</h2><p>Noah Baskin is a strong 2030 right-handed arm out of Edmond, Oklahoma who brings a physical, mature frame and a competitive edge every time he takes the ball. The Performance Baseball - Riley arm is an exciting young prospect with plenty of room to keep developing.</p><p>On the mound, Baskin works with a confident, aggressive approach and attacks hitters without fear. His sturdy build gives him a strong foundation to keep adding to his stuff, and his steady presence on the rubber makes him a reliable option every time he&#x27;s handed the ball.</p><p>Noah also brings value in the box, showing the ability to barrel the ball and give his lineup another threat.</p><p>When he&#x27;s not on the mound, Baskin gives his team another option in the outfield. That two-way versatility gives him more ways to help his team as he continues to grow.</p><p>With a physical frame, a competitive mentality and plenty of upside ahead, Baskin is a 2030 Oklahoma arm worth keeping an eye on!</p><p><a href="players.html">See all featured players</a> · <a href="index.html#packages">Get featured</a></p></div></main>
+<main id="app" tabindex="-1"><div class="wrap pf-static"><nav class="pf-crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / <a href="players.html">Players</a> / <span>Noah Baskin</span></nav><img src="images/players/noah-baskin-640.jpg" alt="Noah Baskin feature cover" width="540" height="716" loading="eager"><h1>Noah Baskin</h1><p class="pf-static-facts">Baseball · RHP/OF · Class of 2030 · Edmond North High School · Performance Baseball - Riley · Edmond, Oklahoma</p><p class="pf-static-size">5&#x27;11&quot;, 190 lb</p><p class="pf-static-hl">NOAH BASKIN IS A MOUND PRESENCE</p><h2>Coach summary</h2><dl><dt>Profile</dt><dd>2030 right-handed pitcher and outfielder from Edmond, Oklahoma. Edmond North High School; Performance Baseball - Riley. 5&#x27;11&quot;, 190 lb, physical, mature frame.</dd><dt>Pitching</dt><dd>Confident, aggressive approach on the mound. Attacks hitters without fear. Sturdy build and a steady presence on the rubber.</dd><dt>Hitting</dt><dd>Has shown the ability to barrel the ball and give his lineup another threat.</dd><dt>Defense</dt><dd>Also plays the outfield, giving his team two-way versatility.</dd></dl><h2>Feature write-up</h2><p>Noah Baskin is a strong 2030 right-handed arm out of Edmond, Oklahoma who brings a physical, mature frame and a competitive edge every time he takes the ball. The Performance Baseball - Riley arm is an exciting young prospect with plenty of room to keep developing.</p><p>On the mound, Baskin works with a confident, aggressive approach and attacks hitters without fear. His sturdy build gives him a strong foundation to keep adding to his stuff, and his steady presence on the rubber makes him a reliable option every time he&#x27;s handed the ball.</p><p>Noah also brings value in the box, showing the ability to barrel the ball and give his lineup another threat.</p><p>When he&#x27;s not on the mound, Baskin gives his team another option in the outfield. That two-way versatility gives him more ways to help his team as he continues to grow.</p><p>With a physical frame, a competitive mentality and plenty of upside ahead, Baskin is a 2030 Oklahoma arm worth keeping an eye on!</p><p><a href="players.html">See all featured players</a> · <a href="index.html#packages">Get featured</a></p></div></main>
 <aside class="claim-note" aria-label="Featured player login">
   <div class="wrap"><p><b>Is this your profile?</b> DM <a href="https://instagram.com/peachstaterecruits" target="_blank" rel="noopener">@peachstaterecruits</a> on Instagram for your free login. Then update your photo, metrics and videos anytime.</p></div>
 </aside>
@@ -101,7 +101,7 @@
 <script src="shared.js?v=43"></script>
 <script>
 (async function () {
-  const C = window.PSR_CONFIG, PSR = window.PSR, { esc, coverOrImage, photoFrame, toast, ICON } = PSR;
+  const C = window.PSR_CONFIG, PSR = window.PSR, { esc, coverOrImage, photoFrame, photoSrc, toast, ICON } = PSR;
   const base = "";
   PSR.initNav();
   document.getElementById("logo").insertAdjacentHTML("afterbegin", PSR.logoMark(C));
@@ -167,11 +167,22 @@
     const highlightLinks = (p.highlights || []).filter(h => h.url && h !== igPost && !/instagram\.com/.test(h.url));
     const otherLinks = (p.links || []).filter(l => l.url);
 
-    // Essentials first: class, position, then the player's measurables
-    const ms = (p.measurables || []).filter(m => !/^position$/i.test(m.label));
-    const allKeys = [...(p.gradYear ? [{ label: "Class", value: p.gradYear }] : []), ...(p.position ? [{ label: "Position", value: p.position }] : []), ...ms];
-    const keys = allKeys.slice(0, 6);
-    const moreMs = allKeys.slice(6).filter(m => m.value);
+    // Info card: class, position, height, weight, bats, throws. Performance metrics go in their own section below.
+    const filled = (m) => {
+      const v = String((m && m.value) || "").trim();
+      return v && !/^(n\/?a|na|not listed|tbd|-|—)$/i.test(v);
+    };
+    const isInfoMs = (m) => /^(height|weight|bats|throws|position)$/i.test((m && m.label) || "");
+    const msAll = (p.measurables || []).filter(m => m && m.label && filled(m));
+    const infoOrder = ["height", "weight", "bats", "throws"];
+    const infoMs = msAll.filter(m => isInfoMs(m) && !/^position$/i.test(m.label))
+      .sort((a, b) => infoOrder.indexOf(String(a.label).toLowerCase()) - infoOrder.indexOf(String(b.label).toLowerCase()));
+    const metrics = msAll.filter(m => !isInfoMs(m));
+    const keys = [
+      ...(p.gradYear ? [{ label: "Class", value: p.gradYear }] : []),
+      ...(p.position ? [{ label: "Position", value: p.position }] : []),
+      ...infoMs
+    ].filter(filled);
     const facts = [["School", p.school], ["Team", p.team], ["Hometown", p.location]].filter(x => x[1]);
     // Contact: the family's approved email when set; otherwise honestly via Peach State's Instagram
     const dm = p.contactInstagram || p.account || C.instagram;
@@ -181,17 +192,20 @@
     const contactNote = `No family contact listed yet. Messages go to @${esc(dm)} on Instagram and we pass them along.`;
 
     const handles = (p.playerInstagram || []).map(h => String(h).replace(/^@/, "")).filter(h => /^[\w.]{1,30}$/.test(h));
-    const coverBox = `<div class="box pf-coverbox"><h3>Instagram feature</h3><div class="pf-cover-sm">${photoFrame(p, { sizes: "(max-width: 980px) 60vw, 300px" })}</div>
-        ${igPost ? `<a class="link small" href="${esc(igPost.url)}" ${ext$}>View the post on Instagram ↗</a>` : ""}
-        ${handles.length ? `<p class="small muted" style="margin-top:8px">Player: ${handles.map(h => `<a class="link" href="https://www.instagram.com/${esc(h)}/" ${ext$}>@${esc(h)}</a>`).join(", ")}</p>` : ""}</div>`;
+    const pfp = photoSrc(p) ? `<div class="pf-pfp">${photoFrame(p, { eager: true, sizes: "(max-width: 700px) 200px, 240px" })}</div>` : "";
+    const coverBox = (igPost || handles.length) ? `<div class="box pf-coverbox"><h3>Instagram</h3>
+        ${igPost ? `<a class="link small" href="${esc(igPost.url)}" ${ext$}>View the feature on Instagram ↗</a>` : ""}
+        ${handles.length ? `<p class="small muted"${igPost ? ' style="margin-top:8px"' : ""}>Player: ${handles.map(h => `<a class="link" href="https://www.instagram.com/${esc(h)}/" ${ext$}>@${esc(h)}</a>`).join(", ")}</p>` : ""}</div>` : "";
     const statsBox = p.stats && p.stats.rows && p.stats.rows.length ? `<div class="box">
         <h3>${esc(p.stats.title || "Stats")}</h3>
         <div style="overflow-x:auto"><table><thead><tr>${p.stats.columns.map(c => `<th scope="col">${esc(c)}</th>`).join("")}</tr></thead>
         <tbody>${p.stats.rows.map(r => `<tr>${r.map(v => `<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
         <p class="note">Provided by the player or family.</p></div>` : "";
-    const metricsBox = moreMs.length ? `<div class="box"><h3>More metrics</h3>
-        <div class="kv">${moreMs.map(m => `<div><span>${esc(m.label)}</span><b>${esc(m.value)}</b></div>`).join("")}</div>
-        <p class="note">Provided by the player or family.</p></div>` : "";
+    const metricsBox = metrics.length ? `<div class="pf-metrics" aria-label="Metrics">
+          <h2>Metrics</h2>
+          <div class="pf-keys keys">${metrics.map(m => `<div><span>${esc(m.label)}</span><b>${esc(m.value)}</b></div>`).join("")}</div>
+          <p class="note">Provided by the player or family.</p>
+        </div>` : "";
     const acadBox = (p.academics || []).length ? `<div class="box"><h3>Academics</h3>
         <div class="kv">${p.academics.map(a => `<div><span>${esc(a.label)}</span><b>${esc(a.value)}</b></div>`).join("")}</div></div>` : "";
     const linksBox = otherLinks.length ? `<div class="box"><h3>Links</h3><div class="links" style="margin-top:0">${otherLinks.map(l => `<a href="${esc(l.url)}" ${ext$}>${esc(l.label)}<span aria-hidden="true">↗</span></a>`).join("")}</div></div>` : "";
@@ -212,10 +226,12 @@
         ${p.coverImage ? `<div class="pf-bg" style="background-image:url('${esc(smallCover)}')"></div>` : ""}
         <div class="wrap">
           <a class="pf-back no-print" href="${base}players.html">${ICON.arrow}All players</a>
+          ${pfp}
           <div class="p-kicker">${cls ? `<span class="hot">${esc(cls)}</span>` : ""}</div>
           <h1 class="pf-name" id="pName">${esc(p.name)}</h1>
           ${keys.length ? `<div class="pf-keys keys" aria-label="Key information">${keys.map(m => `<div><span>${esc(m.label)}</span><b>${esc(m.value)}</b></div>`).join("")}</div>` : ""}
           ${facts.length ? `<dl class="pf-facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}
+          ${metricsBox}
           <div class="p-actions">
             ${contactBtn}
             <a class="btn btn-line btn-lg" href="#highlights" id="watchBtn">${ICON.play}Watch film</a>
@@ -244,7 +260,7 @@
               <p class="note">${coachHtml ? "Summarized from the Peach State Recruits feature, which was written from the player's film." : "Written by Peach State Recruits from the player's film."}</p></section>` : ""}
           </div>
           <aside class="pf-side side" aria-label="Player details">
-            ${coverBox}${statsBox}${metricsBox}${acadBox}${linksBox}${qrBox}
+            ${coverBox}${statsBox}${acadBox}${linksBox}${qrBox}
             <div class="cta-mini no-print"><h3>Want a profile like this?</h3><p>Built from your film in a few days.</p><a class="btn btn-peach" href="${base}index.html#packages">Get featured</a></div>
           </aside>
         </div>

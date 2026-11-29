@@ -31,6 +31,7 @@ def from_rows(rows):
              "location": r.get("location"), "headline": r.get("headline") or "", "cover": r.get("cover_url") or "",
              "report": r.get("report") or "", "coachReport": r.get("coach_report") or "",
              "height": r.get("height") or "", "weight": r.get("weight") or "",
+             "measurables": r.get("measurables") or [],
              "updated": (r.get("updated_at") or r.get("posted_at") or "")[:10]} for r in rows]
 
 def load_players():
@@ -146,12 +147,28 @@ def static_profile(p, img):
         k, _, v = l.partition(":")
         return f"<dt>{e(k)}</dt><dd>{e(v.strip())}</dd>" if v else f"<dd>{e(l)}</dd>"
     hl = EMOJI.sub("", p.get("headline") or "").strip()
+    info_ms = {"height", "weight", "bats", "throws", "position"}
+    def metric_ok(m):
+        if not isinstance(m, dict):
+            return False
+        label, value = str(m.get("label") or "").strip(), str(m.get("value") or "").strip()
+        if not label or not value or label.lower() in info_ms:
+            return False
+        if value.lower() in {"n/a", "na", "not listed", "tbd", "-", "—"}:
+            return False
+        return True
+    metrics = [m for m in (p.get("measurables") or []) if metric_ok(m)]
+    metrics_html = ""
+    if metrics:
+        rows = "".join(f'<div><dt>{e(m["label"])}</dt><dd>{e(str(m["value"]).strip())}</dd></div>' for m in metrics)
+        metrics_html = f'<h2>Metrics</h2><dl class="pf-static-metrics">{rows}</dl>'
     return (f'<div class="wrap pf-static"><nav class="pf-crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / '
             f'<a href="players.html">Players</a> / <span>{e(p["name"])}</span></nav>'
-            f'<h1>{e(p["name"])}</h1><p class="pf-static-facts">{e(" · ".join(["Baseball"] + facts))}</p>'
+            + (f'<img src="{e(img)}" alt="{e(p["name"])} feature cover" width="540" height="716" loading="eager">' if img else "")
+            + f'<h1>{e(p["name"])}</h1><p class="pf-static-facts">{e(" · ".join(["Baseball"] + facts))}</p>'
             + (f'<p class="pf-static-size">{e(size)}</p>' if size else "")
             + (f'<p class="pf-static-hl">{e(hl)}</p>' if hl else "")
-            + (f'<img src="{e(img)}" alt="{e(p["name"])} feature cover" width="540" height="716" loading="eager">' if img else "")
+            + metrics_html
             + (f'<h2>Coach summary</h2><dl>{"".join(coach_row(l) for l in coach)}</dl>' if coach else "")
             + (f'<h2>Feature write-up</h2>{"".join(f"<p>{e(x)}</p>" for x in paras)}' if paras else "")
             + '<p><a href="players.html">See all featured players</a> · <a href="index.html#packages">Get featured</a></p></div>')
