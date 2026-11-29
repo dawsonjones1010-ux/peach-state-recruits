@@ -23,32 +23,60 @@ const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
     console.log(`\n== ${tag} ${vw}px ==`);
     const mk = async () => { const ctx = await browser.newContext({ viewport: { width: vw, height: mobile ? 844 : 900 }, deviceScaleFactor: mobile ? 2 : 1, isMobile: mobile, hasTouch: mobile }); const page = await ctx.newPage(); const errs = []; page.on("console", m => { if (m.type() === "error") errs.push(m.text()); }); page.on("pageerror", e => errs.push(String(e))); return { ctx, page, errs }; };
 
-    // 1. Live, nothing set -> hidden
+    // 1. Live homepage: standalone section stays hidden; hero shows the pick when one is set.
     { const { ctx, page, errs } = await mk();
       await page.goto(BASE, { waitUntil: "networkidle" });
-      ok(live.length === 0 || !live[0].player_id ? !(await page.isVisible("#potw")) : await page.isVisible("#potw"), `${tag}: live homepage matches the database (${live.length ? "set" : "nothing set → section hidden"})`);
+      const set = live.length && live[0].player_id;
+      ok(!(await page.isVisible("#potw")), `${tag}: standalone POTW section stays hidden`);
+      if (set) {
+        const livePlayer = pub.find(x => x.id === live[0].player_id);
+        await page.waitForSelector(".hs-potw", { timeout: 8000 }).catch(() => {});
+        const s = await page.evaluate(() => ({
+          badge: document.querySelector(".hs-card[data-pos=\"0\"] .hs-potw")?.textContent.trim(),
+          name: document.querySelector("#stageCap b")?.textContent.trim(),
+          week: document.querySelector(".hs-cap-week")?.textContent.trim() || ""
+        }));
+        ok(s.badge === "Player of the Week" && (!livePlayer || s.name === livePlayer.name), `${tag}: live hero is the Player of the Week (${s.name || "none"})`);
+        if (live[0].week_of) ok(s.week.startsWith("Week of "), `${tag}: live hero shows the week (${s.week})`);
+      } else {
+        ok((await page.locator(".hs-potw").count()) === 0, `${tag}: no Player of the Week badge when nothing is set`);
+      }
       ok(errs.length === 0, `${tag}: no console errors on the live homepage${errs.length ? " → " + errs.join(" | ") : ""}`);
       await ctx.close(); }
 
-    // 2. Test value (mocked in the browser) -> rendered
+    // 2. Test value (mocked in the browser) -> hero card, not the old standalone section
     { const { ctx, page, errs } = await mk();
       await page.route("**/rest/v1/player_of_week*", r => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify([TEST]) }));
       await page.goto(BASE, { waitUntil: "networkidle" });
-      await page.waitForSelector("#potw:not([hidden])", { timeout: 8000 }).catch(() => {});
-      const s = await page.evaluate(() => { const e = document.getElementById("potw"); return { vis: !e.hidden, name: e.querySelector("h2")?.textContent, meta: e.querySelector(".potw-meta")?.textContent, note: e.querySelector(".potw-note")?.textContent, week: e.querySelector(".potw-week")?.textContent, links: [...e.querySelectorAll("a")].map(a => a.getAttribute("href")), frame: !!e.querySelector(".potw-media .photo-frame img"), order: [...document.querySelectorAll("main > section, body > section")].map(x => x.id).filter(Boolean).slice(0, 3) }; });
-      ok(s.vis && s.name === pick.name, `${tag}: test value renders the picked player's name`);
+      await page.waitForSelector(".hs-potw", { timeout: 8000 }).catch(() => {});
+      const s = await page.evaluate(() => {
+        const card = document.querySelector(".hs-card[data-pos=\"0\"]");
+        const cap = document.getElementById("stageCap");
+        return {
+          hiddenSec: !!(document.getElementById("potw") && document.getElementById("potw").hidden),
+          badge: card?.querySelector(".hs-potw")?.textContent.trim(),
+          name: cap?.querySelector("b")?.textContent.trim(),
+          meta: cap?.querySelector("span:not(.hs-cap-week):not(.hs-cap-note)")?.textContent || "",
+          note: cap?.querySelector(".hs-cap-note")?.textContent.trim(),
+          week: cap?.querySelector(".hs-cap-week")?.textContent.trim(),
+          href: card?.getAttribute("href"),
+          frame: !!card?.querySelector(".photo-frame img, .photo-frame picture")
+        };
+      });
+      ok(s.hiddenSec, `${tag}: standalone POTW section stays hidden when a pick is set`);
+      ok(s.badge === "Player of the Week" && s.name === pick.name, `${tag}: test value makes the hero the picked player (${s.name})`);
       ok(s.frame, `${tag}: cover shown through photoFrame`);
       ok((s.meta || "").includes("Class of " + pick.grad_year) && (s.meta || "").includes(pick.position), `${tag}: class and position shown (${s.meta})`);
       ok(s.note === TEST.note && s.week === "Week of Nov 16, 2026", `${tag}: note and week shown`);
-      ok(s.links.length === 2 && s.links.every(h => h === "player.html#" + pick.slug), `${tag}: links go to the profile`);
+      ok(s.href === "player.html#" + pick.slug, `${tag}: hero card links to the profile`);
       const w = await page.evaluate(() => document.documentElement.scrollWidth); ok(w <= vw, `${tag}: no horizontal overflow (${w}px)`);
       ok(errs.length === 0, `${tag}: no console errors with a value set${errs.length ? " → " + errs.join(" | ") : ""}`);
-      if (SHOTS) { await page.evaluate(() => { document.documentElement.style.scrollBehavior = "auto"; document.querySelectorAll(".reveal").forEach(e => e.classList.add("in")); }); await page.locator("#potw").screenshot({ path: `${SHOTS}/${tag}-homepage-potw-test-value.png` }); }
-      // unknown / unpublished id -> hidden
+      if (SHOTS) { await page.evaluate(() => { document.documentElement.style.scrollBehavior = "auto"; document.querySelectorAll(".reveal").forEach(e => e.classList.add("in")); }); await page.locator("#top").screenshot({ path: `${SHOTS}/${tag}-homepage-potw-test-value.png` }); }
+      // unknown / unpublished id -> no POTW badge, hero falls back
       await page.unroute("**/rest/v1/player_of_week*");
       await page.route("**/rest/v1/player_of_week*", r => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify([{ ...TEST, player_id: "00000000-0000-0000-0000-000000000000" }]) }));
       await page.reload({ waitUntil: "networkidle" });
-      ok(!(await page.isVisible("#potw")), `${tag}: a player who isn't published never shows`);
+      ok(!(await page.isVisible("#potw")) && (await page.locator(".hs-potw").count()) === 0, `${tag}: a player who isn't published never shows as Player of the Week`);
       await ctx.close(); }
 
     // 3. Admin control (mocked owner session and API; no live writes)

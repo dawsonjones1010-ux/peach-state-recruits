@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://eqghenbqsbvifzkzkdwf.supabase.co" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=68">
+<link rel="stylesheet" href="styles.css?v=69">
 <link rel="canonical" href="https://peachstaterecruits.com/">
 <meta property="og:url" content="https://peachstaterecruits.com/">
 <meta name="twitter:title" content="Peach State Recruits">
@@ -95,7 +95,7 @@
       </div>
       <p class="stats-cap" id="statsCap" hidden></p>
     </div>
-    <div class="hx-stage" id="stage" aria-label="Latest Peach State Recruits feature covers"></div>
+    <div class="hx-stage" id="stage" aria-label="Featured Peach State Recruits player covers"></div>
   </div>
   <div class="wrap">
     <div class="handles" id="handles"><span>Posted as a collab on</span></div>
@@ -113,6 +113,7 @@
 </section>
 <div class="ticker" id="tickerWrap" aria-hidden="true" hidden><div class="ticker-track" id="ticker"></div></div>
 
+<!-- Player of the Week is the hero card (#stage), filled by JS. This leftover section stays hidden so a no-JS visit never shows a stale pick. -->
 <section id="potw" class="potw" aria-labelledby="potwTitle" hidden>
   <div class="wrap potw-in" id="potwBody"></div>
 </section>
@@ -269,10 +270,11 @@
 </div>
 
 <script src="config.js?v=49"></script>
-<script src="shared.js?v=44"></script>
+<script src="shared.js?v=45"></script>
 <script>
 (async function () {
   const C = window.PSR_CONFIG, PSR = window.PSR, { esc, photoFrame, payLink, loadPlayersProgressive, profileUrl, ICON } = PSR;
+  const potwReady = PSR.loadPlayerOfWeek();
   PSR.initNav();
   document.getElementById("logo").insertAdjacentHTML("afterbegin", PSR.logoMark(C));
   document.getElementById("footLogo").insertAdjacentHTML("afterbegin", PSR.logoMark(C));
@@ -348,7 +350,10 @@
   // Render from players.json first so photos start immediately, then refresh from the database.
   let playersBound = false;
   let heroSR = [];
+  let currentPotw = null;
+  let lastPlayerList = null;
   const metaLine = (f) => [f.gradYear ? "Class of " + f.gradYear : "", f.position].filter(Boolean).join(" · ");
+  const isHeroPotw = (f) => !!(currentPotw && f && PSR.isPotwPlayer({ id: f.id, slug: f.slug || f.profile, active: true }, currentPotw));
   function heroFront(k) {
     const stage = document.getElementById("stage");
     const cards = [...stage.querySelectorAll(".hs-card")];
@@ -357,18 +362,38 @@
     cards.forEach((c, j) => c.dataset.pos = String((j - i + cards.length) % cards.length));
     const cap = document.getElementById("stageCap");
     const f = heroSR[i];
-    if (cap && f) cap.innerHTML = `<b>${esc(f.name)}</b><span>${esc(metaLine(f))}${f.school ? " · " + esc(f.school) : ""}</span>`;
+    if (cap && f) {
+      const potw = isHeroPotw(f);
+      const wk = potw ? PSR.weekLabel(currentPotw.weekOf) : "";
+      const note = potw ? (currentPotw.note || "") : "";
+      cap.classList.toggle("is-potw", potw);
+      cap.innerHTML = `<b>${esc(f.name)}</b><span>${esc(metaLine(f))}${f.school ? " · " + esc(f.school) : ""}</span>`
+        + (wk ? `<span class="hs-cap-week">${esc(wk)}</span>` : "")
+        + (note ? `<span class="hs-cap-note">${esc(note)}</span>` : "");
+    }
   }
   function paintPlayers(list) {
+  lastPlayerList = list;
   const players = (list || []).filter(p => p.active !== false);
-  PSR.preloadCardPhotos(players, 6);
-  const RF = PSR.recentFromPlayers(players);
+  const potwPlayer = PSR.findPotwPlayer(currentPotw, players);
+  PSR.preloadCardPhotos(potwPlayer ? [potwPlayer, ...players] : players, 6);
+  const RF = PSR.featuredForHome(players, currentPotw);
   const heroRF = RF;
   const stage = document.getElementById("stage");
   const SR = heroRF.slice(0, 3);
   heroSR = SR;
+  stage.classList.toggle("has-potw", !!potwPlayer);
+  if (potwPlayer) stage.setAttribute("aria-label", potwPlayer.name + " is Player of the Week");
+  else stage.setAttribute("aria-label", "Featured Peach State Recruits player covers");
+  const potwSec = document.getElementById("potw");
+  if (potwSec) { potwSec.hidden = true; potwSec.setAttribute("hidden", ""); }
   if (SR[0]) document.getElementById("hxBg").style.backgroundImage = `url("${esc(PSR.cardPhotoUrl(SR[0]))}")`;
-  stage.innerHTML = SR.map((f, i) => `<a class="hs-card" data-pos="${i}" href="${esc(f.profile ? profileUrl(f.profile) : "#examples")}" aria-label="${esc(f.name)}, ${esc(metaLine(f))}">${photoFrame(f, { eager: true, sizes: PSR.PHOTO_SIZES.hero })}${i === 0 ? '<span class="hs-new">Latest feature</span>' : ""}</a>`).join("")
+  stage.innerHTML = SR.map((f, i) => {
+    const potw = isHeroPotw(f);
+    const badge = potw ? '<span class="hs-potw">Player of the Week</span>' : (i === 0 ? '<span class="hs-new">Latest feature</span>' : "");
+    const label = potw ? `${esc(f.name)}, Player of the Week` : `${esc(f.name)}, ${esc(metaLine(f))}`;
+    return `<a class="hs-card" data-pos="${i}" href="${esc(f.profile ? profileUrl(f.profile) : "#examples")}" aria-label="${label}">${photoFrame(f, { eager: true, sizes: PSR.PHOTO_SIZES.hero })}${badge}</a>`;
+  }).join("")
     + (SR[0] ? `<div class="hs-cap" id="stageCap"></div>` : "");
   heroFront(0);
   if (!playersBound) {
@@ -393,11 +418,10 @@
     document.getElementById("tickerWrap").hidden = false;
   }
 
-  // Player of the Week: hidden unless the owner set a published player.
-  PSR.loadPlayerOfWeek().then(w => PSR.renderPlayerOfWeek(document.getElementById("potw"), w, players));
-
   // Featured examples: the owner's picks (featured_rank 1-3), then the newest with a real post.
-  const withPost = players.filter(p => p.postUrl && PSR.igPermalink(p.postUrl));
+  // Skip the Player of the Week so they aren't shown twice (they're already the hero).
+  const potwSlug = potwPlayer && potwPlayer.slug;
+  const withPost = players.filter(p => p.postUrl && PSR.igPermalink(p.postUrl) && p.slug !== potwSlug);
   const ranked = withPost.filter(p => p.featuredRank).sort((a, b) => a.featuredRank - b.featuredRank);
   const EX = [...ranked, ...withPost.filter(p => !p.featuredRank)].slice(0, 3);
   const fmtDate = (d) => { const t = new Date(String(d) + "T12:00:00"); return isNaN(t) ? String(d) : t.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }); };
@@ -436,6 +460,11 @@
   PSR.reveal(grid);
   }
 
+  function applyPotw(w) {
+    currentPotw = w || null;
+    if (lastPlayerList) paintPlayers(lastPlayerList);
+  }
+  potwReady.then(applyPotw).catch(() => applyPotw(null));
   await loadPlayersProgressive(paintPlayers);
 
   // ---- Mobile sticky CTA: after the hero, hidden at packages and the closing CTA ----

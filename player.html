@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=68">
+<link rel="stylesheet" href="styles.css?v=69">
 </head>
 <body>
 <a class="skip" href="#app">Skip to profile</a>
@@ -87,10 +87,11 @@
 </dialog>
 
 <script src="config.js?v=49"></script>
-<script src="shared.js?v=44"></script>
+<script src="shared.js?v=45"></script>
 <script>
 (async function () {
   const C = window.PSR_CONFIG, PSR = window.PSR, { esc, coverOrImage, photoFrame, photoSrc, toast, ICON } = PSR;
+  const potwReady = PSR.loadPlayerOfWeek();
   const base = "";
   PSR.initNav();
   document.getElementById("logo").insertAdjacentHTML("afterbegin", PSR.logoMark(C));
@@ -112,6 +113,7 @@
   }
 
   let players = [];
+  let currentPotw = null;
   players = await PSR.loadPlayers();
   // Metrics (with their verified flag) come from a public, read-only database function that never returns proof photos or notes.
   const metricsBySlug = {};
@@ -141,6 +143,7 @@
       return;
     }
     PSR.countView(p.slug);
+    const isPotw = PSR.isPotwPlayer(p, currentPotw);
     const cls = p.gradYear ? "Class of " + p.gradYear : "";
     document.title = `${p.name} | ${["Baseball", p.position, cls].filter(Boolean).join(" · ")} | Peach State Recruits`;
     const md = document.querySelector('meta[name="description"]');
@@ -230,8 +233,9 @@
         <div class="wrap">
           <a class="pf-back no-print" href="${base}players.html">${ICON.arrow}All players</a>
           ${pfp}
-          <div class="p-kicker">${cls ? `<span class="hot">${esc(cls)}</span>` : ""}</div>
+          <div class="p-kicker">${isPotw ? `<span class="potw-chip">Player of the Week</span>` : ""}${cls ? `<span class="hot">${esc(cls)}</span>` : ""}</div>
           <h1 class="pf-name" id="pName">${esc(p.name)}</h1>
+          ${isPotw && (PSR.weekLabel(currentPotw.weekOf) || currentPotw.note) ? `<p class="pf-potw-meta">${esc([PSR.weekLabel(currentPotw.weekOf), currentPotw.note].filter(Boolean).join(" · "))}</p>` : ""}
           ${keys.length ? `<div class="pf-keys keys" aria-label="Key information">${keys.map(m => `<div><span>${esc(m.label)}</span><b>${esc(m.value)}</b></div>`).join("")}</div>` : ""}
           ${facts.length ? `<dl class="pf-facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}
           ${metricsBox}
@@ -311,6 +315,7 @@
   dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
   document.getElementById("qrCopy").addEventListener("click", () => PSR.copyText(document.getElementById("qrUrl").textContent, "Profile link copied"));
 
+  potwReady.then((w) => { currentPotw = w || null; render(); }).catch(() => {});
   render();
   window.addEventListener("hashchange", async () => { await loadMetrics(currentSlug()); render(); });
 })();

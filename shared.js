@@ -376,6 +376,7 @@
   }
 
   // ---- Player of the Week (v14): one owner-picked row; nothing set = null ----
+  // Includes slug so the homepage can match players.json on first paint, then refresh from the database.
   async function loadPlayerOfWeek() {
     if (!hasDb()) return null;
     try {
@@ -383,7 +384,17 @@
       const r = await fetch(`${C().supabaseUrl}/rest/v1/player_of_week?id=eq.1&select=player_id,note,week_of`, h);
       if (!r.ok) return null;
       const row = (await r.json())[0];
-      return row && row.player_id ? { playerId: row.player_id, note: row.note || "", weekOf: row.week_of || "" } : null;
+      if (!row || !row.player_id) return null;
+      let slug = "";
+      try {
+        const pr = await fetch(`${C().supabaseUrl}/rest/v1/players?id=eq.${encodeURIComponent(row.player_id)}&select=slug,published`, h);
+        if (pr.ok) {
+          const pl = (await pr.json())[0];
+          if (!pl || pl.published === false) return null;
+          slug = pl.slug || "";
+        }
+      } catch (e) {}
+      return { playerId: row.player_id, note: row.note || "", weekOf: row.week_of || "", slug };
     } catch (e) { return null; }
   }
   function weekLabel(d) {
@@ -391,24 +402,22 @@
     const t = new Date(String(d) + "T12:00:00");
     return isNaN(t) ? "" : "Week of " + t.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
   }
-  // Fills #potw when a published player is set; otherwise leaves it hidden.
+  function findPotwPlayer(potw, players) {
+    if (!potw || !players || !players.length) return null;
+    return players.find((p) => {
+      if (!p || p.active === false) return false;
+      if (potw.playerId && p.id && p.id === potw.playerId) return true;
+      if (potw.slug && p.slug && p.slug === potw.slug) return true;
+      return false;
+    }) || null;
+  }
+  function isPotwPlayer(p, potw) {
+    return !!findPotwPlayer(potw, p ? [p] : []);
+  }
+  // The standalone homepage POTW section is no longer shown: the pick is the hero card instead.
   function renderPlayerOfWeek(sec, potw, players) {
-    if (!sec) return false;
-    const p = potw && (players || []).find(x => x.id && x.id === potw.playerId);
-    if (!p) { sec.hidden = true; return false; }
-    const meta = [p.gradYear ? "Class of " + p.gradYear : "", p.position, p.school || p.team].filter(Boolean).join(" · ");
-    const url = profileUrl(p.slug), wk = weekLabel(potw.weekOf);
-    sec.querySelector("#potwBody").innerHTML = `
-      <a class="potw-media" href="${esc(url)}" aria-label="${esc(p.name)} profile">${photoFrame(p, { sizes: PHOTO_SIZES.card })}</a>
-      <div class="potw-text">
-        <span class="eyebrow">Player of the Week</span>${wk ? `<span class="potw-week">${esc(wk)}</span>` : ""}
-        <h2 id="potwTitle">${esc(p.name)}</h2>
-        ${meta ? `<p class="potw-meta">${esc(meta)}</p>` : ""}
-        ${potw.note ? `<p class="potw-note">${esc(potw.note)}</p>` : ""}
-        <a class="btn btn-peach" href="${esc(url)}">View profile</a>
-      </div>`;
-    sec.hidden = false;
-    return true;
+    if (sec) { sec.hidden = true; sec.setAttribute("hidden", ""); }
+    return !!findPotwPlayer(potw, players);
   }
 
   // Counts a profile view for the owner dashboard (database mode only; no personal data stored).
@@ -428,16 +437,29 @@
   }
 
   // Homepage "Recent features": newest synced posts, or the hand-entered list in config.js
-  function recentFromPlayers(players) {
-    const live = players.filter(p => p.showOnHome && p.coverImage).slice(0, 9);
-    if (!live.length) return C().recentFeatures || [];
-    return live.map(p => ({
+  function playerToFeature(p) {
+    if (!p) return null;
+    return {
+      id: p.id, slug: p.slug,
       name: p.name, sport: p.sport,
       detail: [p.position, p.gradYear ? "Class of " + p.gradYear : "", p.school || p.team].filter(Boolean).join(", "),
       views: p.views, viewsAsOf: p.viewsAsOf, image: p.coverImage, postUrl: p.postUrl,
       profile: p.slug, account: p.account, position: p.position, gradYear: p.gradYear,
       school: p.school || p.team, location: p.location, headline: p.headline, coverImage: p.coverImage
-    }));
+    };
+  }
+  function recentFromPlayers(players) {
+    const live = (players || []).filter(p => p.showOnHome && p.coverImage).slice(0, 9);
+    if (!live.length) return C().recentFeatures || [];
+    return live.map(playerToFeature);
+  }
+  // Homepage hero list: Player of the Week first when set, then the usual recent features, no duplicates.
+  function featuredForHome(players, potw) {
+    const rest = recentFromPlayers(players);
+    const pick = findPotwPlayer(potw, players);
+    if (!pick) return rest;
+    const feat = playerToFeature(pick);
+    return [feat, ...rest.filter((f) => (f.profile || f.slug) !== pick.slug)];
   }
 
   // Works for /player/slug (live site), player.html?p=slug and player.html#slug (preview)
@@ -711,6 +733,6 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", trackPage, { once: true }); else trackPage();
 
-  window.PSR = { track, renderAccountNav, loadPlayerOfWeek, renderPlayerOfWeek, weekLabel, esc, LOGO, logoMark, cover, coverOrImage, photoFrame, photoFallback, photoSrc, photoVariants, cardPhotoUrl, publicAssetUrl, hydratePhotos, preloadCardPhotos, initials, PHOTO_SIZES, IMAGE_ACCEPT, prepareImageFile, isHeicFile, isImageFile, payLink, toast, loadPlayers, loadPlayersProgressive, countView, recentFromPlayers, fromRow, hasDb, profileUrl, siteBase, shareProfileUrl, displayUrl,
+  window.PSR = { track, renderAccountNav, loadPlayerOfWeek, renderPlayerOfWeek, weekLabel, findPotwPlayer, isPotwPlayer, featuredForHome, esc, LOGO, logoMark, cover, coverOrImage, photoFrame, photoFallback, photoSrc, photoVariants, cardPhotoUrl, publicAssetUrl, hydratePhotos, preloadCardPhotos, initials, PHOTO_SIZES, IMAGE_ACCEPT, prepareImageFile, isHeicFile, isImageFile, payLink, toast, loadPlayers, loadPlayersProgressive, countView, recentFromPlayers, fromRow, hasDb, profileUrl, siteBase, shareProfileUrl, displayUrl,
     ICON, initNav, reveal, fitVideo, playIg, igPermalink, copyText, shareLink, qrSvg, reducedMotion, parseVideo, videoHtml, VIDEO_LABEL };
 })();

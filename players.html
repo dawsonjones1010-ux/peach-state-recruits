@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://eqghenbqsbvifzkzkdwf.supabase.co" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=68">
+<link rel="stylesheet" href="styles.css?v=69">
 <link rel="canonical" href="https://peachstaterecruits.com/players.html">
 <meta property="og:url" content="https://peachstaterecruits.com/players.html">
 <meta name="twitter:title" content="Peach State Recruits">
@@ -123,10 +123,11 @@
   </div>
 </footer>
 <script src="config.js?v=49"></script>
-<script src="shared.js?v=44"></script>
+<script src="shared.js?v=45"></script>
 <script>
 (async function () {
   const C = window.PSR_CONFIG, PSR = window.PSR, { esc, photoFrame, loadPlayersProgressive, profileUrl, ICON } = PSR;
+  const potwReady = PSR.loadPlayerOfWeek();
   PSR.initNav();
   document.getElementById("logo").insertAdjacentHTML("afterbegin", PSR.logoMark(C));
   document.getElementById("footLogo").insertAdjacentHTML("afterbegin", PSR.logoMark(C));
@@ -142,10 +143,12 @@
   const posTokens = (p) => String(p.position || "").toUpperCase().split(/[\/,|]+/).map(t => t.trim()).filter(Boolean);
   const POS_ORDER = ["RHP", "LHP", "P", "C", "1B", "2B", "3B", "SS", "MIF", "IF", "OF", "UT", "UTL"];
   let players = [];
+  let currentPotw = null;
   const card = (p, i) => {
     const m = (p.measurables || []).filter(x => !/position/i.test(x.label)).slice(0, 2);
+    const potw = PSR.isPotwPlayer(p, currentPotw);
     return `<a class="pc reveal" href="${profileUrl(p.slug)}">
-      <div class="pc-media">${photoFrame(p, { sizes: PSR.PHOTO_SIZES.card, eager: i < 6 })}${p.gradYear ? `<span class="pc-class">${esc(p.gradYear)}</span>` : ""}</div>
+      <div class="pc-media">${photoFrame(p, { sizes: PSR.PHOTO_SIZES.card, eager: i < 6 })}${potw ? `<span class="pc-potw">Player of the Week</span>` : ""}${p.gradYear ? `<span class="pc-class">${esc(p.gradYear)}</span>` : ""}</div>
       <div class="pc-body">
         <span class="pc-meta">${esc([p.position, p.gradYear ? "Class of " + p.gradYear : ""].filter(Boolean).join(" · "))}</span>
         <h3>${esc(p.name)}</h3>
@@ -184,6 +187,7 @@
     filter();
   }
   qEl.addEventListener("input", filter); yEl.addEventListener("change", filter); pEl.addEventListener("change", filter);
+  potwReady.then((w) => { currentPotw = w || null; if (players.length) render(players); }).catch(() => {});
   await loadPlayersProgressive(render);
 
   // Deep link: players.html?q=name
