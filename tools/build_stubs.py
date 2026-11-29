@@ -7,7 +7,8 @@ Writes, for each published player:
                              iMessage, Instagram DMs, X, Facebook, Slack...). It renders the
                              normal profile in the browser, so nothing else changes.
   images/og/<slug>.jpg       a 1200x630 preview card made from the cover (own covers only)
-Also writes sitemap.xml.
+Then tools/build_seo_static.py bakes the player links into players.html and the homepage,
+refreshes the camp and college lists, and writes sitemap.xml (every player, with lastmod).
 
 Run from the repo root after adding or editing players:  python3 tools/build_stubs.py
 Players come from Supabase (published only) or players.json if the database is unreachable.
@@ -26,25 +27,36 @@ def cfg(key):
     return m.group(1) if m else ""
 
 def from_rows(rows):
+    rows = [r for r in rows if not r.get("sport") or re.search("baseball", r.get("sport") or "", re.I)]  # baseball only, like the site
     return [{"slug": r["slug"], "name": r["name"], "sport": r.get("sport"), "position": r.get("position"),
              "gradYear": r.get("grad_year"), "school": r.get("school"), "team": r.get("team"),
              "location": r.get("location"), "headline": r.get("headline") or "", "cover": r.get("cover_url") or "",
              "report": r.get("report") or "", "coachReport": r.get("coach_report") or "",
              "height": r.get("height") or "", "weight": r.get("weight") or "",
-             "measurables": r.get("measurables") or [], "metrics": [],
-             "updated": (r.get("updated_at") or r.get("posted_at") or "")[:10]} for r in rows]
+             "measurables": r.get("measurables") or [x for x in [r.get("height") and {"label": "Height", "value": r["height"]}, r.get("weight") and {"label": "Weight", "value": r["weight"]}] if x],
+             "metrics": [], "postUrl": r.get("post_url") or "", "featuredRank": r.get("featured_rank"),
+             "featureDate": r.get("feature_date") or "", "postedAt": r.get("posted_at") or "",
+             "updated": r.get("updated_at") or r.get("posted_at") or ""} for r in rows]
+
+AUTHORITATIVE = False  # True when the player list came from the live database (safe to delete stale pages)
+
+def db_rows():
+    url, key = cfg("supabaseUrl"), cfg("supabaseAnonKey")
+    req = urllib.request.Request(f"{url}/rest/v1/players?published=eq.true&select=*&order=posted_at.desc.nullslast",
+                                 headers={"apikey": key, "Authorization": f"Bearer {key}"})
+    return json.load(urllib.request.urlopen(req, timeout=20))
 
 def load_players():
+    global AUTHORITATIVE
     rows_file = os.environ.get("PSR_ROWS_FILE")  # a saved copy of the players table (same fields as the REST API)
     if rows_file:
         return from_rows(json.load(open(rows_file, encoding="utf-8")))
     url, key = cfg("supabaseUrl"), cfg("supabaseAnonKey")
     if (not FROM_JSON) and url and key:
         try:
-            req = urllib.request.Request(f"{url}/rest/v1/players?published=eq.true&select=*&order=posted_at.desc.nullslast",
-                                         headers={"apikey": key, "Authorization": f"Bearer {key}"})
-            rows = json.load(urllib.request.urlopen(req, timeout=20))
+            rows = db_rows()
             if rows:
+                AUTHORITATIVE = True
                 players = from_rows(rows)
                 by_slug = {}
                 try:  # public metrics with their verified flag (the same read-only function the profile page uses)
@@ -64,6 +76,25 @@ def load_players():
         if p.get("active") is False or p.get("sample"):
             continue
         out.append({**p, "cover": p.get("coverImage") or "", "updated": "", "report": p.get("report") or "", "coachReport": p.get("coachReport") or ""})
+    # players.json can lag the database. Fill in each player's real updated time (for lastmod) and add
+    # published players that players.json doesn't have yet, so the sitemap and lists never drop anyone.
+    if url and key:
+        try:
+            db = {p["slug"]: p for p in from_rows(db_rows())}
+            have = {p["slug"] for p in out}
+            for p in out:
+                if p["slug"] in db:
+                    p["updated"] = db[p["slug"]]["updated"]; p["postedAt"] = db[p["slug"]]["postedAt"]
+                    for k in ("postUrl", "featuredRank", "featureDate"):
+                        p[k] = p.get(k) or db[p["slug"]].get(k)
+            extra = [db[s] for s in db if s not in have]
+            if extra:
+                print("adding published players missing from players.json:", ", ".join(x["slug"] for x in extra), file=sys.stderr)
+            out += extra
+            out.sort(key=lambda p: p.get("postedAt") or "", reverse=True)
+            AUTHORITATIVE = True
+        except Exception as e:
+            print("database unavailable for dates; keeping existing pages:", e, file=sys.stderr)
     return out
 
 def clean(t):  # drop emoji for image text
@@ -138,7 +169,9 @@ def person_jsonld(p, url, img):
     desc = ", ".join(x for x in ["Baseball", p.get("position"), f"Class of {p['gradYear']}" if p.get("gradYear") else ""] if x)
     person["description"] = desc
     data = {"@context": "https://schema.org", "@type": "ProfilePage", "url": url, "mainEntity": person}
-    if p.get("updated"): data["dateModified"] = p["updated"]
+    if p.get("updated"):
+        from build_seo_static import et_datetime
+        data["dateModified"] = et_datetime(p["updated"]) or p["updated"]
     return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False).replace("</", "<\\/") + "</script>"
 
 EMOJI = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F\u200d]+")
@@ -181,6 +214,47 @@ def static_profile(p, img):
             + (f'<h2>Feature write-up</h2>{"".join(f"<p>{e(x)}</p>" for x in paras)}' if paras else "")
             + '<p><a href="players.html">See all featured players</a> · <a href="index.html#packages">Get featured</a></p></div>')
 
+POS_NAMES = {"C": "Catcher", "SS": "Shortstop", "1B": "First Baseman", "2B": "Second Baseman", "3B": "Third Baseman",
+             "OF": "Outfielder", "CF": "Center Fielder", "LF": "Left Fielder", "RF": "Right Fielder", "MIF": "Middle Infielder",
+             "INF": "Infielder", "IF": "Infielder", "UTL": "Utility", "UTIL": "Utility", "UT": "Utility", "P": "Pitcher",
+             "RHP": "Right-Handed Pitcher", "LHP": "Left-Handed Pitcher"}
+
+def pos_tokens(p):
+    return [t.strip().upper() for t in re.split(r"[/,|]+", str(p.get("position") or "")) if t.strip()]
+
+def page_title(p):
+    """'[Name] | [Primary position], Class of [Year] | Peach State Recruits', shortened if long."""
+    toks = pos_tokens(p)
+    cls = f"Class of {p['gradYear']}" if p.get("gradYear") else ""
+    for brand in ("Peach State Recruits", "PSR"):
+        for pos in ([POS_NAMES.get(toks[0])] if toks else []) + [toks[0] if toks else ""]:
+            mid = ", ".join(x for x in [pos, cls] if x) or "Baseball"
+            t = f"{p['name']} | {mid} | {brand}"
+            if len(t) <= 65:
+                return t
+    return f"{p['name']} | {', '.join(x for x in [toks[0] if toks else '', cls] if x) or 'Baseball'} | PSR"
+
+def related(p, players, n=3):
+    """Up to n other players: same class and position first, then same class, then same position."""
+    mine, first = set(pos_tokens(p)), (pos_tokens(p) or [""])[0]
+    def score(q):
+        t = pos_tokens(q)
+        return (2 if q.get("gradYear") and q.get("gradYear") == p.get("gradYear") else 0) + (2 if t and t[0] == first else 1 if mine & set(t) else 0)
+    others = [q for q in players if q["slug"] != p["slug"] and re.fullmatch(r"[\w-]+", q.get("slug") or "")]
+    ranked = sorted(enumerate(others), key=lambda iq: (-score(iq[1]), iq[0]))
+    return [q for _, q in ranked[:n]]
+
+def related_html(p, players):
+    e = lambda t: html.escape(str(t or ""), quote=True)
+    rel = related(p, players)
+    if not rel:
+        return ""
+    def li(q):
+        meta = ", ".join(x for x in [q.get("position"), f"Class of {q['gradYear']}" if q.get("gradYear") else ""] if x)
+        return f'<li><a href="player/{e(q["slug"])}/"><b>{e(q["name"])}</b><span>{e(meta)}</span></a></li>'
+    return (f'<section class="pf-related" aria-labelledby="relTitle"><div class="wrap"><h2 id="relTitle">More featured players</h2>'
+            f'<ul>{"".join(li(q) for q in rel)}</ul><p><a href="players.html">See all featured players</a></p></div></section>')
+
 def breadcrumb_jsonld(p, url):
     data = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE + "/"},
@@ -199,6 +273,10 @@ def ensure_small_covers():
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from optimize_covers import find_covers, write_variants
     for src in find_covers():
+        # Only covers without card variants yet. Re-running on every build recompressed every cover
+        # again (and touched every image in git); set PSR_FORCE_COVERS=1 to redo them all.
+        if not os.environ.get("PSR_FORCE_COVERS") and all(src.with_name(src.stem + s).exists() for s in ("-480.webp", "-480.jpg", "-640.webp", "-640.jpg")):
+            continue
         notes = write_variants(src)
         print("optimized", src, "480 webp", notes["webp480"], "bytes")
 
@@ -208,8 +286,6 @@ def main():
     players = load_players()
     keep = set()
     updated = {p["slug"]: p.get("updated") for p in players}
-    if os.path.isdir("player"):
-        shutil.rmtree("player")
     for p in players:
         slug = p["slug"]
         if not re.fullmatch(r"[\w-]+", slug or ""):
@@ -217,7 +293,7 @@ def main():
         keep.add(slug)
         cls = f"Class of {p['gradYear']}" if p.get("gradYear") else ""
         bits = [x for x in ["Baseball", p.get("position"), cls] if x]
-        title = f"{p['name']} | {' · '.join(bits[1:]) or 'Baseball'} | Peach State Recruits"
+        title = page_title(p)
         where = p.get("school") or p.get("team") or p.get("location") or ""
         hl = (p.get("headline") or "").strip()
         if hl and hl[-1].isalnum():
@@ -226,7 +302,9 @@ def main():
                ". Highlights, measurables and scouting report."
         lc = local_cover(p.get("cover"))
         if lc:
-            og_card(p, lc, f"images/og/{slug}.jpg")
+            # Only new players get a card drawn; set PSR_FORCE_OG=1 after a cover or card-design change.
+            if os.environ.get("PSR_FORCE_OG") or not os.path.exists(f"images/og/{slug}.jpg"):
+                og_card(p, lc, f"images/og/{slug}.jpg")
             img = f"{SITE}/images/og/{slug}.jpg"; iw, ih = 1200, 630
         else:
             c = p.get("cover") or ""
@@ -264,15 +342,19 @@ def main():
             or (p.get("cover") or "")
         )
         assert '<main id="app" tabindex="-1"></main>' in out, slug
-        out = out.replace('<main id="app" tabindex="-1"></main>', f'<main id="app" tabindex="-1">{static_profile(p, cover_src)}</main>', 1)
+        out = out.replace('<main id="app" tabindex="-1"></main>', f'<main id="app" tabindex="-1">{static_profile(p, cover_src)}</main>\n{related_html(p, players)}', 1)
         assert "og:title" in out and out.count('property="og:image"') == 1, slug
         os.makedirs(f"player/{slug}", exist_ok=True)
         open(f"player/{slug}/index.html", "w", encoding="utf-8").write(out)
+    if AUTHORITATIVE and os.path.isdir("player"):  # drop pages for players no longer published
+        for d in os.listdir("player"):
+            if d not in keep and os.path.isdir(f"player/{d}"):
+                shutil.rmtree(f"player/{d}")
     for f in os.listdir("images/og"):
-        if f.endswith(".jpg") and f[:-4] not in keep:
+        if AUTHORITATIVE and f.endswith(".jpg") and f[:-4] not in keep:
             os.remove(os.path.join("images/og", f))
-    urls = [f"  <url><loc>{SITE}/</loc></url>", f"  <url><loc>{SITE}/players.html</loc></url>", f"  <url><loc>{SITE}/find-my-level.html</loc></url>", f"  <url><loc>{SITE}/recruiting-roadmap.html</loc></url>", f"  <url><loc>{SITE}/colleges.html</loc></url>", f"  <url><loc>{SITE}/camps.html</loc></url>", f"  <url><loc>{SITE}/email-coach.html</loc></url>", f"  <url><loc>{SITE}/baseball-player-features.html</loc></url>"] + [f"  <url><loc>{SITE}/player/{s}/</loc>{f'<lastmod>{updated[s]}</lastmod>' if updated.get(s) else ''}</url>" for s in sorted(keep)]
-    open("sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(urls) + "\n</urlset>\n")
+    import build_seo_static
+    build_seo_static.build([p for p in players if p["slug"] in keep] + [{"slug": d} for d in sorted(os.listdir("player")) if d not in keep and os.path.isdir(f"player/{d}")] if not AUTHORITATIVE else [p for p in players if p["slug"] in keep])
     print(f"built {len(keep)} player pages:", ", ".join(sorted(keep)))
 
 def _configure_from_argv(argv=None):

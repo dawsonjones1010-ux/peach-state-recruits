@@ -462,8 +462,9 @@
     return [feat, ...rest.filter((f) => (f.profile || f.slug) !== pick.slug)];
   }
 
-  // Works for /player/slug (live site), player.html?p=slug and player.html#slug (preview)
-  function profileUrl(slug) { return `player.html#${encodeURIComponent(slug)}`; }
+  // Clean profile address (player/<slug>/), the page Google indexes. A player published since the last
+  // build has no folder yet; 404.html sends that address on to player.html?slug=<slug>.
+  function profileUrl(slug) { return `player/${encodeURIComponent(slug)}/`; }
 
   // The site's address: config.siteUrl if set, otherwise the current origin + folder
   // (e.g. https://user.github.io/peach-state-recruits). No trailing slash.
@@ -760,7 +761,7 @@
     path = path.replace(/^(\/player\/[^/]+)(\/index\.html|\/)?$/, "$1/");
     return path === "/" ? "/index.html" : path;
   }
-  const ACTIONS = ["fml_result", "fml_share", "fml_offer_click", "college_email_click", "email_handoff", "email_drafted", "email_opened", "package_click", "camp_click"];
+  const ACTIONS = ["fml_result", "fml_share", "fml_offer_click", "college_email_click", "email_handoff", "email_drafted", "email_opened", "package_click", "camp_click", "fml_unlock_click", "fml_getfeatured_dm", "fml_getfeatured_order"];
   // Counts a key action (finished result, drafted email, package click). Same rules as page views:
   // no player data, no personal info; detail is a short code such as a level band or package id.
   function registerOwnerVisitor() {

@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=69">
+<link rel="stylesheet" href="styles.css?v=70">
 </head>
 <body>
 <a class="skip" href="#app">Skip to profile</a>
@@ -87,7 +87,7 @@
 </dialog>
 
 <script src="config.js?v=49"></script>
-<script src="shared.js?v=48"></script>
+<script src="shared.js?v=49"></script>
 <script>
 (async function () {
   const C = window.PSR_CONFIG, PSR = window.PSR, { esc, coverOrImage, photoFrame, photoSrc, toast, ICON } = PSR;
@@ -145,7 +145,8 @@
     PSR.countView(p.slug);
     const isPotw = PSR.isPotwPlayer(p, currentPotw);
     const cls = p.gradYear ? "Class of " + p.gradYear : "";
-    document.title = `${p.name} | ${["Baseball", p.position, cls].filter(Boolean).join(" · ")} | Peach State Recruits`;
+    // Built profile pages (player/<slug>/) already carry the search title; only the generic template sets one.
+    if (!document.querySelector('link[rel="canonical"][href*="/player/"]')) document.title = `${p.name} | ${["Baseball", p.position, cls].filter(Boolean).join(" · ")} | Peach State Recruits`;
     const md = document.querySelector('meta[name="description"]');
     if (md) md.content = `${p.name}: ${["Baseball " + (p.position || "player"), cls, p.school || p.team].filter(Boolean).join(", ")}. Highlights, measurables and contact. Recruiting profile by Peach State Recruits.`;
     const liveUrl = PSR.shareProfileUrl(p.slug);
