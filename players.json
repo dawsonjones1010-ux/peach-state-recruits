@@ -1,5 +1,68 @@
 [
   {
+    "slug": "jud-witt",
+    "active": true,
+    "name": "Jud Witt",
+    "sport": "Baseball",
+    "position": "C",
+    "gradYear": 2027,
+    "school": "Hurricane High School",
+    "team": "Mid-Atlantic Red Sox",
+    "location": "Hurricane, West Virginia",
+    "coverImage": "images/players/jud-witt.jpg",
+    "headline": "JUD WITT IS A BACKSTOP WITH BITE🦏📈",
+    "playerInstagram": [
+      "jud_witt"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "5'11\""
+      },
+      {
+        "label": "Weight",
+        "value": "190 lb"
+      },
+      {
+        "label": "Position",
+        "value": "C"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Jud Witt | C | 2027 | 5’11 | 190 | Hurricane High School\n\n🦏 Jud Witt is a Gaston College commit and one of West Virginia’s top backstops in the 2027 class. The Hurricane High School standout earned AAAA First Team All-State, MSAC First Team and Kanawha Valley AAAA Catcher of the Year honors in 2026, and he competes with the Mid-Atlantic Red Sox.\n\n💣 Witt brings a physical, right-handed bat that does real damage. He drives the ball hard to the pull side and has the strength to change the game with one swing.\n\n🧱 Behind the plate, he is a catcher teams can trust. He has a quick release, a strong arm, sure hands and the toughness to handle a pitching staff.\n\nWith a powerful bat and a proven glove at the most demanding position, Witt is a 2027 West Virginia catcher headed to Gaston College. 📈",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "https://www.instagram.com/peachstaterecruits/p/DgShy47Iewn/",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/jud-witt/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/jud-witt/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/jud-witt/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2027 C from Hurricane, West Virginia. Hurricane High School; Mid-Atlantic Red Sox. 5'11\", 190 lb.\nHitting: Witt brings a physical, right-handed bat that does real damage. He drives the ball hard to the pull side and has the strength to change the game with one swing.\nDefense: Behind the plate, he is a catcher teams can trust. He has a quick release, a strong arm, sure hands and the toughness to handle a pitching staff.",
+    "featuredRank": null,
+    "featureDate": "2026-11-28"
+  },
+  {
     "slug": "landon-schmeelk",
     "active": true,
     "name": "Landon Schmeelk",
