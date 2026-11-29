@@ -656,11 +656,14 @@
     return `<svg viewBox="0 0 ${size} ${size}" role="img" aria-label="${esc(label || "QR code")}" shape-rendering="crispEdges"><rect width="${size}" height="${size}" fill="#fff"/><path d="${d}" fill="#0a1120"/></svg>`;
   }
 
-  // Cookie-free page counts for the owner dashboard. Sends only the page, the referring
-  // site's name, campaign tags (?utm_...) and phone/tablet/desktop. No IP, no ids, no cookies.
-  // Skipped for the owner's own pages, local testing, preview mode and Do Not Track / GPC.
+  // Anonymous page counts for the owner dashboard. Sends the page, the referring site's
+  // name, campaign tags (?utm_...), phone/tablet/desktop, and a random visitor id kept in
+  // localStorage (psr_vid) so unique people can be counted. No IP, no fingerprint, no personal info.
+  // Skipped for automated browsers (navigator.webdriver), the owner's own pages, local testing,
+  // preview mode and Do Not Track / GPC.
   function canTrack() {
     const loc = window.location;
+    if (navigator.webdriver) return false;
     if (!hasDb() || loc.protocol !== "https:" || /^(localhost|127\.|0\.0\.0\.0)/.test(loc.hostname)) return false;
     if (/\/(admin|admin-recruiting|account)\.html$/.test(loc.pathname)) return false;
     if (new URLSearchParams(loc.search).has("demo") || navigator.globalPrivacyControl === true || navigator.doNotTrack === "1") return false;
@@ -668,6 +671,30 @@
   }
   // When someone is signed in, send their login token with the count so the database can record which account
   // it was (it reads the user id from the verified token, never from anything the page sends). Signed out: anonymous as before.
+  const VID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  function newVisitorId() {
+    try { if (crypto.randomUUID) return crypto.randomUUID(); } catch (e) {}
+    try {
+      const b = new Uint8Array(16);
+      crypto.getRandomValues(b);
+      b[6] = (b[6] & 0x0f) | 0x40;
+      b[8] = (b[8] & 0x3f) | 0x80;
+      const h = Array.from(b, x => x.toString(16).padStart(2, "0")).join("");
+      return h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" + h.slice(16, 20) + "-" + h.slice(20);
+    } catch (e) { return null; }
+  }
+  // Random anonymous id for unique-visitor counts. Created on first visit and reused in this browser.
+  function visitorId() {
+    try {
+      let id = localStorage.getItem("psr_vid");
+      if (!id || !VID_RE.test(id)) {
+        id = newVisitorId();
+        if (!id) return null;
+        localStorage.setItem("psr_vid", id);
+      }
+      return id;
+    } catch (e) { return null; }
+  }
   function loginToken() {
     try {
       for (let i = 0; i < localStorage.length; i++) {
@@ -688,7 +715,7 @@
   }
   const ACTIONS = ["fml_result", "fml_share", "fml_offer_click", "college_email_click", "email_handoff", "email_drafted", "email_opened", "package_click", "camp_click"];
   // Counts a key action (finished result, drafted email, package click). Same rules as page views:
-  // no player data, no ids, no cookies; detail is a short code such as a level band or package id.
+  // no player data, no personal info; detail is a short code such as a level band or package id.
   function track(action, detail) {
     try {
       if (!ACTIONS.includes(action) || !canTrack()) return;
@@ -696,7 +723,7 @@
       fetch(`${C().supabaseUrl}/rest/v1/site_events`, {
         method: "POST", keepalive: true,
         headers: { apikey: C().supabaseAnonKey, Authorization: `Bearer ${loginToken() || C().supabaseAnonKey}`, "Content-Type": "application/json", Prefer: "return=minimal" },
-        body: JSON.stringify({ path: pagePath().slice(0, 120), action, detail: d, first_page: false })
+        body: JSON.stringify({ path: pagePath().slice(0, 120), action, detail: d, first_page: false, visitor_id: visitorId() })
       }).catch(() => {});
     } catch (e) {}
   }
@@ -727,7 +754,7 @@
       fetch(`${C().supabaseUrl}/rest/v1/site_events`, {
         method: "POST", keepalive: true,
         headers: { apikey: C().supabaseAnonKey, Authorization: `Bearer ${loginToken() || C().supabaseAnonKey}`, "Content-Type": "application/json", Prefer: "return=minimal" },
-        body: JSON.stringify({ path: path.slice(0, 120), ref, utm_source: tag("utm_source", 40), utm_medium: tag("utm_medium", 40), utm_campaign: tag("utm_campaign", 60), device, first_page: first })
+        body: JSON.stringify({ path: path.slice(0, 120), ref, utm_source: tag("utm_source", 40), utm_medium: tag("utm_medium", 40), utm_campaign: tag("utm_campaign", 60), device, first_page: first, visitor_id: visitorId() })
       }).catch(() => {});
     } catch (e) {}
   }

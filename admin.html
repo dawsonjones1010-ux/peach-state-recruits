@@ -230,7 +230,7 @@
       </tr></thead><tbody id="faBody"></tbody></table></div>
       <p class="form-msg" id="faMsg" hidden></p>
     </div>
-    <!-- Visitors (cookie-free page counts from shared.js) -->
+    <!-- Visitors (anonymous page counts from shared.js) -->
     <div id="visitors" class="panel-box dash-sec">
       <div class="row-between">
         <h2>Visitors</h2>
@@ -241,7 +241,7 @@
           <button class="btn btn-line btn-sm" id="visRefresh" type="button">Refresh</button>
         </div>
       </div>
-      <p class="muted small">Counted without cookies or personal data. A visit is someone's first page in a browser session. Your own dashboard pages aren't counted. To see which post or story sent people, add tags to your links, e.g. <code>?utm_source=instagram&amp;utm_campaign=bio</code>.</p>
+      <p class="muted small">Unique visitors are individual browsers, counted with a random id stored on the device — not a name, email or account. Unique counting starts now; earlier visits can't be included. A visit is someone's first page in a browser session. Your own dashboard pages and automated site checks aren't counted. To see which post or story sent people, add tags to your links, e.g. <code>?utm_source=instagram&amp;utm_campaign=bio</code>.</p>
       <div class="kpis vis-kpis" id="visKpis"></div>
       <div class="vis-chart" id="visChart" aria-label="Visits per day"></div>
       <div class="dash-grid">
@@ -367,7 +367,7 @@
 <div class="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js?v=49"></script>
-<script src="shared.js?v=45"></script>
+<script src="shared.js?v=46"></script>
 <script src="portal.js?v=28"></script>
 <script>
 (async function () {
@@ -560,7 +560,11 @@
     if (error || !data) { $("visKpis").innerHTML = `<p class="form-msg err">${esc(error ? error.message : "Visitor counts aren't set up in the database yet.")}</p>`; return; }
     const kpi = (label, v, sub) => `<div class="kpi"><span>${esc(label)}</span><b>${v}</b><small>${esc(sub)}</small></div>`;
     const dev = data.devices || {}, devTotal = Object.values(dev).reduce((a, b) => a + b, 0) || 1;
+    const since = data.unique_since ? new Date(data.unique_since).toLocaleDateString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", year: "numeric" }) + " ET" : "unique tracking began";
     $("visKpis").innerHTML = [
+      kpi("Unique visitors", data.unique_today ?? 0, "today"),
+      kpi("Unique visitors", data.unique_7d ?? 0, "last 7 days"),
+      kpi("Unique visitors", data.unique_all ?? 0, "all time, since " + since),
       kpi("Visits", data.visits, `last ${data.days} days`),
       kpi("Page views", data.views, `${data.visits ? (data.views / data.visits).toFixed(1) : 0} pages per visit`),
       kpi("Today", data.views_today, "page views"),
