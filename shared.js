@@ -661,7 +661,7 @@
   // localStorage (psr_vid) so unique people can be counted. No IP, no fingerprint, no personal info.
   // Skipped for automated browsers (navigator.webdriver), the owner's own browsing
   // (signed-in admin, or localStorage psr_owner=1 / ?psr_owner=1 on a device),
-  // the owner's own pages, local testing, preview mode and Do Not Track / GPC.
+  // automated or AI browsers, the owner's own pages, local testing, preview mode and Do Not Track / GPC.
   function ownerFlag() {
     try { return localStorage.getItem("psr_owner") === "1"; } catch (e) { return false; }
   }
@@ -687,9 +687,29 @@
     } catch (e) {}
   }
   applyOwnerParam();
+  const BOT_UA = /headlesschrome|\bheadless\b|playwright|puppeteer|phantomjs|lighthouse|slimerjs|selenium|webdriver|gptbot|chatgpt-user|oai-searchbot|claudebot|claude-user|claude-searchbot|anthropic|perplexitybot|perplexity-user|google-extended|googlebot|google-inspectiontool|storebot-google|adsbot-google|apis-google|bingbot|bingpreview|ccbot|bytespider|amazonbot|applebot|facebookexternalhit|meta-externalagent|meta-externalfetcher|facebot|yandexbot|yandex\.com\/bots|duckduckbot|diffbot|cohere-ai|youbot|semrushbot|ahrefsbot|dataforseobot|petalbot|dotbot|mj12bot|baiduspider|sogou|exabot|ia_archiver|twitterbot|linkedinbot|slackbot|discordbot|whatsapp|telegrambot|pinterest|redditbot|(^|[^a-z])(bot|crawler|spider|scrapy)([^a-z]|$)/i;
+  function isAutomated() {
+    if (navigator.webdriver) return true;
+    try {
+      const ua = navigator.userAgent || "";
+      if (BOT_UA.test(ua)) return true;
+    } catch (e) {}
+    try {
+      const sw = window.screen ? screen.width : null, sh = window.screen ? screen.height : null;
+      if (sw === 0 && sh === 0) return true;
+      if ((window.innerWidth === 0 && window.innerHeight === 0) && (!sw || sw === 0)) return true;
+    } catch (e) {}
+    return false;
+  }
+  function shortUa() {
+    try {
+      const ua = (navigator.userAgent || "").slice(0, 160);
+      return ua || null;
+    } catch (e) { return null; }
+  }
   function canTrack() {
     const loc = window.location;
-    if (navigator.webdriver) return false;
+    if (isAutomated()) return false;
     if (ownerFlag()) return false;
     if (!hasDb() || loc.protocol !== "https:" || /^(localhost|127\.|0\.0\.0\.0)/.test(loc.hostname)) return false;
     if (/\/(admin|admin-recruiting|account)\.html$/.test(loc.pathname)) return false;
@@ -802,7 +822,7 @@
         fetch(`${C().supabaseUrl}/rest/v1/site_events`, {
           method: "POST", keepalive: true,
           headers: { apikey: C().supabaseAnonKey, Authorization: `Bearer ${loginToken() || C().supabaseAnonKey}`, "Content-Type": "application/json", Prefer: "return=minimal" },
-          body: JSON.stringify({ path: pagePath().slice(0, 120), action, detail: d, first_page: false, visitor_id: visitorId() })
+          body: JSON.stringify({ path: pagePath().slice(0, 120), action, detail: d, first_page: false, visitor_id: visitorId(), ua: shortUa() })
         }).catch(() => {});
       } catch (e) {}
     });
@@ -835,7 +855,7 @@
       fetch(`${C().supabaseUrl}/rest/v1/site_events`, {
         method: "POST", keepalive: true,
         headers: { apikey: C().supabaseAnonKey, Authorization: `Bearer ${loginToken() || C().supabaseAnonKey}`, "Content-Type": "application/json", Prefer: "return=minimal" },
-        body: JSON.stringify({ path: path.slice(0, 120), ref, utm_source: tag("utm_source", 40), utm_medium: tag("utm_medium", 40), utm_campaign: tag("utm_campaign", 60), device, first_page: first, visitor_id: visitorId() })
+        body: JSON.stringify({ path: path.slice(0, 120), ref, utm_source: tag("utm_source", 40), utm_medium: tag("utm_medium", 40), utm_campaign: tag("utm_campaign", 60), device, first_page: first, visitor_id: visitorId(), ua: shortUa() })
       }).catch(() => {});
     } catch (e) {}
     });
