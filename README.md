@@ -66,7 +66,7 @@ Profile links then look like `yourdomain.com/player/jordan-hayes`. The "Copy pro
 ## 4. Your logo and link previews
 
 - **Logo:** put your logo file in `images` (e.g. `images/logo.png`) and set `logoImage: "images/logo.png"` in `config.js`. Until then, the site shows only the script wordmark.
-- **Link previews:** `images/share.jpg` is the picture that appears when someone texts or DMs your link. After the site is live, change `content="images/share.jpg"` in the `og:image` and `twitter:image` tags of `index.html` and `player.html` to the full address, e.g. `https://peachstaterecruits.com/images/share.jpg`, because most apps need the full link to show the picture.
+- **Link previews:** `images/share.jpg` (built by `tools/build_share.py`) is the picture that appears when someone texts or DMs a site link. Important type sits in a centered 630×630 safe zone so Instagram's square crop does not chop the headline. Pages point at the absolute URL `https://peachstaterecruits.com/images/share.jpg?v=2`; bump the `?v=` if you change the image so apps fetch the new file. Player profile links use that player's own `images/og/<slug>.jpg` card instead.
 
 ## Design refresh (v2, Nov 2026)
 
