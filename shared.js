@@ -659,11 +659,38 @@
   // Anonymous page counts for the owner dashboard. Sends the page, the referring site's
   // name, campaign tags (?utm_...), phone/tablet/desktop, and a random visitor id kept in
   // localStorage (psr_vid) so unique people can be counted. No IP, no fingerprint, no personal info.
-  // Skipped for automated browsers (navigator.webdriver), the owner's own pages, local testing,
-  // preview mode and Do Not Track / GPC.
+  // Skipped for automated browsers (navigator.webdriver), the owner's own browsing
+  // (signed-in admin, or localStorage psr_owner=1 / ?psr_owner=1 on a device),
+  // the owner's own pages, local testing, preview mode and Do Not Track / GPC.
+  function ownerFlag() {
+    try { return localStorage.getItem("psr_owner") === "1"; } catch (e) { return false; }
+  }
+  function setOwnerFlag(on) {
+    try {
+      if (on) localStorage.setItem("psr_owner", "1");
+      else localStorage.removeItem("psr_owner");
+    } catch (e) {}
+  }
+  // Mark or unmark this device as the owner's so its browsing is never counted,
+  // even while signed out. The query param is dropped from the address bar
+  // so it is not copied into a shared link. ?psr_owner=1 sets the flag;
+  // ?psr_owner=0 clears it.
+  function applyOwnerParam() {
+    try {
+      const u = new URL(window.location.href);
+      const v = u.searchParams.get("psr_owner");
+      if (v !== "1" && v !== "0") return;
+      setOwnerFlag(v === "1");
+      u.searchParams.delete("psr_owner");
+      const q = u.searchParams.toString();
+      history.replaceState(null, "", u.pathname + (q ? "?" + q : "") + u.hash);
+    } catch (e) {}
+  }
+  applyOwnerParam();
   function canTrack() {
     const loc = window.location;
     if (navigator.webdriver) return false;
+    if (ownerFlag()) return false;
     if (!hasDb() || loc.protocol !== "https:" || /^(localhost|127\.|0\.0\.0\.0)/.test(loc.hostname)) return false;
     if (/\/(admin|admin-recruiting|account)\.html$/.test(loc.pathname)) return false;
     if (new URLSearchParams(loc.search).has("demo") || navigator.globalPrivacyControl === true || navigator.doNotTrack === "1") return false;
@@ -716,16 +743,69 @@
   const ACTIONS = ["fml_result", "fml_share", "fml_offer_click", "college_email_click", "email_handoff", "email_drafted", "email_opened", "package_click", "camp_click"];
   // Counts a key action (finished result, drafted email, package click). Same rules as page views:
   // no player data, no personal info; detail is a short code such as a level band or package id.
-  function track(action, detail) {
+  function registerOwnerVisitor() {
     try {
-      if (!ACTIONS.includes(action) || !canTrack()) return;
-      const d = detail ? String(detail).toLowerCase().replace(/[^a-z0-9_.-]/g, "-").slice(0, 40) : null;
-      fetch(`${C().supabaseUrl}/rest/v1/site_events`, {
-        method: "POST", keepalive: true,
-        headers: { apikey: C().supabaseAnonKey, Authorization: `Bearer ${loginToken() || C().supabaseAnonKey}`, "Content-Type": "application/json", Prefer: "return=minimal" },
-        body: JSON.stringify({ path: pagePath().slice(0, 120), action, detail: d, first_page: false, visitor_id: visitorId() })
+      const tok = loginToken();
+      const id = visitorId();
+      if (!tok || !id || !hasDb()) return;
+      fetch(`${C().supabaseUrl}/rest/v1/rpc/register_excluded_visitor`, {
+        method: "POST",
+        headers: { apikey: C().supabaseAnonKey, Authorization: `Bearer ${tok}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ p_visitor: id })
       }).catch(() => {});
     } catch (e) {}
+  }
+  // If this browser is already flagged, or nobody is signed in, tracking can
+  // start immediately. If there is a login, wait for an admin check so the
+  // owner's first page view is not counted before the flag is set.
+  let trackingReady = false;
+  const pendingTrack = [];
+  function whenTrackingReady(fn) {
+    if (trackingReady) fn();
+    else pendingTrack.push(fn);
+  }
+  function releaseTracking() {
+    if (trackingReady) return;
+    trackingReady = true;
+    while (pendingTrack.length) {
+      try { pendingTrack.shift()(); } catch (e) {}
+    }
+  }
+  function prepareOwnerTracking() {
+    if (ownerFlag()) {
+      registerOwnerVisitor();
+      releaseTracking();
+      return;
+    }
+    const tok = loginToken();
+    if (!tok || !hasDb()) {
+      releaseTracking();
+      return;
+    }
+    const t = setTimeout(releaseTracking, 2500);
+    fetch(`${C().supabaseUrl}/rest/v1/rpc/is_admin`, {
+      method: "POST",
+      headers: { apikey: C().supabaseAnonKey, Authorization: `Bearer ${tok}`, "Content-Type": "application/json" },
+      body: "{}"
+    }).then(r => r.ok ? r.json() : false).then(isAdm => {
+      if (isAdm === true) {
+        setOwnerFlag(true);
+        registerOwnerVisitor();
+      }
+    }).catch(() => {}).finally(() => { clearTimeout(t); releaseTracking(); });
+  }
+  function track(action, detail) {
+    whenTrackingReady(() => {
+      try {
+        if (!ACTIONS.includes(action) || !canTrack()) return;
+        const d = detail ? String(detail).toLowerCase().replace(/[^a-z0-9_.-]/g, "-").slice(0, 40) : null;
+        fetch(`${C().supabaseUrl}/rest/v1/site_events`, {
+          method: "POST", keepalive: true,
+          headers: { apikey: C().supabaseAnonKey, Authorization: `Bearer ${loginToken() || C().supabaseAnonKey}`, "Content-Type": "application/json", Prefer: "return=minimal" },
+          body: JSON.stringify({ path: pagePath().slice(0, 120), action, detail: d, first_page: false, visitor_id: visitorId() })
+        }).catch(() => {});
+      } catch (e) {}
+    });
   }
   // Package buttons anywhere on the site: <a data-pkg="pro">.
   // Any element: <a data-track="camp_click" data-track-detail="d1">.
@@ -736,6 +816,7 @@
   }, true);
 
   function trackPage() {
+    whenTrackingReady(() => {
     try {
       const loc = window.location;
       if (!canTrack()) return;
@@ -757,7 +838,9 @@
         body: JSON.stringify({ path: path.slice(0, 120), ref, utm_source: tag("utm_source", 40), utm_medium: tag("utm_medium", 40), utm_campaign: tag("utm_campaign", 60), device, first_page: first, visitor_id: visitorId() })
       }).catch(() => {});
     } catch (e) {}
+    });
   }
+  prepareOwnerTracking();
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", trackPage, { once: true }); else trackPage();
 
   window.PSR = { track, renderAccountNav, loadPlayerOfWeek, renderPlayerOfWeek, weekLabel, findPotwPlayer, isPotwPlayer, featuredForHome, esc, LOGO, logoMark, cover, coverOrImage, photoFrame, photoFallback, photoSrc, photoVariants, cardPhotoUrl, publicAssetUrl, hydratePhotos, preloadCardPhotos, initials, PHOTO_SIZES, IMAGE_ACCEPT, prepareImageFile, isHeicFile, isImageFile, payLink, toast, loadPlayers, loadPlayersProgressive, countView, recentFromPlayers, fromRow, hasDb, profileUrl, siteBase, shareProfileUrl, displayUrl,
