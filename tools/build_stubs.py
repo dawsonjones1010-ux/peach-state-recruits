@@ -189,21 +189,18 @@ def breadcrumb_jsonld(p, url):
     return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False).replace("</", "<\\/") + "</script>"
 
 def local_cover(cover):
-    m = re.search(r"(images/players/[\w-]+\.jpg)", cover or "")
+    m = re.search(r"(images/(?:players/)?[\w-]+\.jpg)", cover or "")
     return m.group(1) if m and os.path.exists(m.group(1)) else ""
 
 def ensure_small_covers():
-    """Every images/players/<slug>.jpg gets a 640px copy for cards and phones."""
-    from PIL import Image
-    for f in os.listdir("images/players"):
-        if not f.endswith(".jpg") or f.endswith("-640.jpg"):
-            continue
-        src = os.path.join("images/players", f); dst = src[:-4] + "-640.jpg"
-        if os.path.exists(dst) and os.path.getmtime(dst) >= os.path.getmtime(src):
-            continue
-        im = Image.open(src).convert("RGB"); im.thumbnail((640, 640), Image.LANCZOS)
-        im.save(dst, quality=80, optimize=True, progressive=True)
-        print("made", dst)
+    """Every cover gets 480/640 WebP+JPEG card variants and a recompressed full JPEG."""
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from optimize_covers import find_covers, write_variants
+    for src in find_covers():
+        notes = write_variants(src)
+        print("optimized", src, "480 webp", notes["webp480"], "bytes")
 
 def main():
     ensure_small_covers()
@@ -260,7 +257,12 @@ def main():
         # Static base (the page lives at player/<slug>/), so every asset resolves on first fetch
         out = re.sub(r"<script>\(function\(\)\{var m=location\.pathname.*?</script>", '<base href="../../">', out, count=1)
         assert '<base href="../../">' in out, slug
-        cover_src = (lc[:-4] + "-640.jpg" if lc and os.path.exists(lc[:-4] + "-640.jpg") else lc) or (p.get("cover") or "")
+        cover_src = (
+            (lc[:-4] + "-480.jpg" if lc and os.path.exists(lc[:-4] + "-480.jpg") else None)
+            or (lc[:-4] + "-640.jpg" if lc and os.path.exists(lc[:-4] + "-640.jpg") else None)
+            or lc
+            or (p.get("cover") or "")
+        )
         assert '<main id="app" tabindex="-1"></main>' in out, slug
         out = out.replace('<main id="app" tabindex="-1"></main>', f'<main id="app" tabindex="-1">{static_profile(p, cover_src)}</main>', 1)
         assert "og:title" in out and out.count('property="og:image"') == 1, slug

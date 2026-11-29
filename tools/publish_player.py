@@ -554,13 +554,31 @@ def prepare_media_jobs(slugs: list[str], in_root: Path | None = None) -> dict:
     return {"jobs": jobs, "covers": covers, "clips": clips}
 
 
-def convert_cover(source: Path, dest: Path, quality: int = 86) -> None:
-    from PIL import Image
+
+def write_cover_variants(dest: Path) -> None:
+    import sys
+    tools = Path(__file__).resolve().parent
+    if str(tools) not in sys.path:
+        sys.path.insert(0, str(tools))
+    from optimize_covers import write_variants
+    write_variants(dest)
+
+def convert_cover(source: Path, dest: Path, quality: int = 80) -> None:
+    """Write a progressive JPEG (max 1400px long side) plus 480/640 card variants."""
     dest.parent.mkdir(parents=True, exist_ok=True)
+    from PIL import Image, ImageOps
+    im = ImageOps.exif_transpose(Image.open(source)).convert("RGB")
+    w, h = im.size
+    cap = 1400
+    long = max(w, h)
+    if long > cap:
+        scale = cap / long
+        im = im.resize((max(1, int(round(w * scale))), max(1, int(round(h * scale)))), Image.LANCZOS)
     tmp = dest.with_suffix(".tmp.jpg")
-    im = Image.open(source).convert("RGB")
     im.save(tmp, quality=quality, optimize=True, progressive=True)
     tmp.replace(dest)
+    # Variants sit next to dest so a cache hit still has 480/640 copies to install.
+    write_cover_variants(dest)
 
 
 def keep_smaller(source: Path, encoded: Path) -> str:
@@ -602,8 +620,18 @@ def install_media(manifest: dict, dest_root: Path) -> list[str]:
         cache = Path(item["cache"])
         if not cache.is_file():
             raise SystemExit(f"missing compressed cover in cache: {cache}")
-        install_file(cache, dest_root / item["dest_rel"])
+        dest = dest_root / item["dest_rel"]
+        install_file(cache, dest)
         notes.append(item["dest_rel"])
+        try:
+            write_cover_variants(dest)
+            notes.extend([
+                str(dest.with_name(dest.stem + suf).relative_to(dest_root))
+                for suf in ("-480.jpg", "-480.webp", "-640.jpg", "-640.webp")
+                if dest.with_name(dest.stem + suf).is_file()
+            ])
+        except Exception as e:
+            print(f"cover variants skipped for {dest}: {e}", file=sys.stderr)
     for item in manifest.get("clips", []):
         cache = Path(item["cache"])
         if not cache.is_file():

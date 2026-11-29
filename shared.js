@@ -47,7 +47,7 @@
   }
 
   // Frame sizes used by srcset. The box itself keeps its CSS aspect-ratio;
-  // the photo is shown in full (object-fit:contain) over a blurred fill.
+  // the photo is shown in full (object-fit:contain) over a dark placeholder.
   const PHOTO_SIZES = {
     card: "(max-width: 700px) 80vw, (max-width: 1100px) 45vw, 380px",
     hero: "(max-width: 900px) 70vw, 420px",
@@ -67,17 +67,50 @@
     return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
   }
 
+  const GH_ASSET_PREFIX = /^https?:\/\/dawsonjones1010-ux\.github\.io\/peach-state-recruits\/?/i;
+  const SITE_ASSET_PREFIX = /^https?:\/\/(?:www\.)?peachstaterecruits\.com\/?/i;
+  const OWN_COVER_JPG = /^((?:images\/players\/|images\/)[\w-]+)\.jpe?g(\?.*)?$/i;
+
+  function publicAssetUrl(url) {
+    if (!url) return "";
+    return String(url).replace(GH_ASSET_PREFIX, "").replace(SITE_ASSET_PREFIX, "");
+  }
+
   function photoSrc(p) {
-    return (p && (p.coverImage || p.image || p.cover_url)) || "";
+    return publicAssetUrl((p && (p.coverImage || p.image || p.cover_url)) || "");
+  }
+
+  function photoVariants(src) {
+    const raw = publicAssetUrl(src);
+    const m = String(raw).match(OWN_COVER_JPG);
+    if (!m) return null;
+    const base = m[1], q = m[2] || "";
+    return {
+      full: raw,
+      webp480: base + "-480.webp" + q,
+      jpeg480: base + "-480.jpg" + q,
+      webp640: base + "-640.webp" + q,
+      jpeg640: base + "-640.jpg" + q
+    };
+  }
+
+  function cardPhotoUrl(p) {
+    const v = photoVariants(photoSrc(p));
+    return v ? v.jpeg480 : photoSrc(p);
   }
 
   function photoFallback(img) {
-    // A missing 640px copy falls back to the full image before giving up
+    // A missing card variant falls back to the full image before giving up.
+    // Initials on navy show if that fails too, never a broken-image icon.
     const full = img && img.getAttribute && img.getAttribute("data-full");
-    if (full && img.getAttribute("src") !== full) {
-      img.removeAttribute("srcset"); img.setAttribute("src", full);
-      const bgEl = img.parentNode && img.parentNode.querySelector(".photo-frame-bg");
-      if (bgEl) bgEl.style.backgroundImage = `url('${full.replace(/'/g, "%27")}')`;
+    if (full && img.getAttribute("data-fb") !== "full") {
+      img.setAttribute("data-fb", "full");
+      img.removeAttribute("srcset");
+      img.removeAttribute("data-srcset");
+      img.removeAttribute("data-src");
+      img.setAttribute("src", full);
+      const pic = img.closest && img.closest("picture");
+      if (pic) pic.querySelectorAll("source").forEach((s) => s.remove());
       return;
     }
     const frame = img && img.closest && img.closest(".photo-frame");
@@ -85,8 +118,50 @@
     if (img) { img.removeAttribute("src"); img.removeAttribute("srcset"); }
   }
 
+  function applyLazyPhoto(img) {
+    if (!img) return;
+    const pic = img.closest && img.closest("picture");
+    if (pic) {
+      pic.querySelectorAll("source[data-srcset]").forEach((s) => {
+        s.setAttribute("srcset", s.getAttribute("data-srcset"));
+        s.removeAttribute("data-srcset");
+      });
+    }
+    const srcset = img.getAttribute("data-srcset");
+    const src = img.getAttribute("data-src");
+    if (srcset) { img.setAttribute("srcset", srcset); img.removeAttribute("data-srcset"); }
+    if (src) { img.setAttribute("src", src); img.removeAttribute("data-src"); }
+  }
+
+  function hydratePhotos(root) {
+    const imgs = [...(root || document).querySelectorAll("img.photo-frame-img[data-src]")];
+    if (!imgs.length) return;
+    if (!("IntersectionObserver" in window)) { imgs.forEach(applyLazyPhoto); return; }
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        applyLazyPhoto(en.target);
+        io.unobserve(en.target);
+      });
+    }, { rootMargin: "1400px 0px", threshold: 0.01 });
+    imgs.forEach((img) => io.observe(img));
+  }
+
+  function preloadCardPhotos(list, n) {
+    (list || []).slice(0, n == null ? 6 : n).forEach((p) => {
+      const v = photoVariants(photoSrc(p));
+      if (!v) return;
+      const href = v.webp480;
+      if ([...document.querySelectorAll('link[rel="preload"][as="image"]')].some((l) => l.getAttribute("href") === href)) return;
+      const l = document.createElement("link");
+      l.rel = "preload"; l.as = "image"; l.href = href; l.type = "image/webp";
+      document.head.appendChild(l);
+    });
+  }
+
   // Reusable cover: the whole photo, any aspect ratio, in a fixed frame.
   // Missing photos get the generated graphic; a broken image falls back to initials on navy.
+  // Cards use 480/640 variants only so a 3x phone never fetches the full image.
   function photoFrame(p, opts = {}) {
     const src = photoSrc(p);
     const cls = ["photo-frame", opts.cls].filter(Boolean).join(" ");
@@ -96,14 +171,29 @@
     if (!src) {
       return `<div class="${cls} is-generated">${cover(p || {}, { cls: "photo-frame-img" })}${extra}</div>`;
     }
-    const safe = esc(src);
     const eager = !!opts.eager;
-    // Our own covers (images/players/<slug>.jpg) ship a 640px copy for cards and phones.
-    const m = String(src).match(/^(.*\/images\/players\/[\w-]+|images\/players\/[\w-]+)\.jpg(\?.*)?$/);
-    const small = m ? esc(m[1] + "-640.jpg" + (m[2] || "")) : "";
-    const srcset = small ? `${small} 640w, ${safe} 1600w` : `${safe} 1600w`;
-    const bg = small || safe;
-    return `<div class="${cls}"><span class="photo-frame-bg" aria-hidden="true" style="background-image:url('${bg}')"></span><img class="photo-frame-img" src="${opts.full ? safe : (small || safe)}" srcset="${srcset}" sizes="${esc(sizes)}"${small ? ` data-full="${safe}"` : ""} alt="${esc(name)} feature cover" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" onerror="window.PSR.photoFallback(this)"><span class="photo-frame-ph" aria-hidden="true">${esc(initials(name))}</span>${extra}</div>`;
+    const v = photoVariants(src);
+    const ph = `<span class="photo-frame-ph" aria-hidden="true">${esc(initials(name))}</span>`;
+    const imgCore = (attrs) =>
+      `<img class="photo-frame-img" ${attrs} alt="${esc(name)} feature cover" decoding="async" onerror="window.PSR.photoFallback(this)">`;
+    if (!v) {
+      const safe = esc(src);
+      const attrs = eager
+        ? `src="${safe}" fetchpriority="high"`
+        : `data-src="${safe}" loading="lazy"`;
+      return `<div class="${cls}">${imgCore(attrs)}${ph}${extra}</div>`;
+    }
+    const cardWebp = `${esc(v.webp480)} 480w, ${esc(v.webp640)} 640w`;
+    const cardJpeg = `${esc(v.jpeg480)} 480w, ${esc(v.jpeg640)} 640w`;
+    const srcsetWebp = opts.full ? cardWebp : cardWebp;
+    const srcsetJpeg = opts.full ? `${cardJpeg}, ${esc(v.full)} 1400w` : cardJpeg;
+    const fallbackSrc = esc(opts.full ? v.full : v.jpeg480);
+    const sizesAttr = `sizes="${esc(sizes)}"`;
+    const dataFull = `data-full="${esc(v.full)}"`;
+    if (eager) {
+      return `<div class="${cls}"><picture><source type="image/webp" srcset="${srcsetWebp}" ${sizesAttr}>${imgCore(`src="${fallbackSrc}" srcset="${srcsetJpeg}" ${sizesAttr} ${dataFull} fetchpriority="high"`)}</picture>${ph}${extra}</div>`;
+    }
+    return `<div class="${cls}"><picture><source type="image/webp" data-srcset="${srcsetWebp}" ${sizesAttr}>${imgCore(`data-src="${fallbackSrc}" data-srcset="${srcsetJpeg}" ${sizesAttr} ${dataFull} loading="lazy"`)}</picture>${ph}${extra}</div>`;
   }
 
   function coverOrImage(p, cls, eager) {
@@ -218,7 +308,7 @@
       : [r.height && { label: "Height", value: r.height }, r.weight && { label: "Weight", value: r.weight }].filter(Boolean);
     return {
       id: r.id, slug: r.slug, name: r.name, sport: r.sport, position: r.position, gradYear: r.grad_year,
-      school: r.school, team: r.team, location: r.location, coverImage: r.cover_url,
+      school: r.school, team: r.team, location: r.location, coverImage: publicAssetUrl(r.cover_url),
       measurables, report: r.report, stats: r.stats, academics: r.academics || [], links: r.links || [],
       video: { file: r.video_url || "", poster: r.video_poster || "" },
       highlights: r.post_url ? [{ title: "Watch the feature on Instagram", url: r.post_url }] : [],
@@ -234,23 +324,55 @@
 
   // Baseball-only site: rows tagged with another sport never show publicly.
   const isBaseball = (p) => !p || !p.sport || /baseball/i.test(p.sport);
-  async function loadPlayers() {
-    if (hasDb()) {
-      try {
-        const h = { headers: { apikey: C().supabaseAnonKey, Authorization: `Bearer ${C().supabaseAnonKey}` } };
-        const u = `${C().supabaseUrl}/rest/v1/players?published=eq.true&order=posted_at.desc.nullslast&select=`;
-        let r = await fetch(u + encodeURIComponent("*,player_videos(id,kind,url,title,created_at)"), h);
-        if (!r.ok) r = await fetch(u + "*", h);
-        if (r.ok) { const rows = await r.json(); if (rows.length) return rows.map(fromRow).filter(isBaseball); }
-      } catch (e) {}
-    }
+  async function fetchPlayersJson() {
     try {
-      const r = await fetch("players.json", { cache: "no-cache" });
+      const r = await fetch("players.json");
       if (!r.ok) throw new Error(r.status);
       return (await r.json()).filter(isBaseball);
     } catch (e) {
       return (window.PSR_PLAYERS || []).filter(isBaseball);
     }
+  }
+
+  async function fetchPlayersDb() {
+    if (!hasDb()) return null;
+    try {
+      const h = { headers: { apikey: C().supabaseAnonKey, Authorization: `Bearer ${C().supabaseAnonKey}` } };
+      const u = `${C().supabaseUrl}/rest/v1/players?published=eq.true&order=posted_at.desc.nullslast&select=`;
+      let r = await fetch(u + encodeURIComponent("*,player_videos(id,kind,url,title,created_at)"), h);
+      if (!r.ok) r = await fetch(u + "*", h);
+      if (r.ok) {
+        const rows = await r.json();
+        if (rows.length) return rows.map(fromRow).filter(isBaseball);
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  async function loadPlayers() {
+    const db = await fetchPlayersDb();
+    if (db && db.length) return db;
+    return fetchPlayersJson();
+  }
+
+  // Render from players.json as soon as it arrives so card photos can start,
+  // then refresh from the live database when that returns.
+  async function loadPlayersProgressive(onList) {
+    let settled = false;
+    const jsonPromise = fetchPlayersJson().then((list) => {
+      if (!settled && list && list.length && onList) onList(list, "json");
+      return list;
+    }).catch(() => null);
+    const db = await fetchPlayersDb();
+    if (db && db.length) {
+      settled = true;
+      if (onList) onList(db, "db");
+      return db;
+    }
+    const list = (await jsonPromise) || (window.PSR_PLAYERS || []).filter(isBaseball);
+    settled = true;
+    if (onList) onList(list, "json");
+    return list;
   }
 
   // ---- Player of the Week (v14): one owner-picked row; nothing set = null ----
@@ -466,6 +588,7 @@
 
   // Fade-up on scroll for elements with .reveal (skipped for reduced motion).
   function reveal(root) {
+    hydratePhotos(root || document);
     const els = [...(root || document).querySelectorAll(".reveal:not(.in)")];
     if (!("IntersectionObserver" in window) || reducedMotion()) { els.forEach(e => e.classList.add("in")); return; }
     const io = new IntersectionObserver((entries) => entries.forEach(en => {
@@ -588,6 +711,6 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", trackPage, { once: true }); else trackPage();
 
-  window.PSR = { track, renderAccountNav, loadPlayerOfWeek, renderPlayerOfWeek, weekLabel, esc, LOGO, logoMark, cover, coverOrImage, photoFrame, photoFallback, photoSrc, initials, PHOTO_SIZES, IMAGE_ACCEPT, prepareImageFile, isHeicFile, isImageFile, payLink, toast, loadPlayers, countView, recentFromPlayers, fromRow, hasDb, profileUrl, siteBase, shareProfileUrl, displayUrl,
+  window.PSR = { track, renderAccountNav, loadPlayerOfWeek, renderPlayerOfWeek, weekLabel, esc, LOGO, logoMark, cover, coverOrImage, photoFrame, photoFallback, photoSrc, photoVariants, cardPhotoUrl, publicAssetUrl, hydratePhotos, preloadCardPhotos, initials, PHOTO_SIZES, IMAGE_ACCEPT, prepareImageFile, isHeicFile, isImageFile, payLink, toast, loadPlayers, loadPlayersProgressive, countView, recentFromPlayers, fromRow, hasDb, profileUrl, siteBase, shareProfileUrl, displayUrl,
     ICON, initNav, reveal, fitVideo, playIg, igPermalink, copyText, shareLink, qrSvg, reducedMotion, parseVideo, videoHtml, VIDEO_LABEL };
 })();

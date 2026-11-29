@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=67">
+<link rel="stylesheet" href="styles.css?v=68">
 </head>
 <body>
 <a class="skip" href="#app">Skip to profile</a>
@@ -87,7 +87,7 @@
 </dialog>
 
 <script src="config.js?v=49"></script>
-<script src="shared.js?v=43"></script>
+<script src="shared.js?v=44"></script>
 <script>
 (async function () {
   const C = window.PSR_CONFIG, PSR = window.PSR, { esc, coverOrImage, photoFrame, photoSrc, toast, ICON } = PSR;
@@ -156,7 +156,7 @@
     const allVids = [...vids, ...legacy];
     const hasVideo = allVids.length > 0;
     const igPost = (p.highlights || []).find(h => /instagram\.com/.test(h.url || "")) || (p.postUrl ? { url: p.postUrl, title: "Watch the feature on Instagram" } : null);
-    const smallCover = String(p.coverImage || "").replace(/(images\/players\/[\w-]+)\.jpg/, "$1-640.jpg");
+    const smallCover = window.PSR.cardPhotoUrl(p);
     // The finished Instagram edit plays here (official embed, loaded on tap). No cover art in the film slot.
     const igFilm = igPost && PSR.igPermalink(igPost.url) ? `<div class="pf-ig" data-ig="${esc(igPost.url)}">
         ${p.coverImage ? `<span class="pf-ig-bg" aria-hidden="true" style="background-image:url('${esc(smallCover)}')"></span>` : ""}

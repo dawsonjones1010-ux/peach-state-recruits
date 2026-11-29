@@ -18,8 +18,9 @@
 <meta name="theme-color" content="#070b14">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://eqghenbqsbvifzkzkdwf.supabase.co" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=67">
+<link rel="stylesheet" href="styles.css?v=68">
 <link rel="canonical" href="https://peachstaterecruits.com/">
 <meta property="og:url" content="https://peachstaterecruits.com/">
 <meta name="twitter:title" content="Peach State Recruits">
@@ -268,10 +269,10 @@
 </div>
 
 <script src="config.js?v=49"></script>
-<script src="shared.js?v=43"></script>
+<script src="shared.js?v=44"></script>
 <script>
 (async function () {
-  const C = window.PSR_CONFIG, PSR = window.PSR, { esc, photoFrame, payLink, loadPlayers, profileUrl, ICON } = PSR;
+  const C = window.PSR_CONFIG, PSR = window.PSR, { esc, photoFrame, payLink, loadPlayersProgressive, profileUrl, ICON } = PSR;
   PSR.initNav();
   document.getElementById("logo").insertAdjacentHTML("afterbegin", PSR.logoMark(C));
   document.getElementById("footLogo").insertAdjacentHTML("afterbegin", PSR.logoMark(C));
@@ -344,25 +345,48 @@
   document.getElementById("copy").textContent = `© ${new Date().getFullYear()} Peach State Recruits`;
 
   // ---- Players: hero covers, ticker, featured examples ----
-  const players = (await loadPlayers()).filter(p => p.active !== false);
-  const RF = PSR.recentFromPlayers(players);
+  // Render from players.json first so photos start immediately, then refresh from the database.
+  let playersBound = false;
+  let heroSR = [];
   const metaLine = (f) => [f.gradYear ? "Class of " + f.gradYear : "", f.position].filter(Boolean).join(" · ");
+  function heroFront(k) {
+    const stage = document.getElementById("stage");
+    const cards = [...stage.querySelectorAll(".hs-card")];
+    if (!cards.length) return;
+    const i = ((k % cards.length) + cards.length) % cards.length;
+    cards.forEach((c, j) => c.dataset.pos = String((j - i + cards.length) % cards.length));
+    const cap = document.getElementById("stageCap");
+    const f = heroSR[i];
+    if (cap && f) cap.innerHTML = `<b>${esc(f.name)}</b><span>${esc(metaLine(f))}${f.school ? " · " + esc(f.school) : ""}</span>`;
+  }
+  function paintPlayers(list) {
+  const players = (list || []).filter(p => p.active !== false);
+  PSR.preloadCardPhotos(players, 6);
+  const RF = PSR.recentFromPlayers(players);
   const heroRF = RF;
   const stage = document.getElementById("stage");
   const SR = heroRF.slice(0, 3);
-  if (SR[0]) document.getElementById("hxBg").style.backgroundImage = `url("${esc(String(SR[0].image).replace(/(\/images\/players\/[\w-]+)\.jpg/, "$1-640.jpg"))}")`;
-  stage.innerHTML = SR.map((f, i) => `<a class="hs-card" data-pos="${i}" href="${esc(f.profile ? profileUrl(f.profile) : "#examples")}" aria-label="${esc(f.name)}, ${esc(metaLine(f))}">${photoFrame(f, { eager: i === 0, sizes: PSR.PHOTO_SIZES.hero })}${i === 0 ? '<span class="hs-new">Latest feature</span>' : ""}</a>`).join("")
+  heroSR = SR;
+  if (SR[0]) document.getElementById("hxBg").style.backgroundImage = `url("${esc(PSR.cardPhotoUrl(SR[0]))}")`;
+  stage.innerHTML = SR.map((f, i) => `<a class="hs-card" data-pos="${i}" href="${esc(f.profile ? profileUrl(f.profile) : "#examples")}" aria-label="${esc(f.name)}, ${esc(metaLine(f))}">${photoFrame(f, { eager: true, sizes: PSR.PHOTO_SIZES.hero })}${i === 0 ? '<span class="hs-new">Latest feature</span>' : ""}</a>`).join("")
     + (SR[0] ? `<div class="hs-cap" id="stageCap"></div>` : "");
-  const cards = [...stage.querySelectorAll(".hs-card")];
-  const cap = document.getElementById("stageCap");
-  const setCap = (f) => { if (cap && f) cap.innerHTML = `<b>${esc(f.name)}</b><span>${esc(metaLine(f))}${f.school ? " · " + esc(f.school) : ""}</span>`; };
-  const front = (k) => { cards.forEach((c, j) => c.dataset.pos = (j - k + cards.length) % cards.length); setCap(SR[k]); };
-  setCap(SR[0]);
-  cards.forEach((c, k) => {
-    c.addEventListener("mouseenter", () => front(k));
-    c.addEventListener("click", e => { if (c.dataset.pos !== "0") { e.preventDefault(); front(k); } });
-  });
-  stage.addEventListener("mouseleave", () => front(0));
+  heroFront(0);
+  if (!playersBound) {
+    stage.addEventListener("mouseenter", (e) => {
+      const c = e.target.closest(".hs-card"); if (!c) return;
+      const k = [...stage.querySelectorAll(".hs-card")].indexOf(c);
+      if (k >= 0) heroFront(k);
+    }, true);
+    stage.addEventListener("click", (e) => {
+      const c = e.target.closest(".hs-card"); if (!c) return;
+      if (c.dataset.pos !== "0") {
+        e.preventDefault();
+        const k = [...stage.querySelectorAll(".hs-card")].indexOf(c);
+        if (k >= 0) heroFront(k);
+      }
+    });
+    stage.addEventListener("mouseleave", () => heroFront(0));
+  }
   if (RF.length) {
     const items = RF.map(f => `<span><b>${esc(f.name)}</b>${esc(metaLine(f))}</span>`).join("");
     document.getElementById("ticker").innerHTML = `<div>${items}</div><div>${items}</div>`;
@@ -382,7 +406,7 @@
     const result = [p.views ? `${ICON.eye}<b>${esc(p.views)}</b> views${p.viewsAsOf ? ` as of ${esc(p.viewsAsOf)}` : ""}` : "", p.featureDate ? `Posted ${esc(fmtDate(p.featureDate))}` : ""].filter(Boolean);
     return `<article class="ex reveal">
       <div class="ex-media" data-ig="${esc(p.postUrl)}">
-        ${photoFrame(p, { sizes: PSR.PHOTO_SIZES.card })}
+        ${photoFrame(p, { eager: i === 0, sizes: PSR.PHOTO_SIZES.card })}
         <button class="ex-play" type="button" aria-label="Play ${esc(p.name)}'s feature (loads Instagram)"><span class="ex-play-ic">${ICON.play}</span><span>Play the feature</span></button>
       </div>
       <div class="ex-body">
@@ -397,12 +421,22 @@
       </div>
     </article>`;
   }).join("");
-  grid.addEventListener("click", e => {
-    const b = e.target.closest(".ex-play"); if (!b) return;
-    const box = b.closest(".ex-media"); PSR.playIg(box, box.dataset.ig);
-  });
   if (!EX.length) document.getElementById("examples").hidden = true;
-  const bgP = EX[1] || RF[1]; if (bgP) document.getElementById("closing").style.backgroundImage = `url("${esc(String(bgP.coverImage || bgP.image || "").replace(/(images\/players\/[\w-]+)\.jpg/, "$1-640.jpg"))}")`;
+  else document.getElementById("examples").hidden = false;
+  const bgP = EX[1] || RF[1]; if (bgP) document.getElementById("closing").style.backgroundImage = `url("${esc(PSR.cardPhotoUrl(bgP))}")`;
+
+  if (!playersBound) {
+    grid.addEventListener("click", e => {
+      const b = e.target.closest(".ex-play"); if (!b) return;
+      const box = b.closest(".ex-media"); PSR.playIg(box, box.dataset.ig);
+    });
+    playersBound = true;
+  }
+  PSR.reveal(stage);
+  PSR.reveal(grid);
+  }
+
+  await loadPlayersProgressive(paintPlayers);
 
   // ---- Mobile sticky CTA: after the hero, hidden at packages and the closing CTA ----
   const sticky = document.getElementById("stickyCta");
