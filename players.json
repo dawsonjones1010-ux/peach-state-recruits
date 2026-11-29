@@ -1,5 +1,68 @@
 [
   {
+    "slug": "carter-costello",
+    "active": true,
+    "name": "Carter Costello",
+    "sport": "Baseball",
+    "position": "C/OF/RHP",
+    "gradYear": 2028,
+    "school": "Walton High School",
+    "team": "",
+    "location": "Marietta, Georgia",
+    "coverImage": "images/players/carter-costello.jpg",
+    "headline": "CARTER COSTELLO CAN PLAY ANYWHERE🔄📈",
+    "playerInstagram": [
+      "carterc_30"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "6'2\""
+      },
+      {
+        "label": "Weight",
+        "value": "165 lb"
+      },
+      {
+        "label": "Position",
+        "value": "C/OF/RHP"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Carter Costello | C/OF/RHP | 2028 | 6’2 | 165 | Walton High School\n\n⚾️ Carter Costello is a versatile 2028 prospect out of Marietta, Georgia who gives a team options all over the field. The Walton High School product brings a long, athletic 6’2 frame and a competitive edge every time he steps between the lines.\n\n💥 In the box, Costello is a right-handed bat with a confident approach and the ability to square up the baseball. As he keeps adding strength, there is plenty of power still to come.\n\n🧤 Defensively, he can line up behind the plate and in the outfield, and he also takes the mound. That kind of flexibility makes him a valuable piece on any roster.\n\nWith a projectable frame and the versatility to help in a number of spots, Costello is a 2028 Georgia prospect to keep on the radar. 📈",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/carter-costello/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/carter-costello/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/carter-costello/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2028 C/OF/RHP from Marietta, Georgia. Walton High School. 6'2\", 165 lb.\nHitting: In the box, Costello is a right-handed bat with a confident approach and the ability to square up the baseball. As he keeps adding strength, there is plenty of power still to come.\nDefense: Defensively, he can line up behind the plate and in the outfield, and he also takes the mound. That kind of flexibility makes him a valuable piece on any roster.",
+    "featuredRank": null,
+    "featureDate": "2026-11-29"
+  },
+  {
     "slug": "jud-witt",
     "active": true,
     "name": "Jud Witt",
