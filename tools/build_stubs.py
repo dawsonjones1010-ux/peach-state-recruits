@@ -167,9 +167,9 @@ def static_profile(p, img):
     ver = [m for m in metrics if m.get("verified")]
     unv = [m for m in metrics if not m.get("verified")]
     if ver:
-        metrics_html += f'<h2>Verified metrics</h2><dl class="pf-static-metrics">{metric_rows(ver)}</dl>'
+        metrics_html += f'<h2>Metrics (Verified)</h2><dl class="pf-static-metrics">{metric_rows(ver)}</dl>'
     if unv:
-        metrics_html += f'<h2>Unverified metrics</h2><p>Self-reported, not yet verified.</p><dl class="pf-static-metrics">{metric_rows(unv)}</dl>'
+        metrics_html += f'<h2>Metrics (Unverified)</h2><dl class="pf-static-metrics">{metric_rows(unv)}</dl>'
     return (f'<div class="wrap pf-static"><nav class="pf-crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / '
             f'<a href="players.html">Players</a> / <span>{e(p["name"])}</span></nav>'
             + (f'<img src="{e(img)}" alt="{e(p["name"])} feature cover" width="540" height="716" loading="eager">' if img else "")
