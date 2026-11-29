@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=65">
+<link rel="stylesheet" href="styles.css?v=66">
 </head>
 <body>
 <a class="skip" href="#app">Skip to profile</a>
@@ -70,7 +70,7 @@
     <a class="btn btn-peach btn-block" href="index.html#packages">Get featured</a>
   </nav>
 </header>
-<main id="app" tabindex="-1"><div class="wrap pf-static"><nav class="pf-crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / <a href="players.html">Players</a> / <span>Cavanaugh Bell</span></nav><img src="images/players/cavanaugh-bell-640.jpg" alt="Cavanaugh Bell feature cover" width="540" height="716" loading="eager"><h1>Cavanaugh Bell</h1><p class="pf-static-facts">Baseball · C/1B/3B · Class of 2032 · PDG Academy · Fredericksburg, Virginia</p><p class="pf-static-size">5&#x27;2&quot;, 175</p><p class="pf-static-hl">IS THIS 14 YR OLD THE NEXT PUDGE RODRÍGUEZ?</p><h2>Metrics</h2><dl class="pf-static-metrics"><div><dt>FB Velo</dt><dd>72mph</dd></div><div><dt>Pop time</dt><dd>2.35 seconds</dd></div><div><dt>Exit Velo</dt><dd>91 mph</dd></div></dl><h2>Coach summary</h2><dl><dt>Profile</dt><dd>2032 C/1B/3B from Fredericksburg, Virginia. PDG Academy. 5&#x27;2&quot;, 175.</dd><dt>Hitting</dt><dd>91.1 mph exit velocity at age 13 with BBCOR (TrackMan); has hit balls over 330 feet. One of his JV team&#x27;s top two hitters in average and RBIs as a 13-year-old. Expected to play varsity this spring.</dd><dt>Defense</dt><dd>Catcher with a strong arm. Throwdowns up to 72 mph; pop times under 2.35. Also plays first base and third base.</dd><dt>Strength</dt><dd>420-lb deadlift.</dd></dl><h2>Feature write-up</h2><p>Cavanaugh Bell is a rising 2032 catcher out of Virginia already facing older competition. At 14, he is slated to play varsity this spring for PDG Academy in Fredericksburg, which produced 21 college signees this fall, 16 at the D1 level.</p><p>The power jumps out. With a compact 5’2 frame and a 420-pound deadlift, Bell recorded a TrackMan-measured 91.1 MPH exit velo at 13 with BBCOR and has hit balls over 330 feet. As a 13-year-old on JV, he ranked among his team’s top two hitters in average and RBIs.</p><p>Behind the plate, Bell is a natural field general with an advanced baseball IQ and a strong arm, with throwdowns up to 72 MPH and sub 2.35 pops. He also handles both corner infield spots.</p><p>With big-time power and a commanding presence behind the plate, Bell is a 2032 catcher you don’t want to sleep on.</p><p><a href="players.html">See all featured players</a> · <a href="index.html#packages">Get featured</a></p></div></main>
+<main id="app" tabindex="-1"><div class="wrap pf-static"><nav class="pf-crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / <a href="players.html">Players</a> / <span>Cavanaugh Bell</span></nav><img src="images/players/cavanaugh-bell-640.jpg" alt="Cavanaugh Bell feature cover" width="540" height="716" loading="eager"><h1>Cavanaugh Bell</h1><p class="pf-static-facts">Baseball · C/1B/3B · Class of 2032 · PDG Academy · Fredericksburg, Virginia</p><p class="pf-static-size">5&#x27;2&quot;, 175</p><p class="pf-static-hl">IS THIS 14 YR OLD THE NEXT PUDGE RODRÍGUEZ?</p><h2>Unverified metrics</h2><p>Self-reported, not yet verified.</p><dl class="pf-static-metrics"><div><dt>Exit Velo</dt><dd>91 mph</dd></div><div><dt>FB Velo</dt><dd>72mph</dd></div><div><dt>Pop Time</dt><dd>2.35 seconds</dd></div></dl><h2>Coach summary</h2><dl><dt>Profile</dt><dd>2032 C/1B/3B from Fredericksburg, Virginia. PDG Academy. 5&#x27;2&quot;, 175.</dd><dt>Hitting</dt><dd>91.1 mph exit velocity at age 13 with BBCOR (TrackMan); has hit balls over 330 feet. One of his JV team&#x27;s top two hitters in average and RBIs as a 13-year-old. Expected to play varsity this spring.</dd><dt>Defense</dt><dd>Catcher with a strong arm. Throwdowns up to 72 mph; pop times under 2.35. Also plays first base and third base.</dd><dt>Strength</dt><dd>420-lb deadlift.</dd></dl><h2>Feature write-up</h2><p>Cavanaugh Bell is a rising 2032 catcher out of Virginia already facing older competition. At 14, he is slated to play varsity this spring for PDG Academy in Fredericksburg, which produced 21 college signees this fall, 16 at the D1 level.</p><p>The power jumps out. With a compact 5’2 frame and a 420-pound deadlift, Bell recorded a TrackMan-measured 91.1 MPH exit velo at 13 with BBCOR and has hit balls over 330 feet. As a 13-year-old on JV, he ranked among his team’s top two hitters in average and RBIs.</p><p>Behind the plate, Bell is a natural field general with an advanced baseball IQ and a strong arm, with throwdowns up to 72 MPH and sub 2.35 pops. He also handles both corner infield spots.</p><p>With big-time power and a commanding presence behind the plate, Bell is a 2032 catcher you don’t want to sleep on.</p><p><a href="players.html">See all featured players</a> · <a href="index.html#packages">Get featured</a></p></div></main>
 <aside class="claim-note" aria-label="Featured player login">
   <div class="wrap"><p><b>Is this your profile?</b> DM <a href="https://instagram.com/peachstaterecruits" target="_blank" rel="noopener">@peachstaterecruits</a> on Instagram for your free login. Then update your photo, metrics and videos anytime.</p></div>
 </aside>
@@ -124,6 +124,19 @@
 
   let players = [];
   players = await PSR.loadPlayers();
+  // Metrics (with their verified flag) come from a public, read-only database function that never returns proof photos or notes.
+  const metricsBySlug = {};
+  async function loadMetrics(slug) {
+    if (!slug || slug in metricsBySlug) return;
+    metricsBySlug[slug] = null;
+    try {
+      if (!PSR.hasDb()) return;
+      const r = await fetch(`${C.supabaseUrl}/rest/v1/rpc/public_player_metrics`, { method: "POST",
+        headers: { apikey: C.supabaseAnonKey, Authorization: `Bearer ${C.supabaseAnonKey}`, "Content-Type": "application/json" }, body: JSON.stringify({ p_slug: slug }) });
+      if (r.ok) { const a = await r.json(); if (Array.isArray(a)) metricsBySlug[slug] = a; }
+    } catch (e) {}
+  }
+  await loadMetrics(currentSlug());
   let stickyIO;
 
   function render() {
@@ -177,7 +190,10 @@
     const infoOrder = ["height", "weight", "bats", "throws"];
     const infoMs = msAll.filter(m => isInfoMs(m) && !/^position$/i.test(m.label))
       .sort((a, b) => infoOrder.indexOf(String(a.label).toLowerCase()) - infoOrder.indexOf(String(b.label).toLowerCase()));
-    const metrics = msAll.filter(m => !isInfoMs(m));
+    // Metrics come from the database with a verified flag. Without it (demo data), anything extra in measurables is unverified.
+    const mList = Array.isArray(metricsBySlug[p.slug]) ? metricsBySlug[p.slug]
+      : msAll.filter(m => !isInfoMs(m)).map(m => ({ label: m.label, value: m.value, verified: false }));
+    const mV = mList.filter(m => m.verified && filled(m)), mU = mList.filter(m => !m.verified && filled(m));
     const keys = [
       ...(p.gradYear ? [{ label: "Class", value: p.gradYear }] : []),
       ...(p.position ? [{ label: "Position", value: p.position }] : []),
@@ -201,10 +217,21 @@
         <div style="overflow-x:auto"><table><thead><tr>${p.stats.columns.map(c => `<th scope="col">${esc(c)}</th>`).join("")}</tr></thead>
         <tbody>${p.stats.rows.map(r => `<tr>${r.map(v => `<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
         <p class="note">Provided by the player or family.</p></div>` : "";
-    const metricsBox = metrics.length ? `<div class="pf-metrics" aria-label="Metrics">
+    const vBadge = `<em class="pf-vbadge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Verified</em>`;
+    const mItems = (list, badge) => list.map(m => `<div><span>${esc(m.label)}</span><b>${esc(m.value)}</b>${badge || ""}</div>`).join("");
+    const mFirst = mV.length ? "v" : "u";
+    const metricsBox = (mV.length || mU.length) ? `<div class="pf-metrics" aria-label="Metrics">
           <h2>Metrics</h2>
-          <div class="pf-keys keys">${metrics.map(m => `<div><span>${esc(m.label)}</span><b>${esc(m.value)}</b></div>`).join("")}</div>
-          <p class="note">Provided by the player or family.</p>
+          <div class="pf-mtabs" role="tablist" aria-label="Metrics">
+            ${mV.length ? `<button type="button" role="tab" id="mtab-v" aria-controls="mpanel-v" aria-selected="${mFirst === "v"}" data-mtab="v">Verified <i>${mV.length}</i></button>` : ""}
+            ${mU.length ? `<button type="button" role="tab" id="mtab-u" aria-controls="mpanel-u" aria-selected="${mFirst === "u"}" data-mtab="u">Unverified <i>${mU.length}</i></button>` : ""}
+          </div>
+          ${mV.length ? `<div class="pf-mpanel" role="tabpanel" id="mpanel-v" aria-labelledby="mtab-v" data-mpanel="v" data-title="Verified"${mFirst === "v" ? "" : " hidden"}>
+            <div class="pf-keys keys">${mItems(mV, vBadge)}</div>
+            <p class="note">Checked by Peach State Recruits against the player's proof photo.</p></div>` : ""}
+          ${mU.length ? `<div class="pf-mpanel" role="tabpanel" id="mpanel-u" aria-labelledby="mtab-u" data-mpanel="u" data-title="Unverified"${mFirst === "u" ? "" : " hidden"}>
+            <div class="pf-keys keys">${mItems(mU)}</div>
+            <p class="note">Self-reported, not yet verified.</p></div>` : ""}
         </div>` : "";
     const acadBox = (p.academics || []).length ? `<div class="box"><h3>Academics</h3>
         <div class="kv">${p.academics.map(a => `<div><span>${esc(a.label)}</span><b>${esc(a.value)}</b></div>`).join("")}</div></div>` : "";
@@ -265,6 +292,10 @@
           </aside>
         </div>
       </div>`;
+    app.querySelectorAll("[data-mtab]").forEach(t => t.addEventListener("click", () => {
+      app.querySelectorAll("[data-mtab]").forEach(o => o.setAttribute("aria-selected", String(o === t)));
+      app.querySelectorAll("[data-mpanel]").forEach(pn => { pn.hidden = pn.dataset.mpanel !== t.dataset.mtab; });
+    }));
     const igBox = app.querySelector(".pf-ig");
     if (igBox) igBox.querySelector(".pf-ig-play").addEventListener("click", () => { const box = document.createElement("div"); box.className = "pf-ig-embed"; igBox.replaceWith(box); PSR.playIg(box, igBox.dataset.ig); });
 
@@ -309,7 +340,7 @@
   document.getElementById("qrCopy").addEventListener("click", () => PSR.copyText(document.getElementById("qrUrl").textContent, "Profile link copied"));
 
   render();
-  window.addEventListener("hashchange", render);
+  window.addEventListener("hashchange", async () => { await loadMetrics(currentSlug()); render(); });
 })();
 </script>
 </body>

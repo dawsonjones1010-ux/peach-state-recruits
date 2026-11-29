@@ -96,3 +96,8 @@ GitHub Pages still publishes a fixed allowlist (`.github/workflows/pages.yml`). 
 - The live site reads players from Supabase first. Pushing pages without applying the SQL leaves a shell page that will not list the player or fill the profile.
 - Clip 1 is named `clip1.mp4` in sort order of `clips/`. Name the files so the order is the one you want.
 - The media cache keys on the source file hash. A changed cover or clip is recompressed; an identical file is skipped.
+
+
+## Metrics are player-owned
+
+Exit velo, 60 time, pop time and the like live in `public.player_metrics` (Verified or Unverified), not in `players.measurables`. Re-publishing never touches that table, and the publish `UPDATE` keeps a player's Bats and Throws. Anything extra put in `measurables` is moved into `player_metrics` as Unverified by a database trigger. Proof photos are in the private `metric-proofs` bucket and are reviewed from the Metrics tab on the owner dashboard.

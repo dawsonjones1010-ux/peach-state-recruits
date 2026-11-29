@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Inter:wght@400;500;600;700;800&family=Kaushan+Script&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=65">
+<link rel="stylesheet" href="styles.css?v=66">
 </head>
 <body>
 <header class="nav">
@@ -95,10 +95,16 @@
         <label>Hometown (city, state)<input id="f_location" placeholder="Atlanta, GA"></label>
       </fieldset>
       <fieldset>
-        <legend>Metrics</legend>
+        <legend>Size</legend>
         <label>Height<input id="f_height" placeholder="6'2&quot;"></label>
         <label>Weight<input id="f_weight" placeholder="185 lb"></label>
-        <label class="wide">More metrics (one per line, "Label: value")<textarea id="f_measurables" rows="4" placeholder="FB Velo: 86 mph&#10;60 time: 6.9"></textarea></label>
+      </fieldset>
+      <fieldset id="metricsFs">
+        <legend>Metrics</legend>
+        <p class="wide small muted" style="margin:0">Add your metrics, like exit velo or 60 time. Every metric starts as <b>Unverified</b> (self-reported). Add a photo of the proof, such as a Rapsodo, Pocket Radar or showcase report screenshot, and we'll review it and mark the metric <b>Verified</b>. With no photo it stays Unverified. Changing a verified metric's value makes it Unverified again. Proof photos are private: only you and Peach State Recruits can see them. Metrics save as soon as you tap Save metric (no need to tap Save changes).</p>
+        <div class="wide mx-list" id="mxList"></div>
+        <div class="wide"><button class="btn btn-ink" type="button" id="mxAdd">Add a metric</button></div>
+        <p class="form-msg wide" id="mxMsg" hidden></p>
       </fieldset>
       <fieldset>
         <legend>Stats</legend>
@@ -273,8 +279,6 @@
     $("f_player_instagram").value = (p.player_instagram || []).map(h => "@" + h).join(", ");
     const metric = (label) => ((p.measurables || []).find(m => String(m.label).toLowerCase() === label) || {}).value || "";
     $("f_bats").value = metric("bats"); $("f_throws").value = metric("throws");
-    const base = new Set(["Height", "Weight", "Bats", "Throws", "Position"]);
-    $("f_measurables").value = P.pairsToText((p.measurables || []).filter(m => !base.has(m.label)));
     const s = P.statsToFields(p.stats);
     $("f_stats_title").value = s.title; $("f_stats_cols").value = s.cols; $("f_stats_row").value = s.row;
     $("f_academics").value = P.pairsToText(p.academics);
@@ -283,6 +287,7 @@
     pendingCover = null;
     renderCoverPreview(p);
     loadVideos();
+    loadMetrics();
   }
 
   // ---- Videos: each one is a row in player_videos (security rules let you change only your own) ----
@@ -366,6 +371,105 @@
     } finally { clearInterval(tick); btn.disabled = false; setTimeout(() => { $("vmProg").hidden = true; bar.style.width = "0"; }, 800); }
   });
 
+
+  // ---- Metrics: Unverified until we check the proof photo. Photos go to a PRIVATE bucket; saves go through save_my_metric ----
+  const PRESETS = [["Exit Velo", "mph"], ["FB Velo", "mph"], ["60 Time", "sec"], ["Pop Time", "sec"], ["Infield Velo", "mph"], ["OF Velo", "mph"]];
+  const presetKey = (l) => ({ "exit velo": "exit_velo", "fb velo": "fb_velo", "60 time": "sixty", "pop time": "pop", "infield velo": "if_velo", "of velo": "of_velo" }[String(l).toLowerCase()] || "");
+  const STATUS = { unverified: ["Unverified", "Self-reported"], pending: ["In review", "Photo received, we'll check it"], verified: ["Verified", "Checked against your proof photo"], rejected: ["Not approved", "Stays unverified"] };
+  const MX_ORDER = ["exit_velo", "fb_velo", "sixty", "pop", "if_velo", "of_velo"];
+  let metrics = [], mxDraft = false;
+  const ex = (t) => window.PSR.esc(t);
+  async function loadMetrics() {
+    const { data, error } = await sb.from("player_metrics").select("id,key,label,value,status,proof_path,review_note,created_at").eq("player_id", player.id).order("created_at");
+    metrics = error ? [] : data.sort((a, b) => ((MX_ORDER.indexOf(a.key) + 1) || 99) - ((MX_ORDER.indexOf(b.key) + 1) || 99));
+    renderMetrics();
+  }
+  function renderMetrics() {
+    const used = new Set(metrics.map(m => m.key));
+    const rows = metrics.map(m => {
+      const [st, sub] = STATUS[m.status] || STATUS.unverified;
+      const hasProof = !!m.proof_path;
+      return `<div class="mx-row" data-id="${ex(m.id)}">
+        <div class="mx-head"><b>${ex(m.label)}</b><span class="mx-chip mx-${ex(m.status)}" title="${ex(sub)}">${ex(st)}</span></div>
+        ${m.status === "rejected" ? `<p class="small mx-note">We couldn't verify this one${m.review_note ? ": " + ex(m.review_note) : "."} You can add a clearer proof photo.</p>` : ""}
+        <div class="mx-fields">
+          <label>Value<input class="mx-val" value="${ex(m.value)}" data-orig="${ex(m.value)}" maxlength="24" inputmode="decimal" autocomplete="off"></label>
+          ${m.status === "verified" ? "" : `<label>${hasProof ? "Replace the proof photo" : "Proof photo (optional)"}<input class="mx-file" type="file" accept="image/*,.heic,.heif"></label>`}
+        </div>
+        <p class="hint mx-warn" hidden>Changing a verified metric makes it Unverified until we check a new proof photo.</p>
+        <p class="hint">${m.status === "verified" ? "Verified from your proof photo." : hasProof ? "Proof photo submitted." : "No proof photo yet, so this shows as Unverified."}</p>
+        <div class="mx-actions"><button class="btn btn-ink btn-sm" type="button" data-mx="save">Save metric</button><button class="btn btn-line btn-sm" type="button" data-mx="del">Remove</button></div>
+      </div>`;
+    });
+    if (mxDraft) {
+      const opts = PRESETS.filter(([l]) => !used.has(presetKey(l))).map(([l, u]) => `<option value="${ex(l)}">${ex(l)} (${ex(u)})</option>`).join("");
+      rows.push(`<div class="mx-row mx-new">
+        <div class="mx-head"><b>New metric</b><span class="mx-chip mx-unverified">Unverified</span></div>
+        <div class="mx-fields">
+          <label>Metric<select class="mx-label">${opts}<option value="__other">Other (type your own)</option></select></label>
+          <label class="mx-custom" hidden>Name<input class="mx-custom-in" maxlength="40" placeholder="e.g. Broad jump"></label>
+          <label>Value<input class="mx-val" maxlength="24" inputmode="decimal" autocomplete="off" placeholder="e.g. 88"></label>
+          <label>Proof photo (optional)<input class="mx-file" type="file" accept="image/*,.heic,.heif"></label>
+        </div>
+        <p class="hint">Add a photo of your Rapsodo, Pocket Radar or showcase report to get it Verified. Without one it shows as Unverified.</p>
+        <div class="mx-actions"><button class="btn btn-ink btn-sm" type="button" data-mx="save">Save metric</button><button class="btn btn-line btn-sm" type="button" data-mx="cancel">Cancel</button></div>
+      </div>`);
+    }
+    $("mxList").innerHTML = rows.length ? rows.join("") : `<p class="small muted" style="margin:0">No metrics yet.</p>`;
+    $("mxAdd").hidden = mxDraft;
+  }
+  $("mxAdd").addEventListener("click", () => { mxDraft = true; renderMetrics(); const f = $("mxList").querySelector(".mx-new .mx-val"); if (f) f.focus(); });
+  $("mxList").addEventListener("change", (e) => {
+    const row = e.target.closest(".mx-row"); if (!row) return;
+    if (e.target.classList.contains("mx-label")) row.querySelector(".mx-custom").hidden = e.target.value !== "__other";
+  });
+  $("mxList").addEventListener("input", (e) => {
+    const row = e.target.closest(".mx-row"); if (!row || !e.target.classList.contains("mx-val") || !e.target.dataset.orig) return;
+    const m = metrics.find(x => x.id === row.dataset.id);
+    row.querySelector(".mx-warn").hidden = !(m && m.status === "verified" && e.target.value.trim().toLowerCase() !== e.target.dataset.orig.trim().toLowerCase());
+  });
+  $("mxList").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-mx]"); if (!b) return;
+    const row = b.closest(".mx-row"), act = b.dataset.mx, msg = $("mxMsg");
+    if (act === "cancel") { mxDraft = false; renderMetrics(); return; }
+    const existing = metrics.find(x => x.id === row.dataset.id);
+    if (act === "del") {
+      if (!confirm(`Remove ${existing.label}?`)) return;
+      b.disabled = true;
+      const { data, error } = await sb.rpc("delete_my_metric", { p_id: existing.id });
+      if (error) { b.disabled = false; return P.msg(msg, "Couldn't remove it: " + error.message, "err"); }
+      if (data) await sb.storage.from("metric-proofs").remove([data]);
+      P.msg(msg, "Removed.", "ok"); return loadMetrics();
+    }
+    const sel = row.querySelector(".mx-label");
+    const label = existing ? existing.label : (sel.value === "__other" ? row.querySelector(".mx-custom-in").value.trim() : sel.value);
+    const value = row.querySelector(".mx-val").value.trim();
+    const file = row.querySelector(".mx-file") && row.querySelector(".mx-file").files[0];
+    if (!label) return P.msg(msg, "Enter a name for the metric.", "err");
+    if (!value) return P.msg(msg, "Enter the value.", "err");
+    if (file && !window.PSR.isImageFile(file)) return P.msg(msg, "The proof has to be a photo or screenshot (JPG, PNG, or iPhone HEIC).", "err");
+    if (file && file.size > 25 * 1024 * 1024) return P.msg(msg, "That photo is too large. Take a screenshot instead.", "err");
+    b.disabled = true; P.msg(msg, file ? "Uploading your proof photo..." : "Saving...", "");
+    let path = null;
+    try {
+      if (file) {
+        const prepared = await window.PSR.prepareImageFile(file, { maxEdge: 2000, quality: 0.88 });
+        const id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+        path = `${player.id}/${id}.jpg`;
+        const { error: upErr } = await sb.storage.from("metric-proofs").upload(path, prepared, { contentType: "image/jpeg" });
+        if (upErr) { path = null; throw upErr; }
+      }
+      const { data, error } = await sb.rpc("save_my_metric", { p_player_id: player.id, p_label: label, p_value: value, p_proof_path: path });
+      if (error) { if (path) await sb.storage.from("metric-proofs").remove([path]); throw error; }
+      if (data && data.discarded_proof) await sb.storage.from("metric-proofs").remove([data.discarded_proof]);
+      mxDraft = false;
+      P.msg(msg, data.status === "pending" ? "Saved. Your proof photo is in review; it shows as Unverified until we check it." : data.status === "verified" ? "Saved. Still verified." : "Saved. It shows as Unverified until you add a proof photo and we review it.", "ok");
+      await loadMetrics();
+    } catch (err) {
+      b.disabled = false; P.msg(msg, "Couldn't save: " + (err.message || err), "err");
+    }
+  });
+
   $("copyBtn").addEventListener("click", async () => {
     const link = P.profileLink(player.slug);
     try { await navigator.clipboard.writeText(link); window.PSR.toast("Profile link copied"); } catch (e) { window.PSR.toast(link); }
@@ -409,7 +513,7 @@
       if (handles.length > 3 || handles.some(h => !/^[\w.]{1,30}$/.test(h))) throw new Error("Instagram handles use letters, numbers, dots and underscores. Add up to 3.");
       const measurables = [height && { label: "Height", value: height }, weight && { label: "Weight", value: weight },
         bats && { label: "Bats", value: bats }, thr && { label: "Throws", value: thr }]
-        .filter(Boolean).concat(P.textToPairs($("f_measurables").value).filter(m => !/^(height|weight|bats|throws|position)$/i.test(m.label)))
+        .filter(Boolean)
         .concat(position ? [{ label: "Position", value: position }] : []);
       const update = {
         name, grad_year: gy ? +gy : null, position: position || null, player_instagram: handles,

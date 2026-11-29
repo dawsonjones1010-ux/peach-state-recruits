@@ -31,7 +31,7 @@ def from_rows(rows):
              "location": r.get("location"), "headline": r.get("headline") or "", "cover": r.get("cover_url") or "",
              "report": r.get("report") or "", "coachReport": r.get("coach_report") or "",
              "height": r.get("height") or "", "weight": r.get("weight") or "",
-             "measurables": r.get("measurables") or [],
+             "measurables": r.get("measurables") or [], "metrics": [],
              "updated": (r.get("updated_at") or r.get("posted_at") or "")[:10]} for r in rows]
 
 def load_players():
@@ -45,7 +45,18 @@ def load_players():
                                          headers={"apikey": key, "Authorization": f"Bearer {key}"})
             rows = json.load(urllib.request.urlopen(req, timeout=20))
             if rows:
-                return from_rows(rows)
+                players = from_rows(rows)
+                by_slug = {}
+                try:  # public metrics with their verified flag (the same read-only function the profile page uses)
+                    mreq = urllib.request.Request(f"{url}/rest/v1/rpc/public_all_metrics", data=b"{}", method="POST",
+                                                  headers={"apikey": key, "Authorization": f"Bearer {key}", "Content-Type": "application/json"})
+                    for m in json.load(urllib.request.urlopen(mreq, timeout=20)) or []:
+                        by_slug.setdefault(m["slug"], []).append({"label": m["label"], "value": m["value"], "verified": bool(m.get("verified"))})
+                except Exception as e:
+                    print("metrics unavailable:", e, file=sys.stderr)
+                for pl in players:
+                    pl["metrics"] = by_slug.get(pl["slug"], [])
+                return players
         except Exception as e:
             print("database unavailable, using players.json:", e, file=sys.stderr)
     out = []
@@ -147,21 +158,18 @@ def static_profile(p, img):
         k, _, v = l.partition(":")
         return f"<dt>{e(k)}</dt><dd>{e(v.strip())}</dd>" if v else f"<dd>{e(l)}</dd>"
     hl = EMOJI.sub("", p.get("headline") or "").strip()
-    info_ms = {"height", "weight", "bats", "throws", "position"}
     def metric_ok(m):
-        if not isinstance(m, dict):
-            return False
-        label, value = str(m.get("label") or "").strip(), str(m.get("value") or "").strip()
-        if not label or not value or label.lower() in info_ms:
-            return False
-        if value.lower() in {"n/a", "na", "not listed", "tbd", "-", "—"}:
-            return False
-        return True
-    metrics = [m for m in (p.get("measurables") or []) if metric_ok(m)]
+        return isinstance(m, dict) and str(m.get("label") or "").strip() and str(m.get("value") or "").strip()
+    metrics = [m for m in (p.get("metrics") or []) if metric_ok(m)]
+    def metric_rows(items):
+        return "".join(f'<div><dt>{e(m["label"])}</dt><dd>{e(str(m["value"]).strip())}</dd></div>' for m in items)
     metrics_html = ""
-    if metrics:
-        rows = "".join(f'<div><dt>{e(m["label"])}</dt><dd>{e(str(m["value"]).strip())}</dd></div>' for m in metrics)
-        metrics_html = f'<h2>Metrics</h2><dl class="pf-static-metrics">{rows}</dl>'
+    ver = [m for m in metrics if m.get("verified")]
+    unv = [m for m in metrics if not m.get("verified")]
+    if ver:
+        metrics_html += f'<h2>Verified metrics</h2><dl class="pf-static-metrics">{metric_rows(ver)}</dl>'
+    if unv:
+        metrics_html += f'<h2>Unverified metrics</h2><p>Self-reported, not yet verified.</p><dl class="pf-static-metrics">{metric_rows(unv)}</dl>'
     return (f'<div class="wrap pf-static"><nav class="pf-crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / '
             f'<a href="players.html">Players</a> / <span>{e(p["name"])}</span></nav>'
             + (f'<img src="{e(img)}" alt="{e(p["name"])} feature cover" width="540" height="716" loading="eager">' if img else "")

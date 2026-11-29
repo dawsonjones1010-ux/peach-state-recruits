@@ -1960,3 +1960,41 @@ footer .legal a:hover{text-decoration:underline}
 .fa-usage .bar span,#actDlg .bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #actDlg .fa-kpis .kpi b{font-size:26px;line-height:1.1}
 @media (max-width:640px){.fa-usage .bar,#actDlg .bar{grid-template-columns:minmax(0,130px) 1fr 32px}}
+
+/* Metrics tabs (Verified / Unverified) */
+.pf-mtabs{display:flex;gap:8px;margin:8px 0 4px;flex-wrap:wrap}
+.pf-mtabs button{appearance:none;border:1px solid var(--ink-line);background:rgba(255,255,255,.05);color:var(--on-ink-2);font-family:var(--cond);font-weight:700;font-size:14px;letter-spacing:.12em;text-transform:uppercase;padding:8px 14px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.pf-mtabs button i{font-style:normal;font-size:12px;min-width:20px;text-align:center;padding:1px 6px;border-radius:999px;background:rgba(255,255,255,.12)}
+.pf-mtabs button[aria-selected="true"]{background:var(--peach);border-color:var(--peach);color:var(--ink)}
+.pf-mtabs button[aria-selected="true"] i{background:rgba(7,11,20,.18)}
+.pf-mtabs button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.pf-mpanel[hidden]{display:none}
+.pf-vbadge{display:inline-flex;align-items:center;gap:4px;margin-top:8px;font-style:normal;font-family:var(--cond);font-weight:700;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:#7fe3a4}
+.pf-metrics .pf-keys.keys b{display:block}
+@media print{
+  .pf-mtabs{display:none!important}
+  .pf-mpanel[hidden]{display:block!important}
+  .pf-mpanel::before{content:attr(data-title);display:block;font-size:8pt;font-weight:700;color:#333;text-transform:uppercase;margin-top:4px}
+  .pf-vbadge{color:#146c3a!important}
+}
+
+/* Self-edit metrics */
+.mx-list{display:grid;gap:12px}
+.mx-row{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px}
+.mx-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.mx-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.mx-fields label{margin:0}
+.mx-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.mx-note{margin:0 0 8px;color:#9b2c1d}
+.mx-chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.04em;background:var(--paper);color:var(--text-2)}
+.mx-chip.mx-pending{background:#fff1d6;color:#8a5a00}
+.mx-chip.mx-verified{background:#d9f5e3;color:#14683a}
+.mx-chip.mx-rejected{background:#fde2de;color:#9b2c1d}
+
+/* Owner dashboard: metrics review */
+.mr-list{display:grid;gap:14px;margin-top:14px}
+.mr-card{display:grid;grid-template-columns:minmax(0,220px) 1fr;gap:16px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px}
+.mr-photo{display:grid;place-items:center;min-height:140px;border-radius:10px;background:var(--paper);overflow:hidden}
+.mr-photo img{display:block;width:100%;height:auto;max-height:320px;object-fit:contain}
+.mr-title,.mr-metric{margin:0 0 4px}.mr-metric{font-size:20px}
+@media (max-width:640px){.mr-card{grid-template-columns:1fr}}

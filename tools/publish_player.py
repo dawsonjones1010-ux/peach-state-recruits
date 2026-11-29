@@ -455,7 +455,8 @@ UPDATE public.players SET
   location = {dollar(e.get('location') or '')},
   height = {dollar(height)},
   weight = {dollar(weight)},
-  measurables = {dollar(meas)}::jsonb,
+  -- Keep what the player set themselves: Bats and Throws stay. Metrics live in public.player_metrics, which this script never touches.
+  measurables = {dollar(meas)}::jsonb || coalesce((SELECT jsonb_agg(m) FROM jsonb_array_elements(measurables) m WHERE lower(m->>'label') IN ('bats','throws')), '[]'::jsonb),
   report = {dollar(e.get('report') or '')},
   cover_url = {dollar(cover)},
   ig_account = 'peachstaterecruits',
