@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Inter:wght@400;500;600;700;800&family=Kaushan+Script&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=73">
+<link rel="stylesheet" href="styles.css?v=74">
 </head>
 <body class="admin-body">
 <header class="nav">
@@ -112,13 +112,20 @@
         </div>
         <div class="panel-box">
           <h3>Most viewed profiles</h3>
-          <p class="muted small">Last 30 days</p>
+          <p class="muted small">All time</p>
           <ol class="toplist" id="topViews"></ol>
         </div>
         <div class="panel-box">
           <h3>Recently added</h3>
           <ol class="toplist" id="recentList"></ol>
         </div>
+      </div>
+      <div class="panel-box" id="playerViewsSec">
+        <div class="row-between"><h3>Profile views by player</h3></div>
+        <p class="muted small" id="pvNote">Unique visitors per day on each player's public page. Bots, your devices, the player's own visits, and same-day refreshes are left out when that information was recorded. Unique-visitor filtering starts when visitor ids were stored; earlier counts are one per browser session.</p>
+        <div class="fa-scroll"><table class="fa-table" style="min-width:640px"><thead><tr>
+          <th scope="col">Player</th><th scope="col">This week</th><th scope="col">Last week</th><th scope="col">All time</th>
+        </tr></thead><tbody id="pvBody"></tbody></table></div>
       </div>
     </div>
 
@@ -367,7 +374,7 @@
 <div class="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js?v=49"></script>
-<script src="shared.js?v=50"></script>
+<script src="shared.js?v=51"></script>
 <script src="portal.js?v=28"></script>
 <script>
 (async function () {
@@ -542,9 +549,8 @@
     if (error) $("orderList").innerHTML = `<p class="form-msg err">${esc(error.message)}</p>`; else renderOrders();
   }
   async function loadViews() {
-    const since = new Date(Date.now() - 30 * 864e5).toISOString();
-    const { data } = await sb.from("profile_views").select("slug,viewed_at").gte("viewed_at", since).limit(10000);
-    views = data || [];
+    const { data, error } = await sb.rpc("admin_profile_views");
+    views = (!error && data) ? data : { players: [], counts_start: null, unique_since: null };
   }
   // ---------- Visitors ----------
   const PAGE_NAMES = { "/index.html": "Home", "/find-my-level.html": "Find My Level", "/players.html": "All players", "/player.html": "Player profile", "/colleges.html": "College Finder", "/camps.html": "Camp Finder", "/my-recruiting.html": "My Recruiting", "/email-coach.html": "Email Coach", "/privacy.html": "Privacy", "/terms.html": "Terms" };
@@ -774,7 +780,7 @@
     renderReviews(); window.PSR.toast("Status updated");
   });
 
-  const refreshAll = async () => { await Promise.all([loadPlayers(), loadOrders()]); renderOverview(); };
+  const refreshAll = async () => { await Promise.all([loadPlayers(), loadOrders(), loadViews()]); renderOverview(); };
 
   // ---------- Overview ----------
   function renderOverview() {
@@ -785,14 +791,16 @@
     const pub = players.filter(p => p.published).length;
     const logins = players.filter(p => p.owner_email).length;
     const open = orders.filter(o => o.stage !== "Delivered").length;
-    const v7 = views.filter(v => new Date(v.viewed_at) >= week).length;
+    const pvRows = (views && views.players) || [];
+    const v7 = pvRows.reduce((s, r) => s + (Number(r.this_week) || 0), 0);
+    const vAll = pvRows.reduce((s, r) => s + (Number(r.all_time) || 0), 0);
     const kpi = (label, val, sub, accent) => `<div class="kpi${accent ? " kpi-accent" : ""}"><span>${esc(label)}</span><b>${val}</b><small>${sub}</small></div>`;
     $("kpis").innerHTML = [
       kpi("Revenue this week", money(paidSum(week)), `${money(paidSum(month))} last 30 days`, true),
       kpi("Open orders", open, `${orders.filter(o => !o.paid).length} unpaid`),
       kpi("Players", players.length, `${pub} public, ${players.length - pub} hidden`),
       kpi("Logins given", logins, `${players.length ? Math.round(logins / players.length * 100) : 0}% of players`),
-      kpi("Profile views", v7, `${views.length} in 30 days`)
+      kpi("Profile views", v7, `${vAll} all time`)
     ].join("");
 
     const todayCount = orders.filter(o => inRange(o, today)).length, goal = 7;
@@ -807,12 +815,20 @@
     $("sportBars").innerHTML = Object.entries(bySport).sort((a, b) => b[1] - a[1]).map(([s, n]) =>
       `<div class="bar"><span>${esc(s)}</span><div><i style="width:${n / max * 100}%"></i></div><b>${n}</b></div>`).join("") || `<p class="muted small">No players yet.</p>`;
 
-    const vc = {}; views.forEach(v => vc[v.slug] = (vc[v.slug] || 0) + 1);
-    const top = Object.entries(vc).sort((a, b) => b[1] - a[1]).slice(0, 5);
-    $("topViews").innerHTML = top.length ? top.map(([slug, n]) => {
-      const p = players.find(x => x.slug === slug);
-      return `<li><a href="player.html#${encodeURIComponent(slug)}" target="_blank" rel="noopener">${esc(p ? p.name : slug)}</a><b>${n}</b></li>`;
+    const top = pvRows.filter(r => (Number(r.all_time) || 0) > 0).slice(0, 5);
+    $("topViews").innerHTML = top.length ? top.map(r => {
+      return `<li><a href="player/${encodeURIComponent(r.slug)}/" target="_blank" rel="noopener">${esc(r.name || r.slug)}</a><b>${Number(r.all_time) || 0}</b></li>`;
     }).join("") : `<li class="muted small">No views yet. Views are counted when someone opens a profile page.</li>`;
+
+    const fmtET = (iso) => iso ? new Date(iso).toLocaleDateString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", year: "numeric" }) + " ET" : "";
+    const noteBits = [];
+    if (views && views.counts_start) noteBits.push("Counts start " + fmtET(views.counts_start) + ".");
+    if (views && views.unique_since) noteBits.push("Unique-visitor filtering (bots, your devices, the player's own visits, same-day refreshes) applies from " + fmtET(views.unique_since) + " on. Earlier counts are one per browser session.");
+    if (noteBits.length) $("pvNote").textContent = "Unique visitors per day on each player's public page. " + noteBits.join(" ");
+    $("pvBody").innerHTML = pvRows.length ? pvRows.map(r => {
+      const tag = r.sample ? ' <span class="tag">Example</span>' : (r.published ? "" : ' <span class="tag tag-warn">Hidden</span>');
+      return `<tr><td><a href="player/${encodeURIComponent(r.slug)}/" target="_blank" rel="noopener">${esc(r.name || r.slug)}</a>${tag}</td><td>${Number(r.this_week) || 0}</td><td>${Number(r.last_week) || 0}</td><td>${Number(r.all_time) || 0}</td></tr>`;
+    }).join("") : `<tr><td colspan="4" class="muted">No views yet.</td></tr>`;
 
     const recent = [...players].sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, 5);
     $("recentList").innerHTML = recent.map(p => `<li><span>${esc(p.name)} <small class="muted">${esc(p.position || "")}</small></span><small class="muted">${new Date(p.created_at).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</small></li>`).join("") || `<li class="muted small">No players yet.</li>`;

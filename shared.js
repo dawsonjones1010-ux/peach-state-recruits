@@ -465,20 +465,27 @@
     return !!findPotwPlayer(potw, players);
   }
 
-  // Counts a profile view for the owner dashboard (database mode only; no personal data stored).
+  // Counts a profile view for the player card and owner dashboard (database mode only).
+  // Same skip rules as page views (bots, owner devices, local/dev). SessionStorage
+  // drops refreshes in this tab. visitor_id lets the database count unique visitors
+  // per day and drop the player's own visits; user_id is set from the login token.
   function countView(slug) {
-    if (!hasDb() || !slug) return;
-    try {
-      const key = "psr_v_" + slug;
-      if (sessionStorage.getItem(key)) return;
-      sessionStorage.setItem(key, "1");
-      const ref = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, "").slice(0, 38) : "direct";
-      fetch(`${C().supabaseUrl}/rest/v1/profile_views`, {
-        method: "POST", keepalive: true,
-        headers: { apikey: C().supabaseAnonKey, Authorization: `Bearer ${C().supabaseAnonKey}`, "Content-Type": "application/json", Prefer: "return=minimal" },
-        body: JSON.stringify({ slug, source: ref })
-      }).catch(() => {});
-    } catch (e) {}
+    const s = String(slug || "").toLowerCase();
+    if (!s || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(s)) return;
+    whenTrackingReady(() => {
+      try {
+        if (!hasDb() || !canTrack()) return;
+        const key = "psr_v_" + s;
+        if (sessionStorage.getItem(key)) return;
+        sessionStorage.setItem(key, "1");
+        const ref = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, "").slice(0, 38) : "direct";
+        fetch(`${C().supabaseUrl}/rest/v1/profile_views`, {
+          method: "POST", keepalive: true,
+          headers: { apikey: C().supabaseAnonKey, Authorization: `Bearer ${loginToken() || C().supabaseAnonKey}`, "Content-Type": "application/json", Prefer: "return=minimal" },
+          body: JSON.stringify({ slug: s.slice(0, 80), source: ref, visitor_id: visitorId(), ua: shortUa() })
+        }).catch(() => {});
+      } catch (e) {}
+    });
   }
 
   // Homepage "Recent features": newest synced posts, or the hand-entered list in config.js

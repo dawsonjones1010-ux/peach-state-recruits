@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Inter:wght@400;500;600;700;800&family=Kaushan+Script&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=73">
+<link rel="stylesheet" href="styles.css?v=74">
 </head>
 <body>
 <header class="nav">
@@ -71,6 +71,21 @@
         <a class="btn btn-line" href="my-recruiting.html">My Recruiting tools</a>
       </div>
     </div>
+
+    <aside class="views-card" id="viewsCard" hidden>
+      <h2>Profile views</h2>
+      <div class="views-kpis">
+        <div><span>This week</span><b id="viewsWeek">—</b></div>
+        <div><span>Last week</span><b id="viewsLast">—</b></div>
+        <div><span>All time</span><b id="viewsAll">—</b></div>
+      </div>
+      <p class="muted" id="viewsNote">Share your page to get more coaches looking.</p>
+      <p class="small muted" id="viewsSince"></p>
+      <div class="views-actions">
+        <button class="btn btn-peach" type="button" id="viewsCopy">Copy my link</button>
+        <button class="btn btn-line" type="button" id="viewsShare">Share my page</button>
+      </div>
+    </aside>
 
     <form id="profileForm" class="form grid-form">
       <fieldset>
@@ -160,7 +175,7 @@
 <div class="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js?v=49"></script>
-<script src="shared.js?v=50"></script>
+<script src="shared.js?v=51"></script>
 <script src="portal.js?v=28"></script>
 <script>
 (async function () {
@@ -283,6 +298,57 @@
     renderCoverPreview(p);
     loadVideos();
     loadMetrics();
+    loadViews();
+  }
+
+  function fmtCount(n) {
+    return n == null ? "—" : String(n);
+  }
+  function fmtDateET(iso) {
+    if (!iso) return "";
+    return new Date(iso).toLocaleDateString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", year: "numeric" }) + " ET";
+  }
+  async function loadViews() {
+    const card = $("viewsCard");
+    if (!card || !player) return;
+    card.hidden = false;
+    try {
+      const { data, error } = await sb.rpc("get_my_profile_views");
+      if (error || !data || data.has_profile === false) {
+        $("viewsWeek").textContent = "0";
+        $("viewsLast").textContent = "0";
+        $("viewsAll").textContent = "0";
+        $("viewsNote").textContent = "No one has viewed your page yet. Share your link to get more coaches looking.";
+        $("viewsSince").textContent = "";
+        return;
+      }
+      const week = Number(data.this_week) || 0;
+      const last = Number(data.last_week) || 0;
+      const all = Number(data.all_time) || 0;
+      $("viewsWeek").textContent = fmtCount(week);
+      $("viewsLast").textContent = fmtCount(last);
+      $("viewsAll").textContent = fmtCount(all);
+      $("viewsNote").textContent = all === 0
+        ? "No one has viewed your page yet. Share your link to get more coaches looking."
+        : "Share your page to get more coaches looking.";
+      const parts = [];
+      if (data.counts_start) parts.push("Counts start " + fmtDateET(data.counts_start) + ".");
+      if (data.unique_since) parts.push("From " + fmtDateET(data.unique_since) + " on, refreshes, bots, and your own visits are left out.");
+      $("viewsSince").textContent = parts.join(" ");
+    } catch (e) {
+      $("viewsWeek").textContent = "0";
+      $("viewsLast").textContent = "0";
+      $("viewsAll").textContent = "0";
+      $("viewsNote").textContent = "No one has viewed your page yet. Share your link to get more coaches looking.";
+      $("viewsSince").textContent = "";
+    }
+  }
+  function shareMyPage() {
+    if (!player) return;
+    const link = P.profileLink(player.slug);
+    const title = player.name ? (player.name + " | Peach State Recruits") : "Peach State Recruits";
+    if (window.PSR.shareLink) window.PSR.shareLink(link, title, "Check out my recruiting profile.");
+    else window.PSR.copyText(link, "Profile link copied");
   }
 
   // ---- Videos: each one is a row in player_videos (security rules let you change only your own) ----
@@ -465,10 +531,17 @@
     }
   });
 
-  $("copyBtn").addEventListener("click", async () => {
+  const copyMyLink = async () => {
+    if (!player) return;
     const link = P.profileLink(player.slug);
-    try { await navigator.clipboard.writeText(link); window.PSR.toast("Profile link copied"); } catch (e) { window.PSR.toast(link); }
-  });
+    if (window.PSR.copyText) await window.PSR.copyText(link, "Profile link copied");
+    else {
+      try { await navigator.clipboard.writeText(link); window.PSR.toast("Profile link copied"); } catch (e) { window.PSR.toast(link); }
+    }
+  };
+  $("copyBtn").addEventListener("click", copyMyLink);
+  $("viewsCopy").addEventListener("click", copyMyLink);
+  $("viewsShare").addEventListener("click", shareMyPage);
 
   let pendingCover = null;
   function renderCoverPreview(p, url) {

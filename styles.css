@@ -521,6 +521,21 @@ footer .legal span:last-child{max-width:60em}
 .portal-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:28px}
 .portal-head .script{color:var(--peach-ink)}
 .portal-actions{display:flex;flex-wrap:wrap;gap:10px}
+.views-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px 22px;margin:0 0 28px;box-shadow:var(--shadow-sm)}
+.views-card h2{font-size:28px;margin:0 0 14px}
+.views-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 14px}
+.views-kpis div{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center}
+.views-kpis span{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3)}
+.views-kpis b{display:block;font-family:var(--display);font-size:clamp(28px,8vw,36px);line-height:1;font-weight:800;margin-top:6px}
+.views-card p{margin:0 0 8px}
+.views-card #viewsSince{margin-bottom:0}
+.views-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.views-actions .btn{min-height:44px}
+@media (max-width:420px){
+  .views-card{padding:18px 16px}
+  .views-kpis{gap:8px}
+  .views-actions .btn{flex:1 1 calc(50% - 10px)}
+}
 .row-between{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
 .form{display:grid;gap:14px}
 .form label{display:grid;gap:6px;font-size:14px;font-weight:600;color:var(--text)}
