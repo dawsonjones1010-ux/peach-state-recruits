@@ -368,6 +368,14 @@
   }
   function homeState() { try { return localStorage.getItem(window.PSRPicks.STATE_KEY) || ""; } catch (_) { return ""; } }
   // Offer shown right after the college list: the moment a family is about to email coaches.
+  function offerCta(band) {
+    const C = window.PSR_CONFIG || {}, PSR = window.PSR || {};
+    const on = PSR.checkoutEnabled ? PSR.checkoutEnabled(C) : !!C.checkoutEnabled;
+    if (on) return `<a class="btn btn-peach" href="index.html#packages" data-track="fml_offer_click" data-track-detail="${esc(band)}">See packages</a>`;
+    const href = PSR.checkoutDmHref ? PSR.checkoutDmHref(C) : "https://ig.me/m/peachstaterecruits";
+    const label = PSR.checkoutCtaLabel ? PSR.checkoutCtaLabel(C) : "Get featured: DM @peachstaterecruits";
+    return `<a class="btn btn-peach" href="${esc(href)}" target="_blank" rel="noopener" data-track="fml_offer_click" data-track-detail="${esc(band)}">${esc(label)}</a>`;
+  }
   function offerHtml(bands) {
     const C = window.PSR_CONFIG || {}, pk = (C.packages || []).find(p => p.id === "pro") || (C.packages || [])[0];
     if (!pk) return "";
@@ -377,7 +385,7 @@
       <h3>Give coaches something to click</h3>
       <p>${esc(who)} get a lot of emails. A link to your highlight video and profile page lets them see you play in one tap.</p>
       <p class="lvl-offer-pk"><b>${esc(pk.name)}, $${esc(pk.price)}</b>: ${esc(pk.tagline)}</p>
-      <div class="lvl-offer-btns"><a class="btn btn-peach" href="index.html#packages" data-track="fml_offer_click" data-track-detail="${esc(band)}">See packages</a><a class="btn btn-line" href="players.html">See player examples</a></div>
+      <div class="lvl-offer-btns">${offerCta(band)}<a class="btn btn-line" href="players.html">See player examples</a></div>
     </section>`;
   }
   function picksHtml(bands, idx) {
@@ -1156,7 +1164,7 @@
       ${sec("how", "How this works", how)}
       </div></details>
       ${printHtml()}
-      <div class="lvl-card lvl-cta no-print"><div><h3>Want coaches to see your film?</h3><p>Peach State Recruits builds Instagram features, highlight videos and recruiting profiles for baseball players.</p></div><a class="btn btn-peach btn-lg" href="index.html#packages">See packages</a></div>
+      <div class="lvl-card lvl-cta no-print"><div><h3>Want coaches to see your film?</h3><p>Peach State Recruits builds Instagram features, highlight videos and recruiting profiles for baseball players.</p></div>${offerCta("")}</div>
     </div>`;
   }
 

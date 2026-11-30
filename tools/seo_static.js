@@ -18,8 +18,18 @@ function between(html, a, b, inner) {
   if (i < 0 || j < 0) throw new Error("marker missing: " + a);
   return html.slice(0, i + a.length) + inner + html.slice(j);
 }
-const cards = C.packages.map(p => `
-    <article class="plan${p.highlight ? " featured" : ""}" id="plan-${esc(p.id)}"><h3>${esc(p.name)}</h3><p class="plan-tag">${esc(p.tagline)}</p><div class="price">$${p.price}<small>${esc(p.unit)}</small></div><ul class="ticks">${p.features.map(f => `<li>${esc(f)}</li>`).join("")}</ul>${C.paymentLinks && C.paymentLinks[p.id] ? `<a class="btn ${p.highlight ? "btn-peach" : "btn-ink"} btn-block" href="${esc(C.paymentLinks[p.id])}">Buy ${esc(p.name)}, $${p.price}</a>` : ""}<p class="plan-terms">${esc(p.clips)}, ${esc(C.terms.revisions)}. ${C.paymentLinks && C.paymentLinks[p.id] ? "Secure card checkout by Stripe." : "Order by Instagram DM to @peachstaterecruits."}</p></article>`).join("") + "\n    ";
+const checkoutOn = !!C.checkoutEnabled;
+const handle = C.instagram || "peachstaterecruits";
+const dmHref = "https://ig.me/m/" + handle;
+const dmLabel = "Get featured: DM @" + handle;
+const cards = C.packages.map(p => {
+  const paid = checkoutOn && C.paymentLinks && C.paymentLinks[p.id];
+  const href = paid ? C.paymentLinks[p.id] : dmHref;
+  const label = paid ? `Buy ${p.name}, $${p.price}` : dmLabel;
+  const termsPay = paid ? "Secure card checkout by Stripe." : "Order by Instagram DM to @" + handle + ".";
+  return `
+    <article class="plan${p.highlight ? " featured" : ""}" id="plan-${esc(p.id)}"><h3>${esc(p.name)}</h3><p class="plan-tag">${esc(p.tagline)}</p><div class="price">$${p.price}<small>${esc(p.unit)}</small></div><ul class="ticks">${p.features.map(f => `<li>${esc(f)}</li>`).join("")}</ul><a class="btn ${p.highlight ? "btn-peach" : "btn-ink"} btn-block" href="${esc(href)}"${paid ? "" : ' target="_blank" rel="noopener"'}>${esc(label)}</a><p class="plan-terms">${esc(p.clips)}, ${esc(C.terms.revisions)}. ${esc(termsPay)}</p></article>`;
+}).join("") + "\n    ";
 const offers = {
   "@context": "https://schema.org", "@type": "Service", name: "Baseball player features and recruiting media",
   serviceType: "Baseball recruiting media", areaServed: { "@type": "Country", name: "United States" },
@@ -56,7 +66,7 @@ const llms = `# Peach State Recruits
 
 > Baseball recruiting media for high school and travel ball players across the U.S.: Instagram player features, coach-ready highlight videos and recruiting profile pages, plus free recruiting tools (Find My Level, College Finder, Camp Finder, Email Coach). Based on Instagram at @peachstaterecruits. Not a recruiting agency; no guarantees of offers or scholarships.
 
-## Packages (one-time prices, USD; buy by card on the website through Stripe, or ask questions by Instagram DM to @peachstaterecruits)
+## Packages (one-time prices, USD; ${checkoutOn ? "buy by card on the website through Stripe, or ask questions by Instagram DM" : "order by Instagram DM"} to @${handle})
 ${C.packages.map(p => `- ${p.name}: $${p.price}. ${p.tagline} Includes: ${p.features.join("; ")}. ${p.clips}.`).join("\n")}
 
 ## Main pages

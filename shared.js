@@ -287,9 +287,54 @@
   }
 
 
+  // checkoutEnabled lives in config.js. false hides Stripe Buy buttons site-wide.
+  function checkoutEnabled(cfg) {
+    return !!(cfg || C()).checkoutEnabled;
+  }
+  function checkoutDmHref(cfg) {
+    const handle = (cfg || C()).instagram || "peachstaterecruits";
+    return "https://ig.me/m/" + handle;
+  }
+  function checkoutCtaLabel(cfg) {
+    const handle = (cfg || C()).instagram || "peachstaterecruits";
+    return "Get featured: DM @" + handle;
+  }
   function payLink(cfg, id) {
-    const link = cfg.paymentLinks && cfg.paymentLinks[id];
-    return link || `https://ig.me/m/${cfg.instagram}`;
+    if (checkoutEnabled(cfg)) {
+      const link = cfg.paymentLinks && cfg.paymentLinks[id];
+      if (link) return link;
+    }
+    return checkoutDmHref(cfg);
+  }
+  function applyCheckoutCopy(cfg) {
+    cfg = cfg || C();
+    const on = checkoutEnabled(cfg);
+    const handle = cfg.instagram || "peachstaterecruits";
+    const setTxt = (id, s) => { const el = document.getElementById(id); if (el) el.textContent = s; };
+    const setHtml = (id, s) => { const el = document.getElementById(id); if (el) el.innerHTML = s; };
+    if (on) {
+      setHtml("pkgLead", "No contracts and no subscriptions. Choose a package, pay by card, then send the player's info and clips on the next page. <a href=\"baseball-player-features.html\">See what a feature includes</a>.");
+      setTxt("howPayTitle", "Pay securely");
+      setTxt("howPay", "Check out by card, Apple Pay or Google Pay through Stripe.");
+      setTxt("howClips", "Right after paying, a short form asks for the player's details, your clips and one cover photo.");
+      setTxt("faqOrder", "Tap a package and pay by card, Apple Pay or Google Pay through Stripe's secure checkout. Right after paying, you'll fill in a short form with the player's info and upload clips. Questions first? Message @" + handle + " on Instagram.");
+      setTxt("faqSend", "Your best clips (or links to them), one good photo for the cover, and the player's position, grad year, school, team and any stats you want shown. You'll enter it all on the order form right after checkout.");
+      setTxt("lpHowPayTitle", "Pay securely.");
+      setTxt("lpHowPay", "Card, Apple Pay or Google Pay through Stripe.");
+      setTxt("lpHowClipsTitle", "Send player info and clips.");
+      setTxt("lpHowClips", "Right after paying, a short form asks for the player's details, your clips and one cover photo.");
+    } else {
+      setHtml("pkgLead", "No contracts and no subscriptions. Choose a package, then message <a href=\"" + checkoutDmHref(cfg) + "\" target=\"_blank\" rel=\"noopener\">@" + esc(handle) + "</a> on Instagram to order. <a href=\"baseball-player-features.html\">See what a feature includes</a>.");
+      setTxt("howPayTitle", "Message us");
+      setTxt("howPay", "Send a DM to @" + handle + " on Instagram with the package you want. We'll reply with how to pay.");
+      setTxt("howClips", "In the same conversation, send the player's details, your clips and one cover photo.");
+      setTxt("faqOrder", "Message @" + handle + " on Instagram with the package you want. We'll reply with how to pay and what to send.");
+      setTxt("faqSend", "Your best clips (or links to them), one good photo for the cover, and the player's position, grad year, school, team and any stats you want shown. Send them in your Instagram DM when you order.");
+      setTxt("lpHowPayTitle", "Message us.");
+      setTxt("lpHowPay", "Send a DM to @" + handle + " on Instagram with the package you want. We'll reply with how to pay.");
+      setTxt("lpHowClipsTitle", "Send player info and clips.");
+      setTxt("lpHowClips", "In the same conversation, send the player's details, your clips and one cover photo.");
+    }
   }
 
   function toast(msg) {
@@ -864,6 +909,6 @@
   prepareOwnerTracking();
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", trackPage, { once: true }); else trackPage();
 
-  window.PSR = { track, renderAccountNav, loadPlayerOfWeek, renderPlayerOfWeek, weekLabel, findPotwPlayer, isPotwPlayer, featuredForHome, esc, LOGO, logoMark, cover, coverOrImage, photoFrame, photoFallback, photoSrc, photoVariants, cardPhotoUrl, publicAssetUrl, hydratePhotos, preloadCardPhotos, initials, PHOTO_SIZES, IMAGE_ACCEPT, prepareImageFile, isHeicFile, isImageFile, payLink, toast, loadPlayers, loadPlayersProgressive, countView, recentFromPlayers, fromRow, hasDb, profileUrl, siteBase, shareProfileUrl, displayUrl,
+  window.PSR = { track, renderAccountNav, loadPlayerOfWeek, renderPlayerOfWeek, weekLabel, findPotwPlayer, isPotwPlayer, featuredForHome, esc, LOGO, logoMark, cover, coverOrImage, photoFrame, photoFallback, photoSrc, photoVariants, cardPhotoUrl, publicAssetUrl, hydratePhotos, preloadCardPhotos, initials, PHOTO_SIZES, IMAGE_ACCEPT, prepareImageFile, isHeicFile, isImageFile, payLink, checkoutEnabled, checkoutDmHref, checkoutCtaLabel, applyCheckoutCopy, toast, loadPlayers, loadPlayersProgressive, countView, recentFromPlayers, fromRow, hasDb, profileUrl, siteBase, shareProfileUrl, displayUrl,
     ICON, initNav, reveal, fitVideo, playIg, igPermalink, copyText, shareLink, qrSvg, reducedMotion, parseVideo, videoHtml, VIDEO_LABEL };
 })();
