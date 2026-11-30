@@ -40,6 +40,14 @@
     if (!Number.isFinite(x.getTime())) throw new Error("Invalid calendar date");
     return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`;
   }
+  // Today's calendar date in Eastern time (the site's reference zone), as a local-midnight Date.
+  function todayET() {
+    try {
+      const p = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+      const g = t => +p.find(x => x.type === t).value;
+      return new Date(g("year"), g("month") - 1, g("day"));
+    } catch (e) { return new Date(); }
+  }
   function parseISO(s) {
     if (!s) return null;
     if (s instanceof Date) return Number.isFinite(s.getTime()) ? new Date(s.getFullYear(), s.getMonth(), s.getDate()) : null;
@@ -459,7 +467,7 @@
   // ---------------------------------------------------------------- camps
   function filterCamps(list, f, today) {
     f = f || {};
-    const t = toISO(today || new Date());
+    const t = toISO(today || todayET());
     const q = norm(f.q).trim();
     return list.filter(c => {
       if (!parseISO(c.start_date) || !parseISO(c.end_date || c.start_date) || (c.end_date && c.end_date < c.start_date)) return false;
@@ -593,6 +601,6 @@
     toISO, parseISO, addDays, daysBetween, fmtDate, nextCampByProgram, sameAsPrice, stateName, campSource, classYear, keyDates,
     filterPrograms, levelsFromFindMyLevel, fullName, heightText, metricsLine, profileMissing,
     buildEmail, mailtoUrl, schoolStatus, dueFollowUps, planCandidates, planView,
-    filterCamps, isStale, buildICS, travelEstimate, money, parseCSV, slugify, normalizeProgramRow
+    filterCamps, todayET, isStale, buildICS, travelEstimate, money, parseCSV, slugify, normalizeProgramRow
   };
 });

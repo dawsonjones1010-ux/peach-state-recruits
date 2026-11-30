@@ -74,7 +74,7 @@
     </article>`;
   }
   function render() {
-    const res = L.filterCamps(camps, { q: f.q, states: f.states, bands: f.bands, gradYear: f.gradYear, maxPrice: f.maxPrice ? Number(f.maxPrice) : null, from: f.from, to: f.to }, new Date());
+    const res = L.filterCamps(camps, { q: f.q, states: f.states, bands: f.bands, gradYear: f.gradYear, maxPrice: f.maxPrice ? Number(f.maxPrice) : null, from: f.from, to: f.to }, L.todayET());
     $("#results").innerHTML = `<div class="rc-results-head"><p style="margin:0"><b>${res.length}</b> upcoming camp${res.length === 1 ? "" : "s"}</p>
       <div class="rc-row"><button class="rc-btn sm rc-filters-toggle" id="tf" type="button">Filters</button>${res.length ? `<button class="rc-btn sm" id="icsAll">Add these to calendar</button>` : ""}${user ? `<a class="rc-btn sm" href="my-recruiting.html#camps">My camps (${saved.size})</a>` : ""}</div></div>
       ${f.bands.length ? `<p class="rc-note">Showing camps hosted by ${esc(f.bands.map(x => L.BAND_LABELS[x]).join(" and "))} programs. Most camps are open to any player, so it's worth checking other levels too. <button class="rc-btn sm" id="allLv" type="button">Show every level</button></p>` : ""}

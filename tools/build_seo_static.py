@@ -210,10 +210,10 @@ def build_camps(programs_by_id):
         where = ", ".join(x for x in [c.get("city"), c.get("state")] if x)
         bits = " · ".join(x for x in [prog.get("level"), where] if x)
         reg = c.get("registration_url") or ""
-        items.append(f'\n<li><b>{e(school)}</b>: {e(c.get("title") or "Camp")}<br><span>{e(when)}{" · " + e(bits) if bits else ""}</span>'
+        items.append(f'\n<li data-end="{e(c.get("end_date") or c["start_date"])}"><b>{e(school)}</b>: {e(c.get("title") or "Camp")}<br><span>{e(when)}{" · " + e(bits) if bits else ""}</span>'
                      + (f'<br><span>{e(c["eligibility_note"])}</span>' if c.get("eligibility_note") else "")
                      + (f'<br><a href="{e(reg)}" target="_blank" rel="noopener nofollow">Registration page</a>' if reg else "") + "</li>")
-    inner = (f'<div class="seo-static"><p><b>{len(up)}</b> upcoming college baseball camp{"s" if len(up) != 1 else ""}. Always confirm details on the registration page.</p>'
+    inner = (f'<div class="seo-static" data-built="{today}"><p><b data-camp-count>{len(up)}</b> upcoming college baseball camp{"s" if len(up) != 1 else ""}. Always confirm details on the registration page.</p>'
              f'<ol class="seo-list">{"".join(items)}\n</ol></div>')
     write_block("camps.html", "camps", inner)
     return len(up)

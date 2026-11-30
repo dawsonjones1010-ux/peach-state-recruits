@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=70">
+<link rel="stylesheet" href="styles.css?v=71">
 <link rel="stylesheet" href="recruiting/rec.css?v=46"><link rel="stylesheet" href="recruiting/roadmap.css?v=42">
 </head>
 <body class="rm-page">
@@ -107,20 +107,22 @@
   <div class="rg-cal-wrap"><table class="rg-cal">
     <thead><tr><th scope="col">Dates</th><th scope="col">Period</th></tr></thead>
     <tbody>
-      <tr><td>Aug 1 to 16, 2026</td><td>Contact period</td></tr>
-      <tr><td>Aug 17 to Sep 10, 2026</td><td>Quiet period</td></tr>
-      <tr><td>Sep 11 to Oct 11, 2026</td><td>Contact period</td></tr>
-      <tr><td>Oct 12, 2026 to Feb 28, 2027</td><td>Quiet period</td></tr>
-      <tr><td>Nov 9 to 12, 2026</td><td>Dead period</td></tr>
-      <tr><td>Nov 24 to 29, 2026</td><td>Recruiting shutdown</td></tr>
-      <tr><td>Dec 22 to 27, 2026</td><td>Recruiting shutdown</td></tr>
-      <tr><td>Jan 7 to 10, 2027</td><td>Dead period</td></tr>
-      <tr><td>Mar 1 to Jul 31, 2027</td><td>Contact period</td></tr>
-      <tr><td>May 31 to Jun 7, 2027</td><td>Dead period</td></tr>
-      <tr><td>Jun 19 to 21, 2027</td><td>Dead period</td></tr>
-      <tr><td>Jul 3 to 5, 2027</td><td>Dead period</td></tr>
+      <tr data-end="2026-08-16"><td>Aug 1 to 16, 2026</td><td>Contact period</td></tr>
+      <tr data-end="2026-09-10"><td>Aug 17 to Sep 10, 2026</td><td>Quiet period</td></tr>
+      <tr data-end="2026-10-11"><td>Sep 11 to Oct 11, 2026</td><td>Contact period</td></tr>
+      <tr data-end="2027-02-28"><td>Oct 12, 2026 to Feb 28, 2027</td><td>Quiet period</td></tr>
+      <tr data-end="2026-11-12"><td>Nov 9 to 12, 2026</td><td>Dead period</td></tr>
+      <tr data-end="2026-11-29"><td>Nov 24 to 29, 2026</td><td>Recruiting shutdown</td></tr>
+      <tr data-end="2026-12-27"><td>Dec 22 to 27, 2026</td><td>Recruiting shutdown</td></tr>
+      <tr data-end="2027-01-10"><td>Jan 7 to 10, 2027</td><td>Dead period</td></tr>
+      <tr data-end="2027-07-31"><td>Mar 1 to Jul 31, 2027</td><td>Contact period</td></tr>
+      <tr data-end="2027-06-07"><td>May 31 to Jun 7, 2027</td><td>Dead period</td></tr>
+      <tr data-end="2027-06-21"><td>Jun 19 to 21, 2027</td><td>Dead period</td></tr>
+      <tr data-end="2027-07-05"><td>Jul 3 to 5, 2027</td><td>Dead period</td></tr>
     </tbody>
   </table></div>
+  <p class="rg-cal-note" id="calNote" hidden></p>
+  <script>/* Mark calendar periods that have ended (today in ET) so past dates never read as upcoming. */(function(){try{var p=new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()),g=function(t){return p.find(function(x){return x.type===t}).value},t=g("year")+"-"+g("month")+"-"+g("day"),n=0;document.querySelectorAll(".rg-cal tr[data-end]").forEach(function(r){if(r.getAttribute("data-end")<t){r.classList.add("rg-past");r.cells[1].insertAdjacentHTML("beforeend"," <small>(ended)</small>");n++}});var c=document.getElementById("calNote");if(n&&c){c.textContent="Periods that have already ended are greyed out.";c.hidden=false}}catch(e){}})();</script>
   <dl class="rg-defs">
     <dt>Contact period</dt><dd>Coaches may contact and evaluate you in person, off campus.</dd>
     <dt>Quiet period</dt><dd>In-person contact only on the college's campus. No off-campus contact or evaluations.</dd>
@@ -170,7 +172,7 @@
 <script src="recruiting/calendar.js?v=39"></script>
 <script src="recruiting/roadmap.js?v=39"></script>
 <script src="recruiting/roadmap-ui.js?v=40"></script>
-<script src="recruiting/logic.js?v=43"></script>
+<script src="recruiting/logic.js?v=44"></script>
 <script src="estimator/picks.js?v=47"></script>
 <script src="recruiting/start.js?v=8"></script>
 <script>document.getElementById("copy").textContent = "\u00a9 " + new Date().getFullYear() + " Peach State Recruits"; try { window.PSR.logoMark(window.PSR_CONFIG || {}); } catch (e) {}</script>

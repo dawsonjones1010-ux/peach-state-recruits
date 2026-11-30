@@ -2078,3 +2078,4 @@ p.hx-title{margin:20px 0 24px;font-family:var(--display);font-weight:400}
 .lvl-getfeat .btn-line{color:#fff;border-color:rgba(255,255,255,.4);background:transparent}
 @media (min-width:640px){.lvl-getfeat-btns{grid-template-columns:auto auto;justify-content:start}}
 @media (min-width:900px){.lvl-getfeat{grid-template-columns:1fr auto;align-items:center}}
+.rg-cal tr.rg-past td{color:var(--muted,#8a8f98);text-decoration:line-through;text-decoration-color:rgba(0,0,0,.25)}.rg-cal tr.rg-past td small{text-decoration:none;display:inline-block}.rg-cal-note{font-size:13px;color:var(--muted,#6b7280);margin:6px 0 0}
