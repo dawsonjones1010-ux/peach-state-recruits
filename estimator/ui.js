@@ -673,7 +673,7 @@
   function confChip(conf) {
     if (!conf) return "";
     const tip = conf.missing && conf.missing.length ? ` Would strengthen this: ${(conf.missing[0].replace(/\.$/, "").replace(/^./, c => c.toLowerCase()))}.` : "";
-    return `<p class="lvl-conf-chip"><span>Confidence: <b>${esc(conf.label)}</b></span>${esc(tip)}</p>`;
+    return `<p class="lvl-conf-chip"><span>Confidence: <b>${esc(conf.label)}</b></span> How complete and checkable your numbers are, not how good they are.${esc(tip)}</p>`;
   }
   function matchSection(fit, M) {
     const lv = (k) => fit.levels.find(l => l.key === k);
