@@ -274,3 +274,19 @@
 .lvl-ct-lines b{color:#fff}
 .lvl-ct-lines em{font-style:normal;font-weight:800;color:#ffb48a}
 
+/* Share my level: compact bar under the free verdict, no overflow on 360/390 phones */
+.lvl-sharebar{margin:18px 0 8px;position:relative;z-index:2;min-width:0;max-width:100%;box-sizing:border-box}
+.lvl-sharebar>.btn{width:100%;max-width:100%;height:auto;white-space:normal;justify-content:center;text-align:center;box-sizing:border-box}
+.lvl-sharebar .lvl-share-out{margin-top:12px;min-width:0;max-width:100%;overflow:hidden;box-sizing:border-box}
+.lvl-sharebar .lvl-share-out img{display:block;width:min(180px,100%);height:auto;max-width:100%;border-radius:12px;box-shadow:0 6px 20px rgba(7,11,20,.25)}
+.lvl-share-opt{display:flex;align-items:flex-start;gap:10px;margin:12px 0 4px;font-size:15px;line-height:1.45;color:inherit;min-width:0;max-width:100%;box-sizing:border-box}
+.lvl-share-opt input{flex:none;margin-top:3px;width:18px;height:18px}
+.lvl-sharebar .lvl-share-btns{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px;min-width:0;max-width:100%}
+.lvl-sharebar .lvl-share-btns .btn{white-space:normal;max-width:100%;height:auto;box-sizing:border-box;justify-content:center;text-align:center}
+.lvl-sharebar .lvl-share-tip{margin:10px 0 6px;font-size:15px;line-height:1.45;overflow-wrap:anywhere}
+.lvl-board .lvl-sharebar .lvl-share-opt,
+.lvl-board .lvl-sharebar .lvl-share-tip,
+.lvl-board .lvl-sharebar .lvl-note-sm{color:rgba(255,255,255,.88)}
+.lvl-board .lvl-sharebar .btn-line{--bd:rgba(255,255,255,.42);--fg:#fff}
+@media (min-width:640px){.lvl-sharebar>.btn{width:auto}}
+@media print{.lvl-sharebar{display:none!important}}

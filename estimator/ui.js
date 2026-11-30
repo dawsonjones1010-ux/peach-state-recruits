@@ -618,6 +618,7 @@
         ${how3Html()}
         <p class="pro-source-note">Seven-category targets: <a href="https://www.nextcommit.ai/downloads/college-baseball-recruiting-standards-by-division.pdf" target="_blank" rel="noopener">NextCommit</a>. These publisher targets are one reference; the NCSA cross-check below stays separate.</p>
       </div>
+      ${shareBarHtml(idx)}
       ${reportOverview(read, idx)}
       ${movesHtml(read)}
       ${picksHtml(U.schoolsAtLevel(read).bands, idx)}
@@ -627,7 +628,6 @@
       ${workbenchHtml(read, idx)}
       ${scenarioHtml(read, idx)}
       ${nextMovesHtml(read)}
-      <div class="lvl-share no-print"><button class="btn btn-line" type="button" data-share="${idx}">Share my result</button><div class="lvl-share-out" id="shareOut${idx}" hidden></div></div>
       <div class="lvl-levels"><h3>Every level</h3>
         <ol class="lvl-lrow">${lv.map(l => `<li class="${ST_CLASS[l.status]}" data-level="${l.key}"><b>${esc(l.label)}</b><span>${esc(l.status)}</span></li>`).join("")}</ol>
         <p class="lvl-note-sm">D2, D3, NAIA and JUCO overlap; they are not a strict ladder. "Close" means at least one of your metrics meets that level's published target and at least one is below it.</p></div>
@@ -944,7 +944,7 @@
   function pitcherBoard(read, fit, idx) {
     const i = state.input, handLabel = fit.hand === "L" ? "LHP" : "RHP";
     const head = fitHead(read, idx, `${handLabel} · Class of ${i.gradYear}`);
-    if (!fit.enough) return `<div class="lvl-board lvl-pboard">${head}<section class="lvl-match"><p class="lvl-pill-h">Your pitcher evaluation</p><p class="lvl-match-need">${esc(fit.message)}</p></section></div>`;
+    if (!fit.enough) return `<div class="lvl-board lvl-pboard">${head}<section class="lvl-match"><p class="lvl-pill-h">Your pitcher evaluation</p><p class="lvl-match-need">${esc(fit.message)}</p></section>${shareBarHtml(idx)}</div>`;
     const anchor = fit.levels.find(l => l.key === (fit.primary || fit.closest)), stretch = fit.stretch ? fit.levels.find(l => l.key === fit.stretch) : null;
     const notes = [];
     if (anchor.sampleWeight < 1) notes.push(`Small sample (${fit.derived.ip} IP): your stats count ${Math.round(anchor.sampleWeight * 100)}% toward command and game performance, and the rest is held at a neutral score. Full weight starts at 20 innings.`);
@@ -963,6 +963,7 @@
         ${prioritiesSection(fit, fit.classContext ? `<p class="lvl-pclass">${esc(fit.classContext.text)}</p>` : "")}
         ${outlookHtml([["typFb", "Sitting fastball", false, "mph"], ["maxFb", "Peak fastball", false, "mph"]])}
         ${lockClose()}
+        ${shareBarHtml(idx)}
         <p class="pro-source-note">Ranges: ${esc(PF.SOURCE.name)} v${esc(PF.SOURCE.version)} (${esc(PF.SOURCE.asOf)}). ${esc(PF.SOURCE.note)} Scoring weights are Peach State Recruits' provisional settings (model ${esc(FC.MODEL_VERSION)}).</p>
       </div>`;
   }
@@ -1017,7 +1018,6 @@
       ${unlocked ? pitcherWhatIfHtml(idx, fit) + picksHtml(at, idx) : ""}
       ${taps}
       <div class="lvl-likeyou no-print" data-likeyou="${idx}" hidden></div>
-      <div class="lvl-share no-print"><button class="btn btn-line" type="button" data-share="${idx}">Share my result</button><div class="lvl-share-out" id="shareOut${idx}" hidden></div></div>
       ${unlocked ? `${numbersStrip(read)}
       ${fit.enough ? levelExplainSection(fit, PF, PF.CAT_LABEL) : ""}
       ${sec("plevels", "What each level looks for in a pitcher", pitcherLevelsGuide(fit))}
@@ -1051,7 +1051,7 @@
   function positionBoard(read, fit, idx) {
     const i = state.input;
     const head = fitHead(read, idx, `${read.position} · Class of ${i.gradYear}`);
-    if (!fit.enough) return `<div class="lvl-board lvl-pboard">${head}<section class="lvl-match"><p class="lvl-pill-h">Your recruiting evaluation</p><p class="lvl-match-need">${esc(fit.message)}</p></section></div>`;
+    if (!fit.enough) return `<div class="lvl-board lvl-pboard">${head}<section class="lvl-match"><p class="lvl-pill-h">Your recruiting evaluation</p><p class="lvl-match-need">${esc(fit.message)}</p></section>${shareBarHtml(idx)}</div>`;
     const anchor = fit.levels.find(l => l.key === (fit.primary || fit.closest)), stretch = fit.stretch ? fit.levels.find(l => l.key === fit.stretch) : null;
     const est = anchor.tools.concat(stretch ? stretch.tools : []).some(t => t.estimated);
     const notes = [];
@@ -1071,6 +1071,7 @@
         ${prioritiesSection(fit, cls ? `<p class="lvl-pclass">${esc(cls.text)}</p>` : "")}
         ${outlookHtml([["maxEv", "Max exit velocity", false, "mph"], ["sixty", "60-yard dash", true, "s"], [tk, read.family === "C" ? "Pop time" : "Throwing velocity", read.family === "C", read.family === "C" ? "s" : "mph"]])}
         ${lockClose()}
+        ${shareBarHtml(idx)}
         <p class="pro-source-note">Targets: <a href="https://www.nextcommit.ai/downloads/college-baseball-recruiting-standards-by-division.pdf" target="_blank" rel="noopener">NextCommit</a>, with gaps filled from NextCommit's catcher page, TP College Showcase, Uncommitted University, GoBig Recruiting and NCSA. The scoring weights are Peach State Recruits' provisional model for your position (model ${esc(FC.MODEL_VERSION)}).</p>
       </div>`;
   }
@@ -1112,7 +1113,6 @@
         <p class="lvl-note-sm">School and camp lists are filtered by level only. They don't rate how you fit any specific school.</p>
       </section>
       <div class="lvl-likeyou no-print" data-likeyou="${idx}" hidden></div>
-      <div class="lvl-share no-print"><button class="btn btn-line" type="button" data-share="${idx}">Share my result</button><div class="lvl-share-out" id="shareOut${idx}" hidden></div></div>
       ${unlocked ? `${numbersStrip(read)}
       ${sec("age-frame", "Same-grade, height and weight context", youngHtml(read, idx) + frameHtml(read, idx))}
       ${crossCheckHtml(read)}
@@ -1251,62 +1251,136 @@
   function shareSite() {
     try { return window.PSR.displayUrl(window.PSR.siteBase()).replace(/\/$/, ""); } catch (_) { return "peachstaterecruits"; }
   }
-  async function storyBlob(read) {
-    try { await Promise.all(["120px Anton", "700 60px 'Barlow Condensed'", "600 40px Inter"].map(f => document.fonts && document.fonts.load(f))); } catch (e) { /* fonts optional */ }
+  const SHARE_LEVEL = { p4: "Power D1", mid: "Mid-major D1", low: "Lower D1", d2: "D2", d3: "D3", naia: "NAIA", juco: "JUCO" };
+  function typedShareName() {
+    const i = state.input || {};
+    const raw = [i.name, i.playerName, i.fullName, i.displayName].find(v => typeof v === "string" && v.trim());
+    return raw ? raw.trim().slice(0, 40) : "";
+  }
+  function sharePositionLine(read) {
+    const i = state.input || {};
+    const labels = (typeof positions === "function" ? positions() : [read.position]).map(code => {
+      const p = (CFG.POSITIONS || []).find(x => x.code === code);
+      if (p && p.label) return p.label;
+      return (U.tabLabel && U.tabLabel({ position: code })) || (U.POS && U.POS[code]) || code;
+    });
+    const pos = labels.filter(Boolean).join(" / ") || (U.POS[read.position] || read.position);
+    const hand = read.kind === "pitching" && read.hand ? (String(read.hand).toUpperCase().indexOf("L") === 0 ? "LHP" : "RHP") : "";
+    return [pos, i.gradYear ? "Class of " + i.gradYear : "", hand].filter(Boolean).join(" · ");
+  }
+  function shareVerdict(read) {
+    try {
+      const h = U.headline(read);
+      if (h && h.level) return { kicker: "MY LEVEL", label: SHARE_LEVEL[h.level] || h.levelName || h.level, key: h.level, met: true };
+    } catch (_) {}
+    const pf = primaryOf(read);
+    if (pf && pf.key) return { kicker: "WHERE I LINE UP", label: SHARE_LEVEL[pf.key] || pf.label, key: pf.key, met: false };
+    try { const yc = youngCtx(); if (yc && state.input.gradYear) return { kicker: "MY STARTING LINE", label: "Class of " + state.input.gradYear, key: "start", met: false }; } catch (_) {}
+    return { kicker: "FIND MY LEVEL", label: "Still building", key: "none", met: false };
+  }
+  function shareMetrics(read) {
+    return yoursFor(read).filter((row) => row[1] != null).map(([l, v, u]) => {
+      const lab = l === "Max exit velocity" ? "MAX EV" : l === "60-yard dash" ? "60-YARD" : l === "Max fastball" ? "MAX FB" : l === "Typical game fastball" ? "GAME FB" : l === "Catcher throw" ? "C VELO" : l === "Best pop time" ? "POP TIME" : l === "Outfield throw" ? "OF ARM" : l === "Infield throw" ? "IF ARM" : String(l).toUpperCase();
+      const seconds = u === "seconds" || u === "s";
+      return [lab, seconds ? Number(v).toFixed(2) : String(v), seconds ? "sec" : (u || "")];
+    }).slice(0, 4);
+  }
+  function shareTrackDetail(read, withMetrics) {
+    const v = read ? shareVerdict(read) : { key: "none" };
+    return String((v.key || "none") + (withMetrics ? "_m" : "")).toLowerCase().slice(0, 40);
+  }
+  function shareBarHtml(idx) {
+    return `<div class="lvl-sharebar no-print">
+      <button class="btn btn-peach" type="button" data-share="${idx}">Share my level</button>
+      <div class="lvl-share-out" id="shareOut${idx}" hidden></div>
+    </div>`;
+  }
+  async function storyBlob(read, withMetrics) {
+    try { await Promise.all(["160px Anton", "120px Anton", "700 52px 'Barlow Condensed'", "600 44px Inter"].map(f => document.fonts && document.fonts.load(f))); } catch (e) { /* fonts optional */ }
     const W = 1080, H = 1920, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
-    const x = cv.getContext("2d"), i = state.input, m = i.metrics, h = U.headline(read);
+    const x = cv.getContext("2d");
     const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#0d1526"); g.addColorStop(1, "#070b14"); x.fillStyle = g; x.fillRect(0, 0, W, H);
     const rg = x.createRadialGradient(900, 160, 0, 900, 160, 900); rg.addColorStop(0, "rgba(255,138,76,.30)"); rg.addColorStop(1, "rgba(255,138,76,0)"); x.fillStyle = rg; x.fillRect(0, 0, W, H);
     x.textAlign = "center"; x.textBaseline = "alphabetic";
-    const logo = await loadLogo(); if (logo) x.drawImage(logo, W / 2 - 150, 120, 300, 300);
-    x.fillStyle = "#ff8a4c"; x.font = "700 52px 'Barlow Condensed', sans-serif"; x.fillText("FIND MY LEVEL", W / 2, 520);
-    x.fillStyle = "#fff"; x.font = "112px Anton, Impact, sans-serif"; x.fillText((U.POS[read.position] || read.position).toUpperCase(), W / 2, 660);
-    x.fillStyle = "#c9d2e3"; x.font = "600 46px Inter, sans-serif"; x.fillText(`Class of ${i.gradYear}${read.kind === "pitching" && read.hand ? " · " + read.hand : ""}`, W / 2, 740);
-    const v = (n, u) => n == null ? "—" : u === "s" ? n.toFixed(2) : String(n);
-    const stats = read.kind === "pitching" ? [["MAX FB", v(m.maxFb), "mph"], ["GAME FB", v(m.typFb), "mph"], ["THROWS", i.throws || "—", ""]]
-      : [["MAX EV", v(m.maxEv), "mph"], ["60-YARD", v(m.sixty, "s"), "sec"]].concat(read.family === "C" ? [["POP TIME", v(m.pop, "s"), "sec"]] : read.family === "OF" ? [["OF ARM", v(m.ofVelo), "mph"]] : [["IF ARM", v(m.ifVelo), "mph"]]);
-    const bw = 300, gap = 30, x0 = (W - (bw * 3 + gap * 2)) / 2, y0 = 820;
-    stats.forEach(([lab, val, unit], k) => {
-      const bx = x0 + k * (bw + gap);
-      x.fillStyle = "rgba(255,255,255,.06)"; x.strokeStyle = "rgba(255,255,255,.16)"; x.lineWidth = 2;
-      x.beginPath(); x.roundRect ? x.roundRect(bx, y0, bw, 300, 28) : x.rect(bx, y0, bw, 300); x.fill(); x.stroke();
-      x.fillStyle = "#ff8a4c"; x.font = "700 40px 'Barlow Condensed', sans-serif"; x.fillText(lab, bx + bw / 2, y0 + 70);
-      x.fillStyle = "#fff"; x.font = "120px Anton, Impact, sans-serif"; x.fillText(val, bx + bw / 2, y0 + 210);
-      x.fillStyle = "#c9d2e3"; x.font = "600 34px Inter, sans-serif"; x.fillText(unit, bx + bw / 2, y0 + 262);
-    });
-    const pf = primaryOf(read), yc = pf ? null : youngCtx(), yg = yc ? gradeName(yc.yearsLeft).replace(/ \(.*\)$/, "") : "";
+    const logo = await loadLogo(); if (logo) x.drawImage(logo, W / 2 - 140, 90, 280, 280);
+    let y = logo ? 430 : 180;
+    x.fillStyle = "#ff8a4c"; x.font = "700 48px 'Barlow Condensed', sans-serif"; x.fillText("FIND MY LEVEL", W / 2, y); y += 80;
+    const name = typedShareName();
+    if (name) {
+      x.fillStyle = "#fff"; x.font = "700 56px 'Barlow Condensed', sans-serif";
+      const nlines = wrap(x, name.toUpperCase(), 960).slice(0, 2);
+      nlines.forEach((ln, i) => x.fillText(ln, W / 2, y + i * 64));
+      y += nlines.length * 64 + 24;
+    }
+    const vrd = shareVerdict(read);
+    x.fillStyle = "#c9d2e3"; x.font = "600 42px Inter, sans-serif"; x.fillText(vrd.kicker, W / 2, y); y += 150;
+    let bigFs = 168; x.font = bigFs + "px Anton, Impact, sans-serif";
+    let bigLines = wrap(x, String(vrd.label).toUpperCase(), 960);
+    while (bigFs > 88 && (bigLines.length > 2 || bigLines.some(ln => x.measureText(ln).width > 960))) {
+      bigFs -= 8; x.font = bigFs + "px Anton, Impact, sans-serif"; bigLines = wrap(x, String(vrd.label).toUpperCase(), 960);
+    }
+    bigLines = bigLines.slice(0, 2);
+    x.fillStyle = "#fff";
+    bigLines.forEach((ln, i) => x.fillText(ln, W / 2, y + i * (bigFs + 10)));
+    y += bigLines.length * (bigFs + 10) + 48;
     x.fillStyle = "#c9d2e3"; x.font = "600 44px Inter, sans-serif";
-    x.fillText(pf ? "BEST COLLEGE MATCH" : yc ? (yg ? yg.toUpperCase() : "YOUR FIRST RESULT") : "WORKING TOWARD", W / 2, 1215);
-    x.fillStyle = "#fff"; x.font = "120px Anton, Impact, sans-serif";
-    const big = pf ? pf.label.toUpperCase() : yc ? "STARTING LINE SET" : "THE PUBLISHED TARGETS";
-    const lines = wrap(x, big, 960).slice(0, 2);
-    lines.forEach((ln, k) => x.fillText(ln, W / 2, 1335 + k * 122));
-    if (pf) { x.fillStyle = "#ff8a4c"; x.font = "700 52px 'Barlow Condensed', sans-serif"; x.fillText(`${pf.score}/100 BENCHMARK FIT`, W / 2, 1335 + (lines.length - 1) * 122 + 80); }
-    else if (yc) { x.fillStyle = "#ff8a4c"; x.font = "700 52px 'Barlow Condensed', sans-serif"; x.fillText("TRAIN. RETEST. WATCH IT CLIMB.", W / 2, 1335 + (lines.length - 1) * 122 + 80); }
-    x.fillStyle = "#fff"; x.font = "600 38px Inter, sans-serif";
-    x.fillText("Find your level free:", W / 2, 1625);
-    x.fillStyle = "#ffb48a"; const site = shareSite() + "/find-my-level"; let fs = 40;
-    do { x.font = `700 ${fs}px Inter, sans-serif`; fs -= 2; } while (x.measureText(site).width > 980 && fs > 22);
-    x.fillText(site, W / 2, 1677);
-    x.fillStyle = "#8f9bb3"; x.font = "500 30px Inter, sans-serif";
-    x.fillText("A benchmark comparison, not a prediction.", W / 2, 1740);
-    x.fillStyle = "#ff8a4c"; x.font = "700 64px 'Barlow Condensed', sans-serif"; x.fillText("@peachstaterecruits", W / 2, 1820);
+    const posLines = wrap(x, sharePositionLine(read), 960).slice(0, 2);
+    posLines.forEach((ln, i) => x.fillText(ln, W / 2, y + i * 56));
+    y += posLines.length * 56 + 36;
+    const stats = withMetrics ? shareMetrics(read) : [];
+    if (stats.length) {
+      const cols = stats.length === 4 ? 2 : stats.length;
+      const rows = stats.length === 4 ? 2 : 1;
+      const bw = cols === 1 ? 420 : 300, gap = 28;
+      const totalW = cols * bw + (cols - 1) * gap;
+      const x0 = (W - totalW) / 2, bh = 250, rowGap = 28;
+      const need = rows * bh + (rows - 1) * rowGap;
+      if (y + need > 1480) y = Math.max(y - (y + need - 1480), 820);
+      stats.forEach(([lab, val, unit], k) => {
+        const col = k % cols, row = Math.floor(k / cols);
+        const bx = x0 + col * (bw + gap), by = y + row * (bh + rowGap);
+        x.fillStyle = "rgba(255,255,255,.06)"; x.strokeStyle = "rgba(255,255,255,.16)"; x.lineWidth = 2;
+        x.beginPath(); x.roundRect ? x.roundRect(bx, by, bw, bh, 28) : x.rect(bx, by, bw, bh); x.fill(); x.stroke();
+        x.textAlign = "center";
+        x.fillStyle = "#ff8a4c"; x.font = "700 34px 'Barlow Condensed', sans-serif"; x.fillText(lab, bx + bw / 2, by + 62);
+        x.fillStyle = "#fff"; x.font = "96px Anton, Impact, sans-serif"; x.fillText(val, bx + bw / 2, by + 170);
+        x.fillStyle = "#c9d2e3"; x.font = "600 30px Inter, sans-serif"; x.fillText(unit, bx + bw / 2, by + 214);
+      });
+    }
+    const foot = 1560;
+    x.fillStyle = "#fff"; x.font = "600 38px Inter, sans-serif"; x.fillText("Find your level free at", W / 2, foot);
+    x.fillStyle = "#ffb48a"; x.font = "700 44px Inter, sans-serif"; x.fillText("peachstaterecruits.com", W / 2, foot + 62);
+    x.fillStyle = "#8f9bb3"; x.font = "500 28px Inter, sans-serif"; x.fillText("A benchmark comparison, not a prediction.", W / 2, foot + 120);
+    x.fillStyle = "#ff8a4c"; x.font = "700 64px 'Barlow Condensed', sans-serif"; x.fillText("@peachstaterecruits", W / 2, 1848);
     return new Promise(res => cv.toBlob(b => res(b), "image/png"));
   }
-  async function share(idx) {
+  function markShareDone(idx) {
+    try {
+      const read = state.result && state.result.reads[idx];
+      if (window.PSR && window.PSR.track) window.PSR.track("fml_share_done", shareTrackDetail(read, !!state.shareMetrics));
+    } catch (_) {}
+  }
+  async function share(idx, again) {
     const read = state.result.reads[idx], out = document.getElementById("shareOut" + idx); if (!out) return;
+    const withMetrics = !!state.shareMetrics;
+    if (!again) {
+      try { if (window.PSR && window.PSR.track) window.PSR.track("fml_share_open", shareTrackDetail(read, withMetrics)); } catch (_) {}
+    }
     out.hidden = false; out.innerHTML = `<p class="lvl-note-sm">Making your image…</p>`;
-    const blob = await storyBlob(read);
-    if (window.PSR && window.PSR.track) window.PSR.track("fml_share", read.position);
-    const url = URL.createObjectURL(blob), name = `find-my-level-${read.position.toLowerCase()}.png`;
-    const file = typeof File === "function" ? new File([blob], name, { type: "image/png" }) : null;
+    const blob = await storyBlob(read, withMetrics);
+    if (!blob) { out.innerHTML = `<p class="lvl-note-sm">Couldn't make the image in this browser. Try another browser, or screenshot your result.</p>`; return; }
+    if (state.share && state.share.url) { try { URL.revokeObjectURL(state.share.url); } catch (_) {} }
+    const url = URL.createObjectURL(blob), fileName = `find-my-level-${(shareVerdict(read).key || read.position || "result").toLowerCase()}.png`;
+    const file = typeof File === "function" ? new File([blob], fileName, { type: "image/png" }) : null;
     const canShare = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
-    state.share = { blob, file, name };
-    out.innerHTML = `<img src="${url}" alt="Your Find My Level story image" width="1080" height="1920">
-      <div class="lvl-share-btns">${canShare ? `<button class="btn btn-peach" type="button" data-native="${idx}">Share…</button>` : ""}<a class="btn btn-line" href="${url}" download="${name}">Download image</a></div>
-      <div class="lvl-share-btns"><button class="btn btn-line" type="button" data-copylink>Copy link for teammates</button>${navigator.share ? `<button class="btn btn-line" type="button" data-sharelink>Text the link</button>` : ""}</div>
-      <p class="lvl-share-tip"><b>Post it to your Instagram story and tag @${esc((window.PSR_CONFIG || {}).instagram || "peachstaterecruits")}</b> so we see it. Teammates can find their level at the link on the image.</p>
-      <p class="lvl-note-sm">Made on your device. Nothing is uploaded.</p>`;
+    const handle = ((window.PSR_CONFIG || {}).instagram || "peachstaterecruits");
+    const vrd = shareVerdict(read);
+    state.share = { blob, file, name: fileName, url, idx, text: (vrd.met ? "My level: " : vrd.kicker === "WHERE I LINE UP" ? "Where I line up: " : "") + vrd.label + ". Find your level free at peachstaterecruits.com" };
+    out.innerHTML = `<img src="${url}" alt="${esc(vrd.met ? "My level: " + vrd.label : vrd.kicker + ": " + vrd.label)}. Find your level free at peachstaterecruits.com" width="1080" height="1920">
+      <label class="lvl-share-opt"><input type="checkbox" data-share-metrics="${idx}"${withMetrics ? " checked" : ""}> Include my metrics on the card</label>
+      <div class="lvl-share-btns">${canShare ? `<button class="btn btn-peach" type="button" data-native="${idx}">Share…</button>` : ""}<a class="btn btn-line" href="${url}" download="${fileName}" data-share-done="${idx}">Download image</a></div>
+      <p class="lvl-share-tip"><b>Post it to your story and tag @${esc(handle)}</b></p>
+      <p class="lvl-note-sm">Made on this device. Nothing is uploaded.</p>`;
   }
 
   // ---------- v17 (v2): chips, same-age panel, clock, advanced, progress, review, print ----------
@@ -1558,7 +1632,12 @@
     const sh = e.target.closest("[data-share]"); if (sh) { share(+sh.dataset.share); return; }
     if (e.target.closest("[data-copylink]")) { if (window.PSR && window.PSR.copyText) window.PSR.copyText(fmlShareUrl(), "Link copied. Paste it to a teammate."); return; }
     if (e.target.closest("[data-sharelink]")) { navigator.share({ url: fmlShareUrl(), title: "Find My Level", text: "See what level of college baseball your metrics line up with. Free:" }).catch(() => {}); return; }
-    const nv = e.target.closest("[data-native]"); if (nv && state.share) { navigator.share({ files: [state.share.file], title: "Find My Level", text: "My college baseball benchmark comparison. @peachstaterecruits" }).catch(() => {}); return; }
+    const done = e.target.closest("[data-share-done]"); if (done) { markShareDone(+done.dataset.shareDone); return; }
+    const nv = e.target.closest("[data-native]"); if (nv && state.share) {
+      const payload = { files: [state.share.file], title: "Find My Level", text: state.share.text || "Find your level free at peachstaterecruits.com" };
+      navigator.share(payload).then(() => markShareDone(+nv.dataset.native)).catch(() => {});
+      return;
+    }
     if (e.target.closest("[data-reopen]")) { reopenSaved(); return; }
     if (e.target.closest("[data-fresh]")) { state.welcomeClosed = true; render(); const f = document.getElementById("f_gradYear"); if (f) f.focus(); return; }
     const g = e.target.closest("[data-go]"); if (g) { e.preventDefault(); go(+g.dataset.go); return; }
@@ -1592,6 +1671,7 @@
     }
     if (t.dataset.confirm) { t.checked ? state.confirmed.add(t.dataset.confirm) : state.confirmed.delete(t.dataset.confirm); return; }
     if(t.dataset.target!=null){const idx=+t.dataset.target;state.gapCat[idx]=t.value;const box=document.getElementById("workbenchRows"+idx);box.innerHTML=workbenchRows(state.result.reads[idx],t.value);return;}
+    if (t.dataset.shareMetrics != null) { state.shareMetrics = !!t.checked; share(+t.dataset.shareMetrics, true); return; }
     if (t.dataset.gap != null) { state.gapCat[t.dataset.gap] = t.value; const y = window.scrollY; render(NOV); window.scrollTo(0, y); const s = document.getElementById("gap" + t.dataset.gap); if (s) s.focus({ preventScroll: true }); }
   });
 
