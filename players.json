@@ -1,5 +1,66 @@
 [
   {
+    "slug": "dylan-gooch",
+    "active": true,
+    "name": "Dylan Gooch",
+    "sport": "Baseball",
+    "position": "RHP/1B",
+    "gradYear": 2029,
+    "school": "Northview High School",
+    "team": "Georgia Jackets 15U Nationals",
+    "location": "Duluth, Georgia",
+    "coverImage": "images/players/dylan-gooch.jpg",
+    "headline": "DYLAN GOOCH IS A RISING ARM🔥📈",
+    "playerInstagram": [],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "6'2\""
+      },
+      {
+        "label": "Weight",
+        "value": "170 lb"
+      },
+      {
+        "label": "Position",
+        "value": "RHP/1B"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Dylan Gooch | RHP/1B | 2029 | 6’2 | 170 | Northview High School\n\n🔥 Dylan Gooch is a 2029 right-hander out of Duluth, Georgia who has the look of a pitcher on the climb. The Northview High School arm suits up for the Georgia Jackets 15U Nationals and brings a long, projectable 6’2 frame to the mound.\n\n🎯 On the mound, Gooch works with a three-pitch mix, pairing his fastball with a changeup and a curveball. His heater has taken a big jump over time and already grades well above his class, and both offspeed pitches give hitters a different look to handle.\n\n🧤 When he isn’t pitching, Gooch also contributes at first base, giving his team another way to keep him in the lineup.\n\nWith a growing fastball, a full arsenal and plenty of room left to fill out, Gooch is a 2029 Georgia arm to keep an eye on. 📈",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/dylan-gooch/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/dylan-gooch/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/dylan-gooch/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2029 RHP/1B from Duluth, Georgia. Northview High School; Georgia Jackets 15U Nationals. 6'2\", 170 lb.\nPitching: On the mound, Gooch works with a three-pitch mix, pairing his fastball with a changeup and a curveball. His heater has taken a big jump over time and already grades well above his class, and both offspeed pitches give hitters a different look to handle.\nDefense: When he isn’t pitching, Gooch also contributes at first base, giving his team another way to keep him in the lineup.",
+    "featuredRank": null,
+    "featureDate": "2026-11-30"
+  },
+  {
     "slug": "dominic-musico",
     "active": true,
     "name": "Dominic Musico",
