@@ -1295,63 +1295,195 @@
       <div class="lvl-share-out" id="shareOut${idx}" hidden></div>
     </div>`;
   }
+  function shareRingPct(read) {
+    try {
+      const m = U.matchShare(read);
+      const h = U.headline(read);
+      if (!m || !m.enough || !h || !h.level) return null;
+      const l = (m.levels || []).find(x => x.key === h.level);
+      if (!l || !l.show || typeof l.pct !== "number") return null;
+      return Math.max(0, Math.min(100, l.pct));
+    } catch (_) { return null; }
+  }
+  function shareLevelLines(label) {
+    const raw = String(label || "").toUpperCase().replace(/\s+/g, " ").trim();
+    if (/^MID[-\s]?MAJOR D1$/.test(raw)) return ["MID-MAJOR", "D1"];
+    if (/^POWER D1$/.test(raw)) return ["POWER", "D1"];
+    if (/^LOWER D1$/.test(raw)) return ["LOWER", "D1"];
+    return raw ? [raw] : ["—"];
+  }
+  function drawScoreRing(x, cx, cy, radius, pct) {
+    const lw = Math.max(22, Math.round(radius * 0.052));
+    x.save();
+    x.beginPath();
+    x.arc(cx, cy, radius, 0, Math.PI * 2);
+    x.strokeStyle = "rgba(255,138,76,.16)";
+    x.lineWidth = lw + 18;
+    x.stroke();
+    x.beginPath();
+    x.arc(cx, cy, radius, 0, Math.PI * 2);
+    x.strokeStyle = "rgba(255,255,255,.14)";
+    x.lineWidth = lw;
+    x.stroke();
+    const p = pct == null ? 1 : Math.max(0, Math.min(1, pct / 100));
+    if (p > 0) {
+      x.beginPath();
+      x.strokeStyle = "#ff8a4c";
+      x.lineWidth = lw;
+      x.lineCap = "round";
+      if (p >= 0.995) x.arc(cx, cy, radius, 0, Math.PI * 2);
+      else x.arc(cx, cy, radius, -Math.PI / 2, -Math.PI / 2 + p * Math.PI * 2);
+      x.stroke();
+    }
+    x.restore();
+  }
+  function fitHeroLevel(x, label, maxW, maxH) {
+    let parts = shareLevelLines(label);
+    if (parts.length === 1) {
+      x.font = "140px Anton, Impact, sans-serif";
+      const wrapped = wrap(x, parts[0], maxW);
+      if (wrapped.length > 1) parts = wrapped.slice(0, 2);
+    }
+    const lead = (i) => i === 0 ? 0.9 : 0.84;
+    let sizes = [];
+    if (parts.length === 1) {
+      let fs = 320;
+      x.font = fs + "px Anton, Impact, sans-serif";
+      while (fs > 96 && (x.measureText(parts[0]).width > maxW || fs * 0.9 > maxH)) {
+        fs -= 4; x.font = fs + "px Anton, Impact, sans-serif";
+      }
+      sizes = [fs];
+    } else {
+      const compound = parts.length === 2 && /^(D1|D2|D3|NAIA|JUCO)$/.test(parts[1]);
+      let main = 240;
+      while (main > 72) {
+        const s = compound ? [Math.round(main * 0.62), main] : parts.map(() => Math.round(main * 0.78));
+        let ok = true, h = 0;
+        parts.forEach((t, i) => {
+          x.font = s[i] + "px Anton, Impact, sans-serif";
+          if (x.measureText(t).width > maxW) ok = false;
+          h += s[i] * lead(i);
+        });
+        if (ok && h <= maxH) { sizes = s; break; }
+        main -= 4;
+      }
+      if (!sizes.length) sizes = parts.map(() => 72);
+    }
+    const lines = parts.map((t, i) => ({ t, fs: sizes[i] }));
+    const height = lines.reduce((a, ln, i) => a + ln.fs * lead(i), 0);
+    return { lines, height };
+  }
   async function storyBlob(read, withMetrics) {
-    try { await Promise.all(["160px Anton", "120px Anton", "700 52px 'Barlow Condensed'", "600 44px Inter"].map(f => document.fonts && document.fonts.load(f))); } catch (e) { /* fonts optional */ }
+    try {
+      await Promise.all([
+        "320px Anton", "230px Anton", "160px Anton", "120px Anton", "96px Anton",
+        "700 52px 'Barlow Condensed'", "700 40px 'Barlow Condensed'", "600 44px Inter", "600 32px Inter"
+      ].map(f => document.fonts && document.fonts.load(f)));
+    } catch (e) { /* fonts optional */ }
     const W = 1080, H = 1920, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
     const x = cv.getContext("2d");
     const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#0d1526"); g.addColorStop(1, "#070b14"); x.fillStyle = g; x.fillRect(0, 0, W, H);
-    const rg = x.createRadialGradient(900, 160, 0, 900, 160, 900); rg.addColorStop(0, "rgba(255,138,76,.30)"); rg.addColorStop(1, "rgba(255,138,76,0)"); x.fillStyle = rg; x.fillRect(0, 0, W, H);
-    x.textAlign = "center"; x.textBaseline = "alphabetic";
-    const logo = await loadLogo(); if (logo) x.drawImage(logo, W / 2 - 140, 90, 280, 280);
-    let y = logo ? 430 : 180;
-    x.fillStyle = "#ff8a4c"; x.font = "700 48px 'Barlow Condensed', sans-serif"; x.fillText("FIND MY LEVEL", W / 2, y); y += 80;
-    const name = typedShareName();
-    if (name) {
-      x.fillStyle = "#fff"; x.font = "700 56px 'Barlow Condensed', sans-serif";
-      const nlines = wrap(x, name.toUpperCase(), 960).slice(0, 2);
-      nlines.forEach((ln, i) => x.fillText(ln, W / 2, y + i * 64));
-      y += nlines.length * 64 + 24;
-    }
     const vrd = shareVerdict(read);
-    x.fillStyle = "#c9d2e3"; x.font = "600 42px Inter, sans-serif"; x.fillText(vrd.kicker, W / 2, y); y += 150;
-    let bigFs = 168; x.font = bigFs + "px Anton, Impact, sans-serif";
-    let bigLines = wrap(x, String(vrd.label).toUpperCase(), 960);
-    while (bigFs > 88 && (bigLines.length > 2 || bigLines.some(ln => x.measureText(ln).width > 960))) {
-      bigFs -= 8; x.font = bigFs + "px Anton, Impact, sans-serif"; bigLines = wrap(x, String(vrd.label).toUpperCase(), 960);
-    }
-    bigLines = bigLines.slice(0, 2);
-    x.fillStyle = "#fff";
-    bigLines.forEach((ln, i) => x.fillText(ln, W / 2, y + i * (bigFs + 10)));
-    y += bigLines.length * (bigFs + 10) + 48;
-    x.fillStyle = "#c9d2e3"; x.font = "600 44px Inter, sans-serif";
-    const posLines = wrap(x, sharePositionLine(read), 960).slice(0, 2);
-    posLines.forEach((ln, i) => x.fillText(ln, W / 2, y + i * 56));
-    y += posLines.length * 56 + 36;
     const stats = withMetrics ? shareMetrics(read) : [];
+    const footTop = 1576;
+    const name = typedShareName();
+    const logo = await loadLogo();
+    const logoSize = 186;
+    const logoY = 64;
+    const afterLogo = logo ? logoY + logoSize + 18 : 86;
+    x.textAlign = "center"; x.textBaseline = "alphabetic";
+    // Peach glow behind the hero ring, computed after we know the ring center — fill a broad one now and a tighter one later.
+    const rg = x.createRadialGradient(W * 0.78, 140, 0, W * 0.78, 140, 820);
+    rg.addColorStop(0, "rgba(255,138,76,.26)"); rg.addColorStop(1, "rgba(255,138,76,0)");
+    x.fillStyle = rg; x.fillRect(0, 0, W, H);
+    if (logo) x.drawImage(logo, W / 2 - logoSize / 2, logoY, logoSize, logoSize);
+    let yHead = afterLogo + 36;
+    x.fillStyle = "#ff8a4c"; x.font = "700 40px 'Barlow Condensed', sans-serif";
+    x.fillText("FIND MY LEVEL", W / 2, yHead);
+    yHead += 10;
+    if (name) {
+      yHead += 48;
+      x.fillStyle = "#fff"; x.font = "700 44px 'Barlow Condensed', sans-serif";
+      const nlines = wrap(x, name.toUpperCase(), 900).slice(0, 2);
+      nlines.forEach((ln, i) => x.fillText(ln, W / 2, yHead + i * 50));
+      yHead += (nlines.length - 1) * 50 + 8;
+    }
+    const posLine = sharePositionLine(read);
+    const posFs = 40;
+    const posLineH = 48;
+    x.font = "600 " + posFs + "px Inter, sans-serif";
+    const classMatch = String(posLine).match(/^(.*?)(?:\s·\s)(Class of \d{4})(?:\s·\s(.*))?$/);
+    const posLines = classMatch
+      ? [classMatch[1], classMatch[3] ? classMatch[2] + " · " + classMatch[3] : classMatch[2]]
+      : wrap(x, posLine, 920).slice(0, 2);
+    const posBlockH = Math.max(posLines.length, 1) * posLineH;
+    const metricsH = stats.length ? 178 : 0;
+    const metricsGap = stats.length ? 26 : 0;
+    const posGap = 32;
+    const clusterBottomPad = 8;
+    const heroTop = yHead + 12;
+    const heroBot = footTop - 44;
+    const belowRing = posGap + posBlockH + metricsGap + metricsH + clusterBottomPad;
+    const radius = stats.length ? 410 : 430;
+    const clusterH = radius * 2 + belowRing;
+    const leftover = Math.max(0, heroBot - heroTop - clusterH);
+    // Put leftover space above the ring so the position line stays close to the footer (or metrics).
+    let ringCy = heroTop + radius + Math.floor(leftover * (stats.length ? 0.5 : 0.82));
+    if (ringCy - radius < heroTop) ringCy = heroTop + radius;
+    if (ringCy + radius + belowRing > heroBot) ringCy = heroBot - belowRing - radius;
+    const ringCx = W / 2;
+    const glow = x.createRadialGradient(ringCx, ringCy, 40, ringCx, ringCy, radius + 80);
+    glow.addColorStop(0, "rgba(255,138,76,.20)"); glow.addColorStop(1, "rgba(255,138,76,0)");
+    x.fillStyle = glow; x.fillRect(0, 0, W, H);
+    const pct = shareRingPct(read);
+    drawScoreRing(x, ringCx, ringCy, radius, pct);
+    const innerW = Math.floor(radius * 2 * 0.72);
+    const kickerH = 44;
+    const innerH = Math.floor(radius * 2 * 0.60);
+    const hero = fitHeroLevel(x, vrd.label, innerW, innerH - kickerH - 16);
+    const blockH = kickerH + 16 + hero.height;
+    let ty = ringCy - blockH / 2;
+    x.textAlign = "center"; x.textBaseline = "alphabetic";
+    x.fillStyle = "#c9d2e3"; x.font = "700 34px 'Barlow Condensed', sans-serif";
+    const kick = wrap(x, String(vrd.kicker || "MY LEVEL").toUpperCase(), innerW).slice(0, 1)[0] || "MY LEVEL";
+    x.fillText(kick, ringCx, ty + 28);
+    ty += kickerH + 16;
+    x.fillStyle = "#fff";
+    const lead = (i) => i === 0 ? 0.9 : 0.84;
+    hero.lines.forEach((ln, i) => {
+      const lh = ln.fs * lead(i);
+      ty += lh;
+      x.font = ln.fs + "px Anton, Impact, sans-serif";
+      x.fillText(ln.t, ringCx, ty);
+    });
+    let y = ringCy + radius + posGap + posFs;
+    x.fillStyle = "#e8edf5"; x.font = "600 " + posFs + "px Inter, sans-serif";
+    posLines.forEach((ln, i) => x.fillText(ln, W / 2, y + i * posLineH));
+    y += (posLines.length - 1) * posLineH;
     if (stats.length) {
-      const cols = stats.length === 4 ? 2 : stats.length;
-      const rows = stats.length === 4 ? 2 : 1;
-      const bw = cols === 1 ? 420 : 300, gap = 28;
-      const totalW = cols * bw + (cols - 1) * gap;
-      const x0 = (W - totalW) / 2, bh = 250, rowGap = 28;
-      const need = rows * bh + (rows - 1) * rowGap;
-      if (y + need > 1480) y = Math.max(y - (y + need - 1480), 820);
+      y += metricsGap;
+      const n = stats.length;
+      const gap = 18;
+      const maxW = 920;
+      const bw = Math.min(n === 1 ? 280 : 220, Math.floor((maxW - gap * (n - 1)) / n));
+      const totalW = n * bw + (n - 1) * gap;
+      const x0 = (W - totalW) / 2;
+      const bh = 170;
       stats.forEach(([lab, val, unit], k) => {
-        const col = k % cols, row = Math.floor(k / cols);
-        const bx = x0 + col * (bw + gap), by = y + row * (bh + rowGap);
+        const bx = x0 + k * (bw + gap), by = y;
         x.fillStyle = "rgba(255,255,255,.06)"; x.strokeStyle = "rgba(255,255,255,.16)"; x.lineWidth = 2;
-        x.beginPath(); x.roundRect ? x.roundRect(bx, by, bw, bh, 28) : x.rect(bx, by, bw, bh); x.fill(); x.stroke();
-        x.textAlign = "center";
-        x.fillStyle = "#ff8a4c"; x.font = "700 34px 'Barlow Condensed', sans-serif"; x.fillText(lab, bx + bw / 2, by + 62);
-        x.fillStyle = "#fff"; x.font = "96px Anton, Impact, sans-serif"; x.fillText(val, bx + bw / 2, by + 170);
-        x.fillStyle = "#c9d2e3"; x.font = "600 30px Inter, sans-serif"; x.fillText(unit, bx + bw / 2, by + 214);
+        x.beginPath(); x.roundRect ? x.roundRect(bx, by, bw, bh, 22) : x.rect(bx, by, bw, bh); x.fill(); x.stroke();
+        x.textAlign = "center"; x.textBaseline = "alphabetic";
+        x.fillStyle = "#ff8a4c"; x.font = "700 26px 'Barlow Condensed', sans-serif"; x.fillText(lab, bx + bw / 2, by + 42);
+        x.fillStyle = "#fff"; x.font = "70px Anton, Impact, sans-serif"; x.fillText(val, bx + bw / 2, by + 114);
+        x.fillStyle = "#c9d2e3"; x.font = "600 22px Inter, sans-serif"; x.fillText(unit, bx + bw / 2, by + 148);
       });
     }
-    const foot = 1560;
-    x.fillStyle = "#fff"; x.font = "600 38px Inter, sans-serif"; x.fillText("Find your level free at", W / 2, foot);
-    x.fillStyle = "#ffb48a"; x.font = "700 44px Inter, sans-serif"; x.fillText("peachstaterecruits.com", W / 2, foot + 62);
-    x.fillStyle = "#8f9bb3"; x.font = "500 28px Inter, sans-serif"; x.fillText("A benchmark comparison, not a prediction.", W / 2, foot + 120);
-    x.fillStyle = "#ff8a4c"; x.font = "700 64px 'Barlow Condensed', sans-serif"; x.fillText("@peachstaterecruits", W / 2, 1848);
+    x.textAlign = "center"; x.textBaseline = "alphabetic";
+    x.fillStyle = "#fff"; x.font = "600 34px Inter, sans-serif"; x.fillText("Find your level free at", W / 2, footTop);
+    x.fillStyle = "#ffb48a"; x.font = "700 42px Inter, sans-serif"; x.fillText("peachstaterecruits.com", W / 2, footTop + 54);
+    x.fillStyle = "#ff8a4c"; x.font = "700 32px 'Barlow Condensed', sans-serif"; x.fillText("Tag @peachstaterecruits", W / 2, footTop + 112);
+    x.fillStyle = "#8f9bb3"; x.font = "500 24px Inter, sans-serif"; x.fillText("A benchmark comparison, not a prediction.", W / 2, footTop + 158);
     return new Promise(res => cv.toBlob(b => res(b), "image/png"));
   }
   function markShareDone(idx) {
