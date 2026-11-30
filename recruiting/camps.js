@@ -20,13 +20,14 @@
     if (user) (await api.table("saved_camps").list()).forEach(s => saved.set(s.camp_id, s));
   }
   function filters() {
-    const cy = new Date().getFullYear();
+    // Current senior class (from August it is next spring's class) through middle school.
+    const now = new Date(), cy = now.getMonth() >= 7 ? now.getFullYear() + 1 : now.getFullYear();
     $("#side").innerHTML = `
       <form class="rc-panel rc-filters" id="filters">
         <label class="rc-field">Search<input class="rc-input" type="search" id="q" placeholder="School, camp or city" value="${esc(f.q)}"></label>
         <label class="rc-field" style="margin-top:12px">State<select class="rc-select" id="st">${U.stateOptions(f.states[0])}</select></label>
         <fieldset class="rc-fs" style="margin-top:12px"><legend>Host level</legend><div class="rc-checks">${L.BANDS.map(b => `<label class="rc-check"><input type="checkbox" name="lvl" value="${b}"${f.bands.includes(b) ? " checked" : ""}>${esc(L.BAND_LABELS[b])}</label>`).join("")}</div></fieldset>
-        <label class="rc-field">Your grad year<select class="rc-select" id="gy"><option value="">Any</option>${Array.from({ length: 6 }, (_, i) => cy + i).map(y => `<option${String(y) === f.gradYear ? " selected" : ""}>${y}</option>`).join("")}</select><small>Hides camps that list other grad years</small></label>
+        <label class="rc-field">Your grad year<select class="rc-select" id="gy"><option value="">Any</option>${Array.from({ length: 8 }, (_, i) => cy + i).concat(f.gradYear && (+f.gradYear < cy || +f.gradYear > cy + 7) ? [+f.gradYear] : []).map(y => `<option${String(y) === f.gradYear ? " selected" : ""}>${y}</option>`).join("")}</select><small>Hides camps that list other grad years</small></label>
         <label class="rc-field" style="margin-top:12px">Max price ($)<input class="rc-input" type="number" min="0" id="mp" value="${esc(f.maxPrice)}"></label>
         <div class="rc-grid2" style="margin-top:12px"><label class="rc-field">From<input class="rc-input" type="date" id="from" value="${esc(f.from)}"></label><label class="rc-field">To<input class="rc-input" type="date" id="to" value="${esc(f.to)}"></label></div>
       </form>
@@ -77,9 +78,10 @@
     $("#results").innerHTML = `<div class="rc-results-head"><p style="margin:0"><b>${res.length}</b> upcoming camp${res.length === 1 ? "" : "s"}</p>
       <div class="rc-row"><button class="rc-btn sm rc-filters-toggle" id="tf" type="button">Filters</button>${res.length ? `<button class="rc-btn sm" id="icsAll">Add these to calendar</button>` : ""}${user ? `<a class="rc-btn sm" href="my-recruiting.html#camps">My camps (${saved.size})</a>` : ""}</div></div>
       ${f.bands.length ? `<p class="rc-note">Showing camps hosted by ${esc(f.bands.map(x => L.BAND_LABELS[x]).join(" and "))} programs. Most camps are open to any player, so it's worth checking other levels too. <button class="rc-btn sm" id="allLv" type="button">Show every level</button></p>` : ""}
-      <div class="rc-list">${res.map(card).join("") || `<div class="rc-empty">No upcoming camps match. Many schools post winter and summer camps on their own athletics site. Check the camps page of the schools on your list.</div>`}</div>`;
+      <div class="rc-list">${res.map(card).join("") || `<div class="rc-empty">No upcoming camps match these filters. <button class="rc-btn sm" id="clearCampF" type="button">Clear filters</button><br>Many schools also post winter and summer camps on their own athletics site, so check the camps page of the schools on your list.</div>`}</div>`;
     $("#tf").onclick = () => $("#filters").classList.toggle("collapsed");
     if ($("#allLv")) $("#allLv").onclick = () => { f.bands = []; $$("input[name=lvl]").forEach(c => c.checked = false); render(); };
+    if ($("#clearCampF")) $("#clearCampF").onclick = () => { Object.assign(f, { q: "", states: [], bands: [], gradYear: "", maxPrice: "", from: "", to: "" }); filters(); render(); };
     if ($("#icsAll")) $("#icsAll").onclick = () => U.download("camps.ics", L.buildICS(res), "text/calendar");
   }
   function estimate(c) {
