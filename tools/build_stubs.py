@@ -203,9 +203,17 @@ def static_profile(p, img):
         metrics_html += f'<h2>Metrics (Verified)</h2><dl class="pf-static-metrics">{metric_rows(ver)}</dl>'
     if unv:
         metrics_html += f'<h2>Metrics (Unverified)</h2><dl class="pf-static-metrics">{metric_rows(unv)}</dl>'
+    dims = ""
+    if img and os.path.exists(img):
+        try:
+            from PIL import Image
+            with Image.open(img) as im:
+                dims = f' width="{im.size[0]}" height="{im.size[1]}"'
+        except Exception:
+            dims = ""
     return (f'<div class="wrap pf-static"><nav class="pf-crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / '
             f'<a href="players.html">Players</a> / <span>{e(p["name"])}</span></nav>'
-            + (f'<img src="{e(img)}" alt="{e(p["name"])} feature cover" width="540" height="716" loading="eager">' if img else "")
+            + (f'<img src="{e(img)}" alt="{e(p["name"])} feature cover"{dims} loading="eager">' if img else "")
             + f'<h1>{e(p["name"])}</h1><p class="pf-static-facts">{e(" · ".join(["Baseball"] + facts))}</p>'
             + (f'<p class="pf-static-size">{e(size)}</p>' if size else "")
             + (f'<p class="pf-static-hl">{e(hl)}</p>' if hl else "")

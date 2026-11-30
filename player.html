@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=73">
+<link rel="stylesheet" href="styles.css?v=75">
 </head>
 <body>
 <a class="skip" href="#app">Skip to profile</a>
@@ -201,7 +201,7 @@
     const contactNote = `No family contact listed yet. Messages go to @${esc(dm)} on Instagram and we pass them along.`;
 
     const handles = (p.playerInstagram || []).map(h => String(h).replace(/^@/, "")).filter(h => /^[\w.]{1,30}$/.test(h));
-    const pfp = photoSrc(p) ? `<div class="pf-pfp">${photoFrame(p, { eager: true, sizes: "(max-width: 700px) 200px, 240px" })}</div>` : "";
+    const pfp = photoSrc(p) ? `<div class="pf-pfp">${photoFrame(p, { eager: true, sizes: "(max-width: 760px) calc(100vw - 40px), 520px" })}</div>` : "";
     const coverBox = (igPost || handles.length) ? `<div class="box pf-coverbox"><h3>Instagram</h3>
         ${igPost ? `<a class="link small" href="${esc(igPost.url)}" ${ext$}>View the feature on Instagram ↗</a>` : ""}
         ${handles.length ? `<p class="small muted"${igPost ? ' style="margin-top:8px"' : ""}>Player: ${handles.map(h => `<a class="link" href="https://www.instagram.com/${esc(h)}/" ${ext$}>@${esc(h)}</a>`).join(", ")}</p>` : ""}</div>` : "";
