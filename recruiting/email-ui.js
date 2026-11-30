@@ -56,7 +56,7 @@
     </section></form></div>
    <div class="ec-output"><section class="ec-panel ec-editor"><div class="ec-editor-heading"><div><span class="ec-kicker">YOUR MESSAGE</span><h3>Make it sound like you.</h3></div><span id="ecEdited" class="ec-tag">Template draft</span></div>
     <div id="ecCommunication" class="ec-communication"></div>
-    <label class="ec-field">Subject<input id="ecSubject" name="subject" maxlength="240" value="${esc(subject)}"></label>
+    <label class="ec-field">Subject<input id="ecSubject" name="subject" maxlength="240" value="${esc(subject)}"><small>Grad year, position, school or team, and one strong metric. Example: "2028 C/OF | Your High School | Pop time 2.0".</small></label>
     <div id="ecSubjectOptions" class="ec-subject-options"></div>
     <label class="ec-field">Message<textarea id="ecBody" name="body" rows="18">${esc(body)}</textarea></label>
     <div class="ec-stats"><span id="ecWordCount"></span><span id="ecSubjectCount"></span></div>

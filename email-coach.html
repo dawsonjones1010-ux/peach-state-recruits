@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=72">
+<link rel="stylesheet" href="styles.css?v=73">
 <link rel="stylesheet" href="recruiting/rec.css?v=48"><link rel="stylesheet" href="recruiting/email.css?v=40">
 </head>
 <body class="ec-page">
@@ -60,8 +60,9 @@
   </nav>
 </header>
 <main id="main" class="ec-page">
-<nav class="tool-path" aria-label="Recruiting steps"><ol><li><a href="find-my-level.html">Find your level</a></li><li><a href="colleges.html">Pick colleges</a></li><li><a href="email-coach.html" aria-current="step">Email coaches</a></li></ol></nav><section class="rc-intro"><div class="rc-wrap"><h1>How to email a college baseball coach</h1><p>Write the email. Start the conversation. Free baseball recruiting emails built from your details and trusted guidance. No account needed to write.</p><div class="rc-sub"><span>Player-led</span><span>School-specific</span><span>Nothing sent automatically</span></div><p style="margin-top:18px"><a class="btn btn-peach" href="#emailApp">Write my email now</a></p></div></section><section class="ec-howto" aria-labelledby="howtoTitle"><div class="rc-wrap">
-  <h2 id="howtoTitle">What a good coach email looks like</h2>
+<nav class="tool-path" aria-label="Recruiting steps"><ol><li><a href="find-my-level.html">Find your level</a></li><li><a href="colleges.html">Pick colleges</a></li><li><a href="email-coach.html" aria-current="step">Email coaches</a></li></ol></nav><section class="rc-intro"><div class="rc-wrap"><h1>How to email a college baseball coach</h1><p>Write the email. Start the conversation. Free baseball recruiting emails built from your details and trusted guidance. No account needed to write.</p><div class="rc-sub"><span>Player-led</span><span>School-specific</span><span>Nothing sent automatically</span></div><p class="ec-cta-row"><a class="btn btn-peach btn-lg" href="#emailApp">Write my email now</a><a class="ec-tips-link" href="#howto" onclick="var d=document.getElementById('howtoD');if(d)d.open=true">Tips first? 8 quick ones</a></p></div></section>
+<section class="ec-wrap"><div id="emailApp" aria-live="polite"><p>Loading Email Coach…</p></div><noscript><p>This tool needs JavaScript.</p></noscript></section><section class="ec-howto" id="howto" aria-labelledby="howtoTitle"><div class="rc-wrap"><details class="ec-howto-d" id="howtoD"><summary>
+  <h2 id="howtoTitle">What a good coach email looks like <span class="ec-howto-n">8 quick tips</span></h2></summary>
   <ol class="ec-steps">
     <li><b>Send it yourself, one coach at a time.</b> Use your own email address and address the coach by name. Find coaches on the school's official athletics staff page.</li>
     <li><b>Make the subject line do the work.</b> Grad year, position, school or travel team, and one strong metric. Example format: "2028 C/OF | Your High School | Pop time 2.0".</li>
@@ -72,9 +73,8 @@
     <li><b>Add your academics and contact info.</b> GPA, test scores if you have them, and your coach's contact.</li>
     <li><b>Follow up.</b> Send an update when you have new film, metrics or a schedule. Check NCAA rules for when coaches can reply.</li>
   </ol>
-  <p class="ec-howto-more">Not sure which schools to email? <a href="find-my-level.html">Find your level</a>, then <a href="colleges.html">pick colleges</a>. When you're ready, write yours below.</p>
-</div></section>
-<section class="ec-wrap"><div id="emailApp" aria-live="polite"><p>Loading Email Coach…</p></div><noscript><p>This tool needs JavaScript.</p></noscript></section></main>
+  <p class="ec-howto-more">Not sure which schools to email? <a href="find-my-level.html">Find your level</a>, then <a href="colleges.html">pick colleges</a>. When you're ready, <a href="#emailApp">write yours above</a>.</p>
+</details></div></section><script>if(location.hash==="#howto"){var d=document.getElementById("howtoD");if(d)d.open=true;}</script></main>
 <footer>
   <div class="wrap">
     <div>
@@ -112,7 +112,7 @@
 <script src="recruiting/logic.js?v=44"></script>
 <script src="recruiting/data.js?v=47"></script>
 <script src="recruiting/ui.js?v=54"></script>
-<script src="recruiting/research.js?v=40"></script><script src="recruiting/calendar.js?v=39"></script><script src="recruiting/email.js?v=42"></script><script src="recruiting/email-ui.js?v=45"></script><script src="recruiting/email-page.js?v=40"></script>
+<script src="recruiting/research.js?v=40"></script><script src="recruiting/calendar.js?v=39"></script><script src="recruiting/email.js?v=42"></script><script src="recruiting/email-ui.js?v=46"></script><script src="recruiting/email-page.js?v=40"></script>
 <script>document.getElementById("copy").textContent = "\u00a9 " + new Date().getFullYear() + " Peach State Recruits"; try { window.PSR.logoMark(window.PSR_CONFIG || {}); } catch (e) {}</script>
 </body>
 </html>

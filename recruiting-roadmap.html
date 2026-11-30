@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=72">
+<link rel="stylesheet" href="styles.css?v=73">
 <link rel="stylesheet" href="recruiting/rec.css?v=48"><link rel="stylesheet" href="recruiting/roadmap.css?v=42">
 </head>
 <body class="rm-page">
@@ -60,7 +60,7 @@
   </nav>
 </header>
 <main id="main" class="rm-page">
-<section class="rm-hero"><div class="rc-wrap"><div><span class="rm-kicker">Start here</span><h1>How to get recruited <em>for college baseball</em></h1><p>Three steps come first: find your level, pick colleges at that level, then email their coaches. Film and camps support all three. Everything below is free.</p></div><div class="rm-hero-note"><strong>You lead. We help you prepare.</strong><p>Use the tools for free. Keep personal outreach in your own voice, and confirm every school’s current requirements.</p></div></div></section>
+<section class="rm-hero"><div class="rc-wrap"><div><span class="rm-kicker">Start here</span><h1>How to get recruited <em>for college baseball</em></h1><p>Three steps come first: find your level, pick colleges at that level, then email their coaches. Film and camps support all three. Everything below is free.</p><p class="rm-next-row"><a class="btn btn-peach btn-lg" id="rmNext" href="#stTitle">Your next step: Find your level</a><a class="rm-grade" id="rmGrade" href="#timeline" hidden></a></p></div><div class="rm-hero-note"><strong>You lead. We help you prepare.</strong><p>Use the tools for free. Keep personal outreach in your own voice, and confirm every school’s current requirements.</p></div></div></section>
 <section class="st-wrap" aria-labelledby="stTitle"><div class="rc-wrap">
   <h2 id="stTitle">Your first three steps</h2>
   <div id="startSteps"><ol class="st-steps"><li class="st-step st-now"><span class="st-n" aria-hidden="true">1</span><div class="st-body"><h3>Find your level</h3><p>See which college levels your measurements line up with.</p><a class="btn btn-peach" href="find-my-level.html">Find my level</a></div></li></ol></div>
@@ -87,17 +87,17 @@
   <h2 id="tlTitle">Baseball recruiting timeline by grade</h2>
   <p>These dates come from NCAA and NAIA rules and the official NCAA Division I baseball recruiting calendar. Rules change, so confirm with the NCAA, the NAIA or the school's compliance office.</p>
   <ol class="rg-grades">
-    <li><h3>Freshman and sophomore year</h3><ul>
+    <li id="tl-early"><h3>Freshman and sophomore year</h3><ul>
       <li>Start your film and your school list, and take the core courses colleges require.</li>
       <li>NCAA Division I and II: register with the <a href="https://s3.amazonaws.com/fs.ncaa.org/Docs/eligibility_center/Student_Resources/Registration_Checklist.pdf" target="_blank" rel="noopener">NCAA Eligibility Center</a> early in high school. Division III prospects can start with a free Profile Page account.</li>
       <li>Division II coaches may communicate with you at any time. June 15 after sophomore year is the first date for Division II off-campus contact and official visits (<a href="https://web3.ncaa.org/lsdbi/reports/getReport/90010" target="_blank" rel="noopener">NCAA Division II Manual</a>).</li>
     </ul></li>
-    <li><h3>Junior year</h3><ul>
+    <li id="tl-junior"><h3>Junior year</h3><ul>
       <li>August 1 before junior year: Division I baseball coaches can start calls, texts, emails and recruiting materials (<a href="https://web3.ncaa.org/lsdbi/reports/getReport/90008" target="_blank" rel="noopener">NCAA Division I Manual</a>).</li>
       <li>September 1 of junior year: Division I off-campus contact and official and unofficial visits can start, within the recruiting calendar below.</li>
       <li>NAIA: register at <a href="https://play.mynaia.org/high-schools/" target="_blank" rel="noopener">PlayNAIA</a> and have your counselor upload your junior-year transcript.</li>
     </ul></li>
-    <li><h3>Senior year</h3><ul>
+    <li id="tl-senior"><h3>Senior year</h3><ul>
       <li>Keep emailing the schools still on your list, and send new film when you have it.</li>
       <li>NCAA: your final transcript with proof of graduation goes to the Eligibility Center (<a href="https://www.ncaa.org/eligibility-center/initial-eligibility-requirements/division-i/" target="_blank" rel="noopener">Division I requirements</a>, <a href="https://www.ncaa.org/eligibility-center/initial-eligibility-requirements/division-ii/" target="_blank" rel="noopener">Division II requirements</a>).</li>
       <li>JUCO: NJCAA eligibility is checked by the college you attend, so ask that college's athletic staff (<a href="https://njcaa.org/compete/faqs" target="_blank" rel="noopener">NJCAA FAQ</a>).</li>
@@ -175,6 +175,21 @@
 <script src="recruiting/logic.js?v=44"></script>
 <script src="estimator/picks.js?v=47"></script>
 <script src="recruiting/start.js?v=8"></script>
+<script>/* "Your next step" in the hero: names the current step from the three-step path below and jumps to it; with a known grad year, also links that grade's timeline. */
+(function(){try{
+  var btn=document.getElementById("rmNext"),gr=document.getElementById("rmGrade"),steps=document.getElementById("startSteps");if(!btn||!steps)return;
+  function sync(){var now=steps.querySelector(".st-now")||steps.querySelector(".st-step:not(.st-done)");var h=now&&now.querySelector("h3");
+    if(h){btn.textContent="Your next step: "+h.textContent.replace(/\s*\(done\)$/,"").trim();if(!now.id)now.id="stNow";btn.href="#"+now.id;}
+    else{btn.textContent="Your next step: find camps";btn.href="camps.html";}}
+  sync();new MutationObserver(sync).observe(steps,{childList:true,subtree:true});
+  btn.addEventListener("click",function(e){var id=btn.getAttribute("href");if(id.charAt(0)!=="#")return;var el=document.querySelector(id);if(!el)return;e.preventDefault();var nav=document.querySelector(".nav");window.scrollTo({top:el.getBoundingClientRect().top+window.scrollY-(nav?nav.offsetHeight:64)-12,behavior:"smooth"});});
+  function grade(gy){var L=window.PSRLogic;if(!L||!gy||!gr)return;var c=L.classYear(+gy,new Date());var map={freshman:"tl-early",sophomore:"tl-early",middle:"tl-early",junior:"tl-junior",senior:"tl-senior"};if(!map[c.key])return;
+    gr.textContent="Class of "+gy+" ("+c.label.toLowerCase()+"): what matters this year";gr.href="#"+map[c.key];gr.hidden=false;
+    var li=document.getElementById(map[c.key]);if(li)li.classList.add("rg-yours");}
+  var LS=window.PSRLevelSync,local=null;try{local=LS&&LS.anon?LS.anon():JSON.parse(localStorage.getItem("psr_level_summary_v1")||"null");}catch(_){}
+  if(local&&local.gradYear)grade(local.gradYear);
+  if(LS&&LS.current)LS.current().then(function(s){if(s&&s.gradYear&&(!local||s.gradYear!==local.gradYear))grade(s.gradYear);}).catch(function(){});
+}catch(e){}})();</script>
 <script>document.getElementById("copy").textContent = "\u00a9 " + new Date().getFullYear() + " Peach State Recruits"; try { window.PSR.logoMark(window.PSR_CONFIG || {}); } catch (e) {}</script>
 </body>
 </html>
