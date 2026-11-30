@@ -677,15 +677,26 @@
     const tip = conf.missing && conf.missing.length ? ` Would strengthen this: ${(conf.missing[0].replace(/\.$/, "").replace(/^./, c => c.toLowerCase()))}.` : "";
     return `<p class="lvl-conf-chip"><span>Confidence: <b>${esc(conf.label)}</b></span> How complete and checkable your metrics are, not how good they are.${esc(tip)}</p>`;
   }
-  function matchSection(fit, M) {
+  function matchSection(fit, M, young) {
     const lv = (k) => fit.levels.find(l => l.key === k);
     const anchor = lv(fit.primary || fit.closest), stretch = fit.stretch ? lv(fit.stretch) : null, juco = lv("juco");
     const tiles = LADDER.map(lv).map(l => l.score == null
       ? `<li data-level="${l.key}"><b>${esc(l.short)}</b><span class="lvl-match-na">Needs more data</span></li>`
+      : young && CLS_CLASS[l.classification] !== "ok" ? `<li data-level="${l.key}" data-score="${l.display}"><b>${esc(l.short)}</b><span class="lvl-match-pct">College target</span><small>Today: ${l.display}/100</small><span class="lvl-tile-bar" aria-hidden="true"><i style="width:${l.display}%"></i></span></li>`
       : `<li data-level="${l.key}" data-score="${l.display}"${l.key === anchor.key ? ' class="is-hl"' : ""}><b>${esc(l.short)}</b><span class="lvl-match-pct">${l.display >= 100 ? `Above<small> benchmark</small>` : `${l.display}<small>/100</small>`}</span><small class="lvl-cls-${CLS_CLASS[l.classification]}">${esc(l.classification)}</small><span class="lvl-tile-bar" aria-hidden="true"><i style="width:${l.display}%"></i></span></li>`).join("");
     const also = fit.also.map(k => lv(k).short);
     const tie = fit.ties.length ? `<p class="lvl-best-a lvl-tie">Your ${esc(anchor.short)} score ties with ${esc(fit.ties.map(k => lv(k).short).join(" and "))}. When scores tie, the higher category is listed as the target and the tie is shown here, so nothing is hidden.</p>` : "";
-    if (fit.peakOnly || fit.ipZero) return peakOnlySection(fit, M, tiles, juco);
+    if (fit.peakOnly || fit.ipZero) return peakOnlySection(fit, M, tiles, juco, young);
+    if (young && !fit.primary) return `<section class="lvl-match" aria-label="College targets">
+        <p class="lvl-pill-h">College targets: where college players land</p>
+        <p class="lvl-best-a">These compare today's metrics with what college players measure. Scores this early are usually low, so read each level as a target to grow into, not a grade.</p>
+        <ol class="lvl-match-list lvl-pfit">${tiles}</ol>
+        <p class="lvl-match-disc">${esc(M.DISCLAIMER)}</p>
+      </section>
+      <section class="lvl-msum lvl-juco" aria-label="JUCO recruiting pathway" data-level="juco">
+        <p class="lvl-pill-h">JUCO recruiting pathway</p>
+        <p class="lvl-msum-k">${juco && juco.score != null ? `College target. Today: ${juco.display}/100. ` : ""}JUCO is its own pathway, not a level below NAIA or D3, and many players develop there before moving on to a four-year school.</p>
+      </section>`;
     return `<section class="lvl-match" aria-label="Your college fit">
         <p class="lvl-pill-h">Where your metrics line up</p>
         <div class="lvl-fit-row">${pRing(anchor.display, anchor.short, anchor.classification)}
@@ -710,13 +721,13 @@
       </section>`;
   }
   // Audit PSR-004: peak velocity alone -> a comparison, not a recruiting target or a school list.
-  function peakOnlySection(fit, M, tiles, juco) {
+  function peakOnlySection(fit, M, tiles, juco, young) {
     // No highlighted "match" and no fit labels on the tiles: these are peak-only comparisons.
     tiles = tiles.replace(/ class="is-hl"/g, "").replace(/<small class="lvl-cls-[^"]*">[^<]*<\/small>/g, "");
     return `<section class="lvl-match lvl-peakonly" aria-label="Peak velocity comparison">
         <p class="lvl-pill-h">${fit.peakOnly ? "Peak velocity comparison" : "Velocity comparison"}</p>
         <div class="lvl-best">
-          ${fit.peakOnly ? `<p class="lvl-best-l">${fit.peakReachLabel ? `Your peak velocity reaches the ${esc(fit.peakReachLabel)} screening range.` : "Your peak velocity is below the four-year screening ranges."}</p>
+          ${fit.peakOnly ? `<p class="lvl-best-l">${fit.peakReachLabel ? `Your peak velocity reaches the ${esc(fit.peakReachLabel)} screening range.` : (young ? "Your peak velocity is your starting point on the way to the college screening ranges." : "Your peak velocity is below the four-year screening ranges.")}</p>
           <p class="lvl-best-a">A recruiting target is not established from this measurement alone. Coaches recruit on what you sit, not your best pitch.</p>
           <p class="lvl-best-a"><b>Missing to set a target:</b> sitting fastball velocity (required), then strike % or innings with strikeouts and walks, and season stats.</p>
           <p><button class="btn btn-peach" type="button" data-go="2">Add sitting velocity</button></p>`
@@ -859,6 +870,44 @@
       ${ch.length ? `<ul class="lvl-list">${ch.map(c => `<li>${esc(c.label)}: ${esc(c.value + " " + c.unit)}</li>`).join("")}</ul>` : ""}
       <p class="lvl-msum-k">Shown, not scored. Pitch quality depends on shape, velocity separation, arm slot and release together, and there's no reliable single-number benchmark for it yet.${fit.secondaryNotes && fit.secondaryNotes.expect ? " What coaches expect here: " + esc(fit.secondaryNotes.expect.breaking.toLowerCase()) + "." : ""}</p></section>`;
   }
+  // ---------- Younger players (3+ years before graduation): "Your starting line" ----------
+  // Leads with where the player is now and how far each metric is from where college players land,
+  // using only the benchmark rows the board already computed. No same-age figures are made up: the
+  // only published same-age data is sophomore-year (v2.js youngPanel), so younger players get an
+  // honest note instead of a percentile.
+  function youngCtx() {
+    try { const c = PF && PF.classContext(state.input.gradYear); return c && c.yearsLeft >= 3 ? c : null; } catch (_) { return null; }
+  }
+  function gradeName(yearsLeft) {
+    const g = 12 - yearsLeft;
+    if (g === 9) return "9th grade (freshman year)";
+    if (g >= 1 && g <= 8) return g + (g === 1 ? "st" : g === 2 ? "nd" : g === 3 ? "rd" : "th") + " grade";
+    return "";
+  }
+  // The level the starting line measures against: the best-scoring level, and on a tie the most
+  // reachable one (an 8th grader at 0/100 everywhere sees NAIA ranges, not Power 4).
+  function startLevel(fit) {
+    let best = null;
+    LADDER.forEach(k => { const l = fit.levels.find(x => x.key === k); if (l && l.score != null && (!best || l.display >= best.display)) best = l; });
+    return best || fit.levels.find(l => l.key === (fit.primary || fit.closest));
+  }
+  function startingLine(rows, anchor, read, yc) {
+    const grade = gradeName(yc.yearsLeft), i = state.input;
+    const age = (V && V.youngPanel && state.add) ? V.youngPanel(state.add, state.input, [read]) : null;
+    const items = (rows || []).filter(r => r.scored !== false && r.status !== "na" && r.target && !/^(Varies|No target|No benchmark)$/.test(r.target)).map(r =>
+      `<li class="is-${esc(r.status)}"><b>${esc(r.label)}</b><span>Now: <strong>${esc(r.you)}</strong></span><span>Where ${esc(anchor.short)} players land: ${esc(r.target)}</span><em>${r.status === "ok" ? "Already there" : r.gap ? esc(r.gap) + " to go" : "Getting close"}</em></li>`).join("");
+    const same = age && age.status === "panel"
+      ? `<p class="lvl-best-a">Your metrics are from your sophomore year. Open "Same-grade, height and weight context" below to see how players who went on to D1 measured at the same age.</p>`
+      : `<p class="lvl-best-a"><b>Same-age comparison:</b> no one has published metrics for players your age who went on to play college baseball, so we won't guess with a made-up percentile. Here's where you are now next to where college players land.</p>`;
+    return `<section class="lvl-start" aria-label="Your starting line">
+        <p class="lvl-pill-h">Your starting line</p>
+        <p class="lvl-best-l">Class of ${esc(i.gradYear)}${grade ? " · " + esc(grade) : ""}</p>
+        <p class="lvl-best-a">This is where you start, not where you finish. You have ${yc.yearsLeft} years before you graduate, and most college recruiting contact starts after sophomore year. Every retest is a chance to show progress.</p>
+        ${same}
+        ${items ? `<ol class="lvl-start-list">${items}</ol><p class="lvl-best-a">${esc(anchor.label)} is the college level your metrics are closest to today. Save this result and retest every few months to see your progress here.</p>` : ""}
+      </section>`;
+  }
+
   function pitcherBoard(read, fit, idx) {
     const i = state.input, handLabel = fit.hand === "L" ? "LHP" : "RHP";
     const head = fitHead(read, idx, `${handLabel} · Class of ${i.gradYear}`);
@@ -868,8 +917,10 @@
     if (anchor.sampleWeight < 1) notes.push(`Small sample (${fit.derived.ip} IP): your stats count ${Math.round(anchor.sampleWeight * 100)}% toward command and game performance, and the rest is held at a neutral score. Full weight starts at 20 innings.`);
     const comp = (COMPETITION.find(c => c[0] === i.metrics.pCompetition) || [])[1];
     notes.push(comp ? `Stats are against ${comp.toLowerCase()} competition. They're scored at face value; a coach will weigh who you faced.` : "Stats are taken at face value. Strikeouts against weak competition mean less than fewer strikeouts against ranked teams, so a coach will adjust for who you faced. Add your level of competition above.");
+    const yc = youngCtx();
     return `<div class="lvl-board lvl-pboard">${head}
-        ${matchSection(fit, PF)}
+        ${yc ? (() => { const sl = startLevel(fit); return startingLine(pitcherWhereRows(fit, sl, null), sl, read, yc); })() : ""}
+        ${matchSection(fit, PF, yc)}
         ${lockOpen()}
         ${standoutsSection(fit)}
         ${categoriesSection(fit, anchor, `Measured against ${anchor.label} expectations. Fastball velocity carries the most weight, and your sitting velocity counts three times as much as your peak. A sitting fastball below a level's range also takes points off there.`)}
@@ -975,8 +1026,10 @@
     if (fit.stats.any) notes.push(`Game stats are shown but don't change the score. A strong OPS means more against good pitching, so a coach adjusts for who you faced.${fit.stats.pa != null ? " Sample: " + fit.stats.sample.label.toLowerCase() + "." : ""}`);
     const cls = PF ? PF.classContext(i.gradYear) : null;
     const tk = read.family === "C" ? "pop" : read.family === "OF" ? "ofVelo" : "ifVelo";
+    const yc = youngCtx();
     return `<div class="lvl-board lvl-pboard">${head}
-        ${matchSection(fit, QF)}
+        ${yc ? (() => { const sl = startLevel(fit); return startingLine(positionWhereRows(fit, sl, null), sl, read, yc); })() : ""}
+        ${matchSection(fit, QF, yc)}
         ${lockOpen()}
         ${standoutsSection(fit)}
         ${categoriesSection(fit, anchor, `Measured against ${anchor.label} targets. What matters most for your position: ${fit.focus.toLowerCase()}. Each category is scored only from metrics that have a published benchmark.`)}
