@@ -1307,35 +1307,74 @@
   }
   function shareLevelLines(label) {
     const raw = String(label || "").toUpperCase().replace(/\s+/g, " ").trim();
-    if (/^MID[-\s]?MAJOR D1$/.test(raw)) return ["MID-MAJOR", "D1"];
-    if (/^POWER D1$/.test(raw)) return ["POWER", "D1"];
-    if (/^LOWER D1$/.test(raw)) return ["LOWER", "D1"];
-    return raw ? [raw] : ["—"];
+    if (!raw) return ["—"];
+    if (/^POWER(?:\s+CONFERENCE)?(?:\s+D1)?$/.test(raw) || /^POWER 4(?:\s+D1)?$/.test(raw)) return ["POWER", "D1"];
+    if (/^MID[-\s]?MAJOR(?:\s+D1)?$/.test(raw)) return ["MID-MAJOR", "D1"];
+    if (/^LOW[-\s]?MAJOR(?:\s+D1)?$/.test(raw)) return ["LOW-MAJOR", "D1"];
+    if (/^LOWER(?:\s+D1)?$/.test(raw)) return ["LOWER", "D1"];
+    if (/^LOW D1$/.test(raw)) return ["LOW", "D1"];
+    if (/^HIGH D([123])$/.test(raw)) return ["HIGH", "D" + raw.replace(/\D/g, "")];
+    const generic = raw.match(/^(.+?)\s+(D[123])$/);
+    if (generic && generic[1] && !/^D[123]$/.test(generic[1])) return [generic[1], generic[2]];
+    return [raw];
+  }
+  function antonBox(x, text, fs) {
+    x.font = fs + "px Anton, Impact, sans-serif";
+    const m = x.measureText(text);
+    return {
+      width: m.width,
+      ascent: m.actualBoundingBoxAscent > 1 ? m.actualBoundingBoxAscent : fs * 0.8,
+      descent: m.actualBoundingBoxDescent > 0 ? m.actualBoundingBoxDescent : fs * 0.04
+    };
+  }
+  function stackGap(lines) {
+    if (lines.length < 2) return 0;
+    const minFs = Math.min.apply(null, lines.map(ln => ln.fs));
+    return Math.max(32, Math.round(minFs * 0.22));
+  }
+  function stackLayout(x, lines) {
+    const boxes = lines.map(ln => antonBox(x, ln.t, ln.fs));
+    const gap = stackGap(lines);
+    const pos = [];
+    let height = 0;
+    lines.forEach((_, i) => {
+      if (i === 0) height = boxes[i].ascent;
+      else height += boxes[i - 1].descent + gap + boxes[i].ascent;
+      pos.push(height);
+    });
+    if (boxes.length) height += boxes[boxes.length - 1].descent;
+    return { boxes, gap, pos, height };
   }
   function drawScoreRing(x, cx, cy, radius, pct) {
-    const lw = Math.max(22, Math.round(radius * 0.052));
+    const lw = Math.max(26, Math.round(radius * 0.058));
     x.save();
+    // Dim track only — no peach halo, so a partial score arc does not look like a full ring.
     x.beginPath();
     x.arc(cx, cy, radius, 0, Math.PI * 2);
-    x.strokeStyle = "rgba(255,138,76,.16)";
-    x.lineWidth = lw + 18;
-    x.stroke();
-    x.beginPath();
-    x.arc(cx, cy, radius, 0, Math.PI * 2);
-    x.strokeStyle = "rgba(255,255,255,.14)";
+    x.strokeStyle = "rgba(255,255,255,.26)";
     x.lineWidth = lw;
     x.stroke();
-    const p = pct == null ? 1 : Math.max(0, Math.min(1, pct / 100));
-    if (p > 0) {
+    if (pct == null) {
       x.beginPath();
       x.strokeStyle = "#ff8a4c";
       x.lineWidth = lw;
       x.lineCap = "round";
-      if (p >= 0.995) x.arc(cx, cy, radius, 0, Math.PI * 2);
-      else x.arc(cx, cy, radius, -Math.PI / 2, -Math.PI / 2 + p * Math.PI * 2);
+      x.arc(cx, cy, radius, 0, Math.PI * 2);
       x.stroke();
+    } else {
+      const p = Math.max(0, Math.min(1, pct / 100));
+      if (p > 0) {
+        x.beginPath();
+        x.strokeStyle = "#ff8a4c";
+        x.lineWidth = lw;
+        x.lineCap = p >= 0.995 ? "butt" : "round";
+        if (p >= 0.995) x.arc(cx, cy, radius, 0, Math.PI * 2);
+        else x.arc(cx, cy, radius, -Math.PI / 2, -Math.PI / 2 + p * Math.PI * 2);
+        x.stroke();
+      }
     }
     x.restore();
+    return lw;
   }
   function fitHeroLevel(x, label, maxW, maxH) {
     let parts = shareLevelLines(label);
@@ -1344,40 +1383,38 @@
       const wrapped = wrap(x, parts[0], maxW);
       if (wrapped.length > 1) parts = wrapped.slice(0, 2);
     }
-    const lead = (i) => i === 0 ? 0.9 : 0.84;
     let sizes = [];
     if (parts.length === 1) {
       let fs = 320;
-      x.font = fs + "px Anton, Impact, sans-serif";
-      while (fs > 96 && (x.measureText(parts[0]).width > maxW || fs * 0.9 > maxH)) {
-        fs -= 4; x.font = fs + "px Anton, Impact, sans-serif";
+      while (fs > 96) {
+        const lines = [{ t: parts[0], fs }];
+        const box = antonBox(x, parts[0], fs);
+        if (box.width <= maxW && stackLayout(x, lines).height <= maxH) { sizes = [fs]; break; }
+        fs -= 4;
       }
-      sizes = [fs];
+      if (!sizes.length) sizes = [96];
     } else {
       const compound = parts.length === 2 && /^(D1|D2|D3|NAIA|JUCO)$/.test(parts[1]);
       let main = 240;
       while (main > 72) {
         const s = compound ? [Math.round(main * 0.62), main] : parts.map(() => Math.round(main * 0.78));
-        let ok = true, h = 0;
-        parts.forEach((t, i) => {
-          x.font = s[i] + "px Anton, Impact, sans-serif";
-          if (x.measureText(t).width > maxW) ok = false;
-          h += s[i] * lead(i);
-        });
-        if (ok && h <= maxH) { sizes = s; break; }
+        const lines = parts.map((t, i) => ({ t, fs: s[i] }));
+        const lay = stackLayout(x, lines);
+        const okW = lines.every((ln, i) => antonBox(x, ln.t, ln.fs).width <= maxW);
+        if (okW && lay.height <= maxH) { sizes = s; break; }
         main -= 4;
       }
       if (!sizes.length) sizes = parts.map(() => 72);
     }
     const lines = parts.map((t, i) => ({ t, fs: sizes[i] }));
-    const height = lines.reduce((a, ln, i) => a + ln.fs * lead(i), 0);
-    return { lines, height };
+    const layout = stackLayout(x, lines);
+    return { lines, height: layout.height, layout };
   }
   async function storyBlob(read, withMetrics) {
     try {
       await Promise.all([
         "320px Anton", "230px Anton", "160px Anton", "120px Anton", "96px Anton",
-        "700 52px 'Barlow Condensed'", "700 40px 'Barlow Condensed'", "600 44px Inter", "600 32px Inter"
+        "700 52px 'Barlow Condensed'", "700 40px 'Barlow Condensed'", "700 30px 'Barlow Condensed'", "600 44px Inter", "600 32px Inter"
       ].map(f => document.fonts && document.fonts.load(f)));
     } catch (e) { /* fonts optional */ }
     const W = 1080, H = 1920, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
@@ -1436,26 +1473,35 @@
     glow.addColorStop(0, "rgba(255,138,76,.20)"); glow.addColorStop(1, "rgba(255,138,76,0)");
     x.fillStyle = glow; x.fillRect(0, 0, W, H);
     const pct = shareRingPct(read);
-    drawScoreRing(x, ringCx, ringCy, radius, pct);
-    const innerW = Math.floor(radius * 2 * 0.72);
+    const ringLw = drawScoreRing(x, ringCx, ringCy, radius, pct);
+    const innerPad = ringLw / 2 + 28;
+    const innerW = Math.floor((radius - innerPad) * 2 * 0.92);
     const kickerH = 44;
-    const innerH = Math.floor(radius * 2 * 0.60);
-    const hero = fitHeroLevel(x, vrd.label, innerW, innerH - kickerH - 16);
-    const blockH = kickerH + 16 + hero.height;
+    const pctLineH = pct == null ? 0 : 52;
+    const innerH = Math.floor((radius - innerPad) * 2 * 0.86);
+    const hero = fitHeroLevel(x, vrd.label, innerW, innerH - kickerH - 16 - (pctLineH ? pctLineH + 10 : 0));
+    const lay = hero.layout || stackLayout(x, hero.lines);
+    const blockH = kickerH + 16 + lay.height + (pctLineH ? 14 + pctLineH : 0);
     let ty = ringCy - blockH / 2;
     x.textAlign = "center"; x.textBaseline = "alphabetic";
     x.fillStyle = "#c9d2e3"; x.font = "700 34px 'Barlow Condensed', sans-serif";
     const kick = wrap(x, String(vrd.kicker || "MY LEVEL").toUpperCase(), innerW).slice(0, 1)[0] || "MY LEVEL";
     x.fillText(kick, ringCx, ty + 28);
-    ty += kickerH + 16;
+    const textTop = ty + kickerH + 16;
     x.fillStyle = "#fff";
-    const lead = (i) => i === 0 ? 0.9 : 0.84;
     hero.lines.forEach((ln, i) => {
-      const lh = ln.fs * lead(i);
-      ty += lh;
       x.font = ln.fs + "px Anton, Impact, sans-serif";
-      x.fillText(ln.t, ringCx, ty);
+      x.fillText(ln.t, ringCx, textTop + lay.pos[i]);
     });
+    if (pct != null) {
+      const pctY = textTop + lay.height + 14 + 30;
+      const ringInner = radius - ringLw / 2 - 16;
+      if (pctY + 8 <= ringCy + ringInner) {
+        x.fillStyle = "#ffb48a";
+        x.font = "700 30px 'Barlow Condensed', sans-serif";
+        x.fillText(Math.round(pct) + "% MATCH", ringCx, pctY);
+      }
+    }
     let y = ringCy + radius + posGap + posFs;
     x.fillStyle = "#e8edf5"; x.font = "600 " + posFs + "px Inter, sans-serif";
     posLines.forEach((ln, i) => x.fillText(ln, W / 2, y + i * posLineH));
