@@ -1,5 +1,71 @@
 [
   {
+    "slug": "dominic-musico",
+    "active": true,
+    "name": "Dominic Musico",
+    "sport": "Baseball",
+    "position": "1B/RHP/OF",
+    "gradYear": 2030,
+    "school": "Long Beach High School",
+    "team": "Showtime Select National",
+    "location": "Long Beach, New York",
+    "coverImage": "images/players/dominic-musico.jpg",
+    "headline": "DOMINIC MUSICO IS BUILT FOR DAMAGE💥📈",
+    "playerInstagram": [],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "5'9\""
+      },
+      {
+        "label": "Weight",
+        "value": "180 lb"
+      },
+      {
+        "label": "Position",
+        "value": "1B/RHP/OF"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Dominic Musico | 1B/RHP/OF | 2030 | 5’9 | 180 | Long Beach High School\n\n💪 Dominic Musico is a strong, physical 2030 prospect out of Long Beach, New York. The Showtime Select National standout brings a sturdy 5’9, 180 pound build and the type of bat that makes pitchers work.\n\n💥 At the plate, Musico is a right-handed hitter with standout bat speed for his class and the ability to spray hard contact to all fields. That kind of quickness through the zone gives him real power potential as he continues to mature.\n\n🧤 First base is his primary home on defense, and he can also slide out to the outfield. He adds another layer of value as a right-handed arm on the mound.\n\nWith a strong frame, an explosive bat and the flexibility to help in three spots, Musico is a 2030 New York prospect worth tracking. 📈",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/dominic-musico/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/dominic-musico/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/dominic-musico/clip3.mp4",
+        "title": "Highlight clip 3"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/dominic-musico/clip4.mp4",
+        "title": "Highlight clip 4"
+      }
+    ],
+    "coachReport": "Profile: 2030 1B/RHP/OF from Long Beach, New York. Long Beach High School; Showtime Select National. 5'9\", 180 lb.\nHitting: At the plate, Musico is a right-handed hitter with standout bat speed for his class and the ability to spray hard contact to all fields. That kind of quickness through the zone gives him real power potential as he continues to mature.\nDefense: First base is his primary home on defense, and he can also slide out to the outfield. He adds another layer of value as a right-handed arm on the mound.",
+    "featuredRank": null,
+    "featureDate": "2026-11-30"
+  },
+  {
     "slug": "carter-costello",
     "active": true,
     "name": "Carter Costello",
