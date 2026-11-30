@@ -24,7 +24,7 @@
   const parts=defs.filter(([k])=>num(m[k])).map(([k,label,u])=>label+' '+(k==='sixty'||k==='pop'?m[k].toFixed(2):m[k])+u);
   if(!parts.length)return '';
   const when=[clean(source)?'at '+clean(source).replace(/^at\s+/i,''):'',measurement&&measurement.date?(/^\d{4}-\d{2}-\d{2}$/.test(measurement.date)?['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][Number(measurement.date.slice(5,7))-1]+' '+measurement.date.slice(0,4):measurement.date):''].filter(Boolean).join(', ');
-  const s=parts.join(', ');return 'My numbers: '+s.charAt(0).toLowerCase()+s.slice(1)+(when?' (measured '+when+')':'')+'.';
+  const s=parts.join(', ');return 'My metrics: '+s.charAt(0).toLowerCase()+s.slice(1)+(when?' (measured '+when+')':'')+'.';
  }
  function positionLabel(p){return p.primary_position==='P'&&['R','L'].includes(p.throws)?p.throws+'HP':p.primary_position||'[Position]';}
  function greeting(name){const n=clean(name).replace(/^coach\s+/i,'');return n?'Coach '+n.split(/\s+/).slice(-1)[0]+',':'Coach,';}
