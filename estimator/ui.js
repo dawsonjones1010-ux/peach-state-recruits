@@ -118,8 +118,10 @@
   // ---------- Steps ----------
   const STEP1 = ["gradYear", "primary", "secondary", "throws", "bats", "heightIn", "weightLb"];
   function step1(v) {
-    const i = state.input, y = new Date().getFullYear();
-    const years = [["", "Choose year"]].concat(Array.from({ length: 11 }, (_, k) => [String(y - 2 + k), String(y - 2 + k)]));
+    // Grad years: last spring's class (gap year / post-grad) through 5th grade. From August the senior class is next spring's.
+    const i = state.input, now = new Date(), y = now.getMonth() >= 7 ? now.getFullYear() + 1 : now.getFullYear();
+    const yrs = Array.from({ length: 9 }, (_, k) => y - 1 + k); if (i.gradYear && !yrs.includes(+i.gradYear)) yrs.unshift(+i.gradYear);
+    const years = [["", "Choose year"]].concat(yrs.map(n => [String(n), String(n)]));
     const pos = [["", "Choose position"]].concat(CFG.POSITIONS.map(p => [p.code, p.label]));
     const pos2 = [["", "None"]].concat(CFG.POSITIONS.map(p => [p.code, p.label]));
     const ft = [["", "ft"]].concat([4, 5, 6, 7].map(n => [String(n), n + " ft"])), inch = [["", "in"]].concat(Array.from({ length: 12 }, (_, k) => [String(k), k + " in"]));
@@ -673,7 +675,7 @@
   function confChip(conf) {
     if (!conf) return "";
     const tip = conf.missing && conf.missing.length ? ` Would strengthen this: ${(conf.missing[0].replace(/\.$/, "").replace(/^./, c => c.toLowerCase()))}.` : "";
-    return `<p class="lvl-conf-chip"><span>Confidence: <b>${esc(conf.label)}</b></span> How complete and checkable your numbers are, not how good they are.${esc(tip)}</p>`;
+    return `<p class="lvl-conf-chip"><span>Confidence: <b>${esc(conf.label)}</b></span> How complete and checkable your metrics are, not how good they are.${esc(tip)}</p>`;
   }
   function matchSection(fit, M) {
     const lv = (k) => fit.levels.find(l => l.key === k);
@@ -685,7 +687,7 @@
     const tie = fit.ties.length ? `<p class="lvl-best-a lvl-tie">Your ${esc(anchor.short)} score ties with ${esc(fit.ties.map(k => lv(k).short).join(" and "))}. When scores tie, the higher category is listed as the target and the tie is shown here, so nothing is hidden.</p>` : "";
     if (fit.peakOnly || fit.ipZero) return peakOnlySection(fit, M, tiles, juco);
     return `<section class="lvl-match" aria-label="Your college fit">
-        <p class="lvl-pill-h">Where your numbers line up</p>
+        <p class="lvl-pill-h">Where your metrics line up</p>
         <div class="lvl-fit-row">${pRing(anchor.display, anchor.short, anchor.classification)}
           <div class="lvl-best">
             ${fit.primary ? `<p class="lvl-best-k">Primary recruiting target${fit.provisional ? " (provisional)" : ""}</p><p class="lvl-best-l">${esc(anchor.label)}</p>`
@@ -778,7 +780,7 @@
         <p><b>Why it matters:</b> ${esc(p.why)}</p><p><b>Next step:</b> ${esc(p.action)}</p></li>`).join("");
     return `<section class="lvl-msum" aria-label="Development priorities">
         <p class="lvl-pill-h">${fit.stretch ? "Your path to " + esc(lv.short) : "Your top priorities"}</p>
-        ${items ? `<ol class="lvl-prio">${items}</ol>` : `<p class="lvl-msum-k">You meet every benchmark we can score at ${esc(lv.short)}. Get film and verified numbers in front of coaches.</p>`}
+        ${items ? `<ol class="lvl-prio">${items}</ol>` : `<p class="lvl-msum-k">You meet every benchmark we can score at ${esc(lv.short)}. Get film and verified metrics in front of coaches.</p>`}
         <p class="lvl-msum-k">Ranked by how much each one matters for your position, how big the gap is and how much it moves your score. Goals are illustrative; a real plan should fit your age, training history, health and your coach's guidance.</p>
         ${extra || ""}
       </section>`;
@@ -884,7 +886,7 @@
     if (!fit.enough) return "";
     const d = fit.derived;
     const f = [["typFb", "Sitting fastball", "mph", d.sit], ["maxFb", "Peak fastball", "mph", d.peak], ["strikePct", "Strike %", "%", d.strikePct], ["bb9", "BB/9", "", d.bb9], ["k9", "K/9", "", d.k9], ["era", "ERA", "", d.era]];
-    return `<details class="pro-scenario no-print" open><summary>What if my measurements change?</summary><p>Try goal numbers and see how your level scores move. Your real result stays the same. This is a hypothetical, not a forecast, and improving a few measurements doesn't guarantee recruitment.</p>
+    return `<details class="pro-scenario no-print" open><summary>What if my measurements change?</summary><p>Try goal metrics and see how your level scores move. Your real result stays the same. This is a hypothetical, not a forecast, and improving a few measurements doesn't guarantee recruitment.</p>
       <div class="pro-scenario-inputs">${f.map(([k, l, u, v]) => `<label>${esc(l)}${u ? ` (${esc(u)})` : ""}<input class="input" type="number" inputmode="decimal" step="0.1" data-pwhat="${idx}:${k}" value="${v ?? ""}"></label>`).join("")}</div>
       <button class="btn btn-line" type="button" data-run-pwhat="${idx}">See my hypothetical scores</button><div id="pwhatOut${idx}" role="status"></div></details>`;
   }
@@ -990,7 +992,7 @@
     if (!fit.enough) return "";
     const m = state.input.metrics, tk = read.family === "C" ? "pop" : read.family === "OF" ? "ofVelo" : "ifVelo";
     const f = [["maxEv", "Max exit velocity", "mph", m.maxEv], ["sixty", "60-yard dash", "s", m.sixty], [tk, read.family === "C" ? "Pop time" : "Throwing velocity", read.family === "C" ? "s" : "mph", m[tk]]];
-    return `<details class="pro-scenario no-print" open><summary>What if my measurements change?</summary><p>Try goal numbers and see how your level scores move. Your real result stays the same. This is a hypothetical, not a forecast, and improving a few measurements doesn't guarantee recruitment.</p>
+    return `<details class="pro-scenario no-print" open><summary>What if my measurements change?</summary><p>Try goal metrics and see how your level scores move. Your real result stays the same. This is a hypothetical, not a forecast, and improving a few measurements doesn't guarantee recruitment.</p>
       <div class="pro-scenario-inputs">${f.map(([k, l, u, v]) => `<label>${esc(l)} (${esc(u)})<input class="input" type="number" inputmode="decimal" step="${u === "s" ? "0.01" : "0.5"}" data-qwhat="${idx}:${k}" value="${v ?? ""}"></label>`).join("")}</div>
       <button class="btn btn-line" type="button" data-run-qwhat="${idx}">See my hypothetical scores</button><div id="qwhatOut${idx}" role="status"></div></details>`;
   }
@@ -1155,6 +1157,11 @@
       else acctStatus = "signedout";
     } catch (_) {}
   }
+  // Link teammates get when a player shares; utm tags let the owner dashboard count visits from shares.
+  function fmlShareUrl() {
+    let base = "https://peachstaterecruits.com"; try { base = window.PSR.siteBase().replace(/\/$/, ""); } catch (_) {}
+    return base + "/find-my-level.html?utm_source=fml_share&utm_medium=player_share";
+  }
   function shareSite() {
     try { return window.PSR.displayUrl(window.PSR.siteBase()).replace(/\/$/, ""); } catch (_) { return "peachstaterecruits"; }
   }
@@ -1210,6 +1217,7 @@
     state.share = { blob, file, name };
     out.innerHTML = `<img src="${url}" alt="Your Find My Level story image" width="1080" height="1920">
       <div class="lvl-share-btns">${canShare ? `<button class="btn btn-peach" type="button" data-native="${idx}">Share…</button>` : ""}<a class="btn btn-line" href="${url}" download="${name}">Download image</a></div>
+      <div class="lvl-share-btns"><button class="btn btn-line" type="button" data-copylink>Copy link for teammates</button>${navigator.share ? `<button class="btn btn-line" type="button" data-sharelink>Text the link</button>` : ""}</div>
       <p class="lvl-share-tip"><b>Post it to your Instagram story and tag @${esc((window.PSR_CONFIG || {}).instagram || "peachstaterecruits")}</b> so we see it. Teammates can find their level at the link on the image.</p>
       <p class="lvl-note-sm">Made on your device. Nothing is uploaded.</p>`;
   }
@@ -1461,6 +1469,8 @@
     const edit=e.target.closest('[data-edit-evidence]');if(edit){go(3);return;}
     const tb = e.target.closest("[data-tab]"); if (tb) { selectTab(+tb.dataset.tab, true); return; }
     const sh = e.target.closest("[data-share]"); if (sh) { share(+sh.dataset.share); return; }
+    if (e.target.closest("[data-copylink]")) { if (window.PSR && window.PSR.copyText) window.PSR.copyText(fmlShareUrl(), "Link copied. Paste it to a teammate."); return; }
+    if (e.target.closest("[data-sharelink]")) { navigator.share({ url: fmlShareUrl(), title: "Find My Level", text: "See what level of college baseball your metrics line up with. Free:" }).catch(() => {}); return; }
     const nv = e.target.closest("[data-native]"); if (nv && state.share) { navigator.share({ files: [state.share.file], title: "Find My Level", text: "My college baseball benchmark comparison. @peachstaterecruits" }).catch(() => {}); return; }
     if (e.target.closest("[data-reopen]")) { reopenSaved(); return; }
     if (e.target.closest("[data-fresh]")) { state.welcomeClosed = true; render(); const f = document.getElementById("f_gradYear"); if (f) f.focus(); return; }

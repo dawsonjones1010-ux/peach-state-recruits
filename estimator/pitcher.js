@@ -202,7 +202,7 @@
     const m = (input && input.metrics) || {};
     // Completeness: essential items weigh more than optional advanced data.
     const items = [
-      { w: 30, have: isNum(d.sit), label: "Sitting fastball", fix: "Add your sitting (typical game) fastball. It's the number coaches screen on." },
+      { w: 30, have: isNum(d.sit), label: "Sitting fastball", fix: "Add your sitting (typical game) fastball. It's the metric coaches screen on." },
       { w: 15, have: isNum(d.peak), label: "Peak fastball", fix: "Add your peak fastball." },
       { w: 15, have: isNum(d.strikePct) || isNum(d.bb9), label: "Command (strike % or walks)", fix: "Add innings, strikeouts and walks, or your strike %." },
       { w: 10, have: isNum(d.era) || isNum(d.whip) || isNum(d.k9), label: "Game results (ERA, WHIP or K/9)", fix: "Add your season ERA, WHIP or strikeouts." },
@@ -245,7 +245,7 @@
       out.push(o);
     };
     if (!isNum(d.sit)) out.push({ key: "sit", label: "Sitting fastball", current: "Not entered", target: `${vr.sit[key][0]}+ mph`, gap: null, gapText: "Not entered", core: true, importance: 100, impact: null, meaningful: true,
-      why: "Sitting velocity is the first number coaches screen on, and your evaluation is incomplete without it.", action: "Get a game or bullpen reading of what you sit at, from a radar gun or TrackMan." });
+      why: "Sitting velocity is the first metric coaches screen on, and your evaluation is incomplete without it.", action: "Get a game or bullpen reading of what you sit at, from a radar gun or TrackMan." });
     else if (d.sit < vr.sit[key][0]) { const t = vr.sit[key][0]; add({ key: "sit", label: "Sitting fastball", current: d.sit + " mph", target: t + " mph", gap: t - d.sit, gapText: `${r1(t - d.sit)} mph`, precision: prec.mph, core: true, importance: level.weights.velocity, after: rescore({ sit: t }),
       why: "Velocity carries the most weight, and sitting velocity counts three times as much as your peak.", action: "Build sustained velocity, then retest your sitting speed under the same conditions." }); }
     if (isNum(d.peak) && d.peak < vr.peak[key][0]) { const t = vr.peak[key][0]; add({ key: "peak", label: "Peak fastball", current: d.peak + " mph", target: t + " mph", gap: t - d.peak, gapText: `${r1(t - d.peak)} mph`, precision: prec.mph, core: true, importance: level.weights.velocity / 3, after: rescore({ peak: t }),
