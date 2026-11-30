@@ -172,8 +172,11 @@
   document.getElementById("copy").textContent = `© ${new Date().getFullYear()} Peach State Recruits`;
   // ---- Player finder: search + class year + position ----
   const qEl = document.getElementById("q"), yEl = document.getElementById("year"), pEl = document.getElementById("pos");
-  const posTokens = (p) => String(p.position || "").toUpperCase().split(/[\/,|]+/).map(t => t.trim()).filter(Boolean);
-  const POS_ORDER = ["RHP", "LHP", "P", "C", "1B", "2B", "3B", "SS", "MIF", "IF", "OF", "UT", "UTL"];
+  // Position filter: each listed position plus its group, so "P" finds every pitcher, "OF" every outfielder,
+  // "INF" every infielder and "UTL" every utility player, however the profile spells it.
+  const POS_GROUP = { RHP: ["P"], LHP: ["P"], LF: ["OF"], CF: ["OF"], RF: ["OF"], "1B": ["INF"], "2B": ["INF"], "3B": ["INF"], SS: ["INF"], MIF: ["INF"], IF: ["INF"], UTIL: ["UTL"], UT: ["UTL"] };
+  const posTokens = (p) => { const raw = String(p.position || "").toUpperCase().split(/[\/,|]+/).map(t => t.trim()).filter(Boolean); return [...new Set(raw.flatMap(t => [t].concat(POS_GROUP[t] || [])))]; };
+  const POS_ORDER = ["P", "RHP", "LHP", "C", "1B", "2B", "SS", "3B", "INF", "OF", "UTL"];
   let players = [];
   let currentPotw = null;
   const card = (p, i) => {
@@ -209,10 +212,9 @@
   }
   function render(list) {
     players = (list || []).filter(p => p.active !== false);
-    PSR.preloadCardPhotos(players, 6);
     const cover = players[0] && PSR.cardPhotoUrl(players[0]);
     if (cover) document.getElementById("closing").style.backgroundImage = `url("${esc(cover)}")`;
-    const allPos = [...new Set(players.flatMap(posTokens))].sort((a, b) => ((POS_ORDER.indexOf(a) + 1) || 99) - ((POS_ORDER.indexOf(b) + 1) || 99) || a.localeCompare(b));
+    const allPos = [...new Set(players.flatMap(posTokens))].filter(t => POS_ORDER.includes(t)).sort((a, b) => ((POS_ORDER.indexOf(a) + 1) || 99) - ((POS_ORDER.indexOf(b) + 1) || 99) || a.localeCompare(b));
     fillSelect(pEl, allPos, (t) => t);
     const years = [...new Set(players.map(p => p.gradYear).filter(Boolean))].sort();
     fillSelect(yEl, years, (y) => "Class of " + y);
