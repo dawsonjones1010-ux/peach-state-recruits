@@ -269,4 +269,8 @@
 .lvl-start-list li strong{color:#fff}
 .lvl-start-list li em{font-style:normal;font-weight:800;color:#ffb48a}
 .lvl-start-list li.is-ok em{color:#7ee2a8}
+.lvl-pcat-young .lvl-ct{font-size:13px;font-weight:800;color:#ffb48a;text-transform:none}
+.lvl-ct-lines{list-style:none;margin:8px 0 4px;padding:0;display:grid;gap:6px;font-size:13.5px;line-height:1.45;color:rgba(255,255,255,.85)}
+.lvl-ct-lines b{color:#fff}
+.lvl-ct-lines em{font-style:normal;font-weight:800;color:#ffb48a}
 

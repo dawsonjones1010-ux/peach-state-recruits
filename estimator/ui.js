@@ -744,7 +744,8 @@
         <p class="lvl-msum-k">Not set from peak velocity alone. JUCO is its own pathway, not a level below NAIA or D3.</p>
       </section>`;
   }
-  function categoriesSection(fit, anchor, intro) {
+  function categoriesSection(fit, anchor, intro, young) {
+    if (young) return youngCategoriesSection(fit);
     const list = fit.categories.map(c => c.score != null
       ? `<article class="lvl-pcat" data-cat="${c.key}"><div><b>${esc(c.label)}</b><span>${c.score}</span></div><div class="lvl-mbar-track" aria-hidden="true"><span class="lvl-mbar-fill" style="width:${c.score}%"></span></div>
           ${c.limited ? `<p><em class="lvl-tag">Limited assessment</em> Scored from the one benchmarked metric we have. ${c.unscored && c.unscored.length ? "Not benchmarked yet: " + esc(c.unscored.join(", ").toLowerCase()) + "." : ""}</p>` : ""}${c.why ? `<p>${esc(c.why)}</p>` : ""}</article>`
@@ -753,6 +754,30 @@
         <p class="lvl-pill-h">Your category scores</p>
         <p class="lvl-msum-k">${esc(intro)}</p>
         <div class="lvl-radar-wrap">${radarSvg(fit.categories)}</div>
+        <div class="lvl-pcats">${list}</div>
+      </section>`;
+  }
+  // Younger players: each category as a "College target", with the real now-vs-target metrics behind it,
+  // measured against the same reachable level as the starting line. No radar and no bare scores.
+  function youngCategoriesSection(fit) {
+    const sl = startLevel(fit), isP = !!sl.veloRows;
+    const catOf = {};
+    if (isP) { (sl.veloRows || []).forEach(r => { catOf[r.label] = "velocity"; }); (sl.cmdRows || []).forEach(r => { catOf[PF.PERF[r.key].label] = "command"; }); (sl.perfRows || []).forEach(r => { catOf[PF.PERF[r.key].label] = "performance"; }); }
+    else (sl.tools || []).forEach(t => { catOf[t.label] = t.cat; });
+    const rows = (isP ? pitcherWhereRows(fit, sl, null) : positionWhereRows(fit, sl, null)).filter(r => r.scored !== false && r.status !== "na");
+    const sc = sl.cats || {};
+    const list = fit.categories.map(c => {
+      if (c.score == null) return `<article class="lvl-pcat is-na" data-cat="${c.key}"><div><b>${esc(c.label)}</b><span>Not scored</span></div><p>${esc(c.why)}</p></article>`;
+      const mine = rows.filter(r => catOf[r.label] === c.key);
+      const v = sc[c.key];
+      const lines = mine.map(r => `<li><b>${esc(r.label)}</b>: now ${esc(r.you)} · ${esc(sl.short)} players: ${esc(r.target)} · <em>${r.status === "ok" ? "Already there" : r.gap ? esc(r.gap) + " to go" : "Getting close"}</em></li>`).join("");
+      return `<article class="lvl-pcat lvl-pcat-young" data-cat="${c.key}"><div><b>${esc(c.label)}</b><span class="lvl-ct">College target</span></div>
+          ${lines ? `<ul class="lvl-ct-lines">${lines}</ul>` : ""}
+          <p>${v != null && v > 0 ? `Today vs. ${esc(sl.short)}: ${Math.round(v)}/100.` : `Not at the ${esc(sl.short)} range yet.`} A target to grow into, not a grade.</p></article>`;
+    }).join("");
+    return `<section class="lvl-msum" aria-label="Your categories">
+        <p class="lvl-pill-h">Your categories: college targets</p>
+        <p class="lvl-msum-k">Each category next to where ${esc(sl.label)} players land, the college level your metrics are closest to today. Low scores are normal this early, so these are targets to grow into, not grades.</p>
         <div class="lvl-pcats">${list}</div>
       </section>`;
   }
@@ -923,7 +948,7 @@
         ${matchSection(fit, PF, yc)}
         ${lockOpen()}
         ${standoutsSection(fit)}
-        ${categoriesSection(fit, anchor, `Measured against ${anchor.label} expectations. Fastball velocity carries the most weight, and your sitting velocity counts three times as much as your peak. A sitting fastball below a level's range also takes points off there.`)}
+        ${categoriesSection(fit, anchor, `Measured against ${anchor.label} expectations. Fastball velocity carries the most weight, and your sitting velocity counts three times as much as your peak. A sitting fastball below a level's range also takes points off there.`, yc)}
         ${confidenceSection(fit.confidence)}
         ${whereSection(pitcherWhereRows(fit, anchor, stretch), anchor, stretch, fit.confidence, notes)}
         ${pitcherInfoHtml(fit)}
@@ -1032,7 +1057,7 @@
         ${matchSection(fit, QF, yc)}
         ${lockOpen()}
         ${standoutsSection(fit)}
-        ${categoriesSection(fit, anchor, `Measured against ${anchor.label} targets. What matters most for your position: ${fit.focus.toLowerCase()}. Each category is scored only from metrics that have a published benchmark.`)}
+        ${categoriesSection(fit, anchor, `Measured against ${anchor.label} targets. What matters most for your position: ${fit.focus.toLowerCase()}. Each category is scored only from metrics that have a published benchmark.`, yc)}
         ${confidenceSection(fit.confidence)}
         ${whereSection(positionWhereRows(fit, anchor, stretch), anchor, stretch, fit.confidence, notes)}
         ${prioritiesSection(fit, cls ? `<p class="lvl-pclass">${esc(cls.text)}</p>` : "")}
@@ -1241,14 +1266,15 @@
       x.fillStyle = "#fff"; x.font = "120px Anton, Impact, sans-serif"; x.fillText(val, bx + bw / 2, y0 + 210);
       x.fillStyle = "#c9d2e3"; x.font = "600 34px Inter, sans-serif"; x.fillText(unit, bx + bw / 2, y0 + 262);
     });
-    const pf = primaryOf(read);
+    const pf = primaryOf(read), yc = pf ? null : youngCtx(), yg = yc ? gradeName(yc.yearsLeft).replace(/ \(.*\)$/, "") : "";
     x.fillStyle = "#c9d2e3"; x.font = "600 44px Inter, sans-serif";
-    x.fillText(pf ? "BEST COLLEGE MATCH" : "WORKING TOWARD", W / 2, 1215);
+    x.fillText(pf ? "BEST COLLEGE MATCH" : yc ? (yg ? yg.toUpperCase() : "YOUR FIRST RESULT") : "WORKING TOWARD", W / 2, 1215);
     x.fillStyle = "#fff"; x.font = "120px Anton, Impact, sans-serif";
-    const big = pf ? pf.label.toUpperCase() : "THE PUBLISHED TARGETS";
+    const big = pf ? pf.label.toUpperCase() : yc ? "STARTING LINE SET" : "THE PUBLISHED TARGETS";
     const lines = wrap(x, big, 960).slice(0, 2);
     lines.forEach((ln, k) => x.fillText(ln, W / 2, 1335 + k * 122));
     if (pf) { x.fillStyle = "#ff8a4c"; x.font = "700 52px 'Barlow Condensed', sans-serif"; x.fillText(`${pf.score}/100 BENCHMARK FIT`, W / 2, 1335 + (lines.length - 1) * 122 + 80); }
+    else if (yc) { x.fillStyle = "#ff8a4c"; x.font = "700 52px 'Barlow Condensed', sans-serif"; x.fillText("TRAIN. RETEST. WATCH IT CLIMB.", W / 2, 1335 + (lines.length - 1) * 122 + 80); }
     x.fillStyle = "#fff"; x.font = "600 38px Inter, sans-serif";
     x.fillText("Find your level free:", W / 2, 1625);
     x.fillStyle = "#ffb48a"; const site = shareSite() + "/find-my-level"; let fs = 40;
