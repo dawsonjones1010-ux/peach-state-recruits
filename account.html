@@ -33,16 +33,16 @@
   <section id="signIn" class="panel-box narrow" hidden>
     <h1 class="edge">Featured player login</h1>
     <p class="muted">For players with a Peach State profile page. Sign in to update your profile, metrics and videos.</p>
-    <p class="claim-inline"><b>Featured by us before but no login yet?</b> DM <a href="https://instagram.com/peachstaterecruits" target="_blank" rel="noopener">@peachstaterecruits</a> on Instagram from the player’s or a parent’s account and we’ll send your login link.</p>
+    <p class="claim-inline"><b>Featured by us before but no login yet?</b> DM <a href="https://instagram.com/peachstaterecruits" target="_blank" rel="noopener">@peachstaterecruits</a> on Instagram from the player’s or a parent’s account and we’ll set up your login.</p>
     <p class="small"><b>One login for everything.</b> The same username and password also opens <a href="my-recruiting.html#signin">My Recruiting</a>: saved schools, coach emails and your level.</p>
     <form id="loginForm" class="form">
       <label>Username or email<input type="text" id="email" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" required></label>
       <label>Password<input type="password" id="password" autocomplete="current-password"></label>
       <button class="btn btn-peach btn-block" type="submit">Sign in</button>
-      <button class="btn btn-line btn-block" type="button" id="magic">Email me a sign-in link instead</button>
       <p class="form-msg" id="loginMsg" hidden></p>
     </form>
-    <p class="small muted">Don't have a login? Peach State Recruits creates one for you with your Elite package or profile page.</p>
+    <p class="small muted"><b>Forgot your password?</b> DM <a href="https://instagram.com/peachstaterecruits" target="_blank" rel="noopener">@peachstaterecruits</a> on Instagram from the player’s or a parent’s account and we’ll reset it.</p>
+    <p class="small muted">Don't have a login? Peach State Recruits creates one for you with your Elite package or profile page. Not featured yet? <a href="my-recruiting.html#create">Create a free My Recruiting account</a>.</p>
   </section>
 
   <!-- Required step: a password must be set before the profile editor opens -->
@@ -173,7 +173,7 @@
 
   $("loginForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-    if (!$("password").value) return P.msg($("loginMsg"), "Enter your password, or use the sign-in link button.", "err");
+    if (!$("password").value) return P.msg($("loginMsg"), "Enter your password. Forgot it? DM @peachstaterecruits on Instagram and we'll reset it.", "err");
     const id = $("email").value.trim(), pw = $("password").value;
     let error = null;
     if (id.includes("@")) ({ error } = await sb.auth.signInWithPassword({ email: id, password: pw }));
@@ -189,12 +189,6 @@
     }
     if (error) P.msg($("loginMsg"), /too many/i.test(error.message) ? error.message : "Wrong username/email or password. Check the login we sent you, or DM @peachstaterecruits for a new one.", "err");
     else start();
-  });
-  $("magic").addEventListener("click", async () => {
-    const email = $("email").value.trim();
-    if (!email || !email.includes("@")) return P.msg($("loginMsg"), "Enter your email (not your username) first.", "err");
-    const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: window.PSR.siteBase() + "/account.html" } });
-    P.msg($("loginMsg"), error ? "We couldn't email a sign-in link to that address. Message us on Instagram and we'll send you a new login link." : "Check your email for a sign-in link.", error ? "err" : "ok");
   });
   $("signOut").addEventListener("click", async () => { await sb.auth.signOut(); location.reload(); });
 
@@ -214,7 +208,7 @@
         const m = String(error.message || "");
         return msg(/different from the old/i.test(m) ? "That's already your password. You're all set; refresh the page to continue."
           : /weak|easy|pwned|least|characters|short|too common/i.test(m) ? "That password is too weak. Try a longer one with a mix of letters and numbers."
-          : /session|jwt|not authenticated|sign.?in/i.test(m) ? "Your sign-in expired. Tap Sign out, then use your login link or \"Email me a sign-in link\" again."
+          : /session|jwt|not authenticated|sign.?in/i.test(m) ? "Your sign-in expired. Tap Sign out, then sign in again with your username and password."
           : "Couldn't save your password: " + m);
       }
       forcePw = false; $("pwForm").reset(); P.msg($("pwMsg"), "", "");
@@ -547,7 +541,7 @@
     history.replaceState(null, "", location.pathname);
     if (error) {
       show("signIn");
-      return P.msg($("loginMsg"), "That login link has expired or was already used. Enter your email and tap \"Email me a sign-in link\", or ask Peach State Recruits for a new link.", "err");
+      return P.msg($("loginMsg"), "That login link has expired or was already used. Sign in with your username and password, or DM @peachstaterecruits on Instagram for a new login.", "err");
     }
     return start();
   }
