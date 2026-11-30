@@ -2,7 +2,7 @@
 
 > Baseball recruiting media for high school and travel ball players across the U.S.: Instagram player features, coach-ready highlight videos and recruiting profile pages, plus free recruiting tools (Find My Level, College Finder, Camp Finder, Email Coach). Based on Instagram at @peachstaterecruits. Not a recruiting agency; no guarantees of offers or scholarships.
 
-## Packages (one-time prices, USD; order by Instagram DM to @peachstaterecruits)
+## Packages (one-time prices, USD; buy by card on the website through Stripe, or ask questions by Instagram DM to @peachstaterecruits)
 - Basic Feature: $25. A professional Instagram feature that gets you seen. Includes: Custom cover graphic; 3-clip highlight edit; Scouting-style write-up; Instagram collab post; Player profile page on our site. Up to 3 clips.
 - Pro Feature: $49.99. Your feature plus a highlight video you can send to coaches. Includes: Everything in Basic; 60–90 second coach-ready highlight video (horizontal, no music); Player stat card graphic; Files delivered to you in HD. Up to 8 clips.
 - Elite Recruiting Kit: $99.99. Your video, stats and contact information in one shareable link. Includes: Everything in Pro; One-page recruiting PDF: video link, measurables, stats, grades and contact info; Coach intro email written for your position and grad year, ready to send; Schedule graphic: your upcoming tournaments, showcases and camps on one image you can post or send to coaches, so they know where to see you play; Priority turnaround: your order is worked on first. Unlimited clips.

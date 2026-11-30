@@ -52,17 +52,14 @@ window.PSR_CONFIG = {
   // Where people go after paying (your Google Form for clips + photos).
   intakeFormUrl: "",
 
-  // Site checkout. Set to true to restore Stripe Buy buttons after the webhook
-  // secret is in Supabase and a real payment has been tested. While false, every
-  // Buy / checkout button is replaced with "Get featured: DM @peachstaterecruits"
-  // (https://ig.me/m/peachstaterecruits). paymentLinks are kept so flipping this
-  // flag is all that's needed; also re-run: node tools/seo_static.js
+  // Site checkout. Set to false to hide Stripe Buy buttons (they become
+  // "Get featured: DM @peachstaterecruits"). After flipping, re-run:
+  //   node tools/seo_static.js
   // so the baked homepage and landing-page HTML match. Leave Stripe edge functions alone.
-  checkoutEnabled: false,
+  checkoutEnabled: true,
 
   // Card payment links. Create each one in Stripe (Payment Links) or Square,
   // then paste the link here. If a link is empty, the button opens an Instagram DM instead.
-  // Unused as button hrefs while checkoutEnabled is false.
   paymentLinks: {
     basic: "https://buy.stripe.com/28E5kvbo47GKdqq7EYf7i00",
     pro: "https://buy.stripe.com/bJefZ92Ry9OSdqq0cwf7i01",
