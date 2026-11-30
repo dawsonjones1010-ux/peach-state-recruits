@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://eqghenbqsbvifzkzkdwf.supabase.co" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=71">
+<link rel="stylesheet" href="styles.css?v=72">
 <link rel="canonical" href="https://peachstaterecruits.com/">
 <meta property="og:url" content="https://peachstaterecruits.com/">
 <meta name="twitter:title" content="Peach State Recruits">
@@ -84,9 +84,12 @@
       <h1 id="heroTitle" class="hx-kick"><i></i>Baseball recruiting features and free tools</h1>
       <p class="hx-title"><span class="l1">Your film.</span><span class="l2">Featured.</span></p>
       <p class="hx-lead">Free tools to find your level, pick colleges and email coaches. When you’re ready, we feature your film on Instagram and build coach-ready highlight videos and recruiting profiles. For players in every state.</p>
-      <div class="hx-cta">
-        <a class="btn btn-peach btn-lg" href="#packages" id="heroBuy">Get featured</a>
-        <a class="btn btn-line btn-lg hx-level" href="find-my-level.html">Find My Level</a>
+      <div class="hx-cta hx-routes">
+        <a class="btn btn-peach btn-lg hx-primary" href="find-my-level.html" data-track="home_route" data-track-detail="fml"><span class="hx-primary-t">Find my level, free</span><small>Grad year and your metrics. No account needed.</small></a>
+        <div class="hx-secondary">
+          <a class="btn btn-line" href="my-recruiting.html" id="routeContinue" data-track="home_route" data-track-detail="continue"><span class="hx-route-t">Continue my recruiting</span><small class="hx-route-s" id="routeContinueSub" hidden></small></a>
+          <a class="btn btn-line" href="#packages" id="heroBuy" data-track="home_route" data-track-detail="feature"><span class="hx-route-t">Get featured</span></a>
+        </div>
       </div>
       <div class="stats" id="stats">
         <div><b>4M+</b><span>views on our features</span></div>
@@ -274,7 +277,7 @@
 </div>
 
 <script src="config.js?v=49"></script>
-<script src="shared.js?v=49"></script>
+<script src="shared.js?v=50"></script>
 <script>
 (async function () {
   const C = window.PSR_CONFIG, PSR = window.PSR, { esc, photoFrame, payLink, loadPlayersProgressive, profileUrl, ICON } = PSR;
@@ -489,6 +492,22 @@
   }
   PSR.reveal();
 })();
+</script>
+<script>
+/* Homepage route: if a free My Recruiting account is signed in on this device, personalize "Continue my recruiting". Own rows only (RLS). */
+(function(){try{
+  var C=window.PSR_CONFIG||{},tok=null;
+  for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^sb-[a-z0-9]+-auth-token$/.test(k)){var t=JSON.parse(localStorage.getItem(k)||"null");if(t&&t.access_token&&t.expires_at*1000>Date.now()+15000)tok=t.access_token;}}
+  if(!tok||!C.supabaseUrl)return;
+  var h={apikey:C.supabaseAnonKey,Authorization:"Bearer "+tok};
+  var cnt=function(tbl){return fetch(C.supabaseUrl+"/rest/v1/"+tbl+"?select=id",{headers:Object.assign({Prefer:"count=exact",Range:"0-0"},h)}).then(function(r){var m=/\/(\d+)$/.exec(r.headers.get("content-range")||"");return m?+m[1]:0}).catch(function(){return 0})};
+  Promise.all([fetch(C.supabaseUrl+"/rest/v1/recruit_profiles?select=first_name",{headers:h}).then(function(r){return r.ok?r.json():[]}).catch(function(){return[]}),cnt("saved_schools"),cnt("email_drafts")]).then(function(v){
+    var name=(v[0][0]&&v[0][0].first_name||"").trim().split(/\s+/)[0],t=document.querySelector("#routeContinue .hx-route-t"),s=document.getElementById("routeContinueSub");
+    if(t)t.textContent=name?"Continue, "+name:"Continue my recruiting";
+    var bits=[];if(v[1])bits.push(v[1]+" saved school"+(v[1]===1?"":"s"));if(v[2])bits.push(v[2]+" email"+(v[2]===1?"":"s"));
+    if(s){s.textContent=bits.length?bits.join(" \u00b7 "):"Pick up where you left off";s.hidden=false;}
+  });
+}catch(e){}})();
 </script>
 <script>if(location.hash==="#how"){var h=document.getElementById("how");if(h)h.open=true;}</script>
 </body>

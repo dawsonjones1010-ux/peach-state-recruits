@@ -2079,3 +2079,12 @@ p.hx-title{margin:20px 0 24px;font-family:var(--display);font-weight:400}
 @media (min-width:640px){.lvl-getfeat-btns{grid-template-columns:auto auto;justify-content:start}}
 @media (min-width:900px){.lvl-getfeat{grid-template-columns:1fr auto;align-items:center}}
 .rg-cal tr.rg-past td{color:var(--muted,#8a8f98);text-decoration:line-through;text-decoration-color:rgba(0,0,0,.25)}.rg-cal tr.rg-past td small{text-decoration:none;display:inline-block}.rg-cal-note{font-size:13px;color:var(--muted,#6b7280);margin:6px 0 0}
+.hx-routes .btn,.hx-routes .hx-secondary .btn{flex:none}
+/* Homepage routes: one primary (Find My Level), two smaller secondary routes */
+.hx-routes{flex-direction:column;align-items:flex-start;gap:12px}
+.hx-routes .hx-primary{flex-direction:column;gap:3px;min-height:64px;padding:14px 34px;font-size:18px}
+.hx-routes .hx-primary small{font-weight:600;font-size:12.5px;opacity:.78;letter-spacing:0}
+.hx-secondary{display:flex;flex-wrap:wrap;gap:10px}
+.hx-secondary .btn{flex-direction:column;gap:2px;min-height:44px;padding:9px 18px;font-size:14.5px}
+.hx-secondary .btn small{font-weight:600;font-size:11.5px;opacity:.75}
+@media (max-width:720px){.hx-cta.hx-routes .btn{flex:none}.hx-routes{align-items:stretch}.hx-routes .hx-primary{width:100%}.hx-secondary{display:grid;grid-template-columns:1fr 1fr}.hx-secondary .btn{width:100%;white-space:normal;text-align:center;padding-inline:10px}}
