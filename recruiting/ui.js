@@ -37,7 +37,7 @@
       signin: { btn: "Sign in", body: `
           <label class="rc-field">Email or username<input class="rc-input" type="text" name="identifier" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
           ${pw("current-password", "Password")}`,
-        foot: `<button class="rc-link" type="button" data-gate="forgot">Forgot password?</button>` },
+        foot: opts.owner ? `<button class="rc-link" type="button" data-gate="forgot">Forgot password?</button>` : `<b>Forgot your password?</b> DM <a class="rc-link" href="https://instagram.com/peachstaterecruits" target="_blank" rel="noopener">@peachstaterecruits</a> on Instagram and we'll reset it.` },
       create: { btn: "Create account", body: `
           <label class="rc-field">Email<input class="rc-input" type="email" name="email" autocomplete="email" required></label>
           <label class="rc-field"><span>Username <span class="rc-muted">(optional)</span></span><input class="rc-input" type="text" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" pattern="[A-Za-z0-9_.]{3,20}" maxlength="20" aria-describedby="rcUserHint"><span class="rc-small" id="rcUserHint">3 to 20 letters, numbers, dots or underscores. Lets you sign in without typing your email.</span></label>
@@ -64,7 +64,7 @@
         </form>
         <p class="rc-small" id="rcGateMsg" role="status" aria-live="polite"></p>
         ${v.foot ? `<p class="rc-small rc-gate-foot">${v.foot}</p>` : ""}
-        ${demo ? "" : `<p class="rc-small rc-gate-foot">Featured player updating your Peach State profile page? Use the <a class="rc-link" href="account.html">featured player login</a>.</p>`}
+        ${demo || opts.owner ? "" : `<p class="rc-small rc-gate-foot rc-gate-who"><b>One sign-in for every player.</b> Not featured? Create a free account here. Featured by Peach State? Sign in with the username and password we sent you. It opens My Recruiting and your <a class="rc-link" href="account.html">profile page editor</a>.</p>`}
       </div>`;
       $$("[data-gate]", el).forEach(b => b.addEventListener("click", () => { mode = b.dataset.gate; draw(true); }));
       $$(".rc-pw-show", el).forEach(b => b.addEventListener("click", () => {

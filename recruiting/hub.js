@@ -563,6 +563,19 @@
 
   // ------------------------------------------------------------ start
   let loadGeneration = 0;
+  // Signed-out preview: a clearly labeled example of the signed-in home. Sample data only, no real players.
+  function previewDash() {
+    return `<section class="mr-preview" aria-labelledby="mrPrevT">
+      <div class="mr-preview-head"><span class="mr-ex-tag">Example</span><h2 id="mrPrevT">What your free account looks like</h2><p class="rc-muted">Sample schools and a sample player, so you can see it before you sign up.</p><a class="rc-btn sm primary mr-jump" href="#gate" onclick="var g=document.getElementById('gate');if(g){g.scrollIntoView({behavior:'smooth'});return false}">Create my free account</a></div>
+      <div class="mr-home mr-home-ex" aria-hidden="true">
+        <div class="mr-next"><p class="mr-k">Your next step</p><h2>Follow up with Coastal State University</h2><p>You emailed on Nov 12 and no reply is logged yet. A short follow-up is normal after a week.</p><span class="rc-btn primary">Draft the follow-up</span></div>
+        <div class="mr-grid">
+          <div class="mr-box"><h3>Saved schools</h3><ul class="mr-list"><li><b>Coastal State University</b><small>NCAA D2 · Contacted</small></li><li><b>Lakeview College</b><small>NAIA · Researching</small></li><li class="mr-x"><b>Northern Tech</b><small>NCAA D3 · Researching</small></li></ul></div>
+          <div class="mr-box"><h3>Draft email</h3><p class="mr-draft"><b>To:</b> Lakeview College coach<br><b>Subject:</b> 2028 RHP, Dallas, 6'1"<br><span class="rc-muted">Coach, I'm a 2028 right-handed pitcher interested in Lakeview College. My metrics: …</span></p></div>
+          <div class="mr-box"><h3>Needs attention</h3><ul class="mr-list"><li><b>No reply logged: Coastal State</b><small>emailed Nov 12</small></li><li><b>Camp: Winter Prospect Camp</b><small>Sat, Dec 12</small></li></ul></div>
+        </div>
+      </div></section>`;
+  }
   async function start() {
     const generation = ++loadGeneration;
     U.navInit();
@@ -574,8 +587,9 @@
     S.user = user;
     if (window.PSR && window.PSR.renderAccountNav) window.PSR.renderAccountNav();
     if (!S.user) {
-      $("#app").innerHTML = U.demoBanner(api) + `<div id="gate"></div>`;
-      U.renderGate($("#gate"), api, { mode: /^#signin/.test(location.hash) ? "signin" : "create", title: "Sign in or create a free account", text: "Free. Save schools, write coach emails, track replies and get your next steps. Your information is private to your account.", onSignedIn: start });
+      const signinMode = /^#signin/.test(location.hash);
+      $("#app").innerHTML = U.demoBanner(api) + (signinMode ? `<div id="gate"></div>${previewDash()}` : `${previewDash()}<div id="gate"></div>`);
+      U.renderGate($("#gate"), api, { mode: signinMode ? "signin" : "create", title: "Sign in or create a free account", text: "Free. Save schools, write coach emails, track replies and get your next steps. Your information is private to your account.", onSignedIn: start });
       return;
     }
     if (/[?&]next=fml\b/.test(location.search)) { location.replace("find-my-level.html?unlocked=1"); return; }
