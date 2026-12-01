@@ -1,5 +1,68 @@
 [
   {
+    "slug": "michael-smith",
+    "active": true,
+    "name": "Michael Smith",
+    "sport": "Baseball",
+    "position": "3B/RHP",
+    "gradYear": 2030,
+    "school": "Katy Taylor High School",
+    "team": "Marucci Elite Texas",
+    "location": "Katy, Texas",
+    "coverImage": "images/players/michael-smith.jpg",
+    "headline": "MICHAEL SMITH IS A TEXAS TWO WAY TALENT🤠📈",
+    "playerInstagram": [
+      "michaelsmith2419"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "6'0\""
+      },
+      {
+        "label": "Weight",
+        "value": "140 lb"
+      },
+      {
+        "label": "Position",
+        "value": "3B/RHP"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Michael Smith | 3B/RHP | 2030 | 6’0 | 140 | Katy Taylor High School\n\n🔥 Michael Smith is a two-way 2030 prospect out of Katy, Texas with a lean, athletic 6’0 frame and real upside on both sides of the ball. The Katy Taylor standout suits up for Marucci Elite Texas.\n\n💥 At the plate, Smith already produces a 90 mph top exit velocity, showing the strength and bat speed that jump off the page for his age. He drives the ball with intent, and as his frame fills out, his power has plenty of room to grow.\n\n⚾️ On the mound, the right-hander tops out at 80 with his fastball and mixes in a curveball up to 66 and a changeup up to 71, giving him a three-pitch look early in his development. He also brings value at third base.\n\nWith a loud bat, a developing arsenal and a frame built to add strength, Smith is a 2030 Texas two-way to keep tabs on.",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/michael-smith/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/michael-smith/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/michael-smith/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2030 3B/RHP from Katy, Texas. Katy Taylor High School; Marucci Elite Texas. 6'0\", 140 lb.\nHitting: At the plate, Smith already produces a 90 mph top exit velocity, showing the strength and bat speed that jump off the page for his age. He drives the ball with intent, and as his frame fills out, his power has plenty of room to grow.\nPitching: On the mound, the right-hander tops out at 80 with his fastball and mixes in a curveball up to 66 and a changeup up to 71, giving him a three-pitch look early in his development. He also brings value at third base.",
+    "featuredRank": null,
+    "featureDate": "2026-12-01"
+  },
+  {
     "slug": "cannon-casey",
     "active": true,
     "name": "Cannon Casey",
