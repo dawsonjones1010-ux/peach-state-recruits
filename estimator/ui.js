@@ -859,7 +859,7 @@
   function whatIfOut(now, hyp, M) {
     const lv = (f) => f.levels.find(l => l.key === (f.primary || f.closest));
     const a = lv(now), b = lv(hyp);
-    const name = (f, l) => f.primary ? l.label : "Further evaluation needed (closest: " + l.label + ")";
+    const name = (f, l) => f.primary ? l.label : "Closest level right now: " + l.label;
     const same = hyp.levels.find(l => l.key === a.key);
     const d = same.score != null && a.score != null ? Math.round(same.score) - Math.round(a.score) : 0;
     return `<p class="lvl-whatif-k">Hypothetical scenario. Not a forecast, and it doesn't change your saved result.</p>

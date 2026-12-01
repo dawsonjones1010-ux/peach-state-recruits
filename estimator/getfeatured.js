@@ -15,9 +15,11 @@
     const el = document.createElement("section");
     el.className = "lvl-getfeat no-print";
     el.setAttribute("aria-labelledby", "gfTitle");
+    const proof = (window.PSR && window.PSR.basicFeatureProof) ? window.PSR.basicFeatureProof() : "";
     el.innerHTML = `<div class="lvl-getfeat-copy"><span class="lvl-getfeat-kick">Next step</span>
       <h3 id="gfTitle">Want coaches and recruiters to see your film? <em>Get featured.</em></h3>
-      <p>We post your highlights on Instagram as a collab with you and build your own profile page with your film and metrics, so a coach can see you play in one tap.${from ? ` Packages from $${esc(from)}, one time.` : ""}</p></div>
+      <p>We post your highlights on Instagram as a collab with you and build your own profile page with your film and metrics, so a coach can see you play in one tap.${from ? ` Packages from $${esc(from)}, one time.` : ""}</p>
+      ${proof}</div>
       <div class="lvl-getfeat-btns">
         <a class="btn btn-peach btn-lg" href="https://ig.me/m/${esc(handle)}" target="_blank" rel="noopener" data-track="fml_getfeatured_dm">Get featured: DM @${esc(handle)}</a>
         ${checkoutOn ? `<a class="btn btn-line" href="index.html#packages" data-track="fml_getfeatured_order">See packages</a>` : ""}
