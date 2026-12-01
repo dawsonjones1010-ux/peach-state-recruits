@@ -3,6 +3,7 @@
 // Auth = Stripe signature (STRIPE_WEBHOOK_SECRET env, or private_settings 'stripe_webhook_secret'); deploy with verify_jwt=false.
 // The push contains only the package and amount: no names, emails or card details.
 // ntfy topic: NTFY_TOPIC env, or private_settings 'ntfy_topic' (the same one the order-form alert uses).
+import { instagramFromSession } from "./instagram.ts";
 const SB = Deno.env.get("SUPABASE_URL")!;
 const KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const admin = { apikey: KEY, Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" };
@@ -51,21 +52,27 @@ Deno.serve(async (req) => {
   const s = event.data?.object || {};
   if (s.payment_status !== "paid" && s.payment_status !== "no_payment_required") return text(200, "not paid");
 
+  const handle = instagramFromSession(s); // null when the field is missing: skipped gracefully
+  // Package from the pre-tax subtotal (automatic tax is on), falling back to the total.
+  const cents = Number(s.amount_subtotal ?? s.amount_total ?? 0);
+  const amount = `$${(cents / 100).toFixed(cents % 100 === 0 ? 0 : 2)}`;
+  const pkg = PACKAGES[cents];
+  const test = event.livemode === false;
+  const who = handle ? `, @${handle}` : "";
+  const title = `${test ? "TEST " : ""}PSR payment: ${pkg ? `${pkg} ${amount}` : amount}${who}`;
   // Once per event: Stripe retries and double-delivers.
   const dedupe = await fetch(`${SB}/rest/v1/stripe_alert_events`, {
-    method: "POST", headers: { ...admin, Prefer: "return=minimal" }, body: JSON.stringify({ event_id: event.id }),
+    method: "POST", headers: { ...admin, Prefer: "return=minimal" }, body: JSON.stringify({ event_id: event.id, instagram: handle }),
   });
   if (dedupe.status === 409) return text(200, "duplicate");
 
   const topic = Deno.env.get("NTFY_TOPIC") || (await setting("ntfy_topic"));
-  if (!topic) return text(503, "ntfy topic not set");
+  if (!topic) {
+    await fetch(`${SB}/rest/v1/stripe_alert_events?event_id=eq.${encodeURIComponent(event.id)}`, { method: "DELETE", headers: admin });
+    return text(503, "ntfy topic not set");
+  }
 
-  const cents = Number(s.amount_total ?? 0);
-  const amount = `$${(cents / 100).toFixed(cents % 100 === 0 ? 0 : 2)}`;
-  const pkg = PACKAGES[cents];
-  const test = event.livemode === false;
-  const title = `${test ? "TEST " : ""}PSR payment: ${pkg ? `${pkg} ${amount}` : amount}`;
-  const message = `${pkg ? pkg + " package" : "Payment"} paid (${amount}). They'll fill in the order form next. Open your owner dashboard.`;
+  const message = `${pkg ? pkg + " package" : "Payment"} paid (${amount})${who}. They'll fill in the order form next. Open your owner dashboard.`;
   const click = "https://peachstaterecruits.com/admin.html#orders";
   const tags = ["moneybag", "baseball"];
   let sent = false, via = "direct";
