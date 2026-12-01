@@ -221,7 +221,7 @@ prepare_dest() {
     for f in index.html players.html player.html find-my-level.html email-coach.html \
              colleges.html camps.html my-recruiting.html admin.html admin-recruiting.html \
              account.html 404.html styles.css config.js shared.js portal.js players.json \
-             robots.txt sitemap.xml favicon.png favicon-16.png favicon.ico; do
+             robots.txt sitemap.xml favicon.png favicon-16.png favicon-48.png favicon-192.png favicon.ico; do
       [[ -e "$ROOT/$f" ]] && cp -a "$ROOT/$f" "$STAGING/$f"
     done
     # Copy trees that the builders may overwrite. Hardlink only videos/ (large
