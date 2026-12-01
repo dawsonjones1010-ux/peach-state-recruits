@@ -6,3 +6,29 @@
 
 .ec-communication.is-shutdown{border-left:4px solid #a8410c;background:#fff0e5}.ec-communication a{font-weight:700;text-underline-offset:3px}
 .ec-details{margin:10px 0 14px}
+
+/* Condensed 3-step Email Coach (phone review; not live until Dawson approves) */
+.ec-is-wizard .ec-layout{display:block;max-width:720px}
+.ec-is-wizard [data-ec-step][hidden],.ec-is-wizard .ec-context[hidden]{display:none!important}
+.ec-progress{margin:0 0 18px}
+.ec-progress ol{list-style:none;display:flex;gap:8px;margin:0;padding:0}
+.ec-progress li{flex:1;text-align:center;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#6b7380;padding:8px 4px 10px;border-bottom:3px solid #d8dee7}
+.ec-progress li.is-on{color:#162134;border-bottom-color:var(--peach,#f4a261)}
+.ec-progress li.is-done{color:#162134;border-bottom-color:#162134}
+.ec-progress-label{margin:8px 0 0;font-size:14px;font-weight:700;color:#3b4350}
+.ec-step-nav{display:flex;gap:10px;margin:16px 0 0}
+.ec-step-nav .ec-button{min-height:44px;flex:1}
+.ec-text-btn{appearance:none;background:none;border:0;padding:8px 0;font:inherit;font-weight:700;color:#2c4a7c;text-decoration:underline;cursor:pointer}
+.ec-more{margin:12px 0;border:1px solid #d8dee7;border-radius:12px;padding:0 12px;background:#fff}
+.ec-more>summary{cursor:pointer;font-weight:800;padding:12px 4px;list-style:none}
+.ec-more>summary::-webkit-details-marker{display:none}
+.ec-more .ec-button{display:block;width:100%;margin:0 0 8px;text-align:left}
+.ec-cta-row{margin-top:16px}
+.ec-page .rc-intro{padding-bottom:24px}
+@media(max-width:640px){
+  .ec-wrap{padding:16px 16px 48px}
+  .ec-page .rc-intro h1{font-size:40px}
+  .ec-is-wizard .ec-topline{margin-bottom:12px}
+  .ec-is-wizard .ec-topline h2{font-size:24px}
+  .ec-is-wizard textarea#ecBody{min-height:180px;rows:auto}
+}

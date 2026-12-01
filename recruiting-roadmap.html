@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=73">
-<link rel="stylesheet" href="recruiting/rec.css?v=49"><link rel="stylesheet" href="recruiting/roadmap.css?v=42">
+<link rel="stylesheet" href="recruiting/rec.css?v=49"><link rel="stylesheet" href="recruiting/roadmap.css?v=45">
 </head>
 <body class="rm-page">
 <a class="skip" href="#main">Skip to content</a>
@@ -60,21 +60,15 @@
   </nav>
 </header>
 <main id="main" class="rm-page">
-<section class="rm-hero"><div class="rc-wrap"><div><span class="rm-kicker">Start here</span><h1>How to get recruited <em>for college baseball</em></h1><p>Three steps come first: find your level, pick colleges at that level, then email their coaches. Film and camps support all three. Everything below is free.</p><p class="rm-next-row"><a class="btn btn-peach btn-lg" id="rmNext" href="#stTitle">Your next step: Find your level</a><a class="rm-grade" id="rmGrade" href="#timeline" hidden></a></p></div><div class="rm-hero-note"><strong>You lead. We help you prepare.</strong><p>Use the tools for free. Keep personal outreach in your own voice, and confirm every school’s current requirements.</p></div></div></section>
-<section class="st-wrap" aria-labelledby="stTitle"><div class="rc-wrap">
-  <h2 id="stTitle">Your first three steps</h2>
-  <div id="startSteps"><ol class="st-steps"><li class="st-step st-now"><span class="st-n" aria-hidden="true">1</span><div class="st-body"><h3>Find your level</h3><p>See which college levels your measurements line up with.</p><a class="btn btn-peach" href="find-my-level.html">Find my level</a></div></li></ol></div>
-</div></section>
-<section class="st-more" aria-labelledby="stMoreTitle"><div class="rc-wrap">
-  <h2 id="stMoreTitle">Then keep going</h2>
-  <div class="st-cards">
-    <a class="st-card" href="camps.html"><b>Find camps</b><span>Camps at the schools on your list, with dates, prices and registration links.</span></a>
-    <a class="st-card" href="my-recruiting.html#signin"><b>Save everything</b><span>A free account keeps your schools, emails, camps and follow-ups in one place.</span></a>
-    <a class="st-card" href="index.html#packages"><b>Get featured</b><span>A highlight video and profile page coaches can open in one tap.</span></a>
-  </div>
-</div></section>
-<section class="rg-guide" id="how" aria-labelledby="howTitle"><div class="rc-wrap">
-  <h2 id="howTitle">The recruiting process, step by step</h2>
+<section class="rm-hero"><div class="rc-wrap"><div><span class="rm-kicker">Start here</span><h1>How to get recruited <em>for college baseball</em></h1><p>Pick your grade to see this year's next steps. Every tool below is free. You lead the outreach; we help you prepare.</p>
+<div class="rm-grade-block" id="grade">
+  <div id="gradePlan"></div>
+  <p class="rm-grade-note" id="gradeNote" hidden></p>
+</div>
+</div><div class="rm-hero-note"><strong>You lead. We help you prepare.</strong><p>Use the tools for free. Keep personal outreach in your own voice, and confirm every school’s current requirements.</p></div></div></section>
+<section class="rm-steps-wrap" aria-labelledby="stTitle"><div class="rc-wrap" id="gradeSteps" hidden></div></section>
+<section class="rg-guide rm-fold" id="how" aria-labelledby="howTitle"><details>
+  <summary><h2 id="howTitle">The recruiting process, step by step</h2></summary>
   <ol class="rg-steps">
     <li id="film"><h3>1. Get your film ready</h3><p>Coaches usually see you on video before they see you in person. Keep it short, put your best and most recent clips first, and label your position, grad year and the date. Pitchers: show full deliveries from behind or the side. Position players: show swings, defense at your main position and throws. Add your metrics only if you know how and when they were measured.</p><p><a href="recruiting-roadmap.html#video">Use the film checklist below</a> · <a href="players.html">See finished player profiles</a></p></li>
     <li id="level"><h3>2. Find your level</h3><p>There are five main levels of college baseball: NCAA Division I, II and III, NAIA and junior college (JUCO). Compare your metrics with published college benchmarks to see where you line up today and which gaps matter most. It's a starting point for your list, not a prediction of offers.</p><p><a href="find-my-level.html">Find My Level (free)</a></p></li>
@@ -82,9 +76,9 @@
     <li id="email"><h3>4. Email coaches</h3><p>Write to each coach personally: who you are, your position, grad year and school or team, two or three verified metrics, a link to your film, your upcoming schedule and your GPA. Keep it short and send it yourself. Follow up when you have new film or results.</p><p><a href="email-coach.html">Write your email with Email Coach</a></p></li>
     <li id="camps"><h3>5. Pick camps on purpose</h3><p>A camp is most useful when it's run by a school on your list and its coaches will be there. Before you register, check who's coaching, which grades it's for, refund terms and the full travel cost.</p><p><a href="camps.html">Find upcoming camps</a> · <a href="recruiting-roadmap.html#camp">Use the camp worksheet</a></p></li>
   </ol>
-</div></section>
-<section class="rg-timeline" id="timeline" aria-labelledby="tlTitle"><div class="rc-wrap">
-  <h2 id="tlTitle">Baseball recruiting timeline by grade</h2>
+</details></section>
+<section class="rg-timeline rm-fold" id="timeline" aria-labelledby="tlTitle"><details>
+  <summary><h2 id="tlTitle">Baseball recruiting timeline by grade</h2></summary>
   <p>These dates come from NCAA and NAIA rules and the official NCAA Division I baseball recruiting calendar. Rules change, so confirm with the NCAA, the NAIA or the school's compliance office.</p>
   <ol class="rg-grades">
     <li id="tl-early"><h3>Freshman and sophomore year</h3><ul>
@@ -103,7 +97,9 @@
       <li>JUCO: NJCAA eligibility is checked by the college you attend, so ask that college's athletic staff (<a href="https://njcaa.org/compete/faqs" target="_blank" rel="noopener">NJCAA FAQ</a>).</li>
     </ul></li>
   </ol>
-  <h3 class="rg-cal-title">NCAA Division I baseball recruiting calendar, 2026-27</h3>
+</details></section>
+<section class="rg-timeline rm-fold" id="calendar" aria-labelledby="calTitle"><details>
+  <summary><h3 class="rg-cal-title" id="calTitle">NCAA Division I baseball recruiting calendar, 2026-27</h3></summary>
   <div class="rg-cal-wrap"><table class="rg-cal">
     <thead><tr><th scope="col">Dates</th><th scope="col">Period</th></tr></thead>
     <tbody>
@@ -130,9 +126,10 @@
     <dt>Recruiting shutdown</dt><dd>No recruiting of any kind, including contacts, evaluations, visits, correspondence and phone calls.</dd>
   </dl>
   <p class="rg-src">Source: <a href="https://ncaaorg.s3.amazonaws.com/compliance/recruiting/calendar/2026-27/2026-27D1Rec_MBARecruitingCalendar.pdf" target="_blank" rel="noopener">2026-27 NCAA Division I Baseball Recruiting Calendar</a> (NCAA, updated July 30, 2026), from the <a href="https://www.ncaa.org/sports/2018/5/8/division-i-and-ii-recruiting-calendars.aspx" target="_blank" rel="noopener">NCAA recruiting calendars page</a>. Last checked Nov 29, 2026.</p>
-</div></section>
-<section class="st-check-head"><div class="rc-wrap"><h2>Your recruiting checklist</h2><p>Next steps for your grade, a film checklist, camp questions and a cost comparison. Saved on this device.</p></div></section>
-<div class="rc-wrap rm-workspace"><div id="roadmapApp"><p>Loading your recruiting worksheets…</p></div><noscript><p>Interactive worksheets need JavaScript. Read the <a href="https://www.ncaa.org/eligibility-center/recruiting/">NCAA recruiting guide</a>, then explore our <a href="colleges.html">college directory</a> and <a href="email-coach.html">Email Coach</a>.</p></noscript></div></main>
+</details></section>
+<details class="rm-fold rm-worksheets-d" id="rmWorksheets"><summary>Worksheets: film, camps and costs</summary>
+<div class="rc-wrap rm-workspace"><div id="roadmapApp"><p>Loading your recruiting worksheets…</p></div><noscript><p>Interactive worksheets need JavaScript. Read the <a href="https://www.ncaa.org/eligibility-center/recruiting/">NCAA recruiting guide</a>, then explore our <a href="colleges.html">college directory</a> and <a href="email-coach.html">Email Coach</a>.</p></noscript></div>
+</details></main>
 <footer>
   <div class="wrap">
     <div>
@@ -171,25 +168,9 @@
 <script src="recruiting/worksync.js?v=1"></script>
 <script src="recruiting/calendar.js?v=39"></script>
 <script src="recruiting/roadmap.js?v=39"></script>
-<script src="recruiting/roadmap-ui.js?v=40"></script>
+<script src="recruiting/roadmap-ui.js?v=41"></script>
 <script src="recruiting/logic.js?v=46"></script>
-<script src="estimator/picks.js?v=47"></script>
-<script src="recruiting/start.js?v=8"></script>
-<script>/* "Your next step" in the hero: names the current step from the three-step path below and jumps to it; with a known grad year, also links that grade's timeline. */
-(function(){try{
-  var btn=document.getElementById("rmNext"),gr=document.getElementById("rmGrade"),steps=document.getElementById("startSteps");if(!btn||!steps)return;
-  function sync(){var now=steps.querySelector(".st-now")||steps.querySelector(".st-step:not(.st-done)");var h=now&&now.querySelector("h3");
-    if(h){btn.textContent="Your next step: "+h.textContent.replace(/\s*\(done\)$/,"").trim();if(!now.id)now.id="stNow";btn.href="#"+now.id;}
-    else{btn.textContent="Your next step: find camps";btn.href="camps.html";}}
-  sync();new MutationObserver(sync).observe(steps,{childList:true,subtree:true});
-  btn.addEventListener("click",function(e){var id=btn.getAttribute("href");if(id.charAt(0)!=="#")return;var el=document.querySelector(id);if(!el)return;e.preventDefault();var nav=document.querySelector(".nav");window.scrollTo({top:el.getBoundingClientRect().top+window.scrollY-(nav?nav.offsetHeight:64)-12,behavior:"smooth"});});
-  function grade(gy){var L=window.PSRLogic;if(!L||!gy||!gr)return;var c=L.classYear(+gy,new Date());var map={freshman:"tl-early",sophomore:"tl-early",middle:"tl-early",junior:"tl-junior",senior:"tl-senior"};if(!map[c.key])return;
-    gr.textContent="Class of "+gy+" ("+c.label.toLowerCase()+"): what matters this year";gr.href="#"+map[c.key];gr.hidden=false;
-    var li=document.getElementById(map[c.key]);if(li)li.classList.add("rg-yours");}
-  var LS=window.PSRLevelSync,local=null;try{local=LS&&LS.anon?LS.anon():JSON.parse(localStorage.getItem("psr_level_summary_v1")||"null");}catch(_){}
-  if(local&&local.gradYear)grade(local.gradYear);
-  if(LS&&LS.current)LS.current().then(function(s){if(s&&s.gradYear&&(!local||s.gradYear!==local.gradYear))grade(s.gradYear);}).catch(function(){});
-}catch(e){}})();</script>
+<script src="recruiting/grade-plan.js?v=1"></script>
 <script>document.getElementById("copy").textContent = "\u00a9 " + new Date().getFullYear() + " Peach State Recruits"; try { window.PSR.logoMark(window.PSR_CONFIG || {}); } catch (e) {}</script>
 </body>
 </html>
