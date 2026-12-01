@@ -1,5 +1,66 @@
 [
   {
+    "slug": "ashton-martin",
+    "active": true,
+    "name": "Ashton Martin",
+    "sport": "Baseball",
+    "position": "LF/2B",
+    "gradYear": 2029,
+    "school": "Cox Mill High School",
+    "team": "",
+    "location": "Concord, North Carolina",
+    "coverImage": "images/players/ashton-martin.jpg",
+    "headline": "ASHTON MARTIN HAS LIVE BAT SPEED⚡📈",
+    "playerInstagram": [],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "5'11\""
+      },
+      {
+        "label": "Weight",
+        "value": "168 lb"
+      },
+      {
+        "label": "Position",
+        "value": "LF/2B"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Ashton Martin | LF/2B | 2029 | 5’11 | 168 | Cox Mill High School\n\n⚡️ Ashton Martin is a sturdy, athletic 2029 prospect out of Concord, North Carolina who brings a quick right-handed bat and the versatility to help a lineup in several ways.\n\n💥 Offensively, Martin's calling card is his bat speed. His quick hands let him get to pitches and drive the baseball with real authority. As his frame keeps filling out, there is plenty of offensive growth still ahead.\n\n🧤 In the field, Martin can handle left field and second base, giving coaches the freedom to move him around the diamond based on what the team needs.\n\nWith a fast right-handed bat and the flexibility to play the infield or outfield, Martin is a 2029 North Carolina name to keep on the radar.",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/ashton-martin/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/ashton-martin/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/ashton-martin/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2029 LF/2B from Concord, North Carolina. Cox Mill High School. 5'11\", 168 lb.\nHitting: Offensively, Martin's calling card is his bat speed. His quick hands let him get to pitches and drive the baseball with real authority. As his frame keeps filling out, there is plenty of offensive growth still ahead.",
+    "featuredRank": null,
+    "featureDate": "2026-11-30"
+  },
+  {
     "slug": "austin-moore",
     "active": true,
     "name": "Austin Moore",
