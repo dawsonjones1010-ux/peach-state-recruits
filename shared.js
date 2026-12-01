@@ -880,12 +880,160 @@
       } catch (e) {}
     });
   }
-  // Package buttons anywhere on the site: <a data-pkg="pro">.
+  // ---- Buy step: ask for the Instagram handle before any Stripe payment link ----
+  // Every Basic/Pro/Elite button that points at buy.stripe.com opens a small step first. The handle is required, is saved
+  // with the click (public.buy_clicks: insert-only for the browser; the account id is added by the database when signed in),
+  // and is appended to the SAME payment link as ?client_reference_id=ig_<handle> so the payment itself carries it.
+  const STRIPE_HOST_RE = /^https:\/\/buy\.stripe\.com\//i;
+  const BUY_PKGS = ["basic", "pro", "elite"];
+  function normHandle(raw) {
+    let h = String(raw == null ? "" : raw).trim();
+    h = h.replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i, "").replace(/[/?#].*$/, "").replace(/^@+/, "").toLowerCase();
+    if (!h) return { ok: false, msg: "Enter your Instagram handle to continue." };
+    if (/\s/.test(h)) return { ok: false, msg: "No spaces. Type just the handle, like @yourhandle." };
+    if (!/^[a-z0-9._]+$/.test(h)) return { ok: false, msg: "Handles can only use letters, numbers, periods and underscores." };
+    if (h.length > 30) return { ok: false, msg: "Instagram handles are 30 characters or fewer." };
+    if (/\.\./.test(h) || /\.$/.test(h)) return { ok: false, msg: "A handle can't have two periods in a row or end with a period." };
+    return { ok: true, handle: h };
+  }
+  // Stripe keeps only letters, digits, '-' and '_' in client_reference_id, so '.' travels as '-' (handles never contain '-').
+  // The payment-alert function reverses this (supabase/functions/stripe-payment-alert/instagram.ts).
+  function igRefId(h) { return "ig_" + String(h).toLowerCase().replace(/\./g, "-"); }
+  function pkgFromLink(href) {
+    try {
+      const L = C().paymentLinks || {}, base = String(href).split("?")[0];
+      return BUY_PKGS.find(id => L[id] && String(L[id]).split("?")[0] === base) || null;
+    } catch (e) { return null; }
+  }
+  function buyTarget(e) {
+    const a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+    if (!a || a.dataset.psrGo || !STRIPE_HOST_RE.test(a.href)) return null;
+    const pkg = (a.dataset.pkg || "").toLowerCase();
+    const id = BUY_PKGS.includes(pkg) ? pkg : pkgFromLink(a.href);
+    return id ? { a, id } : null;
+  }
+  function deviceKind() {
+    const w = Math.min(window.screen ? screen.width : 1200, window.innerWidth || 1200);
+    return w < 600 ? "phone" : w < 1024 ? "tablet" : "desktop";
+  }
+  function saveBuyClick(pkg, handle) {
+    try {
+      if (isAutomated() || ownerFlag() || !hasDb()) return;
+      const loc = window.location;
+      if (loc.protocol !== "https:" || /^(localhost|127\.|0\.0\.0\.0)/.test(loc.hostname)) return;
+      fetch(`${C().supabaseUrl}/rest/v1/buy_clicks`, {
+        method: "POST", keepalive: true,
+        headers: { apikey: C().supabaseAnonKey, Authorization: `Bearer ${loginToken() || C().supabaseAnonKey}`, "Content-Type": "application/json", Prefer: "return=minimal" },
+        body: JSON.stringify({ visitor_id: visitorId(), package: pkg, page: pagePath().slice(0, 120), ig_handle: handle, device: deviceKind(), ua: shortUa() })
+      }).catch(() => {});
+    } catch (e) {}
+  }
+  let buyEl = null, buyCtx = null, buyReturnFocus = null;
+  function buyStepEl() {
+    if (buyEl) return buyEl;
+    const el = document.createElement("div");
+    el.className = "buy-step"; el.hidden = true;
+    el.innerHTML = `<div class="buy-step-card" role="dialog" aria-modal="true" aria-labelledby="buyStepT">
+      <button class="buy-step-x" type="button" aria-label="Close" data-buy-close>&times;</button>
+      <p class="buy-step-pkg" id="buyStepPkg"></p>
+      <div class="buy-step-title" id="buyStepT">What's your Instagram?</div>
+      <p class="buy-step-sub">We use it to follow up on your order. Player or parent handle both work.</p>
+      <form id="buyStepForm" novalidate>
+        <label class="buy-step-lab" for="buyStepIg">Instagram handle</label>
+        <div class="buy-step-field"><span aria-hidden="true">@</span>
+          <input id="buyStepIg" name="ig" type="text" inputmode="text" enterkeyhint="go" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="60" placeholder="yourhandle" aria-describedby="buyStepErr" required></div>
+        <p class="buy-step-err" id="buyStepErr" role="alert" aria-live="polite"></p>
+        <button class="btn btn-peach btn-block buy-step-go" type="submit">Continue to secure checkout</button>
+        <button class="buy-step-cancel" type="button" data-buy-close>Cancel</button>
+      </form>
+      <p class="buy-step-note">Next you pay on Stripe's secure checkout page. The price doesn't change.</p>
+    </div>`;
+    document.body.appendChild(el);
+    el.addEventListener("click", e => { if (e.target === el || (e.target.closest && e.target.closest("[data-buy-close]"))) closeBuyStep(); });
+    el.querySelector("#buyStepForm").addEventListener("submit", e => { e.preventDefault(); submitBuyStep(); });
+    el.querySelector("#buyStepIg").addEventListener("input", e => { if (/^\s*@/.test(e.target.value)) e.target.value = e.target.value.replace(/^\s*@+/, ""); setBuyErr(""); });
+    el.addEventListener("keydown", e => {
+      if (e.key === "Escape") { closeBuyStep(); return; }
+      if (e.key !== "Tab") return;
+      const f = [...el.querySelectorAll("button, input")].filter(x => !x.disabled && x.offsetParent !== null);
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+    window.addEventListener("pageshow", e => { if (e.persisted) closeBuyStep(); });
+    buyEl = el; return el;
+  }
+  function setBuyErr(msg) {
+    const el = buyStepEl(), inp = el.querySelector("#buyStepIg");
+    el.querySelector("#buyStepErr").textContent = msg || "";
+    el.querySelector(".buy-step-field").classList.toggle("bad", !!msg);
+    inp.setAttribute("aria-invalid", msg ? "true" : "false");
+  }
+  function closeBuyStep() {
+    if (!buyEl || buyEl.hidden) return;
+    buyEl.hidden = true; buyCtx = null;
+    document.documentElement.classList.remove("buy-step-open");
+    const go = buyEl.querySelector(".buy-step-go"); go.disabled = false; go.textContent = "Continue to secure checkout";
+    try { if (buyReturnFocus && buyReturnFocus.focus) buyReturnFocus.focus(); } catch (e) {}
+  }
+  function openBuyStep(a, id) {
+    track("package_click", id);
+    const el = buyStepEl(), inp = el.querySelector("#buyStepIg");
+    const p = ((C().packages) || []).find(x => x.id === id);
+    buyCtx = { a, id };
+    buyReturnFocus = document.activeElement;
+    el.querySelector("#buyStepPkg").textContent = p ? `${p.name}, $${p.price}` : "Your package";
+    let last = ""; try { last = localStorage.getItem("psr_buy_ig") || ""; } catch (e) {}
+    inp.value = last; setBuyErr("");
+    el.hidden = false;
+    document.documentElement.classList.add("buy-step-open");
+    // Signed-in visitors: prefill the handle they used last time (their own rows only; the database enforces that).
+    const tok = loginToken();
+    if (tok && hasDb() && !last) {
+      fetch(`${C().supabaseUrl}/rest/v1/buy_clicks?select=ig_handle&order=created_at.desc&limit=1`, { headers: { apikey: C().supabaseAnonKey, Authorization: `Bearer ${tok}` } })
+        .then(r => r.ok ? r.json() : []).then(rows => {
+          const h = rows && rows[0] && rows[0].ig_handle;
+          if (h && buyCtx && !inp.value && normHandle(h).ok) inp.value = h;
+        }).catch(() => {});
+    }
+    setTimeout(() => { try { inp.focus(); inp.select(); } catch (e) {} }, 60);
+  }
+  function submitBuyStep() {
+    if (!buyCtx) return;
+    const el = buyStepEl(), inp = el.querySelector("#buyStepIg");
+    const r = normHandle(inp.value);
+    if (!r.ok) { setBuyErr(r.msg); inp.focus(); return; }
+    setBuyErr("");
+    inp.value = r.handle;
+    try { localStorage.setItem("psr_buy_ig", r.handle); } catch (e) {}
+    saveBuyClick(buyCtx.id, r.handle);
+    // Same payment link, same tab behavior as the button had, with the handle riding along.
+    let url = buyCtx.a.href;
+    try { const u = new URL(url); u.searchParams.set("client_reference_id", igRefId(r.handle)); url = u.toString(); } catch (e) {}
+    const go = el.querySelector(".buy-step-go"); go.disabled = true; go.textContent = "Opening secure checkout...";
+    const nav = document.createElement("a");
+    nav.href = url; nav.dataset.psrGo = "1";
+    if (buyCtx.a.target) nav.target = buyCtx.a.target;
+    nav.rel = "noopener";
+    nav.style.display = "none"; document.body.appendChild(nav);
+    nav.click(); nav.remove();
+    // Checkout opened in another tab: close this step so the page is clean when they come back. Same tab: it's leaving anyway.
+    setTimeout(() => { if (buyEl && !buyEl.hidden) { if (nav.target === "_blank") closeBuyStep(); else { go.disabled = false; go.textContent = "Continue to secure checkout"; } } }, 700);
+  }
+  // Package buttons anywhere on the site: <a data-pkg="pro"> (or any link to a Stripe payment link).
   // Any element: <a data-track="camp_click" data-track-detail="d1">.
   document.addEventListener("click", e => {
     if (!e.target.closest) return;
-    const a = e.target.closest("[data-pkg]"); if (a) track("package_click", a.dataset.pkg);
+    const buy = buyTarget(e);
+    if (buy) { e.preventDefault(); openBuyStep(buy.a, buy.id); }
+    else { const a = e.target.closest("[data-pkg]"); if (a) track("package_click", a.dataset.pkg); }
     const t = e.target.closest("[data-track]"); if (t) track(t.dataset.track, t.dataset.trackDetail);
+  }, true);
+  document.addEventListener("auxclick", e => {
+    if (e.button !== 1) return;
+    const buy = buyTarget(e);
+    if (buy) { e.preventDefault(); openBuyStep(buy.a, buy.id); }
   }, true);
 
   function trackPage() {
@@ -944,4 +1092,5 @@
 
   window.PSR = { track, renderAccountNav, loadPlayerOfWeek, renderPlayerOfWeek, weekLabel, findPotwPlayer, isPotwPlayer, featuredForHome, esc, LOGO, logoMark, cover, coverOrImage, photoFrame, photoFallback, photoSrc, photoVariants, cardPhotoUrl, publicAssetUrl, hydratePhotos, preloadCardPhotos, initials, PHOTO_SIZES, IMAGE_ACCEPT, prepareImageFile, isHeicFile, isImageFile, payLink, checkoutEnabled, checkoutDmHref, checkoutCtaLabel, applyCheckoutCopy, basicFeatureProof, toast, loadPlayers, loadPlayersProgressive, countView, recentFromPlayers, fromRow, hasDb, profileUrl, siteBase, shareProfileUrl, displayUrl,
     ICON, initNav, reveal, fitVideo, playIg, igPermalink, copyText, shareLink, qrSvg, reducedMotion, parseVideo, videoHtml, VIDEO_LABEL };
+  window.PSR.buyStep = { normHandle, igRefId };
 })();

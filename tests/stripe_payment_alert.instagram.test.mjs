@@ -1,7 +1,7 @@
 // Run: node --experimental-strip-types --test tests/stripe_payment_alert.instagram.test.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normalizeInstagram, instagramFromSession } from "../supabase/functions/stripe-payment-alert/instagram.ts";
+import { normalizeInstagram, instagramFromSession, encodeIgRef, instagramFromClientRef } from "../supabase/functions/stripe-payment-alert/instagram.ts";
 
 const session = (fields) => ({ id: "cs_test", payment_status: "paid", amount_subtotal: 2500, custom_fields: fields });
 const field = (value, key = "instagram") => ({ key, label: { custom: "Your Instagram @", type: "custom" }, optional: false, type: "text", text: { value } });
@@ -25,4 +25,18 @@ test("missing field never throws", () => {
   assert.equal(instagramFromSession(null), null);
   assert.equal(instagramFromSession(session([{ key: "instagram" }])), null);
   assert.equal(instagramFromSession(session([{ key: "instagram", text: null }])), null);
+});
+
+test("client_reference_id from the site step wins, dots round-trip", () => {
+  assert.equal(encodeIgRef("jake.m_11"), "ig_jake-m_11");
+  assert.equal(instagramFromClientRef("ig_jake-m_11"), "jake.m_11");
+  assert.equal(instagramFromSession({ client_reference_id: "ig_peachstate", custom_fields: [field("@other")] }), "peachstate");
+  assert.equal(instagramFromSession({ client_reference_id: encodeIgRef("a.b.c") }), "a.b.c");
+});
+test("falls back to the custom field when client_reference_id is missing or not ours", () => {
+  assert.equal(instagramFromSession({ client_reference_id: null, custom_fields: [field("@Fallback")] }), "fallback");
+  assert.equal(instagramFromSession({ client_reference_id: "order-123", custom_fields: [field("@Fallback")] }), "fallback");
+  assert.equal(instagramFromSession({ client_reference_id: "order-123" }), null);
+  assert.equal(instagramFromClientRef("ig_"), null);
+  assert.equal(instagramFromClientRef(7), null);
 });

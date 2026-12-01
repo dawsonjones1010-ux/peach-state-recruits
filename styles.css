@@ -2146,3 +2146,36 @@ p.hx-title{margin:20px 0 24px;font-family:var(--display);font-weight:400}
 .rm-grade{font-weight:700;color:var(--peach-ink,#b4521c);text-decoration:underline;text-underline-offset:3px}
 .rg-grades li.rg-yours{outline:2px solid var(--peach);outline-offset:6px;border-radius:8px}
 @media (max-width:720px){.rm-next-row .btn{width:100%;justify-content:center;text-align:center}}
+
+/* Buy step: Instagram handle before the Stripe payment link */
+html.buy-step-open{overflow:hidden}
+.buy-step{position:fixed;inset:0;z-index:1000;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,17,32,.62);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.buy-step[hidden]{display:none}
+.buy-step-card{position:relative;width:100%;max-width:460px;max-height:100%;overflow:auto;background:#fff;color:var(--text);border-radius:22px 22px 0 0;padding:24px 20px calc(20px + env(safe-area-inset-bottom,0px));box-shadow:0 -12px 40px -12px rgba(0,0,0,.4);font-family:var(--body)}
+.buy-step-x{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:transparent;font-size:30px;line-height:1;color:var(--text-2);cursor:pointer;border-radius:12px}
+.buy-step-pkg{margin:0 40px 6px 0;font-size:12.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--peach-ink)}
+.buy-step-title{font-family:var(--cond,var(--body));font-weight:800;font-size:30px;line-height:1.05;letter-spacing:.005em;color:var(--ink)}
+.buy-step-sub{margin:8px 0 16px;font-size:15px;line-height:1.45;color:var(--text-2)}
+.buy-step-lab{display:block;margin-bottom:6px;font-size:13.5px;font-weight:700;color:var(--text)}
+.buy-step-field{display:flex;align-items:center;gap:6px;height:56px;padding:0 14px;background:#fff;border:2px solid var(--line);border-radius:14px;transition:border-color .15s,box-shadow .15s}
+.buy-step-field:focus-within{border-color:var(--peach);box-shadow:0 0 0 4px rgba(255,138,76,.22)}
+.buy-step-field.bad{border-color:var(--red);box-shadow:0 0 0 4px rgba(194,65,12,.14)}
+.buy-step-field span{font-size:20px;font-weight:700;color:var(--text-3)}
+.buy-step-field input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;font:600 18px/1 var(--body);color:var(--text);padding:0}
+.buy-step-field input::placeholder{color:#9aa1ae;font-weight:500}
+.buy-step-err{min-height:20px;margin:8px 2px 12px;font-size:14px;line-height:1.35;font-weight:600;color:var(--red)}
+.buy-step-go{min-height:56px;font-size:17px;white-space:normal}
+.buy-step-go[disabled]{opacity:.7;cursor:progress}
+.buy-step-cancel{display:block;width:100%;min-height:48px;margin-top:4px;border:0;background:transparent;font:600 15px var(--body);color:var(--text-2);cursor:pointer}
+.buy-step-note{margin:4px 0 0;text-align:center;font-size:12.5px;line-height:1.4;color:var(--text-3)}
+@media (min-width:600px){.buy-step{align-items:center;padding:24px}.buy-step-card{border-radius:22px;padding-bottom:22px}}
+
+/* Admin: buy-button clickers list stacks as cards on phones */
+@media (max-width:700px){
+  .bc-table{min-width:0}.bc-table thead{display:none}
+  .bc-table,.bc-table tbody,.bc-table tr,.bc-table td{display:block;width:100%}
+  .bc-table tr{padding:12px 14px;border-bottom:1px solid var(--line)}.bc-table tr:last-child{border-bottom:0}
+  .bc-table td{display:flex;justify-content:space-between;gap:14px;padding:4px 0;border:0;text-align:right}
+  .bc-table td::before{content:attr(data-l);flex:none;text-align:left;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);padding-top:2px}
+  .bc-table td[colspan]{display:block;text-align:left}.bc-table td[colspan]::before{content:none}
+}
