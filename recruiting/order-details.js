@@ -1,6 +1,8 @@
 /* After-payment order form: the buyer lands here from the Stripe payment link (?pkg=basic|pro|elite)
    and sends the player's info, clip links and uploads. Files go to the private "order-uploads" bucket;
-   the details go to public.order_intake (insert-only for visitors; only the owner can read). */
+   the details go to public.order_intake (insert-only for visitors; only the owner can read).
+   v2: one required cover photo (order_intake.cover_file) and structured, optional metrics (order_intake.metrics).
+   The stats text column is still written as a readable summary of the same metrics. */
 (function () {
   "use strict";
   const C = window.PSR_CONFIG || {}, form = document.getElementById("odForm");
@@ -15,6 +17,91 @@
   const mb = b => (b / 1048576).toFixed(b < 10485760 ? 1 : 0) + " MB";
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+
+  // Metric fields: the same metrics Find My Level (estimator/ui.js + config.js RANGES) and player profiles use.
+  // [key, label, unit, min, max, hint]. min/max are Find My Level's typo guards; leave a field blank to skip it.
+  const METRIC_GROUPS = [
+    { id: "hitting", title: "Hitting", fields: [
+      ["maxEv", "Max exit velocity", "mph", 30, 130, "Hardest ball on a measuring device."],
+      ["avgEv", "Average exit velocity", "mph", 20, 130, ""],
+      ["batSpeed", "Bat speed", "mph", 30, 100, "Blast or a similar sensor."],
+      ["avg", "Batting average", "", 0, 1, "Like .345"],
+      ["obp", "On-base percentage", "", 0, 1, "Like .420"],
+      ["slg", "Slugging", "", 0, 4, "Like .510"],
+      ["pa", "Plate appearances", "PA", 0, 400, "Season total."],
+      ["hk", "Strikeouts (hitter)", "K", 0, 300, "Season total."],
+      ["hbb", "Walks (hitter)", "BB", 0, 300, "Season total."]
+    ] },
+    { id: "pitching", title: "Pitching", fields: [
+      ["maxFb", "Peak fastball", "mph", 35, 110, "Highest valid reading."],
+      ["typFb", "Sitting fastball", "mph", 35, 110, "What he usually sits at."],
+      ["cbVelo", "Curveball velocity", "mph", 40, 100, ""],
+      ["slVelo", "Slider velocity", "mph", 40, 100, ""],
+      ["chVelo", "Changeup velocity", "mph", 40, 100, ""],
+      ["era", "ERA", "", 0, 100, "Season ERA."],
+      ["whip", "WHIP", "", 0, 20, "Season WHIP."],
+      ["ip", "Innings pitched", "IP", 0, 200, "Like 45.1"],
+      ["so", "Strikeouts (pitcher)", "K", 0, 400, "Season total."],
+      ["bb", "Walks (pitcher)", "BB", 0, 300, "Season total."],
+      ["strikePct", "Strike %", "%", 0, 100, ""],
+      ["fpsPct", "First-pitch strike %", "%", 0, 100, ""],
+      ["zonePct", "Zone %", "%", 0, 100, ""],
+      ["bbWhiff", "Breaking ball whiff %", "%", 0, 100, ""],
+      ["chWhiff", "Changeup whiff %", "%", 0, 100, ""],
+      ["fbSpin", "Fastball spin", "rpm", 500, 3500, ""],
+      ["bbSpin", "Breaking ball spin", "rpm", 500, 3800, ""],
+      ["extension", "Extension", "ft", 3, 9, "Like 6.1"],
+      ["ivb", "Induced vertical break", "in", -30, 30, "Four-seam IVB."]
+    ] },
+    { id: "defense", title: "Defense", fields: [
+      ["ifVelo", "Infield throwing velocity", "mph", 35, 110, "Position throw, not a pitch."],
+      ["ofVelo", "Outfield throwing velocity", "mph", 35, 110, "Position throw, not a pitch."],
+      ["cVelo", "Catcher throwing velocity", "mph", 35, 110, ""],
+      ["pop", "Best pop time to 2B", "sec", 1.5, 3.5, "Like 2.05"]
+    ] },
+    { id: "speed", title: "Speed", fields: [
+      ["sixty", "60-yard dash", "sec", 5.5, 11, "Best time, like 6.95"],
+      ["thirty", "30-yard sprint", "sec", 3, 7, "Like 4.20"]
+    ] }
+  ];
+  const METRIC_FIELDS = METRIC_GROUPS.flatMap(g => g.fields.map(f => ({ key: f[0], label: f[1], unit: f[2], min: f[3], max: f[4], hint: f[5], group: g.id, groupTitle: g.title })));
+  const metricsBox = document.getElementById("odMetrics");
+  if (metricsBox) metricsBox.innerHTML = METRIC_GROUPS.map(g => `<details class="od-mg" data-group="${g.id}"><summary>${g.title} <span class="od-mcount" data-count="${g.id}"></span></summary><div class="od-grid">${g.fields.map(f => {
+    const m = METRIC_FIELDS.find(x => x.key === f[0]);
+    return `<label><span class="od-ml">${esc(m.label)}${m.unit ? ` <span class="od-unit">(${esc(m.unit)})</span>` : ""}</span><input type="number" step="any" inputmode="decimal" min="${m.min}" max="${m.max}" data-metric="${m.key}" autocomplete="off">${m.hint ? `<span class="od-hint">${esc(m.hint)}</span>` : ""}</label>`;
+  }).join("")}</div></details>`).join("");
+  function metricCounts() {
+    METRIC_GROUPS.forEach(g => {
+      const n = g.fields.filter(f => { const i = metricsBox.querySelector(`[data-metric="${f[0]}"]`); return i && i.value.trim() !== ""; }).length;
+      const el = metricsBox.querySelector(`[data-count="${g.id}"]`); if (el) el.textContent = n ? `· ${n} added` : "";
+    });
+  }
+  if (metricsBox) metricsBox.addEventListener("input", metricCounts);
+  // Opens a group that holds a bad value so the browser can show the message.
+  const openBad = () => { const bad = metricsBox && metricsBox.querySelector("input:invalid"); if (bad) { const d = bad.closest("details"); if (d) d.open = true; } };
+  function readMetrics(otherText) {
+    const items = [];
+    METRIC_FIELDS.forEach(m => {
+      const i = metricsBox && metricsBox.querySelector(`[data-metric="${m.key}"]`), raw = i ? i.value.trim() : "";
+      if (raw === "" || !isFinite(Number(raw))) return;
+      items.push({ key: m.key, label: m.label, value: raw, unit: m.unit, group: m.group });
+    });
+    const lines = items.map(m => `${m.label}: ${m.value}${m.unit ? " " + m.unit : ""}`);
+    const stats = lines.concat(otherText ? ["Other metrics: " + otherText] : []).join("\n");
+    return { metrics: { items, other: otherText || "" }, stats: stats.slice(0, 3000) || null };
+  }
+
+  const coverIn = $("odCover"), MAX_COVER = 15 * 1024 * 1024;
+  coverIn.addEventListener("change", () => {
+    const f = coverIn.files && coverIn.files[0], box = $("odCoverBox"), img = $("odCoverImg");
+    if (!f) { box.hidden = true; return; }
+    $("odCoverName").textContent = `${f.name} · ${mb(f.size)}${f.size > MAX_COVER ? " · too big (15 MB max)" : ""}`;
+    img.removeAttribute("src"); img.hidden = false;
+    img.onerror = () => { img.hidden = true; };
+    try { if (img.dataset.u) URL.revokeObjectURL(img.dataset.u); img.dataset.u = URL.createObjectURL(f); img.src = img.dataset.u; } catch (_) { img.hidden = true; }
+    box.hidden = false; say("");
+  });
+
   function picked() {
     const files = Array.from(filesIn.files || []);
     list.innerHTML = files.map(f => `<li>${esc(f.name)} · ${mb(f.size)}${f.size > MAX_BYTES ? " · <b>too big: share a link instead</b>" : ""}</li>`).join("");
@@ -25,7 +112,12 @@
 
   form.addEventListener("submit", async e => {
     e.preventDefault();
+    openBad();
     if (!form.reportValidity()) return;
+    const cover = coverIn.files && coverIn.files[0];
+    if (!cover) return say("Add a cover photo. A clear vertical action or portrait photo works best.", true);
+    if (cover.size > MAX_COVER) return say("The cover photo is over 15 MB. Pick a smaller photo.", true);
+    if (cover.type && !/^image\/(jpeg|png|heic|heif|webp)$/.test(cover.type)) return say("The cover photo must be a JPG, PNG, HEIC or WebP image.", true);
     if (!sb) return say("The form couldn't connect. DM @peachstaterecruits on Instagram with your details instead.", true);
     const files = picked();
     if (files.length > MAX_FILES) return;
@@ -35,8 +127,14 @@
     if (!files.length && !v("clip_links")) return say("Add at least one clip: upload a file or paste a link.", true);
     const btn = $("odSubmit"); btn.disabled = true;
     const folder = "intake/" + (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2));
-    const uploaded = [];
+    const uploaded = []; let coverFile = null;
     try {
+      say("Uploading your cover photo… Keep this page open.");
+      const csafe = cover.name.toLowerCase().replace(/[^a-z0-9.]+/g, "-").replace(/^-+|-+$/g, "").slice(-60) || "photo";
+      const cpath = `${folder}/cover-${csafe}`;
+      const cr = await sb.storage.from("order-uploads").upload(cpath, cover, { upsert: false, contentType: cover.type || undefined });
+      if (cr.error) throw new Error(`Couldn't upload the cover photo: ${cr.error.message}`);
+      coverFile = { path: cpath, name: cover.name, size: cover.size, type: cover.type };
       for (let i = 0; i < files.length; i++) {
         const f = files[i];
         say(`Uploading ${i + 1} of ${files.length}: ${f.name}… Keep this page open.`);
@@ -47,12 +145,13 @@
         uploaded.push({ path, name: f.name, size: f.size, type: f.type });
       }
       say("Sending your details…");
+      const mt = readMetrics(v("other_metrics"));
       const row = {
         package: v("package") || "other", buyer_name: v("buyer_name"), buyer_email: v("buyer_email").toLowerCase(),
         buyer_phone: v("buyer_phone") || null, player_name: v("player_name"), grad_year: Number(v("grad_year")) || null,
         position: v("position") || null, school: v("school") || null, team: v("team") || null, location: v("location") || null,
         height: v("height") || null, weight: v("weight") || null, player_instagram: v("player_instagram").replace(/^@/, "") || null,
-        stats: v("stats") || null, clip_links: v("clip_links") || null, notes: v("notes") || null,
+        stats: mt.stats, metrics: mt.metrics, cover_file: coverFile, clip_links: v("clip_links") || null, notes: v("notes") || null,
         files: uploaded, parent_ok: !!fd.get("parent_ok")
       };
       const { error } = await sb.from("order_intake").insert(row);

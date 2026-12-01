@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Inter:wght@400;500;600;700;800&family=Kaushan+Script&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=78">
+<link rel="stylesheet" href="styles.css?v=79">
 </head>
 <body class="admin-body">
 <header class="nav">
@@ -538,17 +538,24 @@
     $("intakeCount").textContent = data.length ? `${open} not done, ${data.length} total` : "None yet";
     if (!data.length) { list.innerHTML = '<p class="muted">When someone pays and fills in the order form, it shows up here.</p>'; return; }
     const signed = {};
-    await Promise.all(data.flatMap(r => (r.files || []).map(async f => {
+    await Promise.all(data.flatMap(r => (r.files || []).concat(r.cover_file && r.cover_file.path ? [r.cover_file] : []).map(async f => {
       const { data: u } = await sb.storage.from("order-uploads").createSignedUrl(f.path, 3600);
       if (u) signed[f.path] = u.signedUrl;
     })));
     const row = (k, v) => v ? `<dt>${e(k)}</dt><dd>${e(v)}</dd>` : "";
+    const GROUPS = [["hitting", "Hitting"], ["pitching", "Pitching"], ["defense", "Defense"], ["speed", "Speed"]];
+    const coverHtml = r => { const c = r.cover_file; if (!c || !c.path) return ""; const u = signed[c.path];
+      return `<div class="intake-cover">${u ? `<a href="${u}" target="_blank" rel="noopener" aria-label="Open the cover photo"><img src="${u}" alt="Cover photo for ${e(r.player_name)}" loading="lazy" onerror="this.replaceWith(document.createTextNode('Preview not available (HEIC?). Tap to open.'))"></a>` : ""}<div><b>Cover photo</b><br>${u ? `<a href="${u}" target="_blank" rel="noopener">${e(c.name || c.path)}</a>` : e(c.name || c.path)}</div></div>`; };
+    const metricsHtml = r => { const m = r.metrics || {}, items = Array.isArray(m.items) ? m.items : []; if (!items.length && !m.other) return "";
+      const known = GROUPS.map(([id, t]) => [t, items.filter(x => x.group === id)]).concat([["More", items.filter(x => !GROUPS.some(g => g[0] === x.group))]]).filter(g => g[1].length);
+      return `<div class="intake-mg"><b>Metrics</b></div>` + known.map(([t, list]) => `<div class="intake-mg"><h4>${e(t)}</h4><div class="intake-chips">${list.map(x => `<span>${e(x.label)} <b>${e(x.value)}${x.unit ? " " + e(x.unit) : ""}</b></span>`).join("")}</div></div>`).join("") + (m.other ? `<p><b>Other metrics</b><br>${e(m.other).replace(/\n/g, "<br>")}</p>` : ""); };
     const links = t => e(t || "").replace(/https?:\/\/[^\s<]+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`).replace(/\n/g, "<br>");
     list.innerHTML = data.map(r => `<article class="intake ${r.status === "done" ? "is-done" : ""}">
       <div class="row-between"><h3>${e(r.player_name)} <span class="muted small">${e(r.package)} · ${new Date(r.created_at).toLocaleString()}</span></h3>
       <select class="mini-select" data-intake="${e(r.id)}" aria-label="Status for ${e(r.player_name)}">${["new", "in_progress", "done"].map(s => `<option value="${s}"${r.status === s ? " selected" : ""}>${s === "in_progress" ? "In progress" : s === "new" ? "New" : "Done"}</option>`).join("")}</select></div>
       <dl class="intake-dl">${row("Buyer", r.buyer_name)}${row("Email", r.buyer_email)}${row("Phone", r.buyer_phone)}${row("Class", r.grad_year)}${row("Position", r.position)}${row("School", r.school)}${row("Team", r.team)}${row("From", r.location)}${row("Size", [r.height, r.weight].filter(Boolean).join(", "))}${row("Player IG", r.player_instagram)}${row("Parent approved public page", r.parent_ok ? "Yes" : "No")}</dl>
-      ${r.stats ? `<p><b>Stats & measurables</b><br>${e(r.stats).replace(/\n/g, "<br>")}</p>` : ""}
+      ${coverHtml(r)}
+      ${metricsHtml(r) || (r.stats ? `<p><b>Metrics &amp; accomplishments</b><br>${e(r.stats).replace(/\n/g, "<br>")}</p>` : "")}
       ${r.clip_links ? `<p><b>Clip links</b><br>${links(r.clip_links)}</p>` : ""}
       ${(r.files || []).length ? `<p><b>Uploaded files</b><br>${r.files.map(f => signed[f.path] ? `<a href="${signed[f.path]}" target="_blank" rel="noopener">${e(f.name || f.path)}</a>` : e(f.name || f.path)).join("<br>")}</p>` : ""}
       ${r.notes ? `<p><b>Notes</b><br>${e(r.notes).replace(/\n/g, "<br>")}</p>` : ""}

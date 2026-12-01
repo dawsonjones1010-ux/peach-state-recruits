@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=78">
+<link rel="stylesheet" href="styles.css?v=79">
 <link rel="stylesheet" href="recruiting/rec.css?v=49">
 
 </head>
@@ -88,15 +88,23 @@
         <label>Height<input name="height" maxlength="20" placeholder="e.g. 6'1&quot;"></label>
         <label>Weight<input name="weight" maxlength="20" placeholder="e.g. 175"></label>
       </div>
-      <label>Stats, measurables and accomplishments<textarea name="stats" rows="4" maxlength="3000" placeholder="e.g. Exit velo 92, 60 time 6.85, OF arm 86. Hit .380 this summer. All-region. Committed to ..."></textarea><span class="od-hint">Only real numbers. Say where they came from if you know (PG event, team stats).</span></label>
     </fieldset>
-    <fieldset><legend>Clips and cover photo</legend>
-      <label>Upload clips and one photo for the cover<input type="file" id="odFiles" multiple accept="video/mp4,video/quicktime,video/x-m4v,video/webm,image/jpeg,image/png,image/heic,image/heif,image/webp"><span class="od-hint">Up to 15 files, 50 MB each. Bigger videos: share a link below instead.</span></label>
+    <fieldset class="od-metrics"><legend>Metrics (optional)</legend>
+      <p class="od-hint">Add only metrics you have. Skip the rest. Real metrics only, and say where they came from in the box at the bottom if you know (PG event, team stats).</p>
+      <div id="odMetrics" class="od-mgroups"></div>
+      <label>Other metrics<textarea name="other_metrics" rows="3" maxlength="1500" placeholder="Anything not listed, like a pitch or a test result. Example: Cutter 78 mph (Rapsodo)."></textarea></label>
+    </fieldset>
+    <fieldset><legend>Cover photo</legend>
+      <label>Cover photo (required)<input type="file" id="odCover" name="cover" required accept="image/jpeg,image/png,image/heic,image/heif,image/webp"><span class="od-hint">Use a clear vertical action or portrait photo of the player. JPG, PNG, HEIC or WebP, one photo, up to 15 MB.</span></label>
+      <div class="od-cover" id="odCoverBox" hidden><img id="odCoverImg" alt="Your cover photo preview" width="96" height="128"><span id="odCoverName"></span></div>
+    </fieldset>
+    <fieldset><legend>Clips</legend>
+      <label>Upload clips<input type="file" id="odFiles" multiple accept="video/mp4,video/quicktime,video/x-m4v,video/webm"><span class="od-hint">Up to 15 videos, 50 MB each. Bigger videos: share a link below instead.</span></label>
       <ul class="od-files" id="odList"></ul>
       <label>Or paste links (YouTube, Hudl, Google Drive, iCloud)<textarea name="clip_links" rows="3" maxlength="3000" placeholder="One link per line. Make sure they open without a sign-in."></textarea></label>
     </fieldset>
     <fieldset><legend>Anything else</legend>
-      <label>Notes (optional)<textarea name="notes" rows="3" maxlength="3000" placeholder="Anything you want highlighted, or a deadline."></textarea></label>
+      <label>Notes (optional)<textarea name="notes" rows="3" maxlength="3000" placeholder="Awards, accomplishments, anything you want highlighted, or a deadline."></textarea></label>
       <label class="od-check"><input type="checkbox" name="parent_ok" id="odOk" required><span>I'm the player (18+) or a parent/guardian, and I approve this content being posted on Instagram and on a public player profile page.</span></label>
     </fieldset>
     <button class="btn btn-peach btn-lg" type="submit" id="odSubmit">Send order details</button>
@@ -139,7 +147,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js?v=49"></script>
 <script src="shared.js?v=55"></script>
-<script src="recruiting/order-details.js?v=1"></script>
+<script src="recruiting/order-details.js?v=2"></script>
 
 <script>document.getElementById("copy").textContent = "\u00a9 " + new Date().getFullYear() + " Peach State Recruits"; try { window.PSR.logoMark(window.PSR_CONFIG || {}); window.PSR.initNav(); } catch (e) {}</script>
 </body>
