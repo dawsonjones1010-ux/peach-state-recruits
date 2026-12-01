@@ -1,5 +1,68 @@
 [
   {
+    "slug": "cannon-casey",
+    "active": true,
+    "name": "Cannon Casey",
+    "sport": "Baseball",
+    "position": "LHP/1B",
+    "gradYear": 2029,
+    "school": "Archbishop Moeller High School",
+    "team": "",
+    "location": "Ohio",
+    "coverImage": "images/players/cannon-casey.jpg",
+    "headline": "CANNON CASEY IS OHIO’S TOP LEFTY🎯📈",
+    "playerInstagram": [
+      "cannoncasey1112"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "6'4\""
+      },
+      {
+        "label": "Weight",
+        "value": "195 lb"
+      },
+      {
+        "label": "Position",
+        "value": "LHP/1B"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Cannon Casey | LHP/1B | 2029 | 6’4 | 195 | Archbishop Moeller High School\n\n🔥 Cannon Casey is one of the premier arms in Ohio’s 2029 class. Ranked No. 6 in the state and the top left-handed pitcher in Ohio by Prep Baseball, the Moeller sophomore pairs a long, projectable 6’4 frame with stuff already ahead of schedule.\n\n🎯 On the mound, Casey brings a legitimate three-pitch mix. His fastball plays with real life for his age, and he backs it up with a sweeping slider and a true changeup. Clean mechanics and a whippy arm action let him use his size well and attack hitters.\n\n💥 Casey also offers value at first base, where his length gives infielders a big target and his bat adds another way to impact the lineup.\n\nWith a polished left-handed arsenal and a frame built to keep adding strength, Casey is a 2029 Ohio name college programs will be tracking.",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/cannon-casey/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/cannon-casey/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/cannon-casey/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2029 LHP/1B from Ohio. Archbishop Moeller High School. 6'4\", 195 lb.\nPitching: On the mound, Casey brings a legitimate three-pitch mix. His fastball plays with real life for his age, and he backs it up with a sweeping slider and a true changeup. Clean mechanics and a whippy arm action let him use his size well and attack hitters.\nDefense: Casey also offers value at first base, where his length gives infielders a big target and his bat adds another way to impact the lineup.",
+    "featuredRank": null,
+    "featureDate": "2026-11-30"
+  },
+  {
     "slug": "danny-castro",
     "active": true,
     "name": "Danny Castro",
