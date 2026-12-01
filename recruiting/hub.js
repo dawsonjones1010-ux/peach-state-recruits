@@ -22,7 +22,7 @@
   };
 
   const S = { user: null, profile: null, programs: [], byId: new Map(), saved: [], drafts: [], comms: [], tasks: [], camps: [], savedCamps: [], rules: [] };
-  const today = () => L.toISO(new Date());
+  const today = () => L.toISO(L.todayET());
   const pname = id => (S.byId.get(id) || {}).name || "";
   const plevel = id => (S.byId.get(id) || {}).level || "";
 
@@ -136,26 +136,31 @@
     const quiet = [...byProg.values()].filter(c => c.direction === "sent" && !c.follow_up_on && c.occurred_on <= addDays(t, -7) && !due.some(d => d.program_id === c.program_id))
       .sort((a, b) => String(a.occurred_on).localeCompare(String(b.occurred_on)));
     const campById = new Map((S.camps || []).map(c => [c.id, c]));
-    const soonCamps = (S.savedCamps || []).filter(sc => sc.status !== "skipped" && sc.status !== "attended").map(sc => ({ sc, c: campById.get(sc.camp_id) }))
-      .filter(x => x.c && x.c.start_date && (x.c.end_date || x.c.start_date) >= t && x.c.start_date <= addDays(t, 14))
-      .sort((a, b) => a.c.start_date.localeCompare(b.c.start_date));
     const lvl = level && level.level ? { label: level.level.label, bands: level.bands || [] } : (S.profile && S.profile.find_my_level ? { label: S.profile.find_my_level.label, bands: S.profile.find_my_level.bands || [] } : null);
     const bandsQ = lvl && lvl.bands.length ? `?bands=${encodeURIComponent(lvl.bands.join(","))}&from=fml` : "";
     const campName = x => x.c.title || "camp";
     const school = id => pname(id) || "this school";
+    // Upcoming = saved camps whose end date has not passed in Eastern time, still marked interested/registered.
+    const upcoming = (S.savedCamps || []).filter(sc => sc.status !== "skipped" && sc.status !== "attended")
+      .map(sc => ({ sc, c: campById.get(sc.camp_id) }))
+      .filter(x => x.c && L.isUpcomingCamp(x.c, t))
+      .sort((a, b) => a.c.start_date.localeCompare(b.c.start_date));
+    const colleges = (S.saved || []).map(s => {
+      const p = S.byId.get(s.program_id) || {};
+      return p.name ? { name: p.name, level: p.level || "", stage: s.stage || "", href: "#saved" } : null;
+    }).filter(Boolean);
+    // Next action is this week's open roadmap step, not a separate invented queue.
+    const week = plan();
+    const step = (week.next || [])[0];
     let next;
-    if (due.length) next = { t: `Follow up with ${school(due[0].program_id)}`, d: `The follow-up date you set (${L.fmtDate(due[0].follow_up_on)}) has arrived.`, href: `#emails?kind=follow_up&program=${due[0].program_id}`, label: "Draft the follow-up", k: "followup_due" };
-    else if (!lvl) next = { t: "Find your level", d: "Enter your grad year and metrics to see which college levels you line up with. About 3 minutes, and it saves here.", href: "find-my-level.html", label: "Find my level", k: "fml" };
-    else if (S.saved.length < 3) next = { t: S.saved.length ? `Save ${3 - S.saved.length} more school${3 - S.saved.length === 1 ? "" : "s"}` : "Save 3 schools at your level", d: `Your level: ${lvl.label}. Pick a few programs to start your list.`, href: `colleges.html${bandsQ}`, label: "Find colleges", k: "save_schools" };
-    else if (!emailsSent && openDrafts.length) next = { t: `Finish your email to ${school(openDrafts[0].program_id)}`, d: "You have a draft saved. Review it and send it from your own email.", href: `#emails?draft=${openDrafts[0].id}`, label: "Open my draft", k: "finish_draft" };
-    else if (!emailsSent) next = { t: `Email the coach at ${school(S.saved[0].program_id)}`, d: "Your list is started. A short, personal intro with your metrics is the next step.", href: `#emails?program=${S.saved[0].program_id}&kind=introduction`, label: "Write the email", k: "first_email" };
-    else if (quiet.length) next = { t: `Follow up with ${school(quiet[0].program_id)}`, d: `You emailed on ${L.fmtDate(quiet[0].occurred_on)} and no reply is logged yet. A short follow-up is normal after a week.`, href: `#emails?kind=follow_up&program=${quiet[0].program_id}`, label: "Draft the follow-up", k: "followup_quiet" };
-    else if (soonCamps.length) next = { t: `Get ready for ${campName(soonCamps[0])}`, d: `${L.fmtDate(soonCamps[0].c.start_date, { weekday: "short", month: "short", day: "numeric" })}. Invite a coach from your list or plan travel.`, href: "#camps", label: "Open my camps", k: "camp_soon" };
-    else if (!(S.savedCamps || []).length) next = { t: "Find a camp to get seen", d: "Camps hosted by schools on your list are a good way to be evaluated in person.", href: `camps.html${bandsQ}`, label: "Find camps", k: "find_camp" };
-    else next = { t: "Email another school on your list", d: "Keep your list moving: one new intro or update each week.", href: "#emails", label: "Write an email", k: "another_email" };
+    if (step) {
+      next = { t: step.title, d: step.detail || "", href: (step.action && step.action.href) || "#plan", label: (step.action && step.action.label) || "Open this step", k: step.rule_key || "plan_task" };
+    } else {
+      next = { t: "You're caught up this week", d: "Nothing is open on your roadmap right now. Saved schools and upcoming camps are below.", href: "#plan", label: "See my roadmap", k: "caught_up" };
+    }
     const attention = due.map(c => ({ t: `Follow-up due: ${school(c.program_id)}`, s: `set for ${L.fmtDate(c.follow_up_on)}`, href: `#emails?kind=follow_up&program=${c.program_id}` }))
       .concat(quiet.map(c => ({ t: `No reply logged: ${school(c.program_id)}`, s: `emailed ${L.fmtDate(c.occurred_on)}`, href: `#tracker?program=${c.program_id}` })))
-      .concat(soonCamps.map(x => ({ t: `Camp: ${campName(x)}`, s: L.fmtDate(x.c.start_date, { weekday: "short", month: "short", day: "numeric" }), href: "#camps" })));
+      .concat(upcoming.filter(x => x.c.start_date <= addDays(t, 14)).map(x => ({ t: `Camp coming up: ${campName(x)}`, s: L.fmtDate(x.c.start_date, { weekday: "short", month: "short", day: "numeric" }), href: "#camps" })));
     // Last thing they did, from row timestamps.
     const ev = [];
     S.saved.forEach(r => ev.push({ at: r.created_at, t: `Saved ${school(r.program_id)}`, href: "#saved", label: "Saved schools" }));
@@ -164,27 +169,37 @@
     (S.savedCamps || []).forEach(sc => { const c = campById.get(sc.camp_id); ev.push({ at: sc.updated_at || sc.created_at, t: `Saved ${c ? c.title || "a camp" : "a camp"}`, href: "#camps", label: "My camps" }); });
     if (level && level.t) ev.push({ at: new Date(level.t).toISOString(), t: `Ran Find My Level (${lvl ? lvl.label : ""})`, href: "find-my-level.html", label: "See my results" });
     const last = ev.filter(e => e.at && !isNaN(new Date(e.at))).sort((a, b) => String(new Date(b.at).toISOString()).localeCompare(new Date(a.at).toISOString()))[0] || null;
-    return { next, lvl, savedN: S.saved.length, emailsSent, draftsN: openDrafts.length, campsN: (S.savedCamps || []).length, attention, last };
+    return { next, lvl, savedN: colleges.length, emailsSent, draftsN: openDrafts.length, campsN: upcoming.length, colleges, upcoming, attention, last };
   }
   function drawHome(level) {
     const box = $("#mrHome"); if (!box) return;
     const m = homeModel(level), n = m.next;
     const when = iso => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString("en-US", { month: "short", day: "numeric" }); };
     const name = (S.profile && S.profile.first_name || "").trim().split(/\s+/)[0];
+    const campWhen = c => L.fmtDate(c.start_date, { weekday: "short", month: "short", day: "numeric" });
+    const collegeItems = m.colleges.length
+      ? `<ul class="mr-list">${m.colleges.slice(0, 5).map(s => `<li><a href="${esc(s.href)}">${esc(s.name)}</a>${s.level || s.stage ? `<small>${esc([s.level, s.stage && s.stage.replace(/_/g, " ")].filter(Boolean).join(" · "))}</small>` : ""}</li>`).join("")}</ul>${m.colleges.length > 5 ? `<p class="rc-small"><a class="rc-link" href="#saved">See all ${m.colleges.length}</a></p>` : ""}`
+      : `<p class="rc-muted">No schools saved yet.</p><a class="rc-btn sm" href="colleges.html">Find colleges</a>`;
+    const campItems = m.upcoming.length
+      ? `<ul class="mr-list">${m.upcoming.slice(0, 5).map(x => `<li><a href="#camps">${esc(x.c.title || "Camp")}</a><small>${esc([campWhen(x.c), x.c.program_name || x.c.host_name || ""].filter(Boolean).join(" · "))}</small></li>`).join("")}</ul>${m.upcoming.length > 5 ? `<p class="rc-small"><a class="rc-link" href="#camps">See all ${m.upcoming.length}</a></p>` : ""}`
+      : `<p class="rc-muted">No upcoming camps saved.</p><a class="rc-btn sm" href="camps.html">Find camps</a>`;
     box.innerHTML = `<section class="mr-home" aria-labelledby="mrHomeT">
-      <div class="mr-next"><p class="mr-k" id="mrHomeT">${name ? `${esc(name)}, your next step` : "Your next step"}</p><h2>${esc(n.t)}</h2><p>${esc(n.d)}</p>
+      <div class="mr-next"><p class="mr-k" id="mrHomeT">${name ? `${esc(name)}, this week's step` : "This week's step"}</p><h2>${esc(n.t)}</h2>${n.d ? `<p>${esc(n.d)}</p>` : ""}
         <a class="rc-btn primary" href="${esc(n.href)}" data-track="mr_next_click" data-track-detail="${esc(n.k)}">${esc(n.label)}</a></div>
       <div class="mr-grid">
-        <div class="mr-box"><h3>What you've done</h3><ul class="mr-stats">
+        <div class="mr-box"><h3>Your progress</h3><ul class="mr-stats">
           <li><b>${m.lvl ? esc(m.lvl.label) : "Not yet"}</b><span>Find My Level</span></li>
           <li><b>${m.savedN}</b><span>saved school${m.savedN === 1 ? "" : "s"}</span></li>
           <li><b>${m.emailsSent}</b><span>email${m.emailsSent === 1 ? "" : "s"} sent${m.draftsN ? ` · ${m.draftsN} draft${m.draftsN === 1 ? "" : "s"}` : ""}</span></li>
-          <li><b>${m.campsN}</b><span>saved camp${m.campsN === 1 ? "" : "s"}</span></li></ul></div>
-        <div class="mr-box"><h3>Needs attention</h3>${m.attention.length ? `<ul class="mr-list">${m.attention.slice(0, 4).map(a => `<li><a href="${esc(a.href)}">${esc(a.t)}</a><small>${esc(a.s)}</small></li>`).join("")}</ul>${m.attention.length > 4 ? `<p class="rc-small">+${m.attention.length - 4} more in Tracker and Camps</p>` : ""}` : `<p class="rc-muted">Nothing due. Follow-ups and camps in the next 14 days show up here.</p>`}</div>
-        <div class="mr-box"><h3>Where you left off</h3>${m.last ? `<p>${esc(m.last.t)}${when(m.last.at) ? ` <small class="rc-muted">· ${esc(when(m.last.at))}</small>` : ""}</p><a class="rc-btn sm" href="${esc(m.last.href)}">${esc(m.last.label)}</a>` : `<p class="rc-muted">Nothing yet. Your first step is above.</p>`}</div>
-      </div></section>`;
+          <li><b>${m.campsN}</b><span>upcoming camp${m.campsN === 1 ? "" : "s"}</span></li></ul>
+          ${m.last ? `<p class="mr-left">Last: ${esc(m.last.t)}${when(m.last.at) ? ` <small class="rc-muted">· ${esc(when(m.last.at))}</small>` : ""}</p>` : ""}</div>
+        <div class="mr-box"><h3>Saved colleges</h3>${collegeItems}</div>
+        <div class="mr-box"><h3>Upcoming camps</h3>${campItems}</div>
+      </div>
+      <div class="mr-box mr-attn"><h3>Needs attention</h3>${m.attention.length ? `<ul class="mr-list">${m.attention.slice(0, 6).map(a => `<li><a href="${esc(a.href)}">${esc(a.t)}</a><small>${esc(a.s)}</small></li>`).join("")}</ul>${m.attention.length > 6 ? `<p class="rc-small">+${m.attention.length - 6} more in Tracker and Camps</p>` : ""}` : `<p class="rc-muted">Nothing needs attention. Follow-ups that are due and camps in the next 14 days show up here.</p>`}</div>
+    </section>`;
   }
-  function fillHome() {
+    function fillHome() {
     drawHome(null);
     const LS = window.PSRLevelSync;
     if (LS) LS.current().then(s => drawHome(s)).catch(() => {});
@@ -442,13 +457,20 @@
 
   // ------------------------------------------------------------ CAMPS (saved)
   function renderCamps() {
-    const rows = S.savedCamps.map(sc => ({ sc, c: S.camps.find(c => c.id === sc.camp_id) })).filter(r => r.c).sort((a, b) => a.c.start_date.localeCompare(b.c.start_date));
+    const t = today();
+    const rows = S.savedCamps.map(sc => ({ sc, c: S.camps.find(c => c.id === sc.camp_id) })).filter(r => r.c);
+    const upcoming = rows.filter(r => L.isUpcomingCamp(r.c, t)).sort((a, b) => a.c.start_date.localeCompare(b.c.start_date));
+    const past = rows.filter(r => L.campIsPast(r.c, t)).sort((a, b) => b.c.start_date.localeCompare(a.c.start_date));
     const gone = S.savedCamps.length - rows.length;
+    const bits = [`<b>${upcoming.length}</b> upcoming camp${upcoming.length === 1 ? "" : "s"}`];
+    if (past.length) bits.push(`${past.length} past`);
+    if (gone) bits.push(`${gone} removed`);
     $("#tab").innerHTML = `
-      <div class="rc-spread" style="margin-bottom:12px"><p style="margin:0"><b>${rows.length}</b> saved camp${rows.length === 1 ? "" : "s"}${gone ? ` · ${gone} past or removed` : ""}</p>
-        <div class="rc-row">${rows.length ? `<button class="rc-btn" id="icsAll">Add all to calendar (.ics)</button>` : ""}<a class="rc-btn primary" href="camps.html">Find camps</a></div></div>
-      <div class="rc-list">${rows.map(({ sc, c }) => campCard(sc, c)).join("") || `<div class="rc-empty">No saved camps. Use the <a class="rc-link" href="camps.html">Camp Finder</a>.</div>`}</div>`;
-    if ($("#icsAll")) $("#icsAll").onclick = () => U.download("peach-state-camps.ics", L.buildICS(rows.map(r => r.c)), "text/calendar");
+      <div class="rc-spread" style="margin-bottom:12px"><p style="margin:0">${bits.join(" · ")}</p>
+        <div class="rc-row">${upcoming.length ? `<button class="rc-btn" id="icsAll">Add upcoming to calendar (.ics)</button>` : ""}<a class="rc-btn primary" href="camps.html">Find camps</a></div></div>
+      <div class="rc-list">${upcoming.map(({ sc, c }) => campCard(sc, c)).join("") || `<div class="rc-empty">No upcoming camps saved. Use the <a class="rc-link" href="camps.html">Camp Finder</a>.</div>`}</div>
+      ${past.length ? `<details class="mr-past-camps"><summary>Past camps (${past.length})</summary><div class="rc-list">${past.map(({ sc, c }) => campCard(sc, c)).join("")}</div></details>` : ""}`;
+    if ($("#icsAll")) $("#icsAll").onclick = () => U.download("peach-state-camps.ics", L.buildICS(upcoming.map(r => r.c)), "text/calendar");
     $$("[data-sc]").forEach(card => {
       const sc = S.savedCamps.find(x => x.id === card.dataset.sc), c = S.camps.find(x => x.id === sc.camp_id);
       const recalc = () => { const t = readTravel(card); $("[data-total]", card).textContent = (() => { const e = L.travelEstimate(t, c); return L.money(e.total) + (e.complete ? " estimated total" : " partial estimate") + (e.errors.length ? " — " + e.errors.join(" ") : ""); })(); return t; };
@@ -568,12 +590,13 @@
     return `<section class="mr-preview" aria-labelledby="mrPrevT">
       <div class="mr-preview-head"><span class="mr-ex-tag">Example</span><h2 id="mrPrevT">What your free account looks like</h2><p class="rc-muted">Sample schools and a sample player, so you can see it before you sign up.</p><a class="rc-btn sm primary mr-jump" href="#gate" onclick="var g=document.getElementById('gate');if(g){g.scrollIntoView({behavior:'smooth'});return false}">Create my free account</a></div>
       <div class="mr-home mr-home-ex" aria-hidden="true">
-        <div class="mr-next"><p class="mr-k">Your next step</p><h2>Follow up with Coastal State University</h2><p>You emailed on Nov 12 and no reply is logged yet. A short follow-up is normal after a week.</p><span class="rc-btn primary">Draft the follow-up</span></div>
+        <div class="mr-next"><p class="mr-k">This week's step</p><h2>Follow up with Coastal State University</h2><p>The follow-up date you set has arrived. Draft a short note and send it from your own email.</p><span class="rc-btn primary">Draft follow-up</span></div>
         <div class="mr-grid">
-          <div class="mr-box"><h3>Saved schools</h3><ul class="mr-list"><li><b>Coastal State University</b><small>NCAA D2 · Contacted</small></li><li><b>Lakeview College</b><small>NAIA · Researching</small></li><li class="mr-x"><b>Northern Tech</b><small>NCAA D3 · Researching</small></li></ul></div>
-          <div class="mr-box"><h3>Draft email</h3><p class="mr-draft"><b>To:</b> Lakeview College coach<br><b>Subject:</b> 2028 RHP, Dallas, 6'1"<br><span class="rc-muted">Coach, I'm a 2028 right-handed pitcher interested in Lakeview College. My metrics: …</span></p></div>
-          <div class="mr-box"><h3>Needs attention</h3><ul class="mr-list"><li><b>No reply logged: Coastal State</b><small>emailed Nov 12</small></li><li><b>Camp: Winter Prospect Camp</b><small>Sat, Dec 12</small></li></ul></div>
+          <div class="mr-box"><h3>Your progress</h3><ul class="mr-stats"><li><b>High D2</b><span>Find My Level</span></li><li><b>3</b><span>saved schools</span></li><li><b>1</b><span>email sent</span></li><li><b>1</b><span>upcoming camps</span></li></ul></div>
+          <div class="mr-box"><h3>Saved colleges</h3><ul class="mr-list"><li><b>Coastal State University</b><small>NCAA D2 · Contacted</small></li><li><b>Lakeview College</b><small>NAIA · Researching</small></li><li class="mr-x"><b>Northern Tech</b><small>NCAA D3 · Researching</small></li></ul></div>
+          <div class="mr-box"><h3>Upcoming camps</h3><ul class="mr-list"><li><b>Winter Prospect Camp</b><small>Sat, Dec 12</small></li></ul></div>
         </div>
+        <div class="mr-box mr-attn"><h3>Needs attention</h3><ul class="mr-list"><li><b>Follow-up due: Coastal State</b><small>set for Nov 26</small></li><li><b>Camp coming up: Winter Prospect Camp</b><small>Sat, Dec 12</small></li></ul></div>
       </div></section>`;
   }
   async function start() {

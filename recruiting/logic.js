@@ -85,11 +85,24 @@
   }
 
   // Earliest camp per program that hasn't ended yet. Keys are program ids, or slugs when camps carry program_slug.
+  // Past vs upcoming is always judged on the Eastern calendar date (the site's reference zone).
+  function campIsPast(c, today) {
+    const t = toISO(today || todayET());
+    if (!c || !parseISO(c.start_date) || !parseISO(c.end_date || c.start_date)) return true;
+    if (c.end_date && c.end_date < c.start_date) return true;
+    return (c.end_date || c.start_date) < t;
+  }
+  function isUpcomingCamp(c, today) {
+    return !!(c && c.record_status !== "hidden" && !campIsPast(c, today));
+  }
+  function upcomingCamps(list, today) {
+    return (list || []).filter(c => isUpcomingCamp(c, today));
+  }
   function nextCampByProgram(camps, now, key) {
-    const today = isoDay(now || new Date()), out = new Map();
+    const today = toISO(now || todayET()), out = new Map();
     (camps || []).forEach(c => {
       const k = key ? key(c) : c.program_id;
-      if (!k || c.record_status === "hidden" || !c.start_date || (c.end_date || c.start_date) < today) return;
+      if (!k || !isUpcomingCamp(c, today)) return;
       const cur = out.get(k);
       if (!cur || c.start_date < cur.start_date) out.set(k, c);
     });
@@ -422,7 +435,7 @@
   ];
 
   function planCandidates(ctx) {
-    const c = Object.assign({ profile: {}, saved: [], comms: [], savedCamps: [], today: toISO(new Date()), programName: () => "", programLevel: () => "" }, ctx);
+    const c = Object.assign({ profile: {}, saved: [], comms: [], savedCamps: [], today: toISO(todayET()), programName: () => "", programLevel: () => "" }, ctx);
     c.profile = c.profile || {};
     const out = [];
     PLAN_RULES.forEach(r => {
@@ -470,8 +483,7 @@
     const t = toISO(today || todayET());
     const q = norm(f.q).trim();
     return list.filter(c => {
-      if (!parseISO(c.start_date) || !parseISO(c.end_date || c.start_date) || (c.end_date && c.end_date < c.start_date)) return false;
-      if ((c.end_date || c.start_date) < t) return false;          // hide past events
+      if (!isUpcomingCamp(c, t)) return false;
       if (c.record_status === "hidden") return false;
       if (f.states && f.states.length && !f.states.map(stateName).includes(stateName(c.state))) return false;
       if (f.gradYear && c.grad_years && c.grad_years.length && !c.grad_years.includes(+f.gradYear)) return false;
@@ -601,6 +613,6 @@
     toISO, parseISO, addDays, daysBetween, fmtDate, nextCampByProgram, sameAsPrice, stateName, campSource, classYear, keyDates,
     filterPrograms, levelsFromFindMyLevel, fullName, heightText, metricsLine, profileMissing,
     buildEmail, mailtoUrl, schoolStatus, dueFollowUps, planCandidates, planView,
-    filterCamps, todayET, isStale, buildICS, travelEstimate, money, parseCSV, slugify, normalizeProgramRow
+    filterCamps, campIsPast, isUpcomingCamp, upcomingCamps, todayET, isStale, buildICS, travelEstimate, money, parseCSV, slugify, normalizeProgramRow
   };
 });

@@ -274,8 +274,11 @@
 .lvl-ct-lines b{color:#fff}
 .lvl-ct-lines em{font-style:normal;font-weight:800;color:#ffb48a}
 
-/* Share my level: compact bar under the free verdict, no overflow on 360/390 phones */
-.lvl-sharebar{margin:18px 0 8px;position:relative;z-index:2;min-width:0;max-width:100%;box-sizing:border-box}
+/* Share my level: sits on the result so the button is visible on a 390px phone without scrolling */
+.lvl-sharebar{margin:12px 0 8px;position:relative;z-index:2;min-width:0;max-width:100%;box-sizing:border-box}
+.lvl-best .lvl-sharebar,.lvl-fit-row .lvl-sharebar,.lvl-match>.lvl-sharebar{margin:10px 0 4px;width:100%}
+.lvl-share-push{margin:8px 0 0;font-size:14px;line-height:1.4;max-width:36em}
+.lvl-board .lvl-share-push{color:rgba(255,255,255,.88)}
 .lvl-sharebar>.btn{width:100%;max-width:100%;height:auto;white-space:normal;justify-content:center;text-align:center;box-sizing:border-box}
 .lvl-sharebar .lvl-share-out{margin-top:12px;min-width:0;max-width:100%;overflow:hidden;box-sizing:border-box}
 .lvl-sharebar .lvl-share-out img{display:block;width:min(180px,100%);height:auto;max-width:100%;border-radius:12px;box-shadow:0 6px 20px rgba(7,11,20,.25)}

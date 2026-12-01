@@ -203,8 +203,10 @@ dialog.rc-dialog::backdrop{background:rgba(7,11,20,.55)}
 .rc-levelcard .rc-btn{width:auto}
 .rc-import{padding:14px 16px;margin:-8px 0 20px;border-color:var(--peach,#f08a4b)}.rc-import p{margin:0 0 10px}
 .rc-gate-err{color:#c81e1e;font-weight:700}
-/* My Recruiting home: next step, done, attention, resume */
+/* My Recruiting home: this week's step, progress, saved colleges, upcoming camps, attention */
 .mr-home{display:grid;gap:12px;margin:0 0 18px}
+.mr-attn{}.mr-left{margin:10px 0 0;font-size:13px;color:var(--muted,#6b7280)}
+.mr-past-camps{margin:18px 0 0}.mr-past-camps>summary{cursor:pointer;font-weight:700;margin:0 0 10px}
 .mr-next{background:var(--ink,#0e1626);color:#fff;border-radius:14px;padding:18px 20px}
 .mr-next .mr-k{margin:0 0 4px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--peach,#ff8a4c)}
 .mr-next h2{margin:0 0 6px;font-size:22px;line-height:1.2;color:#fff}

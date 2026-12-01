@@ -356,7 +356,7 @@
     if (campsLoad || !C.supabaseUrl || !key || !window.PSRLogic.nextCampByProgram) return campsLoad || Promise.resolve();
     campsLoad = fetch(`${C.supabaseUrl}/rest/v1/camps?select=title,start_date,end_date,record_status,programs(slug)&order=start_date.asc&limit=1000`, { headers: { apikey: key, Authorization: "Bearer " + key } })
       .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(rows => { NEXT_CAMP = window.PSRLogic.nextCampByProgram(rows, new Date(), c => c.programs && c.programs.slug); })
+      .then(rows => { NEXT_CAMP = window.PSRLogic.nextCampByProgram(rows, window.PSRLogic.todayET(), c => c.programs && c.programs.slug); })
       .catch(() => {});
     return campsLoad;
   }
@@ -685,7 +685,7 @@
     const tip = conf.missing && conf.missing.length ? ` Would strengthen this: ${(conf.missing[0].replace(/\.$/, "").replace(/^./, c => c.toLowerCase()))}.` : "";
     return `<p class="lvl-conf-chip"><span>Confidence: <b>${esc(conf.label)}</b></span> How complete and checkable your metrics are, not how good they are.${esc(tip)}</p>`;
   }
-  function matchSection(fit, M, young) {
+  function matchSection(fit, M, young, idx) {
     const lv = (k) => fit.levels.find(l => l.key === k);
     const anchor = lv(fit.primary || fit.closest), stretch = fit.stretch ? lv(fit.stretch) : null, juco = lv("juco");
     const tiles = LADDER.map(lv).map(l => l.score == null
@@ -694,10 +694,11 @@
       : `<li data-level="${l.key}" data-score="${l.display}"${l.key === anchor.key ? ' class="is-hl"' : ""}><b>${esc(l.short)}</b><span class="lvl-match-pct">${l.display >= 100 ? `Above<small> benchmark</small>` : `${l.display}<small>/100</small>`}</span><small class="lvl-cls-${CLS_CLASS[l.classification]}">${esc(l.classification)}</small><span class="lvl-tile-bar" aria-hidden="true"><i style="width:${l.display}%"></i></span></li>`).join("");
     const also = fit.also.map(k => lv(k).short);
     const tie = fit.ties.length ? `<p class="lvl-best-a lvl-tie">Your ${esc(anchor.short)} score ties with ${esc(fit.ties.map(k => lv(k).short).join(" and "))}. When scores tie, the higher category is listed as the target and the tie is shown here, so nothing is hidden.</p>` : "";
-    if (fit.peakOnly || fit.ipZero) return peakOnlySection(fit, M, tiles, juco, young);
+    if (fit.peakOnly || fit.ipZero) return peakOnlySection(fit, M, tiles, juco, young, idx);
     if (young && !fit.primary) return `<section class="lvl-match" aria-label="College targets">
         <p class="lvl-pill-h">College targets: where college players land</p>
         <p class="lvl-best-a">These compare today's metrics with what college players measure. Scores this early are usually low, so read each level as a target to grow into, not a grade.</p>
+        ${shareBarHtml(idx)}
         <ol class="lvl-match-list lvl-pfit">${tiles}</ol>
         <p class="lvl-match-disc">${esc(M.DISCLAIMER)}</p>
       </section>
@@ -711,6 +712,7 @@
           <div class="lvl-best">
             ${fit.primary ? `<p class="lvl-best-k">Primary recruiting target${fit.provisional ? " (provisional)" : ""}</p><p class="lvl-best-l">${esc(anchor.label)}</p>`
               : `<p class="lvl-best-k">Primary recruiting target</p><p class="lvl-best-l">Further evaluation needed</p><p class="lvl-best-a">No level reaches 85 with its core benchmarks met. Closest category: <b>${esc(anchor.label)}</b>.</p>`}
+            ${shareBarHtml(idx)}
             ${confChip(fit.confidence)}
             <p class="lvl-best-s">${anchor.display}/100 benchmark alignment · ${esc(anchor.classification)}</p>
             <p class="lvl-best-a"><b>Stretch target:</b> ${stretch ? `${esc(stretch.label)} (${esc(fmtFit(stretch))}, ${esc(stretch.classification.toLowerCase())})` : esc(fit.stretchReason || "Not established with current data.")}</p>
@@ -729,7 +731,7 @@
       </section>`;
   }
   // Audit PSR-004: peak velocity alone -> a comparison, not a recruiting target or a school list.
-  function peakOnlySection(fit, M, tiles, juco, young) {
+  function peakOnlySection(fit, M, tiles, juco, young, idx) {
     // No highlighted "match" and no fit labels on the tiles: these are peak-only comparisons.
     tiles = tiles.replace(/ class="is-hl"/g, "").replace(/<small class="lvl-cls-[^"]*">[^<]*<\/small>/g, "");
     return `<section class="lvl-match lvl-peakonly" aria-label="Peak velocity comparison">
@@ -743,6 +745,7 @@
           <p class="lvl-best-a">A recruiting target is not established without the innings behind your stats. The comparison below uses velocity only.</p>
           <p><button class="btn btn-peach" type="button" data-go="2">Add your innings</button></p>`}
         </div>
+        ${shareBarHtml(idx)}
         <p class="lvl-best-a">${fit.peakOnly ? "Peak-only" : "Velocity-only"} comparison by level:</p>
         <ol class="lvl-match-list lvl-pfit">${tiles}</ol>
         <p class="lvl-match-disc">${esc(M.DISCLAIMER)}</p>
@@ -953,7 +956,7 @@
     const yc = youngCtx();
     return `<div class="lvl-board lvl-pboard">${head}
         ${yc ? (() => { const sl = startLevel(fit); return startingLine(pitcherWhereRows(fit, sl, null), sl, read, yc); })() : ""}
-        ${matchSection(fit, PF, yc)}
+        ${matchSection(fit, PF, yc, idx)}
         ${lockOpen()}
         ${standoutsSection(fit)}
         ${categoriesSection(fit, anchor, `Measured against ${anchor.label} expectations. Fastball velocity carries the most weight, and your sitting velocity counts three times as much as your peak. A sitting fastball below a level's range also takes points off there.`, yc)}
@@ -963,7 +966,6 @@
         ${prioritiesSection(fit, fit.classContext ? `<p class="lvl-pclass">${esc(fit.classContext.text)}</p>` : "")}
         ${outlookHtml([["typFb", "Sitting fastball", false, "mph"], ["maxFb", "Peak fastball", false, "mph"]])}
         ${lockClose()}
-        ${shareBarHtml(idx)}
         <p class="pro-source-note">Ranges: ${esc(PF.SOURCE.name)} v${esc(PF.SOURCE.version)} (${esc(PF.SOURCE.asOf)}). ${esc(PF.SOURCE.note)} Scoring weights are Peach State Recruits' provisional settings (model ${esc(FC.MODEL_VERSION)}).</p>
       </div>`;
   }
@@ -1062,7 +1064,7 @@
     const yc = youngCtx();
     return `<div class="lvl-board lvl-pboard">${head}
         ${yc ? (() => { const sl = startLevel(fit); return startingLine(positionWhereRows(fit, sl, null), sl, read, yc); })() : ""}
-        ${matchSection(fit, QF, yc)}
+        ${matchSection(fit, QF, yc, idx)}
         ${lockOpen()}
         ${standoutsSection(fit)}
         ${categoriesSection(fit, anchor, `Measured against ${anchor.label} targets. What matters most for your position: ${fit.focus.toLowerCase()}. Each category is scored only from metrics that have a published benchmark.`, yc)}
@@ -1071,7 +1073,6 @@
         ${prioritiesSection(fit, cls ? `<p class="lvl-pclass">${esc(cls.text)}</p>` : "")}
         ${outlookHtml([["maxEv", "Max exit velocity", false, "mph"], ["sixty", "60-yard dash", true, "s"], [tk, read.family === "C" ? "Pop time" : "Throwing velocity", read.family === "C", read.family === "C" ? "s" : "mph"]])}
         ${lockClose()}
-        ${shareBarHtml(idx)}
         <p class="pro-source-note">Targets: <a href="https://www.nextcommit.ai/downloads/college-baseball-recruiting-standards-by-division.pdf" target="_blank" rel="noopener">NextCommit</a>, with gaps filled from NextCommit's catcher page, TP College Showcase, Uncommitted University, GoBig Recruiting and NCSA. The scoring weights are Peach State Recruits' provisional model for your position (model ${esc(FC.MODEL_VERSION)}).</p>
       </div>`;
   }
@@ -1292,6 +1293,7 @@
   function shareBarHtml(idx) {
     return `<div class="lvl-sharebar no-print">
       <button class="btn btn-peach" type="button" data-share="${idx}">Share my level</button>
+      <p class="lvl-share-push">Post it and tag @peachstaterecruits, we reshare to our story.</p>
       <div class="lvl-share-out" id="shareOut${idx}" hidden></div>
     </div>`;
   }

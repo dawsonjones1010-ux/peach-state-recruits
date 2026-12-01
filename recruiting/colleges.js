@@ -262,7 +262,7 @@
     $("#demo").innerHTML = U.demoBanner(api);
     try { programs = await api.listPrograms(); } catch (e) { $("#results").innerHTML = `<div class="rc-empty">Couldn't load the directory. ${esc(e.message)}</div>`; return; }
     // Next camp per school, from Camp Finder. Loads after the list so it never slows the directory down.
-    api.listCamps().then(cs => { nextCamp = L.nextCampByProgram(cs, new Date()); if (nextCamp.size) { renderList(); if (/^#school=/.test(location.hash)) route(); } }).catch(() => {});
+    api.listCamps().then(cs => { nextCamp = L.nextCampByProgram(cs, L.todayET()); if (nextCamp.size) { renderList(); if (/^#school=/.test(location.hash)) route(); } }).catch(() => {});
     try { await refreshSaved(); } catch (e) { U.toast("Your saved schools could not be loaded: " + e.message); }
     $("#total").textContent = programs.length.toLocaleString();
     $("#coverage").innerHTML = `<p class="rc-coverage">Each school links to its official athletics site. Check the current coaching staff and roster there before you reach out or pay for a camp. <a class="rc-link" href="recruiting-roadmap.html#plan">Build your recruiting plan</a>.</p>`;
