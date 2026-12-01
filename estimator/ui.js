@@ -711,7 +711,7 @@
         <div class="lvl-fit-row">${pRing(anchor.display, anchor.short, anchor.classification)}
           <div class="lvl-best">
             ${fit.primary ? `<p class="lvl-best-k">Primary recruiting target${fit.provisional ? " (provisional)" : ""}</p><p class="lvl-best-l">${esc(anchor.label)}</p>`
-              : `<p class="lvl-best-k">Primary recruiting target</p><p class="lvl-best-l">Further evaluation needed</p><p class="lvl-best-a">No level reaches 85 with its core benchmarks met. Closest category: <b>${esc(anchor.label)}</b>.</p>`}
+              : `<p class="lvl-best-k">Closest level right now</p><p class="lvl-best-l">${esc(anchor.label)}</p><p class="lvl-best-a">Not a full match yet: no level has all of its core benchmarks met. Close the gaps in your plan below and this becomes your target.</p>`}
             ${shareBarHtml(idx)}
             ${confChip(fit.confidence)}
             <p class="lvl-best-s">${anchor.display}/100 benchmark alignment · ${esc(anchor.classification)}</p>
@@ -1178,6 +1178,16 @@
     if (line) lines.push(line); return lines;
   }
   // The same fit the results board shows (v3), so the share image and the tracked level always match the page.
+  // Analytics code for a finished result: the target level, or why there isn't one (no player data).
+  function fmlResultCode(read) {
+    try {
+      const fit = read.kind === "pitching" ? pitcherFit() : QF.evaluate(read, state.input);
+      if (!fit) return "none";
+      if (fit.primary) return fit.primary;
+      if (fit.peakOnly || fit.ipZero) return "limited";
+      return "closest_" + (fit.closest || "na");
+    } catch (_) { return "none"; }
+  }
   function primaryOf(read) {
     try {
       const fit = read.kind === "pitching" ? pitcherFit() : QF.evaluate(read, state.input);
@@ -1794,7 +1804,7 @@
     if (v.errors.length || v.warnings.length) { render(v); return; }
     if (state.step === 3) {
       state.result = L.evaluate(state.data, state.input); state.step = 4; state.tab = 0; saveProgress();
-      try { const r0 = state.result.reads[0]; if (window.PSR && window.PSR.track) window.PSR.track("fml_result", r0 ? ((primaryOf(r0) || {}).key || "below") : "none"); } catch (_) {}
+      try { const r0 = state.result.reads[0]; if (window.PSR && window.PSR.track) window.PSR.track("fml_result", r0 ? fmlResultCode(r0) : "none"); } catch (_) {}
       saveSummary();
     }
     else state.step += 1;
