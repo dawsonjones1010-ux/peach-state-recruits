@@ -917,23 +917,25 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", trackPage, { once: true }); else trackPage();
 
 
-  // Compact "real Basic feature" proof shown next to the $25 button and on Get featured.
-  // Landon Schmeelk's Instagram post was verified live on @peachstaterecruits (Nov 27, 2026).
-  const BASIC_PROOF_POST = "https://www.instagram.com/peachstaterecruits/p/DgRFP4DoUF3/";
+  // Compact real-feature proof shown next to the $25 button and on Get featured.
+  // Beck Hoover's Instagram post was verified live on @peachstaterecruits
+  // (https://www.instagram.com/p/Df0o6AulBGh/ embed). Package is not certain, so the
+  // title says "A real feature" rather than "A real Basic feature".
+  const FEATURE_PROOF_POST = "https://www.instagram.com/p/Df0o6AulBGh/";
   function basicFeatureProof() {
-    const name = "Landon Schmeelk";
-    const post = BASIC_PROOF_POST;
-    const jpg = "images/players/landon-schmeelk-480.jpg";
-    const webp = "images/players/landon-schmeelk-480.webp";
-    return `<aside class="feat-proof" aria-label="A real Basic feature">
+    const name = "Beck Hoover";
+    const post = FEATURE_PROOF_POST;
+    const jpg = "images/players/beck-hoover-480.jpg";
+    const webp = "images/players/beck-hoover-480.webp";
+    return `<aside class="feat-proof" aria-label="A real feature">
       <a class="feat-proof-media" href="${esc(post)}" target="_blank" rel="noopener">
         <picture>
           <source type="image/webp" srcset="${esc(webp)}">
-          <img src="${esc(jpg)}" alt="${esc(name)} feature cover" width="480" height="320" loading="lazy" decoding="async">
+          <img src="${esc(jpg)}" alt="${esc(name)} feature cover" width="480" height="295" loading="lazy" decoding="async">
         </picture>
       </a>
       <div class="feat-proof-copy">
-        <p class="feat-proof-title">A real Basic feature: ${esc(name)}</p>
+        <p class="feat-proof-title">A real feature: ${esc(name)}</p>
         <p class="feat-proof-includes">Highlight edit, custom graphic, write-up, collab post, profile page, and up to 3 videos.</p>
         <a class="feat-proof-link" href="${esc(post)}" target="_blank" rel="noopener">See the post</a>
       </div>
