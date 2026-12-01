@@ -90,14 +90,14 @@
   .lvl-board{padding:18px 14px 16px;border-radius:18px;margin:6px 0 18px}
   .lvl-board .lvl-res-title{font-size:36px;margin-bottom:14px}
   .lvl-board .lvl-match,.lvl-board .lvl-outlook,.lvl-board .lvl-msum{padding:16px 14px}
-  .lvl-board .lvl-head-card{padding:16px 14px!important}
+  .lvl-board .lvl-head-card{padding:12px 14px!important}
   .lvl-board .lvl-head-card .lvl-head{font-size:26px}
   .lvl-match-list{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
   .lvl-match-list li{padding:10px 6px}
   .lvl-match-pct{font-size:16px}
   .lvl-match-list b{font-size:11px}
-  .lvl-ring,.lvl-ring svg{width:150px;height:150px}
-  .lvl-ring-caption b{font-size:34px}
+  .lvl-ring,.lvl-ring svg{width:124px;height:124px}
+  .lvl-ring-caption b{font-size:28px}
   .lvl-mbar-top em{margin-left:0}
   .lvl-mbar-top{gap:4px 8px}
 }
@@ -256,10 +256,21 @@
 /* Soft gate: the full report behind a free account */
 .lvl-lock{position:relative;max-height:420px;overflow:hidden;filter:blur(6px);opacity:.55;pointer-events:none;user-select:none}
 .lvl-lock::after{content:"";position:absolute;inset:auto 0 0 0;height:160px;background:linear-gradient(transparent,var(--paper,#f6f4ef))}
-.lvl-lock-cta{position:relative;margin:-120px auto 18px;max-width:520px;text-align:center;background:#fff;border:1.5px solid var(--peach,#ff8a4c);border-radius:16px;padding:20px 18px;box-shadow:0 10px 30px rgba(17,21,28,.12);color:#11151c}
-.lvl-lock-t{font-family:var(--display);font-size:28px;line-height:1;text-transform:uppercase;margin:0 0 8px}
-.lvl-lock-cta p{margin:0 0 14px;line-height:1.5}
-.lvl-lock-cta .lvl-note-sm{margin:12px 0 0}
+/* Sits on the free result (not under the blurred report) so it shows on a 390px phone without scrolling */
+.lvl-lock-cta{position:relative;margin:10px 0 8px;max-width:520px;text-align:center;background:#fff;border:1.5px solid var(--peach,#ff8a4c);border-radius:16px;padding:14px 16px;box-shadow:0 10px 30px rgba(17,21,28,.12);color:#11151c}
+.lvl-best .lvl-lock-cta,.lvl-match>.lvl-lock-cta{width:100%;box-sizing:border-box}
+.lvl-lock-t{font-family:var(--display);font-size:24px;line-height:1;text-transform:uppercase;margin:0 0 6px}
+.lvl-lock-cta p{margin:0 0 10px;line-height:1.45}
+.lvl-lock-cta .lvl-note-sm{margin:8px 0 0}
+@media (max-width:600px){
+  .lvl-lock-cta{padding:8px 12px;margin:4px 0 0}
+  .lvl-lock-t{font-size:20px;margin:0 0 4px}
+  .lvl-lock-cta p{margin:0 0 6px;font-size:14px}
+  .lvl-lock-cta .lvl-note-sm{margin:6px 0 0}
+  .lvl-lock-cta .btn-lg{min-height:40px;padding:8px 14px;font-size:15px}
+  .lvl-share-push{margin:4px 0 0;font-size:13px;line-height:1.35}
+  .lvl-best .lvl-sharebar,.lvl-fit-row .lvl-sharebar,.lvl-match>.lvl-sharebar{margin:6px 0 2px}
+}
 /* Younger players: "Your starting line" (3+ years before graduation) */
 .lvl-board .lvl-start{background:rgba(255,138,76,.08);border:1px solid rgba(255,138,76,.35);border-radius:16px;padding:20px 22px;margin:0 0 16px}
 @media (max-width:640px){.lvl-board .lvl-start{padding:16px 14px}}

@@ -155,6 +155,25 @@ const CAMPS = [
   { id: "x2", title: "Winter Prospect Camp", start_date: "2026-12-13", state: "Michigan", price_cents: 18000, grad_years: [2027, 2028], source_url: "https://b.edu", last_checked: "2026-11-19", level: "NCAA D2" },
   { id: "x3", title: "Two Day Camp", start_date: "2026-11-18", end_date: "2026-11-20", state: "Georgia", source_url: "https://c.edu", last_checked: "2026-08-01" }
 ];
+test("plan: find_camp is done only when a saved camp is still upcoming in ET", () => {
+  const saved = [{ program_id: "a", stage: "researching" }];
+  const camps = [
+    { id: "past", title: "Fall Camp", start_date: "2026-11-21", end_date: "2026-11-22" },
+    { id: "soon", title: "Winter Camp", start_date: "2026-12-13" },
+    { id: "nodate", title: "No date listed" }
+  ];
+  const base = { saved, camps, today: "2026-11-30" };
+  const has = over => L.planCandidates(ctx(Object.assign({}, base, over))).some(t => t.rule_key === "find_camp");
+  assert.equal(has({ savedCamps: [] }), true, "no saved camps");
+  assert.equal(has({ savedCamps: [{ camp_id: "past" }] }), true, "past camp only");
+  assert.equal(has({ savedCamps: [{ camp_id: "missing" }] }), true, "unknown id");
+  assert.equal(has({ savedCamps: [{ camp_id: "nodate" }] }), true, "no date on record");
+  assert.equal(has({ savedCamps: [{ camp_id: "soon" }] }), false, "upcoming camp by id");
+  assert.equal(has({ savedCamps: [{ camp_id: "past" }, { camp_id: "soon" }] }), false, "past plus upcoming");
+  assert.equal(has({ camps: [], savedCamps: [{ camp_id: "x", start_date: "2026-12-20" }] }), false, "date on the saved row");
+  assert.equal(has({ camps: [], savedCamps: [{ camp_id: "x", start_date: "2026-11-01", end_date: "2026-11-02" }] }), true, "past date on the saved row");
+});
+
 test("camps: past hidden, ongoing kept, filters", () => {
   assert.deepEqual(L.filterCamps(CAMPS, {}, "2026-11-19").map(c => c.id), ["x3", "x2"]);
   assert.deepEqual(L.filterCamps(CAMPS, { gradYear: 2029 }, "2026-11-19").map(c => c.id), ["x3"]);

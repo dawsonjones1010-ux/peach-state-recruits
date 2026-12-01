@@ -98,6 +98,20 @@
   function upcomingCamps(list, today) {
     return (list || []).filter(c => isUpcomingCamp(c, today));
   }
+  // Saved-camp rows often only store camp_id. Look up dates from the camps list; if no date is found, do not count it.
+  function campRecordForSaved(sc, camps) {
+    if (!sc) return null;
+    const listed = (camps || []).find(c => c && sc.camp_id != null && c.id === sc.camp_id) || null;
+    if (sc.start_date || sc.end_date) return Object.assign({}, listed || {}, sc);
+    return listed;
+  }
+  function hasUpcomingSavedCamp(savedCamps, camps, today) {
+    return (savedCamps || []).some(sc => {
+      const rec = campRecordForSaved(sc, camps);
+      if (!rec || !(rec.start_date || rec.end_date)) return false;
+      return isUpcomingCamp(rec, today);
+    });
+  }
   function nextCampByProgram(camps, now, key) {
     const today = toISO(now || todayET()), out = new Map();
     (camps || []).forEach(c => {
@@ -428,14 +442,14 @@
     {
       key: "find_camp", priority: 40,
       test(c) {
-        if (!c.saved.length || c.savedCamps.length) return null;
-        return { title: "Look for a camp at a school on your list", detail: "Camps put you in front of a program's own coaches. Check the Camp Finder and each school's camp page.", why: "You have saved schools but no saved camps.", action: { label: "Open Camp Finder", href: "camps.html" } };
+        if (!c.saved.length || hasUpcomingSavedCamp(c.savedCamps, c.camps, c.today)) return null;
+        return { title: "Look for a camp at a school on your list", detail: "Camps put you in front of a program's own coaches. Check the Camp Finder and each school's camp page.", why: "You have saved schools but no upcoming camps saved.", action: { label: "Open Camp Finder", href: "camps.html" } };
       }
     }
   ];
 
   function planCandidates(ctx) {
-    const c = Object.assign({ profile: {}, saved: [], comms: [], savedCamps: [], today: toISO(todayET()), programName: () => "", programLevel: () => "" }, ctx);
+    const c = Object.assign({ profile: {}, saved: [], comms: [], savedCamps: [], camps: [], today: toISO(todayET()), programName: () => "", programLevel: () => "" }, ctx);
     c.profile = c.profile || {};
     const out = [];
     PLAN_RULES.forEach(r => {
@@ -613,6 +627,6 @@
     toISO, parseISO, addDays, daysBetween, fmtDate, nextCampByProgram, sameAsPrice, stateName, campSource, classYear, keyDates,
     filterPrograms, levelsFromFindMyLevel, fullName, heightText, metricsLine, profileMissing,
     buildEmail, mailtoUrl, schoolStatus, dueFollowUps, planCandidates, planView,
-    filterCamps, campIsPast, isUpcomingCamp, upcomingCamps, todayET, isStale, buildICS, travelEstimate, money, parseCSV, slugify, normalizeProgramRow
+    filterCamps, campIsPast, isUpcomingCamp, upcomingCamps, campRecordForSaved, hasUpcomingSavedCamp, todayET, isStale, buildICS, travelEstimate, money, parseCSV, slugify, normalizeProgramRow
   };
 });

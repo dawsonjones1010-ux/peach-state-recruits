@@ -699,6 +699,7 @@
         <p class="lvl-pill-h">College targets: where college players land</p>
         <p class="lvl-best-a">These compare today's metrics with what college players measure. Scores this early are usually low, so read each level as a target to grow into, not a grade.</p>
         ${shareBarHtml(idx)}
+        ${lockCtaHtml()}
         <ol class="lvl-match-list lvl-pfit">${tiles}</ol>
         <p class="lvl-match-disc">${esc(M.DISCLAIMER)}</p>
       </section>
@@ -713,6 +714,7 @@
             ${fit.primary ? `<p class="lvl-best-k">Primary recruiting target${fit.provisional ? " (provisional)" : ""}</p><p class="lvl-best-l">${esc(anchor.label)}</p>`
               : `<p class="lvl-best-k">Closest level right now</p><p class="lvl-best-l">${esc(anchor.label)}</p><p class="lvl-best-a">Not a full match yet: no level has all of its core benchmarks met. Close the gaps in your plan below and this becomes your target.</p>`}
             ${shareBarHtml(idx)}
+            ${lockCtaHtml()}
             ${confChip(fit.confidence)}
             <p class="lvl-best-s">${anchor.display}/100 benchmark alignment · ${esc(anchor.classification)}</p>
             <p class="lvl-best-a"><b>Stretch target:</b> ${stretch ? `${esc(stretch.label)} (${esc(fmtFit(stretch))}, ${esc(stretch.classification.toLowerCase())})` : esc(fit.stretchReason || "Not established with current data.")}</p>
@@ -746,6 +748,7 @@
           <p><button class="btn btn-peach" type="button" data-go="2">Add your innings</button></p>`}
         </div>
         ${shareBarHtml(idx)}
+        ${lockCtaHtml()}
         <p class="lvl-best-a">${fit.peakOnly ? "Peak-only" : "Velocity-only"} comparison by level:</p>
         <ol class="lvl-match-list lvl-pfit">${tiles}</ol>
         <p class="lvl-match-disc">${esc(M.DISCLAIMER)}</p>
@@ -1201,13 +1204,17 @@
   let acctStatus = "";
   // Soft gate: the main level and confidence are free; the full report needs a free account.
   let unlocked = false;
+  function lockCtaHtml() {
+    if (unlocked) return "";
+    return `<div class="lvl-lock-cta no-print"><p class="lvl-lock-t">Save this result</p>
+      <p>It's free, and it unlocks your full report.</p>
+      <a class="btn btn-peach btn-lg" href="my-recruiting.html?next=fml#create" data-lock-cta>Create a free account</a>
+      <p class="lvl-note-sm">Already have one? <a href="my-recruiting.html?next=fml#signin">Sign in</a>.</p></div>`;
+  }
   function lockOpen() { return unlocked ? "" : `<div class="lvl-lock" aria-hidden="true" inert>`; }
   function lockClose() {
     if (unlocked) return "";
-    return `</div>${`<div class="lvl-lock-cta no-print"><p class="lvl-lock-t">See your full report</p>
-      <p>How each of your skills grades, exactly what to improve and by how much, colleges that match your level, and your result saved to your account.</p>
-      <a class="btn btn-peach btn-lg" href="my-recruiting.html?next=fml#create" data-lock-cta>Create a free account</a>
-      <p class="lvl-note-sm">Already have one? <a href="my-recruiting.html?next=fml#signin">Sign in</a>. Featured players use the same login.</p></div>`}`;
+    return `</div>`;
   }
   // One line under the level board: saved to the account, or sign in to keep it on any device.
   function paintAcct() {

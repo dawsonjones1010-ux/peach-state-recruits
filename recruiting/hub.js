@@ -212,7 +212,7 @@
     return `<a class="rc-link" href="${esc(r.source_url)}" target="_blank" rel="noopener">Official source</a>${r.last_checked ? ` <span class="rc-small">(checked ${esc(L.fmtDate(r.last_checked))})</span>` : ""}`;
   }
   function plan() {
-    const cands = L.planCandidates({ profile: S.profile, saved: S.saved, comms: S.comms, savedCamps: S.savedCamps, today: today(), programName: pname, programLevel: plevel });
+    const cands = L.planCandidates({ profile: S.profile, saved: S.saved, comms: S.comms, savedCamps: S.savedCamps, camps: S.camps, today: today(), programName: pname, programLevel: plevel });
     return L.planView(cands, S.tasks, today(), 3);
   }
   function taskCard(t, compact) {
