@@ -1,5 +1,66 @@
 [
   {
+    "slug": "austin-moore",
+    "active": true,
+    "name": "Austin Moore",
+    "sport": "Baseball",
+    "position": "RHP",
+    "gradYear": 2029,
+    "school": "Katy High School",
+    "team": "",
+    "location": "Katy, Texas",
+    "coverImage": "images/players/austin-moore.jpg",
+    "headline": "AUSTIN MOORE SPINS IT ELITE🌀📈",
+    "playerInstagram": [],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "5'11\""
+      },
+      {
+        "label": "Weight",
+        "value": "145 lb"
+      },
+      {
+        "label": "Position",
+        "value": "RHP"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Austin Moore | RHP | 2029 | 5’11 | 145 | Katy High School\n\n🎯 Austin Moore is a rising 2029 right-hander out of Katy, Texas who has already earned a spot as the No. 33 RHP in the state. His lean, projectable frame and steady progress on the mound make him an arm worth tracking.\n\n🌀 On the bump, Moore's calling card is a fastball with elite spin, sitting around 2500 rpm. That high-spin heater gives his pitch real life through the zone and makes it tough for hitters to square up. He pairs it with a curveball to keep lineups off balance.\n\n📈 With added strength still to come, Moore has the kind of foundation that should keep translating into more velocity and more swing and miss as he matures.\n\nRanked among the top righties in Texas and armed with a high-spin fastball, Moore is a 2029 arm to follow closely.",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/austin-moore/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/austin-moore/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/austin-moore/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2029 RHP from Katy, Texas. Katy High School. 5'11\", 145 lb.\nPitching: On the bump, Moore's calling card is a fastball with elite spin, sitting around 2500 rpm. That high-spin heater gives his pitch real life through the zone and makes it tough for hitters to square up. He pairs it with a curveball to keep lineups off balance.\nHitting: With added strength still to come, Moore has the kind of foundation that should keep translating into more velocity and more swing and miss as he matures.",
+    "featuredRank": null,
+    "featureDate": "2026-11-30"
+  },
+  {
     "slug": "dylan-gooch",
     "active": true,
     "name": "Dylan Gooch",
