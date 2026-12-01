@@ -1,5 +1,68 @@
 [
   {
+    "slug": "danny-castro",
+    "active": true,
+    "name": "Danny Castro",
+    "sport": "Baseball",
+    "position": "OF/3B/RHP",
+    "gradYear": 2031,
+    "school": "St. Dominic High School",
+    "team": "",
+    "location": "Westbury, New York",
+    "coverImage": "images/players/danny-castro.jpg",
+    "headline": "DANNY CASTRO IS A TRUE ATHLETE⚡️📈",
+    "playerInstagram": [
+      "danny_castro.21"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "5'10\""
+      },
+      {
+        "label": "Weight",
+        "value": "150 lb"
+      },
+      {
+        "label": "Position",
+        "value": "OF/3B/RHP"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Danny Castro | OF/3B/RHP | 2031 | 5’10 | 150 | St. Dominic High School\n\n🚀 Danny Castro is a lean, athletic 2031 prospect out of Westbury, New York with a well-rounded toolset. The St. Dominic product can impact the game in several ways.\n\n💥 At the plate, Castro is a right-handed bat who shows real rhythm in the box. As he keeps adding strength, his bat has exciting room to grow.\n\n🧤 In the outfield, he takes direct routes to the baseball and backs it up with present arm strength. He also handles third base and takes the mound, where his athletic delivery lets him work around the zone with comfort.\n\nWith a promising right-handed bat, real versatility and a strong athletic foundation, Castro is a 2031 New York prospect to follow. 📈",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/danny-castro/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/danny-castro/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/danny-castro/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2031 OF/3B/RHP from Westbury, New York. St. Dominic High School. 5'10\", 150 lb.\nHitting: At the plate, Castro is a right-handed bat who shows real rhythm in the box. As he keeps adding strength, his bat has exciting room to grow.\nDefense: In the outfield, he takes direct routes to the baseball and backs it up with present arm strength. He also handles third base and takes the mound, where his athletic delivery lets him work around the zone with comfort.",
+    "featuredRank": null,
+    "featureDate": "2026-11-30"
+  },
+  {
     "slug": "ashton-martin",
     "active": true,
     "name": "Ashton Martin",
