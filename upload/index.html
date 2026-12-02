@@ -17,7 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css?v=82">
 <link rel="stylesheet" href="/recruiting/rec.css?v=52">
-<link rel="stylesheet" href="/upload/upload.css?v=2">
+<link rel="stylesheet" href="/upload/upload.css?v=3">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -43,6 +43,7 @@
       </div>
       <label>School<input name="school" id="upSchool" required maxlength="160" autocomplete="off" autocapitalize="words" placeholder="High school or current school"></label>
       <label>Instagram @<input name="player_instagram" id="upIg" required maxlength="61" placeholder="@handle" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off"><span class="od-hint">The player's Instagram, so we can tag it.</span></label>
+      <label>Additional information (optional)<textarea name="additional_info" id="upInfo" rows="4" maxlength="2000" placeholder="Anything else we should know (stats, highlights, travel team, etc.)"></textarea></label>
     </fieldset>
     <fieldset><legend>2. Photo</legend>
       <label class="up-pick">Player photo
@@ -77,7 +78,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/config.js?v=49"></script>
 <script src="/shared.js?v=57"></script>
-<script src="/upload/upload.js?v=2"></script>
+<script src="/upload/upload.js?v=3"></script>
 <script>document.getElementById("copy").textContent = "\u00a9 " + new Date().getFullYear() + " Peach State Recruits";</script>
 </body>
 </html>

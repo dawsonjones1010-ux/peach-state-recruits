@@ -2,7 +2,7 @@
    Reuses the order form's backend exactly: files go to the private "order-uploads" bucket under intake/<uuid>/
    and one row goes to public.order_intake (insert-only for visitors; only the owner can read), so the same owner
    alert and the same downstream hand-off apply. Rows are tagged source = 'dm_upload'.
-   Collects only: photo, 3 clips, player name, position, class (grad year), school, Instagram @. */
+   Collects only: photo, 3 clips, player name, position, class (grad year), school, Instagram @, and optional additional information. */
 (function () {
   "use strict";
   const C = window.PSR_CONFIG || {}, form = document.getElementById("upForm");
@@ -79,7 +79,8 @@
         source: "dm_upload", package: PKG,
         buyer_name: v("player_name"),          // required by the table; reuses the player's name, no extra contact is collected
         player_name: v("player_name"), grad_year: year, position: v("position"), school: v("school"),
-        player_instagram: ig, cover_file: coverFile, files: uploaded
+        player_instagram: ig, cover_file: coverFile, files: uploaded,
+        additional_info: v("additional_info").slice(0, 2000) || null
       };
       const { error } = await sb.from("order_intake").insert(row);
       if (error) throw new Error(error.message);
