@@ -1,5 +1,73 @@
 [
   {
+    "slug": "miguel-santana-gray",
+    "active": true,
+    "name": "Miguel Santana Gray",
+    "sport": "Baseball",
+    "position": "SS/RHP",
+    "gradYear": 2030,
+    "school": "Buford High School",
+    "team": "",
+    "location": "Georgia",
+    "coverImage": "images/players/miguel-santana-gray.jpg",
+    "headline": "MIGUEL SANTANA GRAY IS A TOP 10 GA SHORTSTOP🧤📈",
+    "playerInstagram": [
+      "miggy_santana"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "5'10\""
+      },
+      {
+        "label": "Weight",
+        "value": "155 lb"
+      },
+      {
+        "label": "Position",
+        "value": "SS/RHP"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Miguel Santana Gray | SS/RHP | 2030 | 5’10 | 155 | Buford High School\n\n🔥 Miguel Santana Gray is one of Georgia’s most promising young shortstops. The Buford standout ranks as the No. 10 shortstop and No. 25 overall prospect in Georgia’s 2030 class.\n\n💥 At the plate, Santana Gray leverages the barrel well and creates natural carry to his pull side. His bat already plays with intent, and there is more power on the way as his frame keeps maturing.\n\n⚡️ Defensively, he brings a strong arm from shortstop that stands out among his peers. He also provides smooth hands and consistency.\n\n⚾️ On the mound, the right-hander has run his fastball up to 82 and mixes a curveball, slider and changeup.\n\nWith a top-ten spot at shortstop in Georgia and a two-way skill set, Santana Gray is a Buford name to know.",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/miguel-santana-gray/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/miguel-santana-gray/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/miguel-santana-gray/clip3.mp4",
+        "title": "Highlight clip 3"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/miguel-santana-gray/clip4.mp4",
+        "title": "Highlight clip 4"
+      }
+    ],
+    "coachReport": "Profile: 2030 SS/RHP from Georgia. Buford High School. 5'10\", 155 lb.\nHitting: At the plate, Santana Gray leverages the barrel well and creates natural carry to his pull side. His bat already plays with intent, and there is more power on the way as his frame keeps maturing.\nDefense: Defensively, he brings a strong arm from shortstop that stands out among his peers. He also provides smooth hands and consistency.\nPitching: On the mound, the right-hander has run his fastball up to 82 and mixes a curveball, slider and changeup.",
+    "featuredRank": null,
+    "featureDate": "2026-12-01"
+  },
+  {
     "slug": "adrian-lopez",
     "active": true,
     "name": "Adrian Lopez",
