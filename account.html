@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Inter:wght@400;500;600;700;800&family=Kaushan+Script&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=82">
+<link rel="stylesheet" href="styles.css?v=83">
 </head>
 <body>
 <header class="nav">
@@ -77,10 +77,12 @@
     <aside class="views-card" id="viewsCard" hidden>
       <h2>Profile views</h2>
       <div class="views-kpis">
-        <div><span>This week</span><b id="viewsWeek">—</b></div>
-        <div><span>Last week</span><b id="viewsLast">—</b></div>
+        <div><span>Last 7 days</span><b id="viewsWeek">—</b><small class="views-delta" id="viewsDelta"></small></div>
+        <div><span>Prior 7 days</span><b id="viewsLast">—</b></div>
         <div><span>All time</span><b id="viewsAll">—</b></div>
       </div>
+      <div class="views-chart" id="viewsChart" hidden></div>
+      <div class="views-src" id="viewsSrc" hidden></div>
       <p class="muted" id="viewsNote">Share your page to get more coaches looking.</p>
       <p class="small muted" id="viewsSince"></p>
       <div class="views-actions">
@@ -311,39 +313,72 @@
     if (!iso) return "";
     return new Date(iso).toLocaleDateString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", year: "numeric" }) + " ET";
   }
+  // Weekly views, a 14-day chart and where views came from. get_my_profile_stats returns
+  // aggregates for the signed-in player's own page only (bots, Peach State staff and your own visits left out).
+  function viewsEmpty() {
+    $("viewsWeek").textContent = "0";
+    $("viewsLast").textContent = "0";
+    $("viewsAll").textContent = "0";
+    $("viewsDelta").textContent = "";
+    $("viewsChart").hidden = true; $("viewsSrc").hidden = true;
+    $("viewsNote").textContent = "No one has viewed your page yet. Share your link to get more coaches looking.";
+    $("viewsSince").textContent = "";
+  }
+  function drawViewsChart(daily) {
+    const box = $("viewsChart");
+    if (!Array.isArray(daily) || !daily.length) { box.hidden = true; return; }
+    const max = Math.max(1, ...daily.map(d => Number(d.views) || 0));
+    const fmtDay = (d) => new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    const ex = window.PSR.esc;
+    box.innerHTML = `<p class="views-sub">Daily views, last 14 days</p>
+      <div class="views-bars" role="img" aria-label="${ex(daily.map(d => fmtDay(d.day) + ": " + (Number(d.views) || 0)).join(", "))}">
+        ${daily.map((d, i) => { const n = Number(d.views) || 0; return `<div class="views-bar${i >= daily.length - 7 ? " is-now" : ""}" title="${ex(fmtDay(d.day))}: ${n}"><i style="height:${n ? Math.max(6, Math.round(n / max * 100)) : 0}%">${n ? `<em>${n}</em>` : ""}</i></div>`; }).join("")}
+      </div>
+      <div class="views-axis"><span>${ex(fmtDay(daily[0].day))}</span><span class="views-key"><i class="prev"></i>Prior 7 days <i></i>Last 7 days</span><span>${ex(fmtDay(daily[daily.length - 1].day))}</span></div>`;
+    box.hidden = false;
+  }
+  function drawViewsSources(week, prev) {
+    const box = $("viewsSrc");
+    week = Array.isArray(week) ? week : []; prev = Array.isArray(prev) ? prev : [];
+    if (!week.length && !prev.length) { box.hidden = true; return; }
+    const ex = window.PSR.esc, prevBy = Object.fromEntries(prev.map(x => [x.source, Number(x.views) || 0]));
+    const names = [...new Set(week.map(x => x.source).concat(prev.map(x => x.source)))];
+    const weekBy = Object.fromEntries(week.map(x => [x.source, Number(x.views) || 0]));
+    names.sort((a, b) => (weekBy[b] || 0) - (weekBy[a] || 0) || (prevBy[b] || 0) - (prevBy[a] || 0) || a.localeCompare(b));
+    const max = Math.max(1, ...names.map(n => weekBy[n] || 0));
+    box.innerHTML = `<p class="views-sub">Where views came from (last 7 days)</p>
+      <ul class="views-src-list">${names.slice(0, 6).map(n => `<li><span class="views-src-n">${ex(n)}</span><span class="views-src-bar"><i style="width:${Math.round((weekBy[n] || 0) / max * 100)}%"></i></span><b>${weekBy[n] || 0}</b><small>${prevBy[n] ? "prior week: " + prevBy[n] : ""}</small></li>`).join("")}</ul>
+      <p class="small muted">"Direct or app" includes links tapped inside the Instagram app, which often hides where a visit came from.</p>`;
+    box.hidden = false;
+  }
   async function loadViews() {
     const card = $("viewsCard");
     if (!card || !player) return;
     card.hidden = false;
     try {
-      const { data, error } = await sb.rpc("get_my_profile_views");
-      if (error || !data || data.has_profile === false) {
-        $("viewsWeek").textContent = "0";
-        $("viewsLast").textContent = "0";
-        $("viewsAll").textContent = "0";
-        $("viewsNote").textContent = "No one has viewed your page yet. Share your link to get more coaches looking.";
-        $("viewsSince").textContent = "";
-        return;
-      }
+      let { data, error } = await sb.rpc("get_my_profile_stats");
+      if (error) ({ data, error } = await sb.rpc("get_my_profile_views"));
+      if (error || !data || data.has_profile === false) return viewsEmpty();
       const week = Number(data.this_week) || 0;
       const last = Number(data.last_week) || 0;
       const all = Number(data.all_time) || 0;
       $("viewsWeek").textContent = fmtCount(week);
       $("viewsLast").textContent = fmtCount(last);
       $("viewsAll").textContent = fmtCount(all);
+      const diff = week - last;
+      $("viewsDelta").textContent = (week || last) ? (diff === 0 ? "Same as prior week" : (diff > 0 ? "+" + diff : String(diff)) + " vs prior week") : "";
+      $("viewsDelta").className = "views-delta" + (diff > 0 ? " up" : diff < 0 ? " down" : "");
+      drawViewsChart(data.daily);
+      drawViewsSources(data.sources_week, data.sources_last_week);
       $("viewsNote").textContent = all === 0
         ? "No one has viewed your page yet. Share your link to get more coaches looking."
         : "Share your page to get more coaches looking.";
       const parts = [];
       if (data.counts_start) parts.push("Counts start " + fmtDateET(data.counts_start) + ".");
-      if (data.unique_since) parts.push("From " + fmtDateET(data.unique_since) + " on, refreshes, bots, and your own visits are left out.");
+      parts.push("Each visitor counts once a day. Bots, Peach State staff and your own visits are left out. We can't tell who a visitor is, so a view isn't proof a coach looked.");
       $("viewsSince").textContent = parts.join(" ");
     } catch (e) {
-      $("viewsWeek").textContent = "0";
-      $("viewsLast").textContent = "0";
-      $("viewsAll").textContent = "0";
-      $("viewsNote").textContent = "No one has viewed your page yet. Share your link to get more coaches looking.";
-      $("viewsSince").textContent = "";
+      viewsEmpty();
     }
   }
   function shareMyPage() {

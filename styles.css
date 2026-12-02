@@ -2227,3 +2227,28 @@ html.buy-step-open{overflow:hidden}
   #psrReturnBanner .rp-banner-s{white-space:normal}
   #psrReturnBanner .btn{width:100%;text-align:center}
 }
+
+/* Player login: 14-day views chart and sources (v83) */
+.views-kpis small.views-delta{display:block;font-size:12px;font-weight:600;color:var(--text-3);margin-top:6px;letter-spacing:0;text-transform:none}
+.views-kpis small.views-delta.up{color:#1f8a4c}
+.views-kpis small.views-delta.down{color:#b4532a}
+.views-sub{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);margin:4px 0 8px!important}
+.views-chart{margin:0 0 16px}
+.views-bars{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;align-items:end;height:112px;padding:16px 2px 0;border-bottom:1px solid var(--line)}
+.views-bar{position:relative;height:100%;display:flex;align-items:flex-end;justify-content:center}
+.views-bar i{position:relative;display:block;width:100%;max-width:22px;border-radius:5px 5px 0 0;background:color-mix(in srgb,var(--peach) 38%,transparent)}
+.views-bar.is-now i{background:var(--peach)}
+.views-bar em{position:absolute;top:-15px;left:50%;transform:translateX(-50%);font-style:normal;font-size:10px;font-weight:700;color:var(--text-3)}
+.views-axis{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--text-3);margin-top:6px;flex-wrap:wrap}
+.views-key{display:inline-flex;align-items:center;gap:5px}
+.views-key i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--peach)}
+.views-key i.prev{background:color-mix(in srgb,var(--peach) 38%,transparent)}
+.views-src{margin:0 0 14px}
+.views-src-list{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:8px}
+.views-src-list li{display:grid;grid-template-columns:minmax(96px,9em) 1fr auto 4.5em;align-items:center;gap:10px;font-size:14px}
+.views-src-n{font-weight:600}
+.views-src-bar{height:10px;border-radius:6px;background:var(--paper);border:1px solid var(--line);overflow:hidden}
+.views-src-bar i{display:block;height:100%;background:var(--peach)}
+.views-src-list b{font-family:var(--display);font-size:18px;min-width:1.5em;text-align:right}
+.views-src-list small{font-size:11px;color:var(--text-3)}
+@media (max-width:520px){.views-src-list li{grid-template-columns:9.2em 1fr auto;gap:8px;font-size:13px}.views-src-list small{grid-column:1/-1;margin-top:-6px}}
