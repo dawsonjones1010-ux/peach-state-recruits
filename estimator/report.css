@@ -304,3 +304,20 @@
 .lvl-board .lvl-sharebar .btn-line{--bd:rgba(255,255,255,.42);--fg:#fff}
 @media (min-width:640px){.lvl-sharebar>.btn{width:auto}}
 @media print{.lvl-sharebar{display:none!important}}
+
+/* Result: colleges and camps for your level, and the saved result link */
+.lvl-fitlists .lvl-fit-for{margin:2px 0 8px}
+.lvl-fit-h{margin:14px 0 2px;font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:14px;color:#8a5a3c}
+.lvl-fit-h em,.lvl-picks-state em{font-style:normal;font-weight:600;color:#5b6472}
+.lvl-fit-more{margin:2px 0 6px;font-size:14.5px;font-weight:700}
+.lvl-fit-more a{color:#b4521c;text-underline-offset:3px}
+.lvl-camp-list li{align-items:flex-start}
+.lvl-camp-when{color:#11151c!important;font-weight:700}
+.lvl-linksave{margin:20px 0;padding:16px 18px;border:1px solid #e3e6eb;border-left:4px solid var(--peach,#ff8a4c);border-radius:14px;background:#fff}
+.lvl-linksave .lvl-cta2-t{margin:0 0 4px}
+.lvl-linkrow{display:flex;gap:8px;align-items:stretch;margin:10px 0 0}
+.lvl-linkrow .input{flex:1 1 auto;min-width:0;font-size:14px;text-overflow:ellipsis;color:#3b4350;background:#f3f5f8}
+.lvl-linkrow .btn{flex:none;white-space:nowrap}
+.lvl-linkshare{margin-top:8px;width:100%}
+.lvl-fromlink{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:#e6f6ec;border:1px solid #9fd8b3;color:#17663a;font-size:14.5px;line-height:1.4}
+.lvl-fromlink b{color:#0f4f2b}
