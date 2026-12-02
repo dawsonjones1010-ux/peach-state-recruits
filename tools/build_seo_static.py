@@ -21,8 +21,8 @@ ROOT = os.path.abspath(os.environ.get("PSR_ROOT") or os.path.dirname(os.path.dir
 SITE = "https://peachstaterecruits.com"
 ET = ZoneInfo("America/New_York")
 CORE = ["", "players.html", "find-my-level.html", "recruiting-roadmap.html", "colleges.html", "camps.html",
-        "email-coach.html", "baseball-player-features.html"]
-CORE_FILE = {"": "index.html"}
+        "email-coach.html", "baseball-player-features.html", "faq/"]
+CORE_FILE = {"": "index.html", "faq/": "faq/index.html"}
 
 e = lambda t: html.escape(str(t if t is not None else ""), quote=True)
 

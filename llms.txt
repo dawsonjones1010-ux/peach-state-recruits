@@ -10,6 +10,7 @@
 ## Main pages
 - [Home](https://peachstaterecruits.com/): what Peach State Recruits does, packages, FAQ
 - [Baseball player features](https://peachstaterecruits.com/baseball-player-features.html): what a feature includes, examples, prices
+- [How a feature works (FAQ)](https://peachstaterecruits.com/faq/): how to get started, pay, what to send, timing and support
 - [Featured players](https://peachstaterecruits.com/players.html): every player profile
 - [Players by class and position](https://peachstaterecruits.com/players/): Class of 2027 to 2031 lists and pitchers, catchers, infielders and outfielders
 - [Find My Level](https://peachstaterecruits.com/find-my-level.html): free tool comparing a player's measurements with published college baseball benchmarks (D1 to JUCO)

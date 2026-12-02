@@ -1,0 +1,12 @@
+/* FAQ page (/faq/): one-column accordion reusing the homepage .faq styles. */
+.faq-page .faq.faq-single{grid-template-columns:1fr;max-width:760px;gap:12px}
+.faq-page .faq details p{line-height:1.6}
+.faq-page .faq details a{color:var(--peach-ink);text-decoration:underline;text-underline-offset:2px}
+.faq-page .rc-intro{padding-bottom:24px}
+/* Readable on the dark intro band. */
+.faq-page .rc-intro .pf-crumbs,.faq-page .rc-intro .pf-crumbs a{color:#c9d1e0}
+.faq-page .rc-intro .pf-crumbs span{color:#fff}
+.faq-page .rc-intro p a.rc-link{color:var(--peach);text-decoration:underline;text-underline-offset:2px}
+.faq-page .rc-intro .btn-line{color:#fff;border-color:rgba(255,255,255,.55);background:transparent}
+/* Keep the logo at its normal size in full-page screenshots (sticky header). */
+body:has(main.faq-page) header.nav .logo-mark{width:44px;height:44px;max-width:44px;max-height:44px;flex:none}
