@@ -349,14 +349,19 @@
     return U.schoolsAtLevel(read).filters;
   }
   // ---- Schools to start with: a few programs at the player's level near home, each one tap from Email Coach ----
-  let PROGRAMS = null, PROGRAMS_STALE = false, programsLoad = null, NEXT_CAMP = new Map(), campsLoad = null;
-  // Next upcoming camp per school, read from the public Camp Finder table. Optional: picks draw without it.
+  let PROGRAMS = null, PROGRAMS_STALE = false, programsLoad = null, NEXT_CAMP = new Map(), CAMP_ROWS = [], campsLoad = null;
+  // Upcoming camps from the public Camp Finder table: the next camp per school, and the rows for the result's camp list.
+  // Optional: the lists draw without it.
   function loadCamps() {
     const C = window.PSR_CONFIG || {}, key = C.supabasePublishableKey || C.supabaseAnonKey;
     if (campsLoad || !C.supabaseUrl || !key || !window.PSRLogic.nextCampByProgram) return campsLoad || Promise.resolve();
-    campsLoad = fetch(`${C.supabaseUrl}/rest/v1/camps?select=title,start_date,end_date,record_status,programs(slug)&order=start_date.asc&limit=1000`, { headers: { apikey: key, Authorization: "Bearer " + key } })
+    campsLoad = fetch(`${C.supabaseUrl}/rest/v1/camps?select=id,title,start_date,end_date,city,state,grad_years,record_status,programs(slug,name,level,conference,state)&order=start_date.asc&limit=1000`, { headers: { apikey: key, Authorization: "Bearer " + key } })
       .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(rows => { NEXT_CAMP = window.PSRLogic.nextCampByProgram(rows, window.PSRLogic.todayET(), c => c.programs && c.programs.slug); })
+      .then(rows => {
+        const LG = window.PSRLogic;
+        NEXT_CAMP = LG.nextCampByProgram(rows, LG.todayET(), c => c.programs && c.programs.slug);
+        CAMP_ROWS = rows.map(c => { const p = c.programs || {}; return Object.assign({}, c, { level: p.level || null, conference: p.conference || null, band: p.level ? LG.bandOf(p) : null, program_name: p.name || "", program_slug: p.slug || "" }); });
+      })
       .catch(() => {});
     return campsLoad;
   }
@@ -388,31 +393,70 @@
       <div class="lvl-offer-btns">${offerCta(band)}<a class="btn btn-line" href="players.html">See player examples</a></div>
     </section>`;
   }
+  // Offer only (shown to signed-in players, as before). The college and camp lists are picksHtml's job.
+  function offerOnlyHtml(bands) { return offerHtml(bands); }
+  const LIST_COLLEGES = 4, LIST_CAMPS = 3;
+  function levelLabel(bands) { const LG = window.PSRLogic; return bands.map(b => LG.BAND_LABELS[b]).join(" and "); }
+  // Short lists on every result: colleges at the level they got (near their home state if they chose one) and the
+  // next camps. Level only. It does not rate how a player fits any school.
   function picksHtml(bands, idx) {
-    if (!window.PSRPicks || !window.PSRLogic || !bands || !bands.length) return offerHtml(bands);
-    return offerHtml(bands) + `<section class="lvl-picks no-print" data-picks="${idx}" data-bands="${esc(bands.join(","))}" aria-label="Colleges at your level">
-      <p class="lvl-cta2-t">Colleges at your level</p><div class="lvl-picks-b" aria-live="polite"><p class="lvl-note-sm">Loading schools…</p></div></section>`;
+    if (!window.PSRPicks || !window.PSRLogic || !bands || !bands.length) return "";
+    return `<section class="lvl-picks lvl-fitlists no-print" data-picks="${idx}" data-bands="${esc(bands.join(","))}" aria-label="Colleges and camps for your level">
+      <p class="lvl-cta2-t">Colleges and camps for your level</p><div class="lvl-picks-b" aria-live="polite"><p class="lvl-note-sm">Loading schools and camps…</p></div></section>`;
+  }
+  function nationwideSample(programs, bands, n) {
+    const by = new Map();
+    programs.filter(p => p.record_status !== "hidden" && bands.includes(p.band || window.PSRLogic.bandOf(p))).forEach(p => { if (!by.has(p.state)) by.set(p.state, []); by.get(p.state).push(p); });
+    return [...by.entries()].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])).slice(0, n)
+      .map(([, list]) => list.sort((x, y) => bands.indexOf(x.band) - bands.indexOf(y.band) || x.name.localeCompare(y.name))[0]);
+  }
+  function campsFor(bands, st, grad) {
+    const LG = window.PSRLogic, today = LG.todayET();
+    const pool = LG.filterCamps(CAMP_ROWS, { bands, gradYear: grad || "" }, today);
+    const near = st ? window.PSRPicks.nearNames(st) : new Set();
+    const tier = c => !st ? 0 : LG.stateName(c.state) === st ? 0 : near.has(LG.stateName(c.state)) ? 1 : 2;
+    const list = pool.slice().sort((a, b) => tier(a) - tier(b) || a.start_date.localeCompare(b.start_date)).slice(0, LIST_CAMPS);
+    return { list, total: pool.length };
+  }
+  function campRowHtml(c, q) {
+    const LG = window.PSRLogic, d = LG.fmtDate(c.start_date, { month: "short", day: "numeric" }), end = c.end_date && c.end_date !== c.start_date ? " to " + LG.fmtDate(c.end_date, { month: "short", day: "numeric" }) : "";
+    const lvl = c.level ? (c.level === "NCAA D1" && c.band ? LG.BAND_LABELS[c.band] : c.level) : "";
+    return `<li><div class="lvl-pick-n"><a href="camps.html?q=${encodeURIComponent(c.title)}&${q}from=fml" data-track="fml_list_click" data-track-detail="camp">${esc(c.title)}</a><span>${esc([c.program_name, lvl, [c.city, c.state].filter(Boolean).join(", ")].filter(Boolean).join(" · "))}</span><span class="lvl-camp-when">${esc(d + end)}</span></div></li>`;
   }
   function drawPicks(sec) {
     const LG = window.PSRLogic, bands = sec.dataset.bands.split(","), idx = sec.dataset.picks, st = homeState();
-    const r = window.PSRPicks.pick(PROGRAMS, bands, st);
-    const label = bands.map(b => LG.BAND_LABELS[b]).join(" and ");
+    const label = levelLabel(bands), grad = state.input.gradYear;
     const opts = LG.STATE_NAMES.map(n => `<option${n === st ? " selected" : ""}>${esc(n)}</option>`).join("");
-    const list = !st ? `<p class="lvl-note-sm">Choose your state to see ${esc(label)} programs near you.</p>`
-      : r.list.length ? `<ul class="lvl-pick-list">${r.list.map(p => `<li><div class="lvl-pick-n"><a href="colleges.html#school=${encodeURIComponent(p.slug)}">${esc(p.name)}</a><span>${esc(LG.BAND_LABELS[p.band] || p.level)}, ${esc(p.state)}</span>${NEXT_CAMP.get(p.slug) ? `<a class="lvl-pick-camp" href="camps.html?q=${encodeURIComponent(p.name)}">Next camp ${esc(LG.fmtDate(NEXT_CAMP.get(p.slug).start_date, { month: "short", day: "numeric" }))}</a>` : ""}</div><button class="lvl-pick-email" type="button" data-email-handoff="${idx}" data-school="${esc(p.slug)}">Email coach</button></li>`).join("")}</ul>`
+    const r = st ? window.PSRPicks.pick(PROGRAMS, bands, st, LIST_COLLEGES) : { list: nationwideSample(PROGRAMS, bands, LIST_COLLEGES) };
+    const q = "bands=" + encodeURIComponent(bands.join(",")) + "&";
+    const stQ = st ? "state=" + encodeURIComponent(st) + "&" : "";
+    const colleges = r.list.length ? `<ul class="lvl-pick-list">${r.list.map(p => `<li><div class="lvl-pick-n"><a href="colleges.html#school=${encodeURIComponent(p.slug)}" data-track="fml_list_click" data-track-detail="college">${esc(p.name)}</a><span>${esc(LG.BAND_LABELS[p.band] || p.level)}, ${esc(p.state)}</span></div><button class="lvl-pick-email" type="button" data-email-handoff="${idx}" data-school="${esc(p.slug)}">Email coach</button></li>`).join("")}</ul>`
       : `<p class="lvl-note-sm">No ${esc(label)} programs in or next to ${esc(st)}.</p>`;
-    sec.querySelector(".lvl-picks-b").innerHTML = `<label class="lvl-picks-state"><span>Your home state</span><select data-picks-state><option value="">Choose a state</option>${opts}</select></label>
-      ${list}
+    const cs = CAMP_ROWS.length ? campsFor(bands, st, grad) : null;
+    const camps = !cs ? `<p class="lvl-note-sm">Camps couldn't load here. <a href="camps.html?${q}${grad ? "grad=" + encodeURIComponent(grad) + "&" : ""}from=fml" data-track="fml_list_click" data-track-detail="camps_all">Open Camp Finder</a> instead.</p>`
+      : cs.list.length ? `<ul class="lvl-pick-list lvl-camp-list">${cs.list.map(c => campRowHtml(c, q)).join("")}</ul>`
+      : `<p class="lvl-note-sm">No upcoming ${esc(label)} camps are listed right now. Camp Finder also lists camps at every level.</p>`;
+    sec.querySelector(".lvl-picks-b").innerHTML = `<p class="lvl-note-sm lvl-fit-for">Matched by level: <b>${esc(label)}</b>${grad ? ` · Class of ${esc(grad)}` : ""}${st ? ` · near ${esc(st)}` : ""}</p>
+      <label class="lvl-picks-state"><span>Your home state <em>(optional)</em></span><select data-picks-state><option value="">Choose a state</option>${opts}</select></label>
+      <h4 class="lvl-fit-h">Colleges${st ? "" : " (a few across the country)"}</h4>
+      ${colleges}
       ${PROGRAMS_STALE ? `<p class="lvl-note-sm"><b>Using a saved copy of the college list.</b> Some schools may have changed; confirm in College Finder.</p>` : ""}
-      <p class="lvl-note-sm">${st && r.list.length ? "Picked by level and distance from home, not by how you'd fit a program. " : ""}<a href="colleges.html?bands=${encodeURIComponent(bands.join(","))}&from=fml">See every ${esc(label)} program</a></p>`;
+      <p class="lvl-fit-more"><a href="colleges.html?${q}${stQ}from=fml" data-track="fml_list_click" data-track-detail="colleges_all">See every ${esc(label)} program${st ? " in " + esc(st) : ""}</a></p>
+      <h4 class="lvl-fit-h">Upcoming camps</h4>
+      ${camps}
+      <p class="lvl-fit-more"><a href="camps.html?${q}${stQ}${grad ? "grad=" + encodeURIComponent(grad) + "&" : ""}from=fml" data-track="fml_list_click" data-track-detail="camps_all">See all upcoming camps${cs ? ` (${cs.total} at your level)` : ""}</a></p>
+      <p class="lvl-note-sm">${st ? "Colleges are picked by level and distance from home, camps by level and date" : "Colleges and camps are picked by level only"}, not by how you'd fit a program. Confirm dates and details on the official page.</p>`;
   }
   function fillPicks() {
     const secs = app.querySelectorAll("[data-picks]");
     if (!secs.length) return;
-    loadCamps().then(() => { if (PROGRAMS && NEXT_CAMP.size) app.querySelectorAll("[data-picks]").forEach(drawPicks); });
-    loadPrograms().then(() => secs.forEach(drawPicks)).catch(() => secs.forEach(s => {
-      s.querySelector(".lvl-picks-b").innerHTML = `<p class="lvl-note-sm">The school list couldn't load. <a href="colleges.html?bands=${encodeURIComponent(s.dataset.bands)}&from=fml">Open College Finder</a> instead.</p>`;
-    }));
+    const redraw = () => { if (PROGRAMS) app.querySelectorAll("[data-picks]").forEach(drawPicks); };
+    Promise.all([loadCamps(), loadPrograms().catch(() => null)]).then(() => {
+      if (PROGRAMS) return redraw();
+      secs.forEach(s => {
+        s.querySelector(".lvl-picks-b").innerHTML = `<p class="lvl-note-sm">The school list couldn't load. <a href="colleges.html?bands=${encodeURIComponent(s.dataset.bands)}&from=fml">Open College Finder</a> or <a href="camps.html?bands=${encodeURIComponent(s.dataset.bands)}&from=fml">Camp Finder</a> instead.</p>`;
+      });
+    });
   }
 
   // ---- Results layout: the answer first, the detail after ----
@@ -430,7 +474,7 @@
     const extra = document.createElement("div");
     extra.className = "lvl-board lvl-board-more";
     kids.filter(c => c.matches(".lvl-msum, .pro-source-note") && c !== where && c !== prio).forEach(c => extra.appendChild(c));
-    const TOP = ".lvl-board, .lvl-picks, .lvl-offer, .lvl-onetap, .lvl-likeyou, .lvl-share";
+    const TOP = ".lvl-board, .lvl-picks, .lvl-linksave, .lvl-offer, .lvl-onetap, .lvl-likeyou, .lvl-share";
     const rest = [...readEl.children].filter(c => !c.matches(TOP));
     const more = document.createElement("details");
     more.className = "lvl-more";
@@ -439,7 +483,7 @@
     const body = more.querySelector(".lvl-more-b");
     if (extra.children.length) body.appendChild(extra);
     rest.forEach(c => body.appendChild(c));
-    ["lvl-picks", "lvl-offer", "lvl-onetap", "lvl-likeyou", "lvl-share"].forEach(cls => { const el = readEl.querySelector(":scope > ." + cls); if (el) readEl.appendChild(el); });
+    ["lvl-picks", "lvl-linksave", "lvl-offer", "lvl-onetap", "lvl-likeyou", "lvl-share"].forEach(cls => { const el = readEl.querySelector(":scope > ." + cls); if (el) readEl.appendChild(el); });
     readEl.appendChild(more);
   }
   window.addEventListener("beforeprint", () => document.querySelectorAll(".lvl-more:not([open])").forEach(d => { d.open = true; d.dataset.printOpened = "1"; }));
@@ -621,7 +665,7 @@
       ${shareBarHtml(idx)}
       ${reportOverview(read, idx)}
       ${movesHtml(read)}
-      ${picksHtml(U.schoolsAtLevel(read).bands, idx)}
+      ${picksHtml(U.schoolsAtLevel(read).bands, idx)}${linkSaveHtml()}${offerOnlyHtml(U.schoolsAtLevel(read).bands)}
       ${oneTapHtml(read, idx)}
       <div class="lvl-likeyou no-print" data-likeyou="${idx}" hidden></div>
       ${crossCheckHtml(read)}
@@ -1020,7 +1064,8 @@
       ${read.panels.map(panelHtml).join("")}${collegeHtml(read.college)}${idx === 0 ? advancedHtml() : ""}`;
     return `<section class="lvl-read" aria-labelledby="read${idx}" data-read="${idx}">
       ${pitcherBoard(read, fit, idx)}
-      ${unlocked ? pitcherWhatIfHtml(idx, fit) + picksHtml(at, idx) : ""}
+      ${picksHtml(at, idx)}${linkSaveHtml()}
+      ${unlocked ? pitcherWhatIfHtml(idx, fit) + offerOnlyHtml(at) : ""}
       ${taps}
       <div class="lvl-likeyou no-print" data-likeyou="${idx}" hidden></div>
       ${unlocked ? `${numbersStrip(read)}
@@ -1105,7 +1150,8 @@
       ${read.panels.map(panelHtml).join("")}${collegeHtml(read.college)}${idx === 0 ? advancedHtml() : ""}`;
     return `<section class="lvl-read" aria-labelledby="read${idx}" data-read="${idx}">
       ${positionBoard(read, fit, idx)}
-      ${unlocked ? positionWhatIfHtml(read, idx, fit) + picksHtml(at, idx) + (fit.enough ? levelExplainSection(fit, QF, QF.CAT_LABEL) : "") : ""}
+      ${picksHtml(at, idx)}${linkSaveHtml()}
+      ${unlocked ? positionWhatIfHtml(read, idx, fit) + offerOnlyHtml(at) + (fit.enough ? levelExplainSection(fit, QF, QF.CAT_LABEL) : "") : ""}
       <section class="lvl-onetap no-print" aria-label="Your next steps">
         <p class="lvl-cta2-t">Your next steps</p>
         <div class="lvl-onetap-grid">
@@ -1155,6 +1201,7 @@
       ${state.add && state.add.measurement_notes ? `<h4>Measurement notes</h4><ul class="lvl-list">${state.add.measurement_notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}
       <p class="lvl-note-sm">"Committed players' best showcase results" is BaseballPath. "Outfielders during or after their junior season" is Flatground. "Rising-senior summer group" is Slammers. College pitchers' fastballs come from Pitching Coach U and an SEC research sample.</p>`;
     return `<div class="lvl-results">
+      ${state.fromLink ? `<p class="lvl-fromlink" role="status"><b>Reopened from your saved result link.</b> Nothing was stored on our servers. It was rebuilt from the link in this browser.</p>` : ""}
       <p class="lvl-sub lvl-res-meta">${esc(positions().join(" / "))} · Class of ${esc(i.gradYear)} · Throws ${esc(i.throws)} · Bats ${esc(i.bats)}${ctx.length ? ` · ${esc(ctx.join(", "))}` : ""}</p>
       ${tabs}
       ${r.reads.map((rd, k) => `<div class="lvl-tabpanel" id="tp${k}"${r.reads.length > 1 ? ` role="tabpanel" aria-labelledby="tab${k}"` : ""}${k === tab ? "" : " hidden"}>${readHtml(rd, k)}</div>`).join("")}
@@ -1261,6 +1308,74 @@
       else acctStatus = "signedout";
     } catch (_) {}
   }
+  // ---------- Saved result link (no account, no email, no server) ----------
+  // The player's entries are packed into the #fragment of the page address. The fragment is never sent to a server,
+  // so we never see or store it. Opening the link rebuilds the same result in the browser.
+  const LINK_KEYS = ["maxFb", "typFb", "strikePct", "ip", "so", "bb", "bbVelo", "chVelo", "era", "whip", "maxEv", "avgEv", "sixty", "thirty", "ifVelo", "ofVelo", "cVelo", "pop", "avg", "obp", "slg", "fbSpin", "bbSpin", "extension", "ivb", "batSpeed", "fpsPct", "zonePct", "bbWhiff", "chWhiff", "pa", "hk", "hbb"];
+  const LINK_TEXT = { bbType: 20, competition: 20, pCompetition: 20 };
+  const b64url = (str) => btoa(unescape(encodeURIComponent(str))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const unb64url = (t) => decodeURIComponent(escape(atob(t.replace(/-/g, "+").replace(/_/g, "/"))));
+  const clean = (o) => { Object.keys(o).forEach(k => { const v = o[k]; if (v == null || v === "" || (Array.isArray(v) && !v.length) || (typeof v === "object" && !Array.isArray(v) && !Object.keys(clean(v)).length)) delete o[k]; }); return o; };
+  function encodeResult() {
+    const i = state.input, m = i.metrics || {}, mm = {};
+    LINK_KEYS.forEach(k => { if (typeof m[k] === "number") mm[k] = m[k]; });
+    Object.keys(LINK_TEXT).forEach(k => { if (m[k]) mm[k] = String(m[k]).slice(0, LINK_TEXT[k]); });
+    if (Array.isArray(m.repertoire) && m.repertoire.length) mm.repertoire = m.repertoire.filter(x => PITCHES.includes(x));
+    const me = i.meta || {};
+    const o = clean({ v: 1, g: i.gradYear, p: i.primary, s: i.secondary, t: i.throws, b: i.bats, h: i.heightIn, w: i.weightLb, m: mm,
+      x: clean({ sixty: (i.methods || {}).sixty, ev: (i.methods || {}).ev, evDevice: (i.methods || {}).evDevice, veloDevice: (i.methods || {}).veloDevice, pitchDevice: (i.methods || {}).pitchDevice }),
+      e: clean({ date: me.date, environment: me.environment, method: me.method, source: me.source, grade: me.grade }), st: homeState() });
+    return b64url(JSON.stringify(o));
+  }
+  function resultLink() {
+    let base = "https://peachstaterecruits.com"; try { base = window.PSR.siteBase().replace(/\/$/, ""); } catch (_) {}
+    return base + "/find-my-level.html#r=" + encodeResult();
+  }
+  // Returns a cleaned input object, or null when the link isn't one of ours or its values don't pass the same checks as the form.
+  function decodeResult(frag) {
+    try {
+      const mt = /^#?r=([A-Za-z0-9_-]{8,4000})$/.exec(frag || ""); if (!mt) return null;
+      const o = JSON.parse(unb64url(mt[1])); if (!o || o.v !== 1) return null;
+      const num = (v) => typeof v === "number" && isFinite(v) ? v : null;
+      const txt = (v, n, ok) => typeof v === "string" && v.length <= n && (!ok || ok.test(v)) ? v : "";
+      const pos = (v) => CFG.POSITIONS.some(x => x.code === v) ? v : "";
+      const inp = { gradYear: num(o.g), primary: pos(o.p), secondary: pos(o.s), throws: txt(o.t, 1, /^[RL]$/), bats: txt(o.b, 1, /^[RLS]$/), heightIn: num(o.h), weightLb: num(o.w),
+        metrics: { repertoire: [] }, methods: { sixty: "", ev: "", evDevice: "", veloDevice: "", pitchDevice: "" }, meta: { date: "", environment: "", method: "", source: "", link: "", grade: "" } };
+      const m = o.m || {};
+      LINK_KEYS.forEach(k => { inp.metrics[k] = num(m[k]); });
+      Object.keys(LINK_TEXT).forEach(k => { inp.metrics[k] = txt(m[k], LINK_TEXT[k], /^[A-Za-z0-9 -]*$/); });
+      if (Array.isArray(m.repertoire)) inp.metrics.repertoire = PITCHES.filter(x => m.repertoire.includes(x));
+      const x = o.x || {}; Object.keys(inp.methods).forEach(k => { inp.methods[k] = txt(x[k], 20, /^[A-Za-z0-9_-]*$/); });
+      const e = o.e || {}; ["date", "environment", "method", "source", "grade"].forEach(k => { inp.meta[k] = txt(e[k], 20, k === "date" ? /^\d{4}-\d{2}-\d{2}$/ : /^[A-Za-z0-9_-]*$/); });
+      return { input: inp, homeState: txt(o.st, 30, /^[A-Za-z .]*$/) };
+    } catch (_) { return null; }
+  }
+  function openFromLink() {
+    const d = decodeResult(location.hash); if (!d) return false;
+    const i = d.input; state.input = i; state.raw = {};
+    if (i.weightLb != null) state.raw.weightLb = String(i.weightLb);
+    if (i.heightIn != null) { state.raw.hFt = String(Math.floor(i.heightIn / 12)); state.raw.hIn = String(i.heightIn % 12); }
+    LINK_KEYS.forEach(k => { if (i.metrics[k] != null) state.raw[k] = String(i.metrics[k]); });
+    if (d.homeState && LG0().STATE_NAMES.includes(d.homeState)) { try { if (!homeState()) localStorage.setItem(window.PSRPicks.STATE_KEY, d.homeState); } catch (_) {} }
+    const v = L.validate(state.input, state.confirmed);
+    if (v.errors.length) { state.step = 1; state.linkProblem = true; return true; }
+    state.result = L.evaluate(state.data, state.input); state.step = 4; state.tab = 0; state.fromLink = true;
+    try { if (window.PSR && window.PSR.track) window.PSR.track("fml_link_open", "link"); } catch (_) {}
+    return true;
+  }
+  const LG0 = () => window.PSRLogic;
+  function linkNoteHtml() { return state.linkProblem ? `<div class="lvl-warn" role="status"><p>That saved result link couldn't be opened in full. Check your entries below and run it again.</p></div>` : ""; }
+  function linkSaveHtml() {
+    if (!window.PSR || !window.PSR.siteBase) return "";
+    let url = ""; try { url = resultLink(); } catch (_) { return ""; }
+    return `<section class="lvl-linksave no-print" aria-label="Saved result link">
+      <p class="lvl-cta2-t">${state.fromLink ? "Your saved result link" : "Save this result without an account"}</p>
+      <p class="lvl-note-sm">${state.fromLink ? "You reopened this result from a saved link. " : ""}This link reopens your result any time, on any phone. No account or email needed. Your metrics are stored inside the link itself, so we never see or keep them. Only share it with people you trust.</p>
+      <div class="lvl-linkrow"><input class="input" type="text" readonly value="${esc(url)}" aria-label="Your result link" data-linkfield><button class="btn btn-peach" type="button" data-linkcopy>Copy link</button></div>
+      ${navigator.share ? `<button class="btn btn-line lvl-linkshare" type="button" data-linkshare>Send to myself or a coach</button>` : ""}
+    </section>`;
+  }
+
   // Link teammates get when a player shares; utm tags let the owner dashboard count visits from shares.
   function fmlShareUrl() {
     let base = "https://peachstaterecruits.com"; try { base = window.PSR.siteBase().replace(/\/$/, ""); } catch (_) {}
@@ -1785,7 +1900,7 @@
     });
     const openSecs = state.step === 4 ? [...app.querySelectorAll("details[open][data-sec]")].map(d => d.closest("[data-read]") ? d.closest("[data-read]").dataset.read + ":" + d.dataset.sec : d.dataset.sec) : [];
     const openMore = state.step === 4 ? [...app.querySelectorAll(".lvl-more[open]")].map(d => d.dataset.more) : [];
-    app.innerHTML = state.step === 1 ? welcomeHtml() + step1(v) : state.step === 2 ? step2(v) : state.step === 3 ? step3(v) : results();
+    app.innerHTML = state.step === 1 ? linkNoteHtml() + welcomeHtml() + step1(v) : state.step === 2 ? step2(v) : state.step === 3 ? step3(v) : results();
     if (state.step === 4) {
       app.querySelectorAll(".lvl-read[data-read]").forEach(arrangeRead);
       app.querySelectorAll(".lvl-read[data-read] > .lvl-board").forEach(b => { if (!b.nextElementSibling || !b.nextElementSibling.classList.contains("lvl-acct-line")) b.insertAdjacentHTML("afterend", `<p class="lvl-acct-line no-print" role="status"></p>`); });
@@ -1802,7 +1917,7 @@
     else if (focus) { const h = app.querySelector(state.step === 4 ? ".lvl-tabpanel:not([hidden]) h2" : "h2"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); } const top = state.step === 4 ? app.querySelector(".lvl-results") : document.querySelector(".lvl-main"); const nav = document.querySelector(".nav"); if (top) window.scrollTo({ top: top.getBoundingClientRect().top + window.scrollY - (nav ? nav.offsetHeight : 64) - 8, behavior: "instant" }); }
   }
 
-  function go(step) { collect(); state.step = step; render(NOV, true); }
+  function go(step) { collect(); state.step = step; state.fromLink = false; if (location.hash.indexOf("#r=") === 0) { try { history.replaceState(null, "", location.pathname + location.search); } catch (_) {} } render(NOV, true); }
 
   app.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -1829,6 +1944,9 @@
     const sh = e.target.closest("[data-share]"); if (sh) { share(+sh.dataset.share); return; }
     if (e.target.closest("[data-copylink]")) { if (window.PSR && window.PSR.copyText) window.PSR.copyText(fmlShareUrl(), "Link copied. Paste it to a teammate."); return; }
     if (e.target.closest("[data-sharelink]")) { navigator.share({ url: fmlShareUrl(), title: "Find My Level", text: "See what level of college baseball your metrics line up with. Free:" }).catch(() => {}); return; }
+    const lc = e.target.closest("[data-linkcopy]"); if (lc) { const u = resultLink(); try { window.PSR.track("fml_link_copy", "copy"); } catch (_) {} if (window.PSR && window.PSR.copyText) window.PSR.copyText(u, "Result link copied. Paste it into a note or text it to yourself."); return; }
+    const ls = e.target.closest("[data-linkshare]"); if (ls) { try { window.PSR.track("fml_link_copy", "share"); } catch (_) {} navigator.share({ url: resultLink(), title: "My Find My Level result", text: "My Find My Level result:" }).catch(() => {}); return; }
+    const lf = e.target.closest("[data-linkfield]"); if (lf) { lf.select(); return; }
     const done = e.target.closest("[data-share-done]"); if (done) { markShareDone(+done.dataset.shareDone); return; }
     const nv = e.target.closest("[data-native]"); if (nv && state.share) {
       const payload = { files: [state.share.file], title: "Find My Level", text: state.share.text || "Find your level free at peachstaterecruits.com" };
@@ -1878,7 +1996,17 @@
     state.data = L.withFills(d, f); state.add = a; state.size = z;
     // Before we know who is signed in, show only a signed-out result from this device.
     try { const s = window.PSRLevelSync ? window.PSRLevelSync.anon() : JSON.parse(localStorage.getItem(SUMMARY_KEY) || "null"); if (s && s.v === 1 && !s.owner) state.saved = s; } catch (_) {}
-    render();
+    // A saved result link (#r=...) rebuilds that result. A homepage start (?grad=2028&pos=SS) prefills the first two answers.
+    let fromHome = false;
+    if (!openFromLink()) {
+      if (/^#r=/.test(location.hash)) state.linkProblem = true;
+      try {
+        const qs = new URLSearchParams(location.search), g = parseInt(qs.get("grad"), 10), ps = (qs.get("pos") || "").toUpperCase(), yr = new Date().getFullYear();
+        if (g >= yr - 2 && g <= yr + 9) { state.input.gradYear = g; fromHome = true; }
+        if (CFG.POSITIONS.some(x => x.code === ps)) { state.input.primary = ps; fromHome = true; }
+      } catch (_) {}
+    }
+    render(NOV, state.step === 4 || fromHome || state.linkProblem);
     const back = /[?&]unlocked=1/.test(location.search);
     if (back && window.PSRLevelSync) {
       // Just signed up or in from the "full report" button: unlock and reopen the result they were looking at.
