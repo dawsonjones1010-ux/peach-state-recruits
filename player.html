@@ -61,6 +61,18 @@
   </nav>
 </header>
 <main id="app" tabindex="-1"></main>
+<section class="pf-fml no-print" id="fmlCard" aria-labelledby="fmlTitle">
+  <div class="wrap">
+    <div class="pf-fml-card">
+      <div class="pf-fml-copy">
+        <span class="eyebrow">Free tool</span>
+        <h2 id="fmlTitle">Where do your metrics fit?</h2>
+        <p>Find My Level compares a player's metrics to college baseball, from D1 to JUCO. It's free and takes about two minutes.</p>
+      </div>
+      <a class="btn btn-peach btn-lg" id="fmlBtn" href="find-my-level.html?utm_source=player_profile&amp;utm_medium=fml_card" data-track="profile_fml_click" data-track-detail="">Find My Level</a>
+    </div>
+  </div>
+</section>
 <aside class="claim-note" aria-label="Featured player login">
   <div class="wrap"><p><b>Is this your profile?</b> DM <a href="https://instagram.com/peachstaterecruits" target="_blank" rel="noopener">@peachstaterecruits</a> on Instagram for your free login. Then update your photo, metrics and videos anytime.</p></div>
 </aside>
@@ -141,15 +153,35 @@
       app.innerHTML = `<div class="wrap notfound"><h1>Profile not found</h1>
         <p class="lead" style="margin:16px auto 28px">This profile is private or no longer active.</p>
         <a class="btn btn-peach" href="${base}players.html">Browse player profiles</a></div>`;
+      const fc = document.getElementById("fmlCard"); if (fc) fc.hidden = true;
       return;
     }
     PSR.countView(p.slug);
     const isPotw = PSR.isPotwPlayer(p, currentPotw);
     const cls = p.gradYear ? "Class of " + p.gradYear : "";
-    // Built profile pages (player/<slug>/) already carry the search title; only the generic template sets one.
-    if (!document.querySelector('link[rel="canonical"][href*="/player/"]')) document.title = `${p.name} | ${["Baseball", p.position, cls].filter(Boolean).join(" · ")} | Peach State Recruits`;
-    const md = document.querySelector('meta[name="description"]');
-    if (md) md.content = `${p.name}: ${["Baseball " + (p.position || "player"), cls, p.school || p.team].filter(Boolean).join(", ")}. Highlights, measurables and contact. Recruiting profile by Peach State Recruits.`;
+    // Built profile pages (player/<slug>/) already carry the search title, description and og tags
+    // (tools/build_stubs.py); only the generic template sets them here, in the same shape.
+    const fc = document.getElementById("fmlCard"); if (fc) fc.hidden = false;
+    const fb = document.getElementById("fmlBtn"); if (fb) fb.dataset.trackDetail = p.slug;
+    if (!document.querySelector('link[rel="canonical"][href*="/player/"]')) {
+      const school = (p.school && !/^(none|n\/a|na|tbd)$/i.test(p.school) ? p.school : "") || p.team || p.location || "";
+      const mAll = Array.isArray(metricsBySlug[p.slug]) ? metricsBySlug[p.slug] : [];
+      const mNum = (m) => { const x = String(m && m.value || "").match(/\d+(?:\.\d+)?/); return x ? x[0] : ""; };
+      const pick = (re) => mAll.filter(m => re.test(String(m.label || "")) && mNum(m)).sort((a, b) => (b.verified ? 1 : 0) - (a.verified ? 1 : 0))[0];
+      const fbM = pick(/\b(fb|fastball)\b/i), evM = pick(/exit/i);
+      const pitcherFirst = /^(P|RHP|LHP)$/i.test(String(p.position || "").split(/[\/,|]/)[0].trim());
+      const metric = (pitcherFirst ? [fbM && mNum(fbM) + " mph FB", evM && mNum(evM) + " mph exit velo"] : [evM && mNum(evM) + " mph exit velo", fbM && mNum(fbM) + " mph FB"]).filter(Boolean)[0] || "";
+      const pos2 = String(p.position || "").split(/[\/,|]/).map(s => s.trim()).filter(Boolean).slice(0, 2).join("/");
+      const ttl = [[p.name + ",", p.gradYear, pos2].filter(Boolean).join(" ") + (school ? ", " + school : ""), metric, "Peach State Recruits"].filter(Boolean).join(" | ");
+      const dsc = `${p.name} is a ${[p.gradYear ? "Class of " + p.gradYear : "", pos2].filter(Boolean).join(" ")} baseball player${school ? " at " + school : ""}${p.location ? " in " + p.location : ""}.${metric ? " " + metric.replace("mph FB", "mph fastball") + "." : ""} Film, metrics and scouting report on Peach State Recruits.`;
+      document.title = ttl;
+      const setMeta = (sel, attr, key, val) => { let m = document.querySelector(sel); if (!m) { m = document.createElement("meta"); m.setAttribute(attr, key); document.head.appendChild(m); } m.setAttribute("content", val); };
+      setMeta('meta[name="description"]', "name", "description", dsc);
+      setMeta('meta[property="og:title"]', "property", "og:title", ttl);
+      setMeta('meta[property="og:description"]', "property", "og:description", dsc);
+      setMeta('meta[name="twitter:title"]', "name", "twitter:title", ttl);
+      setMeta('meta[name="twitter:description"]', "name", "twitter:description", dsc);
+    }
     const liveUrl = PSR.shareProfileUrl(p.slug);
     const shareUrl = liveUrl;
 
