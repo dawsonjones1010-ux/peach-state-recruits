@@ -148,18 +148,86 @@ def og_card(p, src_path, dest):
     d.text((60, H - 56), "RECRUITING PROFILE", font=B(22), fill=(255, 255, 255))
     bg.save(dest, quality=84, optimize=True, progressive=True)
 
+def clean_school(p):
+    s = str(p.get("school") or "").strip()
+    return "" if s.lower() in {"none", "n/a", "na", "tbd", "-"} else s
+
+def short_school(s):
+    return re.sub(r"\bHigh School\b", "HS", s)
+
+def _num(v):
+    m = re.search(r"\d+(?:\.\d+)?", str(v or ""))
+    return m.group(0) if m else ""
+
+def title_metric(p):
+    """One real, public metric for the search title, or "" (never invented). Order: the verified/unverified
+    metrics saved for the player, then the figure stated in the player's own write-up. Pitchers lead with
+    fastball velocity, everyone else with exit velocity. Examples: '85 mph FB', '94 mph exit velo'."""
+    toks = pos_tokens(p)
+    pitcher_first = bool(toks) and toks[0] in {"P", "RHP", "LHP"}
+    found = {}
+    ms = [m for m in (p.get("metrics") or []) if isinstance(m, dict) and _num(m.get("value"))]
+    for m in sorted(ms, key=lambda m: not m.get("verified")):  # verified first
+        lab = str(m.get("label") or "").lower()
+        n = _num(m["value"])
+        if re.search(r"\b(fb|fastball)\b", lab): found.setdefault("fb", f"{n} mph FB")
+        elif re.search(r"exit", lab): found.setdefault("ev", f"{n} mph exit velo")
+        elif re.search(r"60", lab): found.setdefault("sixty", f"{n} 60-yard")
+        elif re.search(r"pop", lab): found.setdefault("pop", f"{n} pop time")
+    text = EMOJI.sub("", " ".join([p.get("coachReport") or "", p.get("report") or "", p.get("headline") or ""]))
+    m = re.search(r"(\d{2,3}(?:\.\d)?)\s*mph\s+(?:top\s+)?exit\s+velo", text, re.I) or re.search(r"exit\s+velo(?:city)?[^.\n]{0,15}?(\d{2,3}(?:\.\d)?)\s*mph", text, re.I)
+    if m: found.setdefault("ev", f"{m.group(1)} mph exit velo")
+    m = re.search(r"fastball[^.\n]{0,30}?(\d{2,3}(?:\.\d)?)\s*mph", text, re.I)
+    if m: found.setdefault("fb", f"{m.group(1)} mph FB")
+    order = ["fb", "ev", "sixty", "pop"] if pitcher_first else ["ev", "fb", "sixty", "pop"]
+    for k in order:
+        if k in found: return found[k]
+    return ""
+
+def title_pos(p, n=2):
+    return "/".join(pos_tokens(p)[:n])
+
+def size_text(p):
+    """'6'4", 195 lb' from the profile's own height and weight (bare weights get 'lb')."""
+    h = str(p.get("height") or "").strip()
+    w = str(p.get("weight") or "").strip()
+    if w and re.fullmatch(r"\d+(?:\.\d+)?", w):
+        w += " lb"
+    return ", ".join(x for x in [h, w] if x)
+
+def search_title(p):
+    """'[Name], [Year] [POS], [School] | [one metric] | Peach State Recruits'. The metric is a real figure on file
+    (fastball or exit velocity, see title_metric); players with none yet show height and weight instead.
+    Long titles are trimmed in this order: 'High School' -> 'HS', then the brand -> 'PSR'."""
+    school = clean_school(p) or (p.get("team") or "") or (p.get("location") or "")
+    metric = title_metric(p)
+    size = size_text(p).replace(", ", " ")  # 6'4" 195 lb
+    who = f"{p['name']}, " + " ".join(x for x in [str(p.get("gradYear") or ""), title_pos(p)] if x)
+    for sch, brand, mid in ((school, "Peach State Recruits", metric or size), (short_school(school), "Peach State Recruits", metric or size),
+                            (short_school(school), "PSR", metric or size), (short_school(school), "PSR", metric)):
+        head = ", ".join(x for x in [who, sch] if x)
+        t = " | ".join(x for x in [head, mid, brand] if x)
+        if len(t) <= 76:
+            return t
+    return t
+
 def search_description(p):
-    """Plain, factual search snippet (no emoji or hype): who, what, where, what's on the page."""
-    pos = (p.get("position") or "").replace(" / ", "/")
+    """Plain, factual search snippet (no emoji or hype): who, what, where, the metric and size on file."""
+    pos = re.sub(r"\s*/\s*", "/", (p.get("position") or "").strip())
     cls = f"Class of {p['gradYear']}" if p.get("gradYear") else ""
-    who = ", ".join(x for x in [pos, cls] if x)
-    where = ", ".join(x for x in [p.get("school") or p.get("team"), p.get("location")] if x)
-    d = p["name"] + (f" ({who})" if who else "") + (f" from {where}" if where else "") + "."
-    full = d + " Baseball highlights and scouting report."
-    if len(full) <= 158:
-        return full
-    short = p["name"] + (f" ({who})" if who else "") + (f" from {p.get('location')}" if p.get("location") else "") + ". Baseball highlights and scouting report."
-    return short if len(short) <= 158 else short[:155].rsplit(" ", 1)[0] + "…"
+    school = clean_school(p) or (p.get("team") or "")
+    metric = title_metric(p)
+    size = size_text(p)
+    who = " ".join(x for x in [cls, pos] if x)
+    where = " ".join(x for x in [f"at {school}" if school else "", f"in {p['location']}" if p.get("location") else ""] if x)
+    s1 = " ".join(x for x in [p["name"], f"is a {who} baseball player" if who else "plays baseball", where] if x) + "."
+    bits = [x for x in [metric, size] if x]
+    s2 = (" " + ", ".join(bits).replace(" mph FB", " mph fastball").replace(" 60-yard", " 60-yard dash") + ".") if bits else ""
+    for tail in (" Film, metrics and scouting report on Peach State Recruits.", " Film, metrics and scouting report.", " Film and scouting report.", ""):
+        cand = s1 + s2 + tail
+        if len(cand) <= 158:
+            return cand
+    return cand[:155].rsplit(" ", 1)[0] + "…"
 
 def person_jsonld(p, url, img):
     """schema.org ProfilePage about the player, so search engines read the profile as a person."""
@@ -301,7 +369,8 @@ def main():
         keep.add(slug)
         cls = f"Class of {p['gradYear']}" if p.get("gradYear") else ""
         bits = [x for x in ["Baseball", p.get("position"), cls] if x]
-        title = page_title(p)
+        title = search_title(p)
+        sdesc = search_description(p)
         where = p.get("school") or p.get("team") or p.get("location") or ""
         hl = (p.get("headline") or "").strip()
         if hl and hl[-1].isalnum():
@@ -320,10 +389,10 @@ def main():
         url = f"{SITE}/player/{slug}/"
         e = lambda t: html.escape(str(t), quote=True)
         meta = f'''<title>{e(title)}</title>
-<meta name="description" content="{e(search_description(p))}">
+<meta name="description" content="{e(sdesc)}">
 <link rel="canonical" href="{e(url)}">
-<meta property="og:title" content="{e(p['name'] + ' | Peach State Recruits')}">
-<meta property="og:description" content="{e(desc)}">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(sdesc)}">
 <meta property="og:url" content="{e(url)}">
 <meta property="og:site_name" content="Peach State Recruits">
 <meta property="og:image" content="{e(img)}">
@@ -331,8 +400,8 @@ def main():
 <meta property="og:image:alt" content="{e(p['name'] + ' feature cover')}">
 <meta property="og:type" content="profile">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="{e(p['name'] + ' | Peach State Recruits')}">
-<meta name="twitter:description" content="{e(desc)}">
+<meta name="twitter:title" content="{e(title)}">
+<meta name="twitter:description" content="{e(sdesc)}">
 <meta name="twitter:image" content="{e(img)}">
 {person_jsonld(p, url, img)}
 {breadcrumb_jsonld(p, url)}'''
@@ -351,6 +420,7 @@ def main():
         )
         assert '<main id="app" tabindex="-1"></main>' in out, slug
         out = out.replace('<main id="app" tabindex="-1"></main>', f'<main id="app" tabindex="-1">{static_profile(p, cover_src)}</main>\n{related_html(p, players)}', 1)
+        out = out.replace('data-track-detail=""', f'data-track-detail="{slug[:40]}"', 1)  # profile_fml_click carries the player's slug
         assert "og:title" in out and out.count('property="og:image"') == 1, slug
         os.makedirs(f"player/{slug}", exist_ok=True)
         open(f"player/{slug}/index.html", "w", encoding="utf-8").write(out)

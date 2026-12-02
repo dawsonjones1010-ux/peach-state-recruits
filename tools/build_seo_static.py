@@ -7,7 +7,8 @@ Writes (between <!--seo:NAME--> ... <!--/seo:NAME--> markers):
   index.html    3 featured examples in "See the finished work"                      (seo:examples)
   camps.html    upcoming camps from the live camps table                            (seo:camps)
   colleges.html level counts + every program by state, linked to its athletics site (seo:colleges)
-  sitemap.xml   core pages + every player, each with <lastmod>
+  sitemap.xml   core pages + the players/ list pages + every player, each with <lastmod>
+  players/      class and position list pages (tools/build_list_pages.py, called from build())
 
 Run on its own (python3 tools/build_seo_static.py) or via tools/build_stubs.py, which calls build().
 Data comes from Supabase with the public anon key (published / non-hidden rows only). If a source
@@ -173,10 +174,13 @@ def build_players(players):
 
 
 # ---------------------------------------------------------------- sitemap
-def build_sitemap(players):
+def build_sitemap(players, lists=()):
     rows = []
     for path in CORE:
         lm = file_lastmod(CORE_FILE.get(path, path))
+        rows.append(f"  <url><loc>{SITE}/{path}</loc>{f'<lastmod>{lm}</lastmod>' if lm else ''}</url>")
+    for path, lm in lists:  # players/ list pages (tools/build_list_pages.py)
+        lm = max(lm or "", file_lastmod(path + "index.html"))
         rows.append(f"  <url><loc>{SITE}/{path}</loc>{f'<lastmod>{lm}</lastmod>' if lm else ''}</url>")
     for p in sorted(players, key=lambda p: p["slug"]):
         # Later of: the player's database update, and the last change to the built page itself
@@ -243,8 +247,10 @@ def build_colleges(programs):
 
 def build(players, verbose=True):
     n = build_players(players)
-    s = build_sitemap(players)
-    msg = [f"seo: {n} player links on players.html, {s} players in sitemap"]
+    import build_list_pages
+    lists = build_list_pages.build(players, verbose=False)
+    s = build_sitemap(players, lists)
+    msg = [f"seo: {n} player links on players.html, {s} players and {len(lists)} list pages in sitemap"]
     try:
         programs = rest("programs?select=id,slug,name,level,state,conference,athletics_url,record_status&order=name.asc,id.asc")
         msg.append(f"{build_colleges(programs)} programs on colleges.html")
