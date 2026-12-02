@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://eqghenbqsbvifzkzkdwf.supabase.co" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=79">
+<link rel="stylesheet" href="styles.css?v=80">
 <link rel="canonical" href="https://peachstaterecruits.com/">
 <meta property="og:url" content="https://peachstaterecruits.com/">
 <meta name="twitter:title" content="Peach State Recruits">
@@ -87,6 +87,14 @@
       <p class="hx-lead">Free tools to find your level, pick colleges and email coaches. When you’re ready, we feature your film on Instagram and build coach-ready highlight videos and recruiting profiles. For players in every state.</p>
       <div class="hx-cta hx-routes">
         <a class="btn btn-peach btn-lg hx-primary" href="find-my-level.html" data-track="home_route" data-track-detail="fml"><span class="hx-primary-t">Find My Level</span><small>See where your numbers fit, D1 to JUCO</small></a>
+        <form class="hx-fml" id="hxFml" action="find-my-level.html" method="get" aria-label="Start Find My Level here">
+          <p class="hx-fml-t">Start here. Two quick answers, about 2 minutes.</p>
+          <div class="hx-fml-row">
+            <label><span>Grad year</span><select name="grad" id="hxGrad" required><option value="">Choose</option><option>2026</option><option>2027</option><option>2028</option><option>2029</option><option>2030</option><option>2031</option><option>2032</option><option>2033</option><option>2034</option></select></label>
+            <label><span>Position</span><select name="pos" id="hxPos" required><option value="">Choose</option><option value="P">Pitcher</option><option value="C">Catcher</option><option value="1B">First base</option><option value="2B">Second base</option><option value="SS">Shortstop</option><option value="3B">Third base</option><option value="LF">Left field</option><option value="CF">Center field</option><option value="RF">Right field</option></select></label>
+            <button class="btn btn-line hx-fml-go" type="submit">Start</button>
+          </div>
+        </form>
         <div class="hx-secondary">
           <a class="btn btn-line" href="my-recruiting.html" id="routeContinue" data-track="home_route" data-track-detail="continue"><span class="hx-route-t">Continue my recruiting</span><small class="hx-route-s" id="routeContinueSub" hidden></small></a>
           <a class="btn btn-line" href="#packages" id="heroBuy" data-track="home_route" data-track-detail="feature"><span class="hx-route-t">Get featured</span></a>
@@ -291,7 +299,7 @@
 </div>
 
 <script src="config.js?v=51"></script>
-<script src="shared.js?v=55"></script>
+<script src="shared.js?v=56"></script>
 <script>
 (async function () {
   const C = window.PSR_CONFIG, PSR = window.PSR, { esc, photoFrame, payLink, loadPlayersProgressive, profileUrl, ICON } = PSR;
@@ -369,6 +377,15 @@
   if (C.email) social.push(`<a href="mailto:${esc(C.email)}">${esc(C.email)}</a>`);
   document.getElementById("footSocial").innerHTML = social.join("");
   document.getElementById("copy").textContent = `© ${new Date().getFullYear()} Peach State Recruits`;
+
+  // ---- Hero start: grad year + position, handed to Find My Level (prefilled) ----
+  (function () {
+    const f = document.getElementById("hxFml"), g = document.getElementById("hxGrad"), p = document.getElementById("hxPos");
+    if (!f || !g || !p) return;
+    const now = new Date(), y = now.getMonth() >= 7 ? now.getFullYear() + 1 : now.getFullYear();
+    g.innerHTML = '<option value="">Choose</option>' + Array.from({ length: 9 }, (_, k) => y - 1 + k).map(n => `<option>${n}</option>`).join("");
+    f.addEventListener("submit", () => { if (PSR.track && g.value && p.value) PSR.track("home_fml_start", p.value + "-" + g.value); });
+  })();
 
   // ---- Players: hero covers, ticker, featured examples ----
   // Render from players.json first so photos start immediately, then refresh from the database.
