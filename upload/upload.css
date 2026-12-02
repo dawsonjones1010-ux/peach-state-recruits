@@ -1,0 +1,9 @@
+/* Buyer upload page (/upload/): small additions on top of the order-form styles in styles.css. */
+.up-page .od-form{max-width:560px}
+.up-page .up-pick input[type=file]{padding:12px;background:#fff;min-height:52px}
+.up-page .up-file{margin:-4px 0 4px;font-size:14px;color:var(--text-2);overflow-wrap:anywhere}
+.up-page .up-file.bad{color:#b42318;font-weight:700}
+.up-page .up-consent{padding:2px 4px}
+.up-page .od-status{min-height:1.4em}
+.up-page .rc-intro h1{font-size:clamp(34px,10vw,64px)}
+.up-page .rc-intro{padding-bottom:24px}
