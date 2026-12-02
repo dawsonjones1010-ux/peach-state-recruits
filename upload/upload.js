@@ -36,6 +36,32 @@
     info.classList.toggle("bad", big); info.hidden = false; say("");
   }));
 
+  const sbUrl = String(C.supabaseUrl || "").replace(/\/+$/, "");
+  const prog = $("upProg"), bar = $("upBar"), fill = $("upBarFill"), pmeta = $("upProgMeta");
+  const setBar = pct => { pct = Math.max(0, Math.min(100, Math.round(pct))); fill.style.width = pct + "%"; bar.setAttribute("aria-valuenow", String(pct)); };
+  const guard = e => { e.preventDefault(); e.returnValue = ""; return ""; };
+  // One file to the private bucket via XHR so the browser reports real upload progress (plain, works in iOS Safari and in-app browsers).
+  // Same endpoint, headers and bucket rules the Supabase client uses for upload() with upsert off.
+  const putFile = (path, file, token, onBytes) => new Promise((resolve, reject) => {
+    const x = new XMLHttpRequest();
+    x.open("POST", `${sbUrl}/storage/v1/object/order-uploads/${path.split("/").map(encodeURIComponent).join("/")}`);
+    x.setRequestHeader("apikey", key);
+    x.setRequestHeader("Authorization", "Bearer " + token);
+    x.setRequestHeader("x-upsert", "false");
+    x.setRequestHeader("cache-control", "max-age=3600");
+    if (file.type) x.setRequestHeader("Content-Type", file.type);
+    x.upload.onprogress = ev => { if (ev.lengthComputable) onBytes(Math.min(ev.loaded, file.size)); };
+    x.onload = () => {
+      if (x.status >= 200 && x.status < 300) return resolve();
+      let m = "";
+      try { m = JSON.parse(x.responseText).message || ""; } catch (_) {}
+      reject(new Error(m || `upload failed (${x.status})`));
+    };
+    x.onerror = () => reject(new Error("the connection dropped"));
+    x.onabort = () => reject(new Error("the upload was interrupted"));
+    x.send(file);
+  });
+
   const safeName = (n, fallback, len) => String(n || "").toLowerCase().replace(/[^a-z0-9.]+/g, "-").replace(/^-+|-+$/g, "").slice(-len) || fallback;
 
   form.addEventListener("submit", async e => {
@@ -60,21 +86,27 @@
     const btn = $("upSubmit"); btn.disabled = true;
     const folder = "intake/" + (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2));
     const uploaded = []; let coverFile = null;
+    const total = photo.size + clips.reduce((a, c) => a + c.size, 0); let done = 0;
+    window.addEventListener("beforeunload", guard);
     try {
-      say("Uploading the photo… Keep this page open.");
+      let token = key;
+      try { const ss = await sb.auth.getSession(); if (ss && ss.data && ss.data.session) token = ss.data.session.access_token; } catch (_) {}
+      say(""); prog.hidden = false; setBar(0);
+      const send = (path, f, label) => putFile(path, f, token, got => {
+        const all = done + got; setBar(total ? all / total * 100 : 0);
+        pmeta.textContent = `${label} · ${mb(all)} of ${mb(total)}`;
+      }).then(() => { done += f.size; setBar(total ? done / total * 100 : 100); });
       const cpath = `${folder}/cover-${safeName(photo.name, "photo", 60)}`;
-      const cr = await sb.storage.from("order-uploads").upload(cpath, photo, { upsert: false, contentType: photo.type || undefined });
-      if (cr.error) throw new Error(`Couldn't upload the photo: ${cr.error.message}`);
+      pmeta.textContent = `Photo · 0 MB of ${mb(total)}`;
+      try { await send(cpath, photo, "Photo"); } catch (e) { throw new Error(`Couldn't upload the photo: ${e.message}`); }
       coverFile = { path: cpath, name: photo.name, size: photo.size, type: photo.type };
       for (let i = 0; i < clips.length; i++) {
         const f = clips[i];
-        say(`Uploading clip ${i + 1} of 3 (${mb(f.size)})… Keep this page open.`);
         const path = `${folder}/${i + 1}-${safeName(f.name, "clip", 80)}`;
-        const { error } = await sb.storage.from("order-uploads").upload(path, f, { upsert: false, contentType: f.type || undefined });
-        if (error) throw new Error(`Couldn't upload clip ${i + 1}: ${error.message}`);
+        try { await send(path, f, `Clip ${i + 1} of 3`); } catch (e) { throw new Error(`Couldn't upload clip ${i + 1}: ${e.message}`); }
         uploaded.push({ path, name: f.name, size: f.size, type: f.type });
       }
-      say("Sending your details…");
+      setBar(100); pmeta.textContent = "Upload finished. Saving your details…";
       const row = {
         source: "dm_upload", package: PKG,
         buyer_name: v("player_name"),          // required by the table; reuses the player's name, no extra contact is collected
@@ -84,9 +116,11 @@
       };
       const { error } = await sb.from("order_intake").insert(row);
       if (error) throw new Error(error.message);
+      window.removeEventListener("beforeunload", guard); prog.hidden = true;
       form.hidden = true; $("upDone").hidden = false; $("upLead").hidden = true; $("upDone").focus();
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err) {
+      window.removeEventListener("beforeunload", guard); prog.hidden = true;
       btn.disabled = false;
       say(`${err.message || "Something went wrong."} Try again, or DM @peachstaterecruits on Instagram.`, true);
     }
