@@ -1,5 +1,68 @@
 [
   {
+    "slug": "adrian-lopez",
+    "active": true,
+    "name": "Adrian Lopez",
+    "sport": "Baseball",
+    "position": "SS/RHP/UTL",
+    "gradYear": null,
+    "school": "Lancaster High School",
+    "team": "",
+    "location": "",
+    "coverImage": "images/players/adrian-lopez.jpg",
+    "headline": "ADRIAN LOPEZ HAS A FIVE PITCH MIX🎯📈",
+    "playerInstagram": [
+      "20k_aj.00"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "5'8\""
+      },
+      {
+        "label": "Weight",
+        "value": "140 lb"
+      },
+      {
+        "label": "Position",
+        "value": "SS/RHP/UTL"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Adrian Lopez | SS/RHP/UTL | 5’8 | 140 | Lancaster High School\n\n🔥 Adrian Lopez is a versatile two-way prospect out of Lancaster High School who can handle shortstop, take the ball on the mound and fill in all over the field. His production on both sides backs up the versatility.\n\n⚾️ On the mound, the right-hander sits 72 and tops out at 74 while working a deep five-pitch mix: fastball, two-seam, slider, sweeper and changeup. Across 60 innings he struck out 45 with a 3.80 ERA and 1.78 WHIP.\n\n💥 At the plate, Lopez put together a .340 average with a .514 on-base percentage, a .519 slugging mark and a 1.032 OPS over 38 plate appearances. His 13 walks show a patient, disciplined approach that keeps him on base.\n\nWith a varied arsenal and an on-base bat, Lopez is a two-way infielder to keep on the radar.",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/adrian-lopez/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/adrian-lopez/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/adrian-lopez/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: Lancaster High School. 5'8\", 140 lb.\nPitching: On the mound, the right-hander sits 72 and tops out at 74 while working a deep five-pitch mix: fastball, two-seam, slider, sweeper and changeup. Across 60 innings he struck out 45 with a 3.80 ERA and 1.78 WHIP.\nHitting: At the plate, Lopez put together a .340 average with a .514 on-base percentage, a .519 slugging mark and a 1.032 OPS over 38 plate appearances. His 13 walks show a patient, disciplined approach that keeps him on base.",
+    "featuredRank": null,
+    "featureDate": "2026-12-01"
+  },
+  {
     "slug": "brooks-gunter",
     "active": true,
     "name": "Brooks Gunter",
