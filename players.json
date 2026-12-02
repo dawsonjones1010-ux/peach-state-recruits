@@ -1,5 +1,66 @@
 [
   {
+    "slug": "brooks-gunter",
+    "active": true,
+    "name": "Brooks Gunter",
+    "sport": "Baseball",
+    "position": "MIF/RHP",
+    "gradYear": null,
+    "school": "Cherokee High School",
+    "team": "",
+    "location": "Georgia",
+    "coverImage": "images/players/brooks-gunter.jpg",
+    "headline": "BROOKS GUNTER IS A SIDEARM SPECIALIST🐍📈",
+    "playerInstagram": [],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "5'10\""
+      },
+      {
+        "label": "Weight",
+        "value": "145 lb"
+      },
+      {
+        "label": "Position",
+        "value": "MIF/RHP"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Brooks Gunter | MIF/RHP | 5’10 | 145 | Cherokee High School\n\n🔥 Brooks Gunter brings a different look to the mound and some pop to the plate. The Cherokee High School two-way player splits time between the middle infield and the mound, where his right-handed sidearm delivery stands out.\n\n💥 Gunter hit .312 in summer ball and recorded a top exit velo of 90 mph. That’s hard contact from a 145-pound middle infielder, and his summer average shows the bat played in games, too.\n\n⚾ On the mound, Gunter throws 74 mph from a low sidearm slot. The release gives hitters a different angle to pick up and gives Cherokee another option when he moves from the dirt to the rubber.\n\nA .312 summer at the plate, 90 mph off the bat, and a sidearm look on the mound make Gunter a Georgia two-way player worth following. 👀\n#PeachStateRecruits #GeorgiaBaseball",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/brooks-gunter/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/brooks-gunter/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/brooks-gunter/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: Cherokee High School. 5'10\", 145 lb.\nHitting: Gunter hit .312 in summer ball and recorded a top exit velo of 90 mph. That’s hard contact from a 145-pound middle infielder, and his summer average shows the bat played in games, too.\nPitching: On the mound, Gunter throws 74 mph from a low sidearm slot. The release gives hitters a different angle to pick up and gives Cherokee another option when he moves from the dirt to the rubber.",
+    "featuredRank": null,
+    "featureDate": "2026-12-01"
+  },
+  {
     "slug": "michael-smith",
     "active": true,
     "name": "Michael Smith",
