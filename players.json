@@ -1,5 +1,68 @@
 [
   {
+    "slug": "ryne-profita",
+    "active": true,
+    "name": "Ryne Profita",
+    "sport": "Baseball",
+    "position": "SS/3B/P",
+    "gradYear": 2029,
+    "school": "Walnut Grove High School",
+    "team": "",
+    "location": "Texas",
+    "coverImage": "images/players/ryne-profita.jpg",
+    "headline": "RYNE PROFITA IS A TWO WAY INFIELDER🧤📈",
+    "playerInstagram": [
+      "ryneprofita0"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "5'10\""
+      },
+      {
+        "label": "Weight",
+        "value": "150 lb"
+      },
+      {
+        "label": "Position",
+        "value": "SS/3B/P"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Ryne Profita | SS/3B/P | 2029 | 5’10 | 150 | Walnut Grove High School\n\n🔥 Ryne Profita is a 2029 Texas prospect who pairs middle infield skill with real arm talent. The Walnut Grove standout is a true two-way player who keeps finding ways to impact the game.\n\n💥 At the plate, Profita uses the whole field and has a knack for finding the gaps, regularly turning solid contact into extra bases. He still has room to add strength as he fills out.\n\n⚡️ Defensively, he works at shortstop and third base, where his athleticism and arm give him a steady presence on the dirt.\n\n🎯 On the mound, the right-hander mixes a fastball with a curveball and has made big velocity gains in recent years.\n\nWith a quality arm, infield versatility and a bat that produces, Profita is a 2029 Texas prospect worth following. 📈",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/ryne-profita/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/ryne-profita/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/ryne-profita/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2029 SS/3B/P from Texas. Walnut Grove High School. 5'10\", 150 lb.\nHitting: At the plate, Profita uses the whole field and has a knack for finding the gaps, regularly turning solid contact into extra bases. He still has room to add strength as he fills out.\nDefense: Defensively, he works at shortstop and third base, where his athleticism and arm give him a steady presence on the dirt.\nPitching: On the mound, the right-hander mixes a fastball with a curveball and has made big velocity gains in recent years.",
+    "featuredRank": null,
+    "featureDate": "2026-12-02"
+  },
+  {
     "slug": "jeffery-crawford",
     "active": true,
     "name": "Jeffery Crawford",
