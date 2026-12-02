@@ -2184,16 +2184,3 @@ html.buy-step-open{overflow:hidden}
   .bc-table td::before{content:attr(data-l);flex:none;text-align:left;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);padding-top:2px}
   .bc-table td[colspan]{display:block;text-align:left}.bc-table td[colspan]::before{content:none}
 }
-
-/* Homepage hero: inline Find My Level start (grad year + position) */
-.hx-fml{width:100%;max-width:440px;margin:0;padding:12px 14px 14px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16)}
-.hx-fml-t{margin:0 0 8px;font-size:13.5px;font-weight:600;line-height:1.35;color:var(--on-ink-2,#c9d2e3)}
-.hx-fml-row{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr) auto;gap:8px;align-items:end}
-.hx-fml label{display:flex;flex-direction:column;gap:3px;min-width:0}
-.hx-fml label span{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--on-ink-2,#c9d2e3)}
-.hx-fml select{width:100%;min-width:0;height:46px;padding:0 10px;font:inherit;font-size:16px;font-weight:600;color:#11151c;background:#fff;border:1px solid #b9c2cf;border-radius:10px}
-.hx-fml select:focus-visible{outline:3px solid var(--peach,#ff8a4c);outline-offset:1px}
-.hx-fml .hx-fml-go{height:46px;min-height:46px;padding:0 18px;flex-direction:row;font-size:15px}
-.hx-routes .hx-fml{align-self:stretch}
-@media (max-width:420px){.hx-fml{max-width:none}.hx-fml-row{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr) auto;gap:6px}.hx-fml .hx-fml-go{padding:0 14px}}
-.hx-fml .hx-fml-go,.dark .hx-fml .hx-fml-go:hover{--bg:#fff;--fg:#11151c;--bd:#fff}
