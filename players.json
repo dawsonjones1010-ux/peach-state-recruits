@@ -1,5 +1,68 @@
 [
   {
+    "slug": "jeffery-crawford",
+    "active": true,
+    "name": "Jeffery Crawford",
+    "sport": "Baseball",
+    "position": "2B",
+    "gradYear": 2030,
+    "school": "McEachern High School",
+    "team": "",
+    "location": "Georgia",
+    "coverImage": "images/players/jeffery-crawford.jpg",
+    "headline": "JEFFERY CRAWFORD HITS .400🔥📈",
+    "playerInstagram": [
+      "jc2tuff__"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "5'7\""
+      },
+      {
+        "label": "Weight",
+        "value": "170 lb"
+      },
+      {
+        "label": "Position",
+        "value": "2B"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Jeffery Crawford | 2B | 2030 | 5’7 | 170 | McEachern High School\n\n🔥 Jeffery Crawford is a 2030 second baseman out of Georgia who is coming off a standout fall at the plate. The McEachern infielder hit .400 against live pitching and is quickly becoming a name to know in his class.\n\n💥 At the plate, Crawford puts the barrel on the baseball and turns quality at-bats into production, with an exit velocity that has topped out at 83 mph. His strong, sturdy frame gives him a foundation to keep adding impact as he continues to grow.\n\n⚡️ Defensively, he mans second base with a middle infielder’s mindset and continues to sharpen his game on the dirt.\n\nArmed with a .400 fall, an 83 mph max exit velo and a physical frame that is still developing, Crawford is a 2030 Georgia prospect to follow. 📈",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/jeffery-crawford/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/jeffery-crawford/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/jeffery-crawford/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2030 2B from Georgia. McEachern High School. 5'7\", 170 lb.\nHitting: At the plate, Crawford puts the barrel on the baseball and turns quality at-bats into production, with an exit velocity that has topped out at 83 mph. His strong, sturdy frame gives him a foundation to keep adding impact as he continues to grow.\nDefense: Defensively, he mans second base with a middle infielder’s mindset and continues to sharpen his game on the dirt.",
+    "featuredRank": null,
+    "featureDate": "2026-12-02"
+  },
+  {
     "slug": "miguel-santana-gray",
     "active": true,
     "name": "Miguel Santana Gray",
