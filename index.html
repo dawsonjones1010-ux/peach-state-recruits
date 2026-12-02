@@ -76,6 +76,7 @@
     <a class="btn btn-peach btn-block" href="#packages">Get featured</a>
   </nav>
 </header>
+<div id="psrReturnBanner" hidden></div>
 
 <main id="main">
 <section class="hx dark" id="top" aria-labelledby="heroTitle">
@@ -292,6 +293,7 @@
 
 <script src="config.js?v=51"></script>
 <script src="shared.js?v=56"></script>
+<script src="recruiting/return-panel.js?v=1"></script>
 <script>
 (async function () {
   const C = window.PSR_CONFIG, PSR = window.PSR, { esc, photoFrame, payLink, loadPlayersProgressive, profileUrl, ICON } = PSR;
@@ -526,6 +528,7 @@
   });
 }catch(e){}})();
 </script>
+<script>try{if(window.PSRReturnPanel)window.PSRReturnPanel.mountBanner(document.getElementById("psrReturnBanner"));}catch(e){}</script>
 <script>if(location.hash==="#how"){var h=document.getElementById("how");if(h)h.open=true;}</script>
 </body>
 </html>

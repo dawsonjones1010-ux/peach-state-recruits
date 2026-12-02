@@ -23,6 +23,7 @@
     <button class="btn btn-line btn-sm" id="signOut" hidden>Sign out</button>
   </div>
 </header>
+<div id="psrReturnBanner" hidden></div>
 
 <main class="portal wrap">
   <div id="notReady" class="panel-box" hidden>
@@ -177,6 +178,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js?v=49"></script>
 <script src="shared.js?v=56"></script>
+<script src="recruiting/return-panel.js?v=1"></script>
 <script src="portal.js?v=28"></script>
 <script>
 (async function () {
@@ -628,5 +630,6 @@
   start();
 })();
 </script>
+<script>try{if(window.PSRReturnPanel)window.PSRReturnPanel.mountBanner(document.getElementById("psrReturnBanner"));}catch(e){}</script>
 </body>
 </html>

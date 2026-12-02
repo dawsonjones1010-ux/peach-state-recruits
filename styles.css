@@ -2212,3 +2212,18 @@ html.buy-step-open{overflow:hidden}
 .lp-big{display:flex;align-items:baseline;justify-content:space-between;gap:12px;text-decoration:none;color:var(--text);margin-bottom:10px}
 .lp-big b{font-family:var(--display);font-weight:400;font-size:clamp(26px,3vw,34px);text-transform:uppercase}
 .lp-big span{font-size:14px;color:var(--text-2)}
+
+/* Signed-in free-account return banner (homepage and account.html). Hidden unless mounted. */
+#psrReturnBanner[hidden]{display:none !important}
+#psrReturnBanner{background:#121a2c;color:#fff;border-bottom:1px solid rgba(255,138,76,.35)}
+#psrReturnBanner .rp-banner-inner{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 0}
+#psrReturnBanner .rp-banner-copy{min-width:0}
+#psrReturnBanner .rp-k{margin:0 0 2px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--peach,#ff8a4c)}
+#psrReturnBanner .rp-banner-t{margin:0;font-size:15.5px;font-weight:700;line-height:1.25;color:#fff}
+#psrReturnBanner .rp-banner-s{margin:2px 0 0;font-size:13px;color:rgba(255,255,255,.78);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#psrReturnBanner .btn{flex:none}
+@media (max-width:720px){
+  #psrReturnBanner .rp-banner-inner{align-items:flex-start;flex-direction:column;gap:10px;padding:12px 0}
+  #psrReturnBanner .rp-banner-s{white-space:normal}
+  #psrReturnBanner .btn{width:100%;text-align:center}
+}
