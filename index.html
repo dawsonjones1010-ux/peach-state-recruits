@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://eqghenbqsbvifzkzkdwf.supabase.co" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=79">
+<link rel="stylesheet" href="styles.css?v=80">
 <link rel="canonical" href="https://peachstaterecruits.com/">
 <meta property="og:url" content="https://peachstaterecruits.com/">
 <meta name="twitter:title" content="Peach State Recruits">
@@ -76,6 +76,7 @@
     <a class="btn btn-peach btn-block" href="#packages">Get featured</a>
   </nav>
 </header>
+<div id="psrReturnBanner" hidden></div>
 
 <main id="main">
 <section class="hx dark" id="top" aria-labelledby="heroTitle">
@@ -291,7 +292,8 @@
 </div>
 
 <script src="config.js?v=51"></script>
-<script src="shared.js?v=55"></script>
+<script src="shared.js?v=56"></script>
+<script src="recruiting/return-panel.js?v=1"></script>
 <script>
 (async function () {
   const C = window.PSR_CONFIG, PSR = window.PSR, { esc, photoFrame, payLink, loadPlayersProgressive, profileUrl, ICON } = PSR;
@@ -526,6 +528,7 @@
   });
 }catch(e){}})();
 </script>
+<script>try{if(window.PSRReturnPanel)window.PSRReturnPanel.mountBanner(document.getElementById("psrReturnBanner"));}catch(e){}</script>
 <script>if(location.hash==="#how"){var h=document.getElementById("how");if(h)h.open=true;}</script>
 </body>
 </html>

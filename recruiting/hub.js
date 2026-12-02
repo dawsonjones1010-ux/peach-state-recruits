@@ -174,6 +174,12 @@
   function drawHome(level) {
     const box = $("#mrHome"); if (!box) return;
     const m = homeModel(level), n = m.next;
+    const RP = window.PSRReturnPanel;
+    const rpModel = RP ? RP.build({
+      user: S.user, profile: S.profile, level, saved: S.saved, programs: S.byId,
+      camps: S.camps, comms: S.comms, drafts: S.drafts, savedCamps: S.savedCamps, today: today()
+    }, { allowPlayerLogin: true }) : { show: false };
+    const rpHtml = rpModel.show ? RP.html(rpModel) : "";
     const when = iso => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString("en-US", { month: "short", day: "numeric" }); };
     const name = (S.profile && S.profile.first_name || "").trim().split(/\s+/)[0];
     const campWhen = c => L.fmtDate(c.start_date, { weekday: "short", month: "short", day: "numeric" });
@@ -183,10 +189,11 @@
     const campItems = m.upcoming.length
       ? `<ul class="mr-list">${m.upcoming.slice(0, 5).map(x => `<li><a href="#camps">${esc(x.c.title || "Camp")}</a><small>${esc([campWhen(x.c), x.c.program_name || x.c.host_name || ""].filter(Boolean).join(" · "))}</small></li>`).join("")}</ul>${m.upcoming.length > 5 ? `<p class="rc-small"><a class="rc-link" href="#camps">See all ${m.upcoming.length}</a></p>` : ""}`
       : `<p class="rc-muted">No upcoming camps saved.</p><a class="rc-btn sm" href="camps.html">Find camps</a>`;
-    box.innerHTML = `<section class="mr-home" aria-labelledby="mrHomeT">
-      <div class="mr-next"><p class="mr-k" id="mrHomeT">${name ? `${esc(name)}, this week's step` : "This week's step"}</p><h2>${esc(n.t)}</h2>${n.d ? `<p>${esc(n.d)}</p>` : ""}
-        <a class="rc-btn primary" href="${esc(n.href)}" data-track="mr_next_click" data-track-detail="${esc(n.k)}">${esc(n.label)}</a></div>
-      <div class="mr-grid">
+    const attn = m.attention.length
+      ? `<div class="mr-box mr-attn"><h3>Needs attention</h3><ul class="mr-list">${m.attention.slice(0, 6).map(a => `<li><a href="${esc(a.href)}">${esc(a.t)}</a><small>${esc(a.s)}</small></li>`).join("")}</ul>${m.attention.length > 6 ? `<p class="rc-small">+${m.attention.length - 6} more in Tracker and Camps</p>` : ""}</div>`
+      : "";
+    // When the return panel is showing, skip the duplicate saved-school / camp / progress grid.
+    const rest = rpHtml ? `${attn}` : `<div class="mr-grid">
         <div class="mr-box"><h3>Your progress</h3><ul class="mr-stats">
           <li><b>${m.lvl ? esc(m.lvl.label) : "Not yet"}</b><span>Find My Level</span></li>
           <li><b>${m.savedN}</b><span>saved school${m.savedN === 1 ? "" : "s"}</span></li>
@@ -196,7 +203,11 @@
         <div class="mr-box"><h3>Saved colleges</h3>${collegeItems}</div>
         <div class="mr-box"><h3>Upcoming camps</h3>${campItems}</div>
       </div>
-      <div class="mr-box mr-attn"><h3>Needs attention</h3>${m.attention.length ? `<ul class="mr-list">${m.attention.slice(0, 6).map(a => `<li><a href="${esc(a.href)}">${esc(a.t)}</a><small>${esc(a.s)}</small></li>`).join("")}</ul>${m.attention.length > 6 ? `<p class="rc-small">+${m.attention.length - 6} more in Tracker and Camps</p>` : ""}` : `<p class="rc-muted">Nothing needs attention. Follow-ups that are due and camps in the next 14 days show up here.</p>`}</div>
+      <div class="mr-box mr-attn"><h3>Needs attention</h3>${m.attention.length ? `<ul class="mr-list">${m.attention.slice(0, 6).map(a => `<li><a href="${esc(a.href)}">${esc(a.t)}</a><small>${esc(a.s)}</small></li>`).join("")}</ul>${m.attention.length > 6 ? `<p class="rc-small">+${m.attention.length - 6} more in Tracker and Camps</p>` : ""}` : `<p class="rc-muted">Nothing needs attention. Follow-ups that are due and camps in the next 14 days show up here.</p>`}</div>`;
+    box.innerHTML = `${rpHtml}<section class="mr-home" aria-labelledby="mrHomeT">
+      <div class="mr-next"><p class="mr-k" id="mrHomeT">${name ? `${esc(name)}, this week's step` : "This week's step"}</p><h2>${esc(n.t)}</h2>${n.d ? `<p>${esc(n.d)}</p>` : ""}
+        <a class="rc-btn primary" href="${esc(n.href)}" data-track="mr_next_click" data-track-detail="${esc(n.k)}">${esc(n.label)}</a></div>
+      ${rest}
     </section>`;
   }
     function fillHome() {
@@ -589,6 +600,16 @@
   function previewDash() {
     return `<section class="mr-preview" aria-labelledby="mrPrevT">
       <div class="mr-preview-head"><span class="mr-ex-tag">Example</span><h2 id="mrPrevT">What your free account looks like</h2><p class="rc-muted">Sample schools and a sample player, so you can see it before you sign up.</p><a class="rc-btn sm primary mr-jump" href="#gate" onclick="var g=document.getElementById('gate');if(g){g.scrollIntoView({behavior:'smooth'});return false}">Create my free account</a></div>
+      <div class="rp-panel rp-panel-ex" aria-hidden="true">
+        <p class="rp-k">Pick up where you left off</p>
+        <h2>Welcome back, Sam</h2>
+        <div class="rp-grid">
+          <article class="rp-card"><h3>Your level</h3><p class="rp-main"><b>High D2</b><span class="rp-score">72/100</span></p><span class="rc-btn sm">See my results</span></article>
+          <article class="rp-card"><h3>Saved schools</h3><ul class="rp-list"><li><b>Coastal State University</b><small>NCAA D2 · Contacted</small></li><li class="mr-x"><b>Lakeview College</b><small>NAIA · Researching</small></li></ul><span class="rc-btn sm primary">Email a coach about Coastal State University</span></article>
+          <article class="rp-card"><h3>A camp for you</h3><p class="rp-main"><b>Winter Prospect Camp</b></p><p class="rp-meta">Sat, Dec 12 · Savannah, GA · NCAA D2</p><span class="rc-btn sm">View this camp</span></article>
+          <article class="rp-card"><h3>Next on your roadmap</h3><p class="rp-k rp-grade">11th grade</p><p class="rp-main"><b>Email coaches</b></p><p class="rp-meta">Write to each coach personally: who you are, your metrics, a link to your film, and why that school.</p><span class="rc-btn sm primary">Write my email</span></article>
+        </div>
+      </div>
       <div class="mr-home mr-home-ex" aria-hidden="true">
         <div class="mr-next"><p class="mr-k">This week's step</p><h2>Follow up with Coastal State University</h2><p>The follow-up date you set has arrived. Draft a short note and send it from your own email.</p><span class="rc-btn primary">Draft follow-up</span></div>
         <div class="mr-grid">
