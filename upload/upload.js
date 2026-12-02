@@ -2,7 +2,7 @@
    Reuses the order form's backend exactly: files go to the private "order-uploads" bucket under intake/<uuid>/
    and one row goes to public.order_intake (insert-only for visitors; only the owner can read), so the same owner
    alert and the same downstream hand-off apply. Rows are tagged source = 'dm_upload'.
-   Collects only: photo, 3 clips, player name, position, class (grad year), school, Instagram @, and the posting-approval checkbox. */
+   Collects only: photo, 3 clips, player name, position, class (grad year), school, Instagram @. */
 (function () {
   "use strict";
   const C = window.PSR_CONFIG || {}, form = document.getElementById("upForm");
@@ -51,7 +51,7 @@
     const big = clips.findIndex(c => c.size > MAX_CLIP);
     if (big >= 0) return say(`Clip ${big + 1} is over 50 MB. Pick a shorter or smaller clip, or DM @peachstaterecruits and we'll sort it out.`, true);
     if (!sb) return say("The page couldn't connect. DM @peachstaterecruits on Instagram instead.", true);
-    const fd = new FormData(form), v = k => String(fd.get(k) || "").trim();
+    const v = k => String(new FormData(form).get(k) || "").trim();
     const year = Number(v("grad_year"));
     if (!(year >= 2024 && year <= 2045)) return say("Enter the graduation year as four digits, like 2028.", true);
     const ig = v("player_instagram").replace(/^@+/, "").replace(/\s+/g, "");
@@ -79,7 +79,7 @@
         source: "dm_upload", package: PKG,
         buyer_name: v("player_name"),          // required by the table; reuses the player's name, no extra contact is collected
         player_name: v("player_name"), grad_year: year, position: v("position"), school: v("school"),
-        player_instagram: ig, cover_file: coverFile, files: uploaded, parent_ok: !!fd.get("parent_ok")
+        player_instagram: ig, cover_file: coverFile, files: uploaded
       };
       const { error } = await sb.from("order_intake").insert(row);
       if (error) throw new Error(error.message);

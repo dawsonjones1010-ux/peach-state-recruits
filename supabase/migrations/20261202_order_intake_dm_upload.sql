@@ -1,5 +1,5 @@
 -- DM upload page (/upload/): buyers who paid in Instagram DMs send a photo, 3 clips and a few player details.
--- NOT APPLIED to production. Additive and low risk; apply before the /upload/ page goes live.
+-- Applied to production 2026-12-01 (ET) before /upload/ went live.
 --
 -- Reuses public.order_intake and the private order-uploads bucket exactly as the after-payment order form does.
 -- The page collects no email or phone, so buyer_email must be allowed to be empty. The existing format check
