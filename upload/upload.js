@@ -28,12 +28,26 @@
     try { if (img.dataset.u) URL.revokeObjectURL(img.dataset.u); img.dataset.u = URL.createObjectURL(f); img.src = img.dataset.u; } catch (_) { img.hidden = true; }
     box.hidden = false; say("");
   });
+  const SIZE_MSG = "This clip is too big. Trim it to just the play (under 1 minute) and try again.";
+  const isSizeErr = (status, msg) => {
+    const m = String(msg || "").toLowerCase();
+    return status === 413 || /payload too large|entitytoolarge|maximum size exceeded|exceeded the maximum allowed size/.test(m);
+  };
+  const markClip = (i, tooBig) => {
+    const f = clipIns[i].files && clipIns[i].files[0], info = $("upClip" + (i + 1) + "Info");
+    if (!f) { info.hidden = true; info.classList.remove("bad"); info.textContent = ""; return; }
+    info.hidden = false;
+    if (tooBig) { info.textContent = SIZE_MSG; info.classList.add("bad"); }
+    else { info.textContent = `${f.name} · ${mb(f.size)}`; info.classList.remove("bad"); }
+  };
+  const anyBig = () => clipIns.some(inp => inp.files && inp.files[0] && inp.files[0].size > MAX_CLIP);
   clipIns.forEach((inp, i) => inp.addEventListener("change", () => {
-    const f = inp.files && inp.files[0], info = $("upClip" + (i + 1) + "Info");
-    if (!f) { info.hidden = true; return; }
+    const f = inp.files && inp.files[0];
+    if (!f) { markClip(i, false); if (!anyBig()) say(""); return; }
     const big = f.size > MAX_CLIP;
-    info.textContent = `${f.name} · ${mb(f.size)}${big ? " · over 50 MB, pick a shorter or smaller clip" : ""}`;
-    info.classList.toggle("bad", big); info.hidden = false; say("");
+    markClip(i, big);
+    if (big || anyBig()) say(SIZE_MSG, true);
+    else say("");
   }));
 
   const sbUrl = String(C.supabaseUrl || "").replace(/\/+$/, "");
@@ -54,8 +68,10 @@
     x.onload = () => {
       if (x.status >= 200 && x.status < 300) return resolve();
       let m = "";
-      try { m = JSON.parse(x.responseText).message || ""; } catch (_) {}
-      reject(new Error(m || `upload failed (${x.status})`));
+      try { m = JSON.parse(x.responseText).message || JSON.parse(x.responseText).error || ""; } catch (_) {}
+      const err = new Error(m || `upload failed (${x.status})`);
+      err.status = x.status;
+      reject(err);
     };
     x.onerror = () => reject(new Error("the connection dropped"));
     x.onabort = () => reject(new Error("the upload was interrupted"));
@@ -75,7 +91,11 @@
     const badType = clips.findIndex(c => !isVideo(c));
     if (badType >= 0) return say(`Clip ${badType + 1} isn't a video. Pick a video from your camera roll.`, true);
     const big = clips.findIndex(c => c.size > MAX_CLIP);
-    if (big >= 0) return say(`Clip ${big + 1} is over 50 MB. Pick a shorter or smaller clip, or DM @peachstaterecruits and we'll sort it out.`, true);
+    if (big >= 0) {
+      clipIns.forEach((inp, i) => { if (inp.files && inp.files[0] && inp.files[0].size > MAX_CLIP) markClip(i, true); });
+      $("upClip" + (big + 1) + "Info").scrollIntoView({ block: "center", behavior: "smooth" });
+      return say(SIZE_MSG, true);
+    }
     if (!sb) return say("The page couldn't connect. DM @peachstaterecruits on Instagram instead.", true);
     const v = k => String(new FormData(form).get(k) || "").trim();
     const year = Number(v("grad_year"));
@@ -103,7 +123,15 @@
       for (let i = 0; i < clips.length; i++) {
         const f = clips[i];
         const path = `${folder}/${i + 1}-${safeName(f.name, "clip", 80)}`;
-        try { await send(path, f, `Clip ${i + 1} of 3`); } catch (e) { throw new Error(`Couldn't upload clip ${i + 1}: ${e.message}`); }
+        try { await send(path, f, `Clip ${i + 1} of 3`); } catch (e) {
+          if (isSizeErr(e.status, e.message)) {
+            markClip(i, true);
+            const err = new Error(SIZE_MSG);
+            err.size = true;
+            throw err;
+          }
+          throw new Error(`Couldn't upload clip ${i + 1}: ${e.message}`);
+        }
         uploaded.push({ path, name: f.name, size: f.size, type: f.type });
       }
       setBar(100); pmeta.textContent = "Upload finished. Saving your details…";
@@ -120,9 +148,15 @@
       form.hidden = true; $("upDone").hidden = false; $("upLead").hidden = true; $("upDone").focus();
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err) {
-      window.removeEventListener("beforeunload", guard); prog.hidden = true;
+      window.removeEventListener("beforeunload", guard); prog.hidden = true; setBar(0); pmeta.textContent = "";
       btn.disabled = false;
-      say(`${err.message || "Something went wrong."} Try again, or DM @peachstaterecruits on Instagram.`, true);
+      if (err && err.size) {
+        say(SIZE_MSG, true);
+        const bad = document.querySelector(".up-file.bad");
+        if (bad) bad.scrollIntoView({ block: "center", behavior: "smooth" });
+      } else {
+        say(`${err.message || "Something went wrong."} Try again, or DM @peachstaterecruits on Instagram.`, true);
+      }
     }
   });
 })();
