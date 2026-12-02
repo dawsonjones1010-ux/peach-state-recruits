@@ -2196,5 +2196,4 @@ html.buy-step-open{overflow:hidden}
 .hx-fml .hx-fml-go{height:46px;min-height:46px;padding:0 18px;flex-direction:row;font-size:15px}
 .hx-routes .hx-fml{align-self:stretch}
 @media (max-width:420px){.hx-fml{max-width:none}.hx-fml-row{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr) auto;gap:6px}.hx-fml .hx-fml-go{padding:0 14px}}
-.hx-fml .hx-fml-go{background:#fff;color:#11151c;border-color:#fff}
-.hx-fml .hx-fml-go:hover{background:#ffe9da}
+.hx-fml .hx-fml-go,.dark .hx-fml .hx-fml-go:hover{--bg:#fff;--fg:#11151c;--bd:#fff}
