@@ -35,22 +35,18 @@
 .hx2-title span{display:block;white-space:nowrap}
 .hx2-title .l3{background:var(--peach-grad);-webkit-background-clip:text;background-clip:text;color:transparent;padding:.08em 0 .04em}
 .hx2 .hx-lead{font-size:clamp(15.5px,1.3vw,18px);line-height:1.5;max-width:32em}
-.hx2-offer{margin:14px 0 0;font-size:16px;color:var(--on-ink-2)}
-.hx2-offer b{color:#fff;font-size:18px}
-.hx2 .hx-cta{margin-top:16px;gap:10px}
-.hx2 .hx-cta{align-items:stretch}
+.hx2 .hx-cta{margin-top:16px;gap:6px;flex-direction:column;align-items:flex-start}
 .hx2 .hx-cta .btn{flex:0 1 auto}
 .hx2 .hx-primary{flex-direction:column;gap:3px;min-height:60px;padding:12px 30px;font-size:18px}
 .hx2 .hx-primary small{font-weight:600;font-size:12.5px;opacity:.78;letter-spacing:0}
-.hx2-packages{display:inline-flex;align-items:center;justify-content:center}
-.hx2-packages{background:#fff;color:var(--ink);--bg:#fff;--fg:var(--ink);min-width:150px}
+.hx2-free{margin:0;font-size:14.5px;font-weight:600;color:var(--on-ink-2)}
+.hx2-paid{margin-top:18px;padding-top:16px;border-top:1px solid var(--ink-line);max-width:32em}
+.hx2-paid-k{margin:0;font-family:var(--cond);font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--peach-2)}
+.hx2-paid-t{margin:4px 0 0;font-size:18px;font-weight:800;color:#fff}
+.hx2-paid-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:8px}
+.hx2-packages{display:inline-flex;align-items:center;justify-content:center;background:#fff;color:var(--ink);--bg:#fff;--fg:var(--ink);min-width:150px}
 .hx2-packages:hover{background:#fff4ec}
-.hx2-prices{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:30em}
-.hx2-prices a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;padding:8px 6px;border:1px solid var(--ink-line);border-radius:12px;background:rgba(255,255,255,.05);color:#fff;text-decoration:none;transition:border-color .15s,background .15s}
-.hx2-prices a:hover{border-color:var(--peach);background:rgba(255,138,76,.1)}
-.hx2-prices span{font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--on-ink-3);font-weight:600}
-.hx2-prices b{font-family:var(--display);font-weight:400;font-size:24px;line-height:1;letter-spacing:.01em}
-.hx2-promise{margin:10px 0 0;font-size:13.5px;color:var(--on-ink-2)}
+.hx2-promise{margin:8px 0 0;font-size:13.5px;color:var(--on-ink-2)}
 .hx2 .stats{margin-top:16px;padding-top:14px;gap:clamp(18px,3vw,40px)}
 .hx2 .stats b{font-size:clamp(26px,3vw,40px)}
 .hx2 .stats span{margin-top:3px;font-size:12px}
@@ -74,11 +70,12 @@
 @media (max-width:760px){.hx2 .handles,.hx2 .stats-cap{display:none}.hx2 .stats{padding-bottom:16px}}
 @media (max-width:760px){
   .hx2{padding-top:14px}
-  .hx2 .hx-cta .btn{flex:1 1 100%}
-  .hx2 .hx-cta{margin-top:14px}
+  .hx2 .hx-cta{margin-top:14px;align-items:stretch}
+  .hx2 .hx-cta .btn{flex:1 1 100%;width:100%}
   .hx2 .btn-lg{min-height:52px;padding:10px 20px}
   .hx2 .hx-primary{min-height:60px}
-  .hx2-packages{min-height:48px!important}
+  .hx2-packages{min-height:48px!important;width:100%}
+  .hx2-paid-row{flex-direction:column;align-items:stretch}
   .bs-list{grid-template-columns:1fr;gap:8px}
   .bs-list li{padding:12px 14px 12px 54px}
   .bs-list li::before{left:14px;top:10px;font-size:32px}
@@ -136,17 +133,18 @@
       <p class="hx-kick"><i></i>Baseball recruiting, every state</p>
       <h1 id="heroTitle" class="hx2-title"><span>Find your level.</span><span>Build your school list.</span><span class="l3">Contact coaches.</span></h1>
       <p class="hx-lead">Free tools show where your metrics fit, D1 to JUCO. When you’re ready, we feature your film on Instagram and build your coach-ready profile.</p>
-      <p class="hx2-offer"><b>Features from $25, one time.</b></p>
       <div class="hx-cta hx2-cta">
         <a class="btn btn-peach btn-lg hx-primary" href="find-my-level.html"><span class="hx-primary-t">Find My Level</span><small>See where your numbers fit, D1 to JUCO</small></a>
-        <a class="btn btn-lg hx2-packages" href="#packages" id="heroBuy">See packages</a>
+        <p class="hx2-free">Free. No card, no sign-up.</p>
       </div>
-      <ul class="hx2-prices" id="hx2Prices" aria-label="Package prices, one time">
-        <li><a href="#plan-basic"><span>Basic</span><b>$25</b></a></li>
-        <li><a href="#plan-pro"><span>Pro</span><b>$49.99</b></a></li>
-        <li><a href="#plan-elite"><span>Elite</span><b>$99.99</b></a></li>
-      </ul>
-      <p class="hx2-promise" id="hx2Promise">Within the hour once your clips are in. One free remake.</p>
+      <aside class="hx2-paid" aria-labelledby="hx2PaidT">
+        <p class="hx2-paid-k">Want a full feature?</p>
+        <div class="hx2-paid-row">
+          <p id="hx2PaidT" class="hx2-paid-t">From $25, one time.</p>
+          <a class="btn btn-lg hx2-packages" href="#packages" id="heroBuy">See packages</a>
+        </div>
+        <p class="hx2-promise" id="hx2Promise">Within the hour once your clips are in. One free remake.</p>
+      </aside>
       <div class="stats" id="stats">
         <div><b>4M+</b><span>views on our features</span></div>
         <div><b>11K+</b><span>followers</span></div>
@@ -601,9 +599,7 @@
 }catch(e){}})();
 </script>
 <script>
-window.addEventListener("load",function(){try{var C=window.PSR_CONFIG;if(!C||!C.packages)return;
-var li=document.querySelectorAll("#hx2Prices li");C.packages.forEach(function(p,i){if(!li[i])return;
-li[i].querySelector("span").textContent=p.name.split(" ")[0];li[i].querySelector("b").textContent="$"+p.price;li[i].querySelector("a").setAttribute("href","#plan-"+p.id)});
+window.addEventListener("load",function(){try{var C=window.PSR_CONFIG;if(!C)return;
 var t=C.terms||{};var pr=document.getElementById("hx2Promise");if(pr&&t.clock&&t.revisions)pr.textContent=t.clock+". "+t.revisions+".";
 }catch(e){}});
 </script>
