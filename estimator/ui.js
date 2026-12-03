@@ -395,14 +395,14 @@
   }
   // Offer only (shown to signed-in players, as before). The college and camp lists are picksHtml's job.
   function offerOnlyHtml(bands) { return offerHtml(bands); }
-  const LIST_COLLEGES = 4, LIST_CAMPS = 3;
+  const LIST_COLLEGES = 5, LIST_CAMPS = 3;
   function levelLabel(bands) { const LG = window.PSRLogic; return bands.map(b => LG.BAND_LABELS[b]).join(" and "); }
   // Short lists on every result: colleges at the level they got (near their home state if they chose one) and the
   // next camps. Level only. It does not rate how a player fits any school.
   function picksHtml(bands, idx) {
     if (!window.PSRPicks || !window.PSRLogic || !bands || !bands.length) return "";
-    return `<section class="lvl-picks lvl-fitlists no-print" data-picks="${idx}" data-bands="${esc(bands.join(","))}" aria-label="Colleges and camps for your level">
-      <p class="lvl-cta2-t">Colleges and camps for your level</p><div class="lvl-picks-b" aria-live="polite"><p class="lvl-note-sm">Loading schools and camps…</p></div></section>`;
+    return `<section class="lvl-picks lvl-fitlists no-print" data-picks="${idx}" data-bands="${esc(bands.join(","))}" aria-label="Matched schools and camps for your level">
+      <p class="lvl-cta2-t">Matched schools and camps for your level</p><div class="lvl-picks-b" aria-live="polite"><p class="lvl-note-sm">Loading schools and camps…</p></div></section>`;
   }
   function nationwideSample(programs, bands, n) {
     const by = new Map();
@@ -430,7 +430,16 @@
     const r = st ? window.PSRPicks.pick(PROGRAMS, bands, st, LIST_COLLEGES) : { list: nationwideSample(PROGRAMS, bands, LIST_COLLEGES) };
     const q = "bands=" + encodeURIComponent(bands.join(",")) + "&";
     const stQ = st ? "state=" + encodeURIComponent(st) + "&" : "";
-    const colleges = r.list.length ? `<ul class="lvl-pick-list">${r.list.map(p => `<li><div class="lvl-pick-n"><a href="colleges.html#school=${encodeURIComponent(p.slug)}" data-track="fml_list_click" data-track-detail="college">${esc(p.name)}</a><span>${esc(LG.BAND_LABELS[p.band] || p.level)}, ${esc(p.state)}</span></div><button class="lvl-pick-email" type="button" data-email-handoff="${idx}" data-school="${esc(p.slug)}">Email coach</button></li>`).join("")}</ul>`
+    const usd = v => "$" + Math.round(v).toLocaleString("en-US");
+    const costLine = p => {
+      const bits = [p.avg_net_price != null ? `Avg net price ${usd(p.avg_net_price)}/yr` : "",
+        p.tuition_in_state != null ? (p.tuition_out_state != null && p.tuition_out_state !== p.tuition_in_state ? `Tuition ${usd(p.tuition_in_state)} in-state, ${usd(p.tuition_out_state)} out-of-state` : `Tuition ${usd(p.tuition_in_state)}`) : ""].filter(Boolean);
+      const src = /^https:\/\/collegescorecard\.ed\.gov\//.test(p.academic_source_url || "") ? ` <a class="lvl-pick-src" href="${esc(p.academic_source_url)}" target="_blank" rel="noopener">Scorecard</a>` : "";
+      return bits.length ? `<span class="lvl-pick-cost">${esc(bits.join(" · "))}${p.academic_year ? ` (${esc(p.academic_year)})` : ""}${src}</span>` : `<span class="lvl-pick-cost">Cost not loaded for this school</span>`;
+    };
+    const years = [...new Set(r.list.map(p => p.academic_year).filter(Boolean))];
+    const cite = r.list.length ? `<p class="lvl-note-sm lvl-pick-cite">Cost and location: U.S. Department of Education <a href="https://collegescorecard.ed.gov/" target="_blank" rel="noopener">College Scorecard</a>${years.length ? ", " + esc(years.join(" and ")) + " data" : ""}, from our College Finder directory (spot-checked against Scorecard Dec 2, 2026). Net price is the average yearly cost after grants and scholarships for students who get federal aid. Costs change every year, so confirm with the school.</p>` : "";
+    const colleges = r.list.length ? `<ul class="lvl-pick-list">${r.list.map(p => `<li><div class="lvl-pick-n"><a href="colleges.html#school=${encodeURIComponent(p.slug)}" data-track="fml_list_click" data-track-detail="college">${esc(p.name)}</a><span>${esc(LG.BAND_LABELS[p.band] || p.level)} · ${esc([p.city, p.state].filter(Boolean).join(", "))}</span>${costLine(p)}</div><button class="lvl-pick-email" type="button" data-email-handoff="${idx}" data-school="${esc(p.slug)}">Email coach</button></li>`).join("")}</ul>`
       : `<p class="lvl-note-sm">No ${esc(label)} programs in or next to ${esc(st)}.</p>`;
     const cs = CAMP_ROWS.length ? campsFor(bands, st, grad) : null;
     const camps = !cs ? `<p class="lvl-note-sm">Camps couldn't load here. <a href="camps.html?${q}${grad ? "grad=" + encodeURIComponent(grad) + "&" : ""}from=fml" data-track="fml_list_click" data-track-detail="camps_all">Open Camp Finder</a> instead.</p>`
@@ -438,8 +447,9 @@
       : `<p class="lvl-note-sm">No upcoming ${esc(label)} camps are listed right now. Camp Finder also lists camps at every level.</p>`;
     sec.querySelector(".lvl-picks-b").innerHTML = `<p class="lvl-note-sm lvl-fit-for">Matched by level: <b>${esc(label)}</b>${grad ? ` · Class of ${esc(grad)}` : ""}${st ? ` · near ${esc(st)}` : ""}</p>
       <label class="lvl-picks-state"><span>Your home state <em>(optional)</em></span><select data-picks-state><option value="">Choose a state</option>${opts}</select></label>
-      <h4 class="lvl-fit-h">Colleges${st ? "" : " (a few across the country)"}</h4>
+      <h4 class="lvl-fit-h">Matched schools${st ? "" : " (a few across the country)"}</h4>
       ${colleges}
+      ${cite}
       ${PROGRAMS_STALE ? `<p class="lvl-note-sm"><b>Using a saved copy of the college list.</b> Some schools may have changed; confirm in College Finder.</p>` : ""}
       <p class="lvl-fit-more"><a href="colleges.html?${q}${stQ}from=fml" data-track="fml_list_click" data-track-detail="colleges_all">See every ${esc(label)} program${st ? " in " + esc(st) : ""}</a></p>
       <h4 class="lvl-fit-h">Upcoming camps</h4>
@@ -474,7 +484,7 @@
     const extra = document.createElement("div");
     extra.className = "lvl-board lvl-board-more";
     kids.filter(c => c.matches(".lvl-msum, .pro-source-note") && c !== where && c !== prio).forEach(c => extra.appendChild(c));
-    const TOP = ".lvl-board, .lvl-picks, .lvl-linksave, .lvl-offer, .lvl-onetap, .lvl-likeyou, .lvl-share";
+    const TOP = ".lvl-board, .lvl-up, .lvl-picks, .lvl-linksave, .lvl-offer, .lvl-onetap, .lvl-likeyou, .lvl-share";
     const rest = [...readEl.children].filter(c => !c.matches(TOP));
     const more = document.createElement("details");
     more.className = "lvl-more";
@@ -1043,6 +1053,27 @@
       <p class="lvl-note-sm">There's no minimum height or weight for any level. A 5'10" pitcher with velocity, command and movement can be a real D1 prospect.</p>
       <h4>Spin, break and extension</h4><p class="lvl-note-sm">No single spin or break number makes a good fastball. A four-seamer can win with lots of ride, a sinker with less ride and more run, and a low slot with a different approach angle. These are read next to your pitch type, velocity, hand and release, never against one cutoff.</p>`;
   }
+  // "Metrics to hit for the next level up": the level above the player's result, with each scored
+  // metric's target from the same benchmark rows as "Where you stand". Nothing new is estimated here.
+  function nextLevelHtml(fit, rowsFn) {
+    if (!fit || !fit.enough || fit.limited) return "";
+    const ak = fit.primary || fit.closest, ai = LADDER.indexOf(ak);
+    if (ai < 0) return "";
+    if (ai === 0) return `<div class="lvl-board lvl-up"><section class="lvl-msum" aria-label="Next level up"><p class="lvl-pill-h">Next level up</p><p class="lvl-msum-k">Your metrics already fit the top level we measure (Power 4). Keep them verified and get film in front of coaches.</p></section></div>`;
+    const up = fit.levels.find(l => l.key === LADDER[ai - 1]);
+    if (!up) return "";
+    let rows = [];
+    try { rows = rowsFn(fit, up, null).filter(r => r.scored !== false && r.status !== "na"); } catch (_) { rows = []; }
+    if (!rows.length) return "";
+    const met = rows.filter(r => r.status === "ok").length;
+    return `<div class="lvl-board lvl-up"><section class="lvl-msum" aria-label="Metrics to hit for the next level up">
+        <p class="lvl-pill-h">Next level up: ${esc(up.label || up.short)}</p>
+        <p class="lvl-msum-k">${met === rows.length ? `You already meet every ${esc(up.short)} target we can score here. Your result also weighs everything else in your evaluation, so verified metrics and film are the next step.` : `You meet ${met} of ${rows.length} ${esc(up.short)} targets. These are the metrics to hit next.`}</p>
+        <div class="lvl-ptable-wrap"><table class="lvl-ptable lvl-where lvl-up-t"><thead><tr><th scope="col">Metric</th><th scope="col">You</th><th scope="col">${esc(up.short)} target</th><th scope="col">Gap</th></tr></thead>
+        <tbody>${rows.map(r => `<tr class="is-${r.status}"><th scope="row">${esc(r.label)}</th><td><b>${esc(r.you)}</b></td><td>${esc(r.target)}</td><td>${r.status === "ok" ? `<em class="ok">Meets</em>` : esc(r.gap || "—")}</td></tr>`).join("")}</tbody></table></div>
+        <p class="lvl-msum-k">Targets are averages from the same researched groups as your result, not pass/fail lines.</p>
+      </section></div>`;
+  }
   function pitcherReadHtml(read, idx) {
     const fit = pitcherFit();
     const ak = fit.enough && !fit.limited ? fit.primary || fit.closest : null, ai = LADDER.indexOf(ak);
@@ -1064,6 +1095,7 @@
       ${read.panels.map(panelHtml).join("")}${collegeHtml(read.college)}${idx === 0 ? advancedHtml() : ""}`;
     return `<section class="lvl-read" aria-labelledby="read${idx}" data-read="${idx}">
       ${pitcherBoard(read, fit, idx)}
+      ${nextLevelHtml(fit, pitcherWhereRows)}
       ${picksHtml(at, idx)}${linkSaveHtml()}
       ${unlocked ? pitcherWhatIfHtml(idx, fit) + offerOnlyHtml(at) : ""}
       ${taps}
@@ -1150,6 +1182,7 @@
       ${read.panels.map(panelHtml).join("")}${collegeHtml(read.college)}${idx === 0 ? advancedHtml() : ""}`;
     return `<section class="lvl-read" aria-labelledby="read${idx}" data-read="${idx}">
       ${positionBoard(read, fit, idx)}
+      ${nextLevelHtml(fit, positionWhereRows)}
       ${picksHtml(at, idx)}${linkSaveHtml()}
       ${unlocked ? positionWhatIfHtml(read, idx, fit) + offerOnlyHtml(at) + (fit.enough ? levelExplainSection(fit, QF, QF.CAT_LABEL) : "") : ""}
       <section class="lvl-onetap no-print" aria-label="Your next steps">

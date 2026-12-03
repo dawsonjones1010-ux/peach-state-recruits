@@ -60,7 +60,7 @@
       try {
         const rows = [];
         for (let from = 0; from < 10000; from += 1000) {
-          const r = await fetchFn(`${cfg.supabaseUrl.replace(/\/$/, "")}/rest/v1/programs?select=id,slug,name,level,conference,city,state,record_status&order=name.asc,id.asc&offset=${from}&limit=1000`, { headers: { apikey: key, Authorization: "Bearer " + key } });
+          const r = await fetchFn(`${cfg.supabaseUrl.replace(/\/$/, "")}/rest/v1/programs?select=id,slug,name,level,conference,city,state,record_status,avg_net_price,tuition_in_state,tuition_out_state,academic_year,academic_source_url&order=name.asc,id.asc&offset=${from}&limit=1000`, { headers: { apikey: key, Authorization: "Bearer " + key } });
           if (!r.ok) throw new Error(String(r.status));
           const page = await r.json();
           rows.push.apply(rows, page);
