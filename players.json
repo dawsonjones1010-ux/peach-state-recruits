@@ -1,5 +1,60 @@
 [
   {
+    "slug": "collin-vaughan",
+    "active": true,
+    "name": "Collin Vaughan",
+    "sport": "Baseball",
+    "position": "RHP",
+    "gradYear": 2027,
+    "school": "Walnut Grove High School",
+    "team": "",
+    "location": "",
+    "coverImage": "images/players/collin-vaughan.jpg",
+    "headline": "COLLIN VAUGHAN IS A MOUND COMPETITOR🔥📈",
+    "playerInstagram": [
+      "_collinvaughan31"
+    ],
+    "measurables": [
+      {
+        "label": "Position",
+        "value": "RHP"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Collin Vaughan | RHP | 2027 | Walnut Grove High School\n\n🔥 Collin Vaughan is a 2027 right-handed pitcher who brings a competitive edge to the mound. The Walnut Grove arm is a name to know in the 2027 class.\n\n🎯 On the mound, Vaughan is a strike thrower who challenges hitters with a four pitch mix of fastball, changeup, slider and curveball. A full arm path and a downhill plane give his stuff life as he keeps developing.\n\nWith a deep arsenal and a love of competing, Vaughan is a 2027 prospect to follow. 📈",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/collin-vaughan/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/collin-vaughan/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/collin-vaughan/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2027 RHP. Walnut Grove High School.\nPitching: On the mound, Vaughan is a strike thrower who challenges hitters with a four pitch mix of fastball, changeup, slider and curveball. A full arm path and a downhill plane give his stuff life as he keeps developing.",
+    "featuredRank": null,
+    "featureDate": "2026-12-02"
+  },
+  {
     "slug": "liam-neville",
     "active": true,
     "name": "Liam Neville",
