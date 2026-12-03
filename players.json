@@ -1,5 +1,68 @@
 [
   {
+    "slug": "liam-neville",
+    "active": true,
+    "name": "Liam Neville",
+    "sport": "Baseball",
+    "position": "LHP/1B",
+    "gradYear": 2029,
+    "school": "Saint Anthony's High School",
+    "team": "MVP Huskies",
+    "location": "Long Island, New York",
+    "coverImage": "images/players/liam-neville.jpg",
+    "headline": "LIAM NEVILLE IS A TWO WAY LHP📈",
+    "playerInstagram": [
+      "l.neville21"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "6'4\""
+      },
+      {
+        "label": "Weight",
+        "value": "175 lb"
+      },
+      {
+        "label": "Position",
+        "value": "LHP/1B"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Liam Neville | LHP/1B | 2029 | 6’4 | 175 | Saint Anthony’s High School\n\n🔥 Liam Neville is a 2029 New York prospect out of Long Island who pairs a long, projectable 6’4 frame with a left-handed arm and bat. The MVP Huskies standout is a true two-way talent still ascending.\n\n🎯 On the mound, the southpaw brings the length and leverage that evaluators love to see from the left side. With his frame still filling out, there is exciting arm upside as he keeps building strength and refining his craft.\n\n💥 At the plate, Neville has put up an 86 mph max exit velocity on HitTrax, an encouraging mark that points to real power potential as he adds strength.\n\n⚡️ Defensively, he gives teammates a big target at first base with his size and reach.\n\nA left-handed arm, a physical frame and growing power make Neville a 2029 New York prospect worth following. 📈",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/liam-neville/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/liam-neville/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/liam-neville/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2029 LHP/1B from Long Island, New York. Saint Anthony's High School; MVP Huskies. 6'4\", 175 lb.\nPitching: On the mound, the southpaw brings the length and leverage that evaluators love to see from the left side. With his frame still filling out, there is exciting arm upside as he keeps building strength and refining his craft.\nHitting: At the plate, Neville has put up an 86 mph max exit velocity on HitTrax, an encouraging mark that points to real power potential as he adds strength.\nDefense: Defensively, he gives teammates a big target at first base with his size and reach.",
+    "featuredRank": null,
+    "featureDate": "2026-12-02"
+  },
+  {
     "slug": "ryne-profita",
     "active": true,
     "name": "Ryne Profita",
