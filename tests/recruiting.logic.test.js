@@ -253,3 +253,28 @@ test("filterCamps by bands uses the host program's group", () => {
     { title: "Z", start_date: "2099-01-03", level: "NCAA D2", band: "d2" }];
   assert.deepEqual(L.filterCamps(camps, { bands: ["low", "d2"] }, new Date("2026-11-21")).map(c => c.title), ["Y", "Z"]);
 });
+
+test("default follow-up is 10 days after the sent date", () => {
+  assert.equal(L.defaultFollowUpOn("2026-12-02"), "2026-12-12");
+  assert.equal(L.defaultFollowUpOn("2026-12-22"), "2027-01-01");
+});
+
+test("schoolStatus exposes the next open follow-up date", () => {
+  const comms = [
+    { id: "1", program_id: "a", direction: "sent", occurred_on: "2026-11-01", follow_up_on: "2026-11-11", follow_up_done: true },
+    { id: "2", program_id: "a", direction: "sent", occurred_on: "2026-11-20", follow_up_on: "2026-11-30" }
+  ];
+  assert.equal(L.schoolStatus("a", comms).nextFollowUpOn, "2026-11-30");
+});
+
+test("follow-up calendar export is all-day and says nothing is sent automatically", () => {
+  const ics = L.buildFollowUpICS([
+    { id: "abc", program_id: "a", follow_up_on: "2026-12-12", school: "Test College", subject: "Intro" }
+  ], { now: "2026-12-02T16:00:00Z" });
+  assert.match(ics, /BEGIN:VCALENDAR/);
+  assert.match(ics, /DTSTART;VALUE=DATE:20261212/);
+  assert.match(ics, /DTEND;VALUE=DATE:20261213/);
+  assert.match(ics, /Follow up with Test College/);
+  assert.match(ics, /does not send this email/);
+  assert.ok(ics.endsWith("\r\n"));
+});

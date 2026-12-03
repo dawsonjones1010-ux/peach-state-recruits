@@ -58,6 +58,7 @@
   }
   function addDays(d, n) { const x = parseISO(d) || new Date(d); x.setDate(x.getDate() + n); return x; }
   function daysBetween(a, b) { return Math.round((parseISO(b) - parseISO(a)) / 86400000); }
+  function defaultFollowUpOn(sentOn) { const d = parseISO(sentOn); if (!d) return ""; return toISO(addDays(d, 10)); }
   // Where a camp's details come from (audit PSR-008). Uses the stored status, or the source link when the
   // status isn't there (older rows): a third-party directory can discover a camp but never confirms it.
   const CAMP_DIRECTORIES = /(^|\.)collegeidsignal\.com$/i;
@@ -323,13 +324,26 @@
       lastSentOn: sent[0] ? sent[0].occurred_on : null,
       lastReceivedOn: recv[0] ? recv[0].occurred_on : null,
       lastOn: mine[0] ? mine[0].occurred_on : null,
-      awaitingReply: !!(recv[0] && (!sent[0] || mine[0] === recv[0]) && recv[0].kind !== "other")
+      awaitingReply: !!(recv[0] && (!sent[0] || mine[0] === recv[0]) && recv[0].kind !== "other"),
+      nextFollowUpOn: (function () {
+        const open = sent.filter(c => c.follow_up_on && !c.follow_up_done);
+        return open[0] ? open[0].follow_up_on : null;
+      })()
     };
   }
   function dueFollowUps(comms, today) {
     const t = toISO(today || new Date());
     return comms.filter(c => c.follow_up_on && !c.follow_up_done && c.follow_up_on <= t && !comms.some(other => other !== c && other.program_id === c.program_id && (other.occurred_on > c.occurred_on || (other.occurred_on === c.occurred_on && (String(other.created_at || "") > String(c.created_at || "") || (other.created_at === c.created_at && comms.indexOf(other) > comms.indexOf(c)))))))
       .sort((a, b) => a.follow_up_on.localeCompare(b.follow_up_on));
+  }
+  // Latest open follow-up per school, due or upcoming, for the in-app list and calendar export.
+  function openFollowUps(comms, today) {
+    const byProg = new Map();
+    comms.filter(c => c.follow_up_on && !c.follow_up_done && c.direction === "sent").forEach(c => {
+      const cur = byProg.get(c.program_id);
+      if (!cur || c.occurred_on > cur.occurred_on || (c.occurred_on === cur.occurred_on && String(c.created_at || "") > String(cur.created_at || ""))) byProg.set(c.program_id, c);
+    });
+    return [...byProg.values()].sort((a, b) => a.follow_up_on.localeCompare(b.follow_up_on) || String(a.program_id).localeCompare(String(b.program_id)));
   }
 
   // ---------------------------------------------------------------- personal plan (transparent rules)
@@ -551,6 +565,29 @@
 
   // Travel estimate: every input is the player's own assumption; nothing is looked up.
   const TRAVEL_DEFAULTS = { miles_one_way: 0, mpg: 25, gas_price: 3.25, nights: 0, hotel_rate: 140, rooms: 1, people: 2, meals_per_day: 3, meal_cost: 15, days: 1, other: 0, include_registration: true };
+  function buildFollowUpICS(rows, opts) {
+    opts = opts || {};
+    const stamp = (opts.now ? new Date(opts.now) : new Date()).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+    const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Peach State Recruits//Follow-ups//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
+    (rows || []).forEach(r => {
+      if (!parseISO(r.follow_up_on)) throw new Error("Follow-up has an invalid date");
+      const start = toISO(r.follow_up_on).replace(/-/g, "");
+      const endExcl = toISO(addDays(r.follow_up_on, 1)).replace(/-/g, "");
+      const school = r.school || "a coach";
+      const desc = ["Draft a follow-up in My Recruiting or Email Coach.", "Peach State Recruits does not send this email for you.", r.subject ? "Last subject: " + r.subject : ""].filter(Boolean).join("\n");
+      lines.push("BEGIN:VEVENT",
+        "UID:" + String(r.id || r.program_id || start).replace(/[^a-zA-Z0-9_-]/g, "") + "@peachstaterecruits-followup",
+        "DTSTAMP:" + stamp,
+        "DTSTART;VALUE=DATE:" + start,
+        "DTEND;VALUE=DATE:" + endExcl,
+        icsFold("SUMMARY:" + icsEscape("Follow up with " + school)),
+        icsFold("DESCRIPTION:" + icsEscape(desc)),
+        "END:VEVENT");
+    });
+    lines.push("END:VCALENDAR");
+    return lines.join("\r\n") + "\r\n";
+  }
+
   function travelEstimate(input, camp) {
     const t = Object.assign({}, TRAVEL_DEFAULTS, input || {});
     const n = k => Number.isFinite(Number(t[k])) ? Math.max(0, Number(t[k])) : 0;
@@ -626,7 +663,7 @@
     LEVELS, BANDS, BAND_LABELS, BAND_LEVEL, bandOf, bandsFromLevels, STATES, STATE_NAMES, KINDS, PLAN_RULES, TRAVEL_DEFAULTS, PROGRAM_FIELDS,
     toISO, parseISO, addDays, daysBetween, fmtDate, nextCampByProgram, sameAsPrice, stateName, campSource, classYear, keyDates,
     filterPrograms, levelsFromFindMyLevel, fullName, heightText, metricsLine, profileMissing,
-    buildEmail, mailtoUrl, schoolStatus, dueFollowUps, planCandidates, planView,
-    filterCamps, campIsPast, isUpcomingCamp, upcomingCamps, campRecordForSaved, hasUpcomingSavedCamp, todayET, isStale, buildICS, travelEstimate, money, parseCSV, slugify, normalizeProgramRow
+    buildEmail, mailtoUrl, schoolStatus, dueFollowUps, openFollowUps, defaultFollowUpOn, planCandidates, planView,
+    filterCamps, campIsPast, isUpcomingCamp, upcomingCamps, campRecordForSaved, hasUpcomingSavedCamp, todayET, isStale, buildICS, buildFollowUpICS, travelEstimate, money, parseCSV, slugify, normalizeProgramRow
   };
 });

@@ -97,7 +97,7 @@
         if (!L.parseISO(occurredOn) || occurredOn > L.toISO(new Date()) || (followUpOn && (!L.parseISO(followUpOn) || followUpOn < occurredOn))) throw new Error("Check the sent and follow-up dates");
         owner.communications = owner.communications || [];
         let communication = owner.communications.find(c => c.draft_id === draftId && c.direction === "sent");
-        if (!communication) { communication = { id: uid(), user_id: u, program_id: draft.program_id, draft_id: draft.id, direction: "sent", kind: draft.kind, channel: "email", coach_name: coachName || null, subject: draft.subject, occurred_on: occurredOn, follow_up_on: followUpOn || null, created_at: new Date().toISOString() }; owner.communications.push(communication); }
+        if (!communication) { const first = !(owner.communications || []).some(c => c.program_id === draft.program_id && c.direction === "sent"); communication = { id: uid(), user_id: u, program_id: draft.program_id, draft_id: draft.id, direction: "sent", kind: draft.kind, channel: "email", coach_name: coachName || null, subject: draft.subject, occurred_on: occurredOn, follow_up_on: followUpOn || (first ? L.defaultFollowUpOn(occurredOn) : null), created_at: new Date().toISOString() }; owner.communications.push(communication); }
         draft.status = "sent";
         const school = (owner.saved_schools || []).find(x => x.program_id === draft.program_id);
         if (school) { if (school.stage === "researching") school.stage = "contacted"; if (!school.coach_name) school.coach_name = coachName || null; }

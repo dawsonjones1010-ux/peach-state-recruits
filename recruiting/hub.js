@@ -169,7 +169,8 @@
     (S.savedCamps || []).forEach(sc => { const c = campById.get(sc.camp_id); ev.push({ at: sc.updated_at || sc.created_at, t: `Saved ${c ? c.title || "a camp" : "a camp"}`, href: "#camps", label: "My camps" }); });
     if (level && level.t) ev.push({ at: new Date(level.t).toISOString(), t: `Ran Find My Level (${lvl ? lvl.label : ""})`, href: "find-my-level.html", label: "See my results" });
     const last = ev.filter(e => e.at && !isNaN(new Date(e.at))).sort((a, b) => String(new Date(b.at).toISOString()).localeCompare(new Date(a.at).toISOString()))[0] || null;
-    return { next, lvl, savedN: colleges.length, emailsSent, draftsN: openDrafts.length, campsN: upcoming.length, colleges, upcoming, attention, last };
+    const openFu = L.openFollowUps(comms, t);
+    return { next, lvl, savedN: colleges.length, emailsSent, draftsN: openDrafts.length, campsN: upcoming.length, colleges, upcoming, attention, last, due, openFu };
   }
   function drawHome(level) {
     const box = $("#mrHome"); if (!box) return;
@@ -189,11 +190,18 @@
     const campItems = m.upcoming.length
       ? `<ul class="mr-list">${m.upcoming.slice(0, 5).map(x => `<li><a href="#camps">${esc(x.c.title || "Camp")}</a><small>${esc([campWhen(x.c), x.c.program_name || x.c.host_name || ""].filter(Boolean).join(" · "))}</small></li>`).join("")}</ul>${m.upcoming.length > 5 ? `<p class="rc-small"><a class="rc-link" href="#camps">See all ${m.upcoming.length}</a></p>` : ""}`
       : `<p class="rc-muted">No upcoming camps saved.</p><a class="rc-btn sm" href="camps.html">Find camps</a>`;
+    const fuItems = (m.due && m.due.length)
+      ? `<ul class="mr-list">${m.due.map(c => `<li><a href="#emails?kind=follow_up&program=${esc(c.program_id)}">${esc("Follow up with " + (pname(c.program_id) || "this school"))}</a><small>Due ${esc(L.fmtDate(c.follow_up_on))}${c.subject ? " · " + esc(c.subject) : ""}</small></li>`).join("")}</ul>`
+      : `<p class="rc-muted">Nothing is due.${(m.openFu && m.openFu.length) ? " Upcoming: " + m.openFu.filter(c => !m.due.some(d => d.id === c.id)).map(c => (pname(c.program_id) || "this school") + " on " + L.fmtDate(c.follow_up_on)).join("; ") + "." : " After you log a first email, a follow-up date is set for 10 days later."}</p>`;
+    const fuBox = `<div class="mr-box" id="mrFollowups"><h3>Follow-ups due</h3>${fuItems}
+      <p class="rc-small">We never send the follow-up for you — draft it in Email Coach when the date arrives.</p>
+      ${(m.openFu && m.openFu.length) ? `<button class="rc-btn sm" type="button" id="icsFollowups">Add follow-ups to calendar (.ics)</button>` : ""}
+      <p class="rc-small"><a class="rc-link" href="#tracker">Open the due list in Tracker</a></p></div>`;
     const attn = m.attention.length
       ? `<div class="mr-box mr-attn"><h3>Needs attention</h3><ul class="mr-list">${m.attention.slice(0, 6).map(a => `<li><a href="${esc(a.href)}">${esc(a.t)}</a><small>${esc(a.s)}</small></li>`).join("")}</ul>${m.attention.length > 6 ? `<p class="rc-small">+${m.attention.length - 6} more in Tracker and Camps</p>` : ""}</div>`
       : "";
     // When the return panel is showing, skip the duplicate saved-school / camp / progress grid.
-    const rest = rpHtml ? `${attn}` : `<div class="mr-grid">
+    const rest = rpHtml ? `${fuBox}${attn}` : `<div class="mr-grid">
         <div class="mr-box"><h3>Your progress</h3><ul class="mr-stats">
           <li><b>${m.lvl ? esc(m.lvl.label) : "Not yet"}</b><span>Find My Level</span></li>
           <li><b>${m.savedN}</b><span>saved school${m.savedN === 1 ? "" : "s"}</span></li>
@@ -203,12 +211,15 @@
         <div class="mr-box"><h3>Saved colleges</h3>${collegeItems}</div>
         <div class="mr-box"><h3>Upcoming camps</h3>${campItems}</div>
       </div>
+      ${fuBox}
       <div class="mr-box mr-attn"><h3>Needs attention</h3>${m.attention.length ? `<ul class="mr-list">${m.attention.slice(0, 6).map(a => `<li><a href="${esc(a.href)}">${esc(a.t)}</a><small>${esc(a.s)}</small></li>`).join("")}</ul>${m.attention.length > 6 ? `<p class="rc-small">+${m.attention.length - 6} more in Tracker and Camps</p>` : ""}` : `<p class="rc-muted">Nothing needs attention. Follow-ups that are due and camps in the next 14 days show up here.</p>`}</div>`;
     box.innerHTML = `${rpHtml}<section class="mr-home" aria-labelledby="mrHomeT">
       <div class="mr-next"><p class="mr-k" id="mrHomeT">${name ? `${esc(name)}, this week's step` : "This week's step"}</p><h2>${esc(n.t)}</h2>${n.d ? `<p>${esc(n.d)}</p>` : ""}
         <a class="rc-btn primary" href="${esc(n.href)}" data-track="mr_next_click" data-track-detail="${esc(n.k)}">${esc(n.label)}</a></div>
       ${rest}
     </section>`;
+    const icsBtn = $("#icsFollowups", box);
+    if (icsBtn) icsBtn.onclick = () => U.download("follow-ups.ics", L.buildFollowUpICS((m.openFu || []).map(c => ({ id: c.id, program_id: c.program_id, follow_up_on: c.follow_up_on, subject: c.subject, school: pname(c.program_id) || "this school" }))), "text/calendar");
   }
     function fillHome() {
     drawHome(null);
@@ -372,7 +383,7 @@
         <article class="rc-panel" data-saved="${esc(s.id)}">
           <div class="rc-spread"><div><h3 style="margin:0 0 4px;font-family:var(--body);font-weight:800;font-size:18px;text-transform:none;letter-spacing:0;line-height:1.3"><a href="colleges.html#school=${encodeURIComponent(p.slug || "")}">${esc(p.name)}</a></h3>
             <div class="rc-meta" style="margin:0">${p.level ? U.levelBadge(p.level) : ""}<span>${esc([p.city, p.state].filter(Boolean).join(", "))}</span>
-            <span>${st.sent} sent · ${st.received} received${st.lastOn ? ` · last ${esc(L.fmtDate(st.lastOn))}` : ""}</span>${st.awaitingReply ? '<span class="rc-badge peach">Coach replied</span>' : ""}</div></div>
+            <span>${st.sent} sent · ${st.received} received${st.lastOn ? ` · last ${esc(L.fmtDate(st.lastOn))}` : ""}</span>${st.nextFollowUpOn ? `<span${st.nextFollowUpOn <= L.toISO(today()) ? ' class="rc-badge peach"' : ""}>Next follow-up ${esc(L.fmtDate(st.nextFollowUpOn))}${st.nextFollowUpOn <= L.toISO(today()) ? " · due" : ""}</span>` : (st.sent ? "<span>No follow-up date</span>" : "")}${st.awaitingReply ? '<span class="rc-badge peach">Coach replied</span>' : ""}</div></div>
             <div class="rc-row"><a class="rc-btn sm primary" href="#emails?program=${esc(s.program_id)}&kind=${st.sent ? "update" : "introduction"}">Draft email</a><a class="rc-btn sm" href="#tracker?program=${esc(s.program_id)}">Log message</a></div></div>
           <div class="rc-grid3" style="margin-top:12px">
             <label class="rc-field">Interest<select class="rc-select" data-f="interest">${["high", "medium", "low"].map(x => `<option value="${x}"${x === s.interest ? " selected" : ""}>${x[0].toUpperCase() + x.slice(1).replace(/_/g, " ")}</option>`).join("")}</select></label>
@@ -413,12 +424,17 @@
     const { params } = parseHash();
     const filt = params.get("program") || "";
     const due = L.dueFollowUps(S.comms, today());
+    const openFu = L.openFollowUps(S.comms, today());
     const list = S.comms.filter(c => !filt || c.program_id === filt).sort((a, b) => String(b.occurred_on).localeCompare(String(a.occurred_on)) || String(b.created_at).localeCompare(String(a.created_at)));
     const progOpts = [...new Set(S.saved.map(s => s.program_id).concat(S.comms.map(c => c.program_id)).filter(Boolean))].map(id => [id, pname(id)]).sort((a, b) => a[1].localeCompare(b[1]));
     $("#tab").innerHTML = `
-      ${due.length ? `<section class="rc-panel" style="border-color:var(--peach)"><h3>Follow-ups due</h3><div class="rc-log">${due.map(c => `
+      <section class="rc-panel" style="border-color:var(--peach)" id="fuDueList"><div class="rc-spread"><h3 style="margin:0">Follow-ups due</h3>${openFu.length ? `<button class="rc-btn sm" type="button" id="icsFollowups">Add to calendar (.ics)</button>` : ""}</div>
+        ${due.length ? `<div class="rc-log">${due.map(c => `
         <div class="rc-log-item"><span class="rc-small">${esc(L.fmtDate(c.follow_up_on))}</span><div><b>${esc(pname(c.program_id))}</b><br><span class="rc-small">${esc(c.subject || L.KINDS[c.kind] || c.kind)}</span></div>
-        <div class="rc-row"><a class="rc-btn sm primary" href="#emails?kind=follow_up&program=${esc(c.program_id)}">Draft follow-up</a><button class="rc-btn sm" data-fudone="${esc(c.id)}">Done</button></div></div>`).join("")}</div></section>` : ""}
+        <div class="rc-row"><a class="rc-btn sm primary" href="#emails?kind=follow_up&program=${esc(c.program_id)}">Draft follow-up</a><button class="rc-btn sm" data-fudone="${esc(c.id)}">Done</button></div></div>`).join("")}</div>` : `<p class="rc-muted">Nothing is due right now. Logged first emails get a follow-up date 10 days later. We never send the email for you.</p>`}
+        ${openFu.some(c => !due.some(d => d.id === c.id)) ? `<p class="rc-small" style="margin:8px 0 0">Upcoming: ${openFu.filter(c => !due.some(d => d.id === c.id)).map(c => esc(pname(c.program_id)) + " on " + esc(L.fmtDate(c.follow_up_on))).join(" · ")}</p>` : ""}
+        <p class="rc-small">When a date arrives, tap Draft follow-up. Nothing is sent automatically.</p>
+      </section>
       <div class="rc-cols rc-cols-side" style="--rc-side:340px">
         <section>
           <div class="rc-spread" style="margin-bottom:10px"><h2 style="margin:0">Message history</h2>
@@ -437,6 +453,8 @@
       </div>`;
     $("#filt").onchange = e => { location.hash = "#tracker" + (e.target.value ? "?program=" + e.target.value : ""); };
     $("#logForm").onsubmit = async e => { e.preventDefault(); const row = readComm(e.target); if (!row) return; try { S.comms.push(await api.table("communications").insert(row)); U.toast("Logged"); shell(); } catch (err) { U.toast(err.message); } };
+    const icsFu = $("#icsFollowups");
+    if (icsFu) icsFu.onclick = () => U.download("follow-ups.ics", L.buildFollowUpICS(openFu.map(c => ({ id: c.id, program_id: c.program_id, follow_up_on: c.follow_up_on, subject: c.subject, school: pname(c.program_id) }))), "text/calendar");
     $$("[data-fudone]").forEach(b => b.onclick = async () => { const c = S.comms.find(x => x.id === b.dataset.fudone); Object.assign(c, await api.table("communications").update(c.id, { follow_up_done: true })); shell(); });
     $$("[data-comm]").forEach(item => {
       const c = S.comms.find(x => x.id === item.dataset.comm);
@@ -456,7 +474,7 @@
       <label class="rc-field" style="margin-top:8px">Coach name<input class="rc-input" name="coach" value="${esc(c.coach_name || "")}" maxlength="80"></label>
       <label class="rc-field" style="margin-top:8px">Subject or summary<input class="rc-input" name="subject" value="${esc(c.subject || c.summary || "")}" maxlength="200"></label>
       <label class="rc-field" style="margin-top:8px">Notes<textarea class="rc-textarea" style="min-height:70px" name="notes">${esc(c.notes || "")}</textarea></label>
-      <label class="rc-field" style="margin-top:8px">Follow up on <small>(optional)</small><input class="rc-input" type="date" name="fu" value="${esc(c.follow_up_on || "")}"></label>`;
+      <label class="rc-field" style="margin-top:8px">Next follow-up <small>(defaults to 10 days after a first email; nothing is sent automatically)</small><input class="rc-input" type="date" name="fu" value="${esc(c.follow_up_on || (c.id ? "" : L.defaultFollowUpOn(c.occurred_on || L.toISO(today()))))}"></label>`;
   }
   function readComm(f) {
     if (!f.elements.namedItem("program").value) { U.toast("Choose a school"); return null; }
