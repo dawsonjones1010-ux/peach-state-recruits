@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Inter:wght@400;500;600;700;800&family=Kaushan+Script&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=88">
+<link rel="stylesheet" href="styles.css?v=89">
 </head>
 <body>
 <header class="nav">
@@ -123,7 +123,7 @@
       </fieldset>
       <fieldset id="metricsFs">
         <legend>Metrics</legend>
-        <p class="wide small muted" style="margin:0">Add your metrics, like exit velo or 60 time. Every metric starts as <b>Unverified</b> (self-reported). Add a photo of the proof, such as a Rapsodo, Pocket Radar or showcase report screenshot, and we'll review it and mark the metric <b>Verified</b>. With no photo it stays Unverified. Changing a verified metric's value makes it Unverified again. Proof photos are private: only you and Peach State Recruits can see them. Metrics save as soon as you tap Save metric (no need to tap Save changes).</p>
+        <p class="wide small muted" style="margin:0">Add your metrics, like exit velo or 60 time. Every metric starts as <b>Self-reported</b>. Add a photo of the proof, such as a Rapsodo, Pocket Radar or a showcase report, and we'll review it. If we can confirm it, the profile badge becomes <b>Verified at event</b> or <b>Video verified</b>. With no photo it stays Self-reported. Changing a verified metric's value makes it Self-reported again. Proof photos are private: only you and Peach State Recruits can see them. Metrics save as soon as you tap Save metric (no need to tap Save changes).</p>
         <div class="wide mx-list" id="mxList"></div>
         <div class="wide"><button class="btn btn-ink" type="button" id="mxAdd">Add a metric</button></div>
         <p class="form-msg wide" id="mxMsg" hidden></p>
@@ -174,9 +174,19 @@
         </div>
         <p class="form-msg wide" id="cqMsg" hidden></p>
       </fieldset>
+      <fieldset id="scoutFs">
+        <legend>Perfect Game, PBR, Hudl and GameChanger</legend>
+        <p class="wide small muted" style="margin:0">Link to your own pages on these sites. We don't copy or scrape their data — the buttons on your profile just open the page you enter. Use https links only.</p>
+        <label class="wide">Perfect Game<input id="sc_perfect_game" type="url" inputmode="url" autocomplete="off" placeholder="https://www.perfectgame.org/Players/..."></label>
+        <label class="wide">Prep Baseball Report<input id="sc_pbr" type="url" inputmode="url" autocomplete="off" placeholder="https://www.prepbaseballreport.com/..."></label>
+        <label class="wide">Hudl<input id="sc_hudl" type="url" inputmode="url" autocomplete="off" placeholder="https://www.hudl.com/profile/..."></label>
+        <label class="wide">GameChanger<input id="sc_gamechanger" type="url" inputmode="url" autocomplete="off" placeholder="https://gc.com/player/..."></label>
+        <div class="wide"><button class="btn btn-ink" type="button" id="scoutSave">Save scouting links</button></div>
+        <p class="form-msg wide" id="scoutMsg" hidden></p>
+      </fieldset>
       <fieldset>
         <legend>Links</legend>
-        <label class="wide">Links (one per line, "Label | https://...")<textarea id="f_links" rows="3" placeholder="Hudl | https://www.hudl.com/...&#10;MaxPreps | https://..."></textarea></label>
+        <label class="wide">Other links (one per line, "Label | https://...")<textarea id="f_links" rows="3" placeholder="MaxPreps | https://..."></textarea></label>
       </fieldset>
       <fieldset id="videosFs">
         <legend>Your videos</legend>
@@ -350,6 +360,7 @@
     loadSchedule();
     loadAcademics();
     loadQuotes();
+    loadScoutLinks();
     if (window.PSRCoachLinks) window.PSRCoachLinks.mountList($("clCard"));
   }
 
@@ -521,7 +532,7 @@
   // ---- Metrics: Unverified until we check the proof photo. Photos go to a PRIVATE bucket; saves go through save_my_metric ----
   const PRESETS = [["Exit Velo", "mph"], ["FB Velo", "mph"], ["60 Time", "sec"], ["Pop Time", "sec"], ["Infield Velo", "mph"], ["OF Velo", "mph"]];
   const presetKey = (l) => ({ "exit velo": "exit_velo", "fb velo": "fb_velo", "60 time": "sixty", "pop time": "pop", "infield velo": "if_velo", "of velo": "of_velo" }[String(l).toLowerCase()] || "");
-  const STATUS = { unverified: ["Unverified", "Self-reported"], pending: ["In review", "Photo received, we'll check it"], verified: ["Verified", "Checked against your proof photo"], rejected: ["Not approved", "Stays unverified"] };
+  const STATUS = { unverified: ["Self-reported", "No proof photo yet"], pending: ["In review", "Photo received, we'll check it"], verified: ["Verified", "Checked against your proof photo"], rejected: ["Not approved", "Stays Self-reported"] };
   const MX_ORDER = ["exit_velo", "fb_velo", "sixty", "pop", "if_velo", "of_velo"];
   let metrics = [], mxDraft = false;
   const ex = (t) => window.PSR.esc(t);
@@ -600,6 +611,32 @@
     await loadQuotes();
   });
 
+
+  const SCOUT_KINDS = ["perfect_game","pbr","hudl","gamechanger"];
+  async function loadScoutLinks() {
+    if (!player || !$("sc_hudl")) return;
+    SCOUT_KINDS.forEach(k => $("sc_" + k).value = "");
+    const { data, error } = await sb.from("player_scout_links").select("kind,url").eq("player_id", player.id);
+    if (error) return;
+    (data || []).forEach(r => { if ($( "sc_" + r.kind)) $("sc_" + r.kind).value = r.url; });
+  }
+  $("scoutSave").addEventListener("click", async () => {
+    if (!player) return;
+    $("scoutSave").disabled = true;
+    try {
+      for (const kind of SCOUT_KINDS) {
+        const url = $("sc_" + kind).value.trim();
+        if (!url) { await sb.from("player_scout_links").delete().eq("player_id", player.id).eq("kind", kind); continue; }
+        const { error } = await sb.from("player_scout_links").upsert({ player_id: player.id, kind, url }, { onConflict: "player_id,kind" });
+        if (error) throw error;
+      }
+      P.msg($("scoutMsg"), "Scouting links saved. They show on your profile as buttons.", "ok");
+    } catch (err) {
+      P.msg($("scoutMsg"), err.message || "Check that each link is an https page on that site.", "err");
+    }
+    $("scoutSave").disabled = false;
+  });
+
   async function loadSchedule() {
     const box = $("scList"); if (!box || !player) return;
     $("scStart").min = todayET(); $("scEnd").min = todayET();
@@ -662,14 +699,16 @@
   });
 
   async function loadMetrics() {
-    const { data, error } = await sb.from("player_metrics").select("id,key,label,value,status,proof_path,review_note,created_at").eq("player_id", player.id).order("created_at");
+    const { data, error } = await sb.from("player_metrics").select("id,key,label,value,status,evidence_kind,proof_path,review_note,created_at").eq("player_id", player.id).order("created_at");
     metrics = error ? [] : data.sort((a, b) => ((MX_ORDER.indexOf(a.key) + 1) || 99) - ((MX_ORDER.indexOf(b.key) + 1) || 99));
     renderMetrics();
   }
   function renderMetrics() {
     const used = new Set(metrics.map(m => m.key));
     const rows = metrics.map(m => {
-      const [st, sub] = STATUS[m.status] || STATUS.unverified;
+      const [st, sub] = m.status === "verified" && m.evidence_kind === "event" ? ["Verified at event", "Checked against your proof photo"]
+        : m.status === "verified" && m.evidence_kind === "video" ? ["Video verified", "Checked against your proof photo"]
+        : (STATUS[m.status] || STATUS.unverified);
       const hasProof = !!m.proof_path;
       return `<div class="mx-row" data-id="${ex(m.id)}">
         <div class="mx-head"><b>${ex(m.label)}</b><span class="mx-chip mx-${ex(m.status)}" title="${ex(sub)}">${ex(st)}</span></div>
@@ -678,22 +717,22 @@
           <label>Value<input class="mx-val" value="${ex(m.value)}" data-orig="${ex(m.value)}" maxlength="24" inputmode="decimal" autocomplete="off"></label>
           ${m.status === "verified" ? "" : `<label>${hasProof ? "Replace the proof photo" : "Proof photo (optional)"}<input class="mx-file" type="file" accept="image/*,.heic,.heif"></label>`}
         </div>
-        <p class="hint mx-warn" hidden>Changing a verified metric makes it Unverified until we check a new proof photo.</p>
-        <p class="hint">${m.status === "verified" ? "Verified from your proof photo." : hasProof ? "Proof photo submitted." : "No proof photo yet, so this shows as Unverified."}</p>
+        <p class="hint mx-warn" hidden>Changing a verified metric makes it Self-reported until we check a new proof photo.</p>
+        <p class="hint">${m.status === "verified" ? "Verified from your proof photo." : hasProof ? "Proof photo submitted." : "No proof photo yet, so this shows as Self-reported."}</p>
         <div class="mx-actions"><button class="btn btn-ink btn-sm" type="button" data-mx="save">Save metric</button><button class="btn btn-line btn-sm" type="button" data-mx="del">Remove</button></div>
       </div>`;
     });
     if (mxDraft) {
       const opts = PRESETS.filter(([l]) => !used.has(presetKey(l))).map(([l, u]) => `<option value="${ex(l)}">${ex(l)} (${ex(u)})</option>`).join("");
       rows.push(`<div class="mx-row mx-new">
-        <div class="mx-head"><b>New metric</b><span class="mx-chip mx-unverified">Unverified</span></div>
+        <div class="mx-head"><b>New metric</b><span class="mx-chip mx-unverified">Self-reported</span></div>
         <div class="mx-fields">
           <label>Metric<select class="mx-label">${opts}<option value="__other">Other (type your own)</option></select></label>
           <label class="mx-custom" hidden>Name<input class="mx-custom-in" maxlength="40" placeholder="e.g. Broad jump"></label>
           <label>Value<input class="mx-val" maxlength="24" inputmode="decimal" autocomplete="off" placeholder="e.g. 88"></label>
           <label>Proof photo (optional)<input class="mx-file" type="file" accept="image/*,.heic,.heif"></label>
         </div>
-        <p class="hint">Add a photo of your Rapsodo, Pocket Radar or showcase report to get it Verified. Without one it shows as Unverified.</p>
+        <p class="hint">Add a photo of your Rapsodo, Pocket Radar or showcase report so we can badge it Verified at event or Video verified. Without one it shows as Self-reported.</p>
         <div class="mx-actions"><button class="btn btn-ink btn-sm" type="button" data-mx="save">Save metric</button><button class="btn btn-line btn-sm" type="button" data-mx="cancel">Cancel</button></div>
       </div>`);
     }
@@ -745,7 +784,7 @@
       if (error) { if (path) await sb.storage.from("metric-proofs").remove([path]); throw error; }
       if (data && data.discarded_proof) await sb.storage.from("metric-proofs").remove([data.discarded_proof]);
       mxDraft = false;
-      P.msg(msg, data.status === "pending" ? "Saved. Your proof photo is in review; it shows as Unverified until we check it." : data.status === "verified" ? "Saved. Still verified." : "Saved. It shows as Unverified until you add a proof photo and we review it.", "ok");
+      P.msg(msg, data.status === "pending" ? "Saved. Your proof photo is in review; it stays Self-reported until we check it." : data.status === "verified" ? "Saved. Still verified." : "Saved. It shows as Self-reported until you add a proof photo and we review it.", "ok");
       await loadMetrics();
     } catch (err) {
       b.disabled = false; P.msg(msg, "Couldn't save: " + (err.message || err), "err");

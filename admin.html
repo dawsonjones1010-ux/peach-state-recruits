@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Inter:wght@400;500;600;700;800&family=Kaushan+Script&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=88">
+<link rel="stylesheet" href="styles.css?v=89">
 </head>
 <body class="admin-body">
 <header class="nav">
@@ -206,7 +206,7 @@
         <h2>Metrics review <span class="muted small" id="mrCount"></span></h2>
         <div class="portal-actions"><button class="btn btn-line btn-sm" id="mrRefresh" type="button">Refresh</button></div>
       </div>
-      <p class="muted small">Players add their own metrics. A metric with a proof photo waits here: Approve marks it Verified (your name and the time are recorded), Reject leaves it Unverified with an optional note the player can see. Metrics with no photo stay Unverified and don't come here. Proof photos are private and the links expire after 10 minutes. Nothing is emailed.</p>
+      <p class="muted small">Players add their own metrics. A metric with a proof photo waits here. Approve it as <b>Verified at event</b> (showcase or camp report) or <b>Video verified</b> (film or a device reading). That badge is what shows on the profile. Reject leaves it Self-reported, with an optional note the player can see. Metrics with no photo stay Self-reported and don't come here. Proof photos are private and the links expire after 10 minutes. Nothing is emailed.</p>
       <div class="kpis fa-kpis" id="mrKpis"></div>
       <div class="mr-list" id="mrPending"></div>
       <h3 style="margin-top:22px">Recently reviewed</h3>
@@ -303,7 +303,7 @@
     <label>Profile link name<input id="e_slug" pattern="[a-z0-9-]+" title="lowercase letters, numbers and dashes"></label>
     <label>Height<input id="e_height"></label>
     <label>Weight<input id="e_weight"></label>
-    <label class="wide">Other profile lines: bats, throws, position (one per line, "Label: value"). Metrics like exit velo belong to the player and the Metrics review tab; anything else typed here is saved as an Unverified metric<textarea id="e_measurables" rows="3"></textarea></label>
+    <label class="wide">Other profile lines: bats, throws, position (one per line, "Label: value"). Metrics like exit velo belong to the player and the Metrics review tab; anything else typed here is saved as a Self-reported metric<textarea id="e_measurables" rows="3"></textarea></label>
     <label class="wide">Headline (from the graphic, e.g. "Beck Hoover has unreal pop")<input id="e_headline"></label>
     <label class="wide">Full feature write-up (the Instagram caption version)<textarea id="e_report" rows="6"></textarea></label>
     <label class="wide">Coach summary (shown first on the profile; short and factual, no emojis. One line each, e.g. "Hitting: ...")<textarea id="e_coach_report" rows="5"></textarea><span class="hint">Leave empty to show the full write-up instead.</span></label>
@@ -633,7 +633,7 @@
     $("mrCount").textContent = pending.length ? `${pending.length} waiting` : "none waiting";
     $("mrNav").textContent = pending.length ? `Metrics (${pending.length})` : "Metrics";
     const kpi = (label, v, sub) => `<div class="kpi"><span>${esc(label)}</span><b>${esc(v)}</b><small>${esc(sub)}</small></div>`;
-    $("mrKpis").innerHTML = [kpi("Waiting for review", c.pending || 0, "have a proof photo"), kpi("Verified", c.verified || 0, "metrics"), kpi("Unverified", c.unverified || 0, "self-reported")].join("");
+    $("mrKpis").innerHTML = [kpi("Waiting for review", c.pending || 0, "have a proof photo"), kpi("Verified", c.verified || 0, "metrics"), kpi("Self-reported", c.unverified || 0, "not yet verified")].join("");
     const urls = {};
     const paths = [...new Set([...pending, ...recent].map(r => r.proof_path).filter(Boolean))];
     if (paths.length) {
@@ -647,20 +647,20 @@
           <p class="mr-metric">${esc(r.label)}: <b>${esc(r.value)}</b></p>
           <p class="muted small">Submitted ${esc(mrET(r.submitted_at))}. Check that the photo shows this value for this player.</p>
           <label class="small">Note to the player (optional)<input class="mr-note" maxlength="300" placeholder="e.g. Photo is too blurry to read"></label>
-          <div class="portal-actions" style="margin-top:8px"><button class="btn btn-peach btn-sm" type="button" data-mr="approve">Approve</button><button class="btn btn-line btn-sm" type="button" data-mr="reject">Reject</button></div>
+          <div class="portal-actions" style="margin-top:8px"><button class="btn btn-peach btn-sm" type="button" data-mr="approve" data-ev="event">Verified at event</button><button class="btn btn-peach btn-sm" type="button" data-mr="approve" data-ev="video">Video verified</button><button class="btn btn-line btn-sm" type="button" data-mr="reject">Reject</button></div>
         </div></div>`).join("") : `<p class="muted">Nothing waiting. New proof photos show up here.</p>`;
     $("mrRecent").innerHTML = recent.length ? recent.map(r => `<tr data-id="${esc(r.id)}"><td data-l="Player">${esc(r.player_name)}</td><td data-l="Metric">${esc(r.label)}: ${esc(r.value)}</td>
-        <td data-l="Result"><span class="fa-tag ${r.status === "verified" ? "fa-feat" : ""}">${esc(r.status === "verified" ? "Verified" : r.status === "rejected" ? "Not approved" : "Unverified")}</span>${r.review_note ? ` <span class="small muted">${esc(r.review_note)}</span>` : ""}</td>
+        <td data-l="Result"><span class="fa-tag ${r.status === "verified" ? "fa-feat" : ""}">${esc(r.status === "verified" && r.evidence_kind === "event" ? "Verified at event" : r.status === "verified" && r.evidence_kind === "video" ? "Video verified" : r.status === "verified" ? "Verified" : r.status === "rejected" ? "Not approved" : "Self-reported")}</span>${r.review_note ? ` <span class="small muted">${esc(r.review_note)}</span>` : ""}</td>
         <td data-l="Reviewed">${esc(mrET(r.reviewed_at))}</td>
-        <td>${urls[r.proof_path] ? `<a class="small" href="${esc(urls[r.proof_path])}" target="_blank" rel="noopener noreferrer">Photo</a> ` : ""}${r.status === "verified" ? `<button class="btn btn-line btn-sm" type="button" data-mr="unverify">Unverify</button>` : ""}</td></tr>`).join("")
+        <td>${urls[r.proof_path] ? `<a class="small" href="${esc(urls[r.proof_path])}" target="_blank" rel="noopener noreferrer">Photo</a> ` : ""}${r.status === "verified" && !r.evidence_kind ? `<button class="btn btn-line btn-sm" type="button" data-mr="set_evidence" data-ev="event">Mark event</button> <button class="btn btn-line btn-sm" type="button" data-mr="set_evidence" data-ev="video">Mark video</button> ` : ""}${r.status === "verified" ? `<button class="btn btn-line btn-sm" type="button" data-mr="unverify">Unverify</button>` : ""}</td></tr>`).join("")
       : `<tr><td colspan="5" class="muted">Nothing reviewed yet.</td></tr>`;
   }
   async function reviewMetric(btn) {
     const row = btn.closest("[data-id]"), note = row.querySelector(".mr-note");
     btn.disabled = true;
-    const { error } = await sb.rpc("admin_review_metric", { p_id: row.dataset.id, p_decision: btn.dataset.mr, p_note: note ? note.value.trim() || null : null });
+    const { error } = await sb.rpc("admin_review_metric", { p_id: row.dataset.id, p_decision: btn.dataset.mr, p_note: note ? note.value.trim() || null : null, p_evidence: btn.dataset.ev || null });
     if (error) { btn.disabled = false; return P.msg($("mrMsg"), "Couldn't save: " + error.message, "err"); }
-    window.PSR.toast(btn.dataset.mr === "approve" ? "Verified" : btn.dataset.mr === "reject" ? "Rejected, stays unverified" : "Back to unverified");
+    window.PSR.toast(btn.dataset.mr === "approve" ? (btn.dataset.ev === "event" ? "Verified at event" : "Video verified") : btn.dataset.mr === "reject" ? "Rejected, stays Self-reported" : btn.dataset.mr === "set_evidence" ? "Badge updated" : "Back to Self-reported");
     loadMetricsReview();
   }
   $("metricsReview").addEventListener("click", (e) => { const b = e.target.closest("[data-mr]"); if (b) reviewMetric(b); });

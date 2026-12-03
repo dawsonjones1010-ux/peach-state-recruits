@@ -2334,3 +2334,12 @@ html.buy-step-open{overflow:hidden}
 .cq-page label{display:flex;flex-direction:column;gap:6px;font-weight:700;margin:16px 0 0}
 .cq-page textarea,.cq-page input{width:100%;font-weight:500}
 .cq-page #cqCount{margin:6px 0 0}
+
+.pf-mrow{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;column-gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line, #e6e4df)}
+.pf-mrow span{grid-column:1;color:var(--muted,#666)}
+.pf-mrow b{grid-column:2;text-align:right}
+.pf-mrow em{grid-column:1 / -1;font-style:normal;font-size:11px;letter-spacing:.02em;margin-top:2px}
+.pf-mbadge{color:var(--muted,#666)}
+.pf-mbadge-ok{color:#1a5fb4;font-weight:600}
+.pf-scout{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.pf-scout .btn{min-height:40px}
