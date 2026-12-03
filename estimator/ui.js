@@ -1953,6 +1953,7 @@
     const openSecs = state.step === 4 ? [...app.querySelectorAll("details[open][data-sec]")].map(d => d.closest("[data-read]") ? d.closest("[data-read]").dataset.read + ":" + d.dataset.sec : d.dataset.sec) : [];
     const openMore = state.step === 4 ? [...app.querySelectorAll(".lvl-more[open]")].map(d => d.dataset.more) : [];
     app.innerHTML = state.step === 1 ? linkNoteHtml() + welcomeHtml() + step1(v) : state.step === 2 ? step2(v) : state.step === 3 ? step3(v) : results();
+    trackStepView(state.step);
     if (state.step === 4) {
       app.querySelectorAll(".lvl-read[data-read]").forEach(arrangeRead);
       app.querySelectorAll(".lvl-read[data-read] > .lvl-board").forEach(b => { if (!b.nextElementSibling || !b.nextElementSibling.classList.contains("lvl-acct-line")) b.insertAdjacentHTML("afterend", `<p class="lvl-acct-line no-print" role="status"></p>`); });
@@ -1968,6 +1969,19 @@
     if (sum) sum.focus();
     else if (focus) { const h = app.querySelector(state.step === 4 ? ".lvl-tabpanel:not([hidden]) h2" : "h2"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); } const top = state.step === 4 ? app.querySelector(".lvl-results") : document.querySelector(".lvl-main"); const nav = document.querySelector(".nav"); if (top) window.scrollTo({ top: top.getBoundingClientRect().top + window.scrollY - (nav ? nav.offsetHeight : 64) - 8, behavior: "instant" }); }
   }
+
+  // Passive funnel counts: each form step seen once per page load (fml_step s1-s3) and the first answer typed (fml_start).
+  // Completion is the existing fml_result. Fire-and-forget; never changes the form.
+  var fmlStepsSeen = {}, fmlStarted = false;
+  function trackStepView(n) {
+    try { if (n >= 1 && n <= 3 && !fmlStepsSeen[n]) { fmlStepsSeen[n] = 1; if (window.PSR && window.PSR.track) window.PSR.track("fml_step", "s" + n); } } catch (_) {}
+  }
+  function markFmlStart() {
+    if (fmlStarted || state.step > 3) return; fmlStarted = true;
+    try { if (window.PSR && window.PSR.track) window.PSR.track("fml_start", "s" + state.step); } catch (_) {}
+  }
+  app.addEventListener("input", markFmlStart, { passive: true });
+  app.addEventListener("change", markFmlStart, { passive: true });
 
   function go(step) { collect(); state.step = step; state.fromLink = false; if (location.hash.indexOf("#r=") === 0) { try { history.replaceState(null, "", location.pathname + location.search); } catch (_) {} } render(NOV, true); }
 

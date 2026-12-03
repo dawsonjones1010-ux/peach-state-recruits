@@ -839,7 +839,7 @@
     path = path.replace(/^(\/player\/[^/]+)(\/index\.html|\/)?$/, "$1/");
     return path === "/" ? "/index.html" : path;
   }
-  const ACTIONS = ["fml_result", "fml_share", "fml_offer_click", "college_email_click", "email_handoff", "email_drafted", "email_opened", "package_click", "camp_click", "fml_unlock_click", "fml_getfeatured_dm", "fml_getfeatured_order", "home_route", "mr_next_click", "fml_share_open", "fml_share_done", "home_fml_start", "fml_list_click", "fml_link_copy", "fml_link_open", "profile_fml_click", "return_panel_click", "return_banner_click"];
+  const ACTIONS = ["fml_result", "fml_share", "fml_offer_click", "college_email_click", "email_handoff", "email_drafted", "email_opened", "package_click", "camp_click", "fml_unlock_click", "fml_getfeatured_dm", "fml_getfeatured_order", "home_route", "mr_next_click", "fml_share_open", "fml_share_done", "home_fml_start", "fml_list_click", "fml_link_copy", "fml_link_open", "profile_fml_click", "return_panel_click", "return_banner_click", "fml_start", "fml_step", "signup_start", "signup_success", "pkg_section_view"];
   // Counts a key action (finished result, drafted email, package click). Same rules as page views:
   // no player data, no personal info; detail is a short code such as a level band or package id.
   function registerOwnerVisitor() {
@@ -893,6 +893,26 @@
       }
     }).catch(() => {}).finally(() => { clearTimeout(t); releaseTracking(); });
   }
+  // Campaign tags from the link that brought this visitor in. Last touch is kept for the tab session (sessionStorage) and
+  // rides along on key actions so a package click can be tied to e.g. the Instagram bio link. First touch is kept in this
+  // browser (localStorage) and never overwritten. Only the three utm_ values are stored, nothing personal.
+  function sessionUtm() {
+    try { const u = JSON.parse(sessionStorage.getItem("psr_utm") || "null"); return u && typeof u === "object" ? { utm_source: u.s || null, utm_medium: u.m || null, utm_campaign: u.c || null } : {}; } catch (e) { return {}; }
+  }
+  function rememberUtm(s, m, c) {
+    if (!s && !m && !c) return;
+    try { sessionStorage.setItem("psr_utm", JSON.stringify({ s, m, c })); } catch (e) {}
+    try { if (!localStorage.getItem("psr_utm_first")) localStorage.setItem("psr_utm_first", JSON.stringify({ s, m, c, t: Date.now() })); } catch (e) {}
+  }
+  // Short code for "where this happened": page name plus ?next= / ?from= when present (e.g. my-recruiting.fml).
+  function pageKey() {
+    try {
+      let k = pagePath().replace(/^\/|\/$/g, "").replace(/\.html$/, "").replace(/\/index$/, "").replace(/\//g, "-") || "index";
+      const q = new URLSearchParams(window.location.search), extra = q.get("next") || q.get("from");
+      if (extra) k += "." + extra;
+      return k.toLowerCase().replace(/[^a-z0-9_.-]/g, "-").slice(0, 40);
+    } catch (e) { return "unknown"; }
+  }
   function track(action, detail) {
     whenTrackingReady(() => {
       try {
@@ -901,7 +921,7 @@
         fetch(`${C().supabaseUrl}/rest/v1/site_events`, {
           method: "POST", keepalive: true,
           headers: { apikey: C().supabaseAnonKey, Authorization: `Bearer ${loginToken() || C().supabaseAnonKey}`, "Content-Type": "application/json", Prefer: "return=minimal" },
-          body: JSON.stringify({ path: pagePath().slice(0, 120), action, detail: d, first_page: false, visitor_id: visitorId(), ua: shortUa() })
+          body: JSON.stringify(Object.assign({ path: pagePath().slice(0, 120), action, detail: d, first_page: false, visitor_id: visitorId(), ua: shortUa() }, sessionUtm()))
         }).catch(() => {});
       } catch (e) {}
     });
@@ -1077,6 +1097,7 @@
         if (h && h !== loc.hostname) ref = h.slice(0, 60);
       }
       const tag = (k, n) => { const v = (q.get(k) || "").trim().toLowerCase().replace(/[^a-z0-9._-]/g, "-").slice(0, n); return v || null; };
+      rememberUtm(tag("utm_source", 40), tag("utm_medium", 40), tag("utm_campaign", 60));
       const w = Math.min(window.screen ? screen.width : 1200, window.innerWidth || 1200);
       const device = w < 600 ? "phone" : w < 1024 ? "tablet" : "desktop";
       fetch(`${C().supabaseUrl}/rest/v1/site_events`, {
@@ -1087,8 +1108,24 @@
     } catch (e) {}
     });
   }
+  // Package section seen: once per page load, when a quarter of #packages or any [data-pkg-section] (or 40% of the screen) is in view.
+  // Observe only; never changes the page or any button.
+  function watchPackages() {
+    try {
+      if (!("IntersectionObserver" in window)) return;
+      const els = document.querySelectorAll("#packages, [data-pkg-section]");
+      if (!els.length) return;
+      let sent = false;
+      const io = new IntersectionObserver(entries => {
+        if (sent) return;
+        const vh = window.innerHeight || 700;
+        if (entries.some(en => en.isIntersecting && (en.intersectionRatio >= 0.25 || en.intersectionRect.height >= vh * 0.4))) { sent = true; io.disconnect(); track("pkg_section_view", pageKey()); }
+      }, { threshold: [0, 0.1, 0.25, 0.5, 1] });
+      els.forEach(el => io.observe(el));
+    } catch (e) {}
+  }
   prepareOwnerTracking();
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", trackPage, { once: true }); else trackPage();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => { trackPage(); watchPackages(); }, { once: true }); else { trackPage(); watchPackages(); }
 
 
   // Compact real-feature proof shown next to the $25 button and on Get featured.
@@ -1116,7 +1153,7 @@
     </aside>`;
   }
 
-  window.PSR = { track, renderAccountNav, loadPlayerOfWeek, renderPlayerOfWeek, weekLabel, findPotwPlayer, isPotwPlayer, featuredForHome, esc, LOGO, logoMark, cover, coverOrImage, photoFrame, photoFallback, photoSrc, photoVariants, cardPhotoUrl, publicAssetUrl, hydratePhotos, preloadCardPhotos, initials, PHOTO_SIZES, IMAGE_ACCEPT, prepareImageFile, isHeicFile, isImageFile, payLink, checkoutEnabled, checkoutDmHref, checkoutCtaLabel, applyCheckoutCopy, basicFeatureProof, toast, loadPlayers, loadPlayersProgressive, countView, recordLinkOpen, recentFromPlayers, fromRow, hasDb, PLAYER_COLS, profileUrl, siteBase, shareProfileUrl, displayUrl,
+  window.PSR = { track, pageKey, renderAccountNav, loadPlayerOfWeek, renderPlayerOfWeek, weekLabel, findPotwPlayer, isPotwPlayer, featuredForHome, esc, LOGO, logoMark, cover, coverOrImage, photoFrame, photoFallback, photoSrc, photoVariants, cardPhotoUrl, publicAssetUrl, hydratePhotos, preloadCardPhotos, initials, PHOTO_SIZES, IMAGE_ACCEPT, prepareImageFile, isHeicFile, isImageFile, payLink, checkoutEnabled, checkoutDmHref, checkoutCtaLabel, applyCheckoutCopy, basicFeatureProof, toast, loadPlayers, loadPlayersProgressive, countView, recordLinkOpen, recentFromPlayers, fromRow, hasDb, PLAYER_COLS, profileUrl, siteBase, shareProfileUrl, displayUrl,
     ICON, initNav, reveal, fitVideo, playIg, igPermalink, copyText, shareLink, qrSvg, reducedMotion, parseVideo, videoHtml, VIDEO_LABEL };
   window.PSR.buyStep = { normHandle, igRefId };
 })();

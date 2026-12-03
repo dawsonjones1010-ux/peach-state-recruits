@@ -126,7 +126,7 @@ page = f'''<!DOCTYPE html>
 </main>
 {footer}
 <script src="/config.js?v=51"></script>
-<script src="/shared.js?v=59"></script>
+<script src="/shared.js?v=60"></script>
 <script>document.getElementById("copy").textContent = "\\u00a9 " + new Date().getFullYear() + " Peach State Recruits"; try {{ window.PSR.logoMark(window.PSR_CONFIG || {{}}); window.PSR.initNav(); window.PSR.applyCheckoutCopy(window.PSR_CONFIG || {{}}); }} catch (e) {{}}</script>
 </body>
 </html>

@@ -86,9 +86,13 @@
             msg.textContent = "If that email has an account, a reset link is on its way. Check your inbox and spam folder.";
             return;
           }
+          // Passive signup funnel count: which page or tool showed this form (e.g. my-recruiting.fml). Fire-and-forget.
+          const sig = mode === "create" && window.PSR && window.PSR.track && window.PSR.pageKey ? window.PSR.pageKey() : null;
+          if (sig) { try { window.PSR.track("signup_start", sig); } catch (_) {} }
           const r = mode === "signin"
             ? await api.signIn({ identifier: val("identifier"), password: val("password") })
             : await api.signUp({ email: val("email"), username: val("username").trim(), password: val("password"), consent: form.elements.namedItem("consent").checked });
+          if (sig && r && (r.signedIn || /created/i.test(r.message || ""))) { try { window.PSR.track("signup_success", sig); } catch (_) {} }
           if (r && r.signedIn) { if (opts.onSignedIn) opts.onSignedIn(); }
           else { mode = "signin"; draw(true); $("#rcGateMsg", el).textContent = (r && r.message) || "Account created. Sign in to continue."; }
         } catch (err) { msg.textContent = err.message; msg.classList.add("rc-gate-err"); }
