@@ -2280,3 +2280,18 @@ html.buy-step-open{overflow:hidden}
 .tm-list span{font-size:13px;color:var(--text-3)}
 .tm-note{max-width:70ch}
 @media (max-width:520px){.tm-pkg{padding:18px 16px}.tm-pkg-cta .btn{flex:1 1 100%}}
+/* Player login: schedule + academics editors, profile boxes (v86) */
+.sc-list{display:grid;gap:10px}
+.sc-row{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px 14px}
+.sc-row div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.sc-row b{overflow-wrap:anywhere}
+.sc-row span{font-size:13px;color:var(--text-3)}
+.sc-add{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;border:1px dashed var(--line);border-radius:14px;padding:14px}
+.sc-add label{margin:0}
+.sc-add .wide{grid-column:1/-1}
+.ac-ok{display:flex!important;align-items:flex-start;gap:10px;font-weight:700;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+.ac-ok input{width:20px!important;height:20px;flex:none;margin:1px 0 0;accent-color:var(--peach)}
+.pf-sched-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.pf-sched-list li{display:flex;flex-direction:column;gap:2px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.pf-sched-list li:last-child{border-bottom:0;padding-bottom:0}
+.pf-sched-list span{font-size:13px;color:var(--text-3)}

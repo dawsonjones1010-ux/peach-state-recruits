@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=82">
+<link rel="stylesheet" href="styles.css?v=86">
 </head>
 <body>
 <a class="skip" href="#app">Skip to profile</a>
@@ -147,7 +147,18 @@
       if (r.ok) { const a = await r.json(); if (Array.isArray(a)) metricsBySlug[slug] = a; }
     } catch (e) {}
   }
-  await loadMetrics(currentSlug());
+  // Upcoming events: shown only when the player filled them in
+  const extrasBySlug = {};
+  async function loadExtras(slug) {
+    if (!slug || slug in extrasBySlug || !PSR.hasDb()) return;
+    extrasBySlug[slug] = { sched: [], acad: null };
+    const call = (fn) => fetch(`${C.supabaseUrl}/rest/v1/rpc/${fn}`, { method: "POST",
+      headers: { apikey: C.supabaseAnonKey, Authorization: `Bearer ${C.supabaseAnonKey}`, "Content-Type": "application/json" }, body: JSON.stringify({ p_slug: slug }) })
+      .then(r => r.ok ? r.json() : []).catch(() => []);
+    const s = await call("public_player_schedule");
+    extrasBySlug[slug] = { sched: Array.isArray(s) ? s : [], acad: null };
+  }
+  await Promise.all([loadMetrics(currentSlug()), loadExtras(currentSlug())]);
   let stickyIO;
 
   function render() {
@@ -254,8 +265,16 @@
     const mItems = list => list.map(m => `<div><span>${esc(m.label)}</span><b>${esc(m.value)}</b></div>`).join("");
     const mSection = (title, list, check) => list.length ? `<section class="pf-msec"><h2>${title}${check ? ` ${vCheck}` : ""}</h2><div class="pf-keys keys">${mItems(list)}</div></section>` : "";
     const metricsBox = (mV.length || mU.length) ? `<div class="pf-metrics" aria-label="Metrics">${mSection("Metrics (Verified)", mV, true)}${mSection("Metrics (Unverified)", mU, false)}</div>` : "";
+    const ex = extrasBySlug[p.slug] || { sched: [], acad: null };
     const acadBox = (p.academics || []).length ? `<div class="box"><h3>Academics</h3>
         <div class="kv">${p.academics.map(a => `<div><span>${esc(a.label)}</span><b>${esc(a.value)}</b></div>`).join("")}</div></div>` : "";
+    const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+    const evs = (ex.sched || []).filter(e => (e.end_date || e.start_date) >= today);
+    const md = (d, y) => new Date(d + "T12:00:00").toLocaleDateString("en-US", y ? { month: "short", day: "numeric", year: "numeric" } : { month: "short", day: "numeric" });
+    const evDate = e => !e.end_date || e.end_date === e.start_date ? md(e.start_date, true)
+      : (e.start_date.slice(0, 7) === e.end_date.slice(0, 7) ? `${md(e.start_date)}–${Number(e.end_date.slice(8))}, ${e.end_date.slice(0, 4)}` : `${md(e.start_date)} – ${md(e.end_date, true)}`);
+    const schedBox = evs.length ? `<div class="box pf-sched"><h3>Where to see me play</h3>
+        <ul class="pf-sched-list">${evs.map(e => `<li><b>${esc(e.event_name)}</b><span>${esc(evDate(e))} · ${esc(e.city)}, ${esc(e.state)}</span></li>`).join("")}</ul></div>` : "";
     const linksBox = otherLinks.length ? `<div class="box"><h3>Links</h3><div class="links" style="margin-top:0">${otherLinks.map(l => `<a href="${esc(l.url)}" ${ext$}>${esc(l.label)}<span aria-hidden="true">↗</span></a>`).join("")}</div></div>` : "";
     const qrBox = `<div class="box no-print"><h3>Share this profile</h3><div class="qr-box"><button type="button" class="qr" id="qrSmall" aria-label="Show a larger QR code" style="cursor:zoom-in"></button>
         <div><p>Scan with a phone camera to open this profile.</p>
@@ -309,7 +328,7 @@
               <p class="note">${coachHtml ? "Summarized from the Peach State Recruits feature, which was written from the player's film." : "Written by Peach State Recruits from the player's film."}</p></section>` : ""}
           </div>
           <aside class="pf-side side" aria-label="Player details">
-            ${coverBox}${statsBox}${acadBox}${linksBox}${qrBox}
+            ${coverBox}${schedBox}${statsBox}${acadBox}${linksBox}${qrBox}
             <div class="cta-mini no-print"><h3>Want a profile like this?</h3><p>Built from your film within the hour once your clips are in.</p><a class="btn btn-peach" href="${base}index.html#packages">Get featured</a></div>
           </aside>
         </div>

@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Inter:wght@400;500;600;700;800&family=Kaushan+Script&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=84">
+<link rel="stylesheet" href="styles.css?v=86">
 </head>
 <body>
 <header class="nav">
@@ -133,6 +133,20 @@
         <label>Season<input id="f_stats_title" placeholder="2026 Season"></label>
         <label>Stat names, separated by commas<input id="f_stats_cols" placeholder="IP, ERA, K, AVG"></label>
         <label class="wide">Your metrics, in the same order<input id="f_stats_row" placeholder="48.1, 2.17, 61, .331"></label>
+      </fieldset>
+      <fieldset id="schedFs">
+        <legend>Where to see me play</legend>
+        <p class="wide small muted" style="margin:0">List tournaments and showcases coaches can catch you at: event name, dates and city only. Don't add fields, addresses or game times. Events show on your profile right away and hide themselves once they're over.</p>
+        <div class="wide sc-list" id="scList"></div>
+        <div class="wide sc-add">
+          <label class="wide">Event name<input id="scName" maxlength="80" placeholder="PG WWBA 16U National Championship" autocomplete="off"></label>
+          <label>Start date<input type="date" id="scStart"></label>
+          <label>End date (optional)<input type="date" id="scEnd"></label>
+          <label>City<input id="scCity" maxlength="50" placeholder="Emerson" autocomplete="off"></label>
+          <label>State<select id="scState"><option value="">Pick</option><option>AL</option><option>AK</option><option>AZ</option><option>AR</option><option>CA</option><option>CO</option><option>CT</option><option>DE</option><option>DC</option><option>FL</option><option>GA</option><option>HI</option><option>ID</option><option>IL</option><option>IN</option><option>IA</option><option>KS</option><option>KY</option><option>LA</option><option>ME</option><option>MD</option><option>MA</option><option>MI</option><option>MN</option><option>MS</option><option>MO</option><option>MT</option><option>NE</option><option>NV</option><option>NH</option><option>NJ</option><option>NM</option><option>NY</option><option>NC</option><option>ND</option><option>OH</option><option>OK</option><option>OR</option><option>PA</option><option>RI</option><option>SC</option><option>SD</option><option>TN</option><option>TX</option><option>UT</option><option>VT</option><option>VA</option><option>WA</option><option>WV</option><option>WI</option><option>WY</option></select></label>
+          <div class="wide"><button class="btn btn-ink" type="button" id="scAdd">Add event</button></div>
+        </div>
+        <p class="form-msg wide" id="scMsg" hidden></p>
       </fieldset>
       <fieldset>
         <legend>Academics and links</legend>
@@ -308,6 +322,7 @@
     loadVideos();
     loadMetrics();
     loadViews();
+    loadSchedule();
     if (window.PSRCoachLinks) window.PSRCoachLinks.mountList($("clCard"));
   }
 
@@ -483,6 +498,43 @@
   const MX_ORDER = ["exit_velo", "fb_velo", "sixty", "pop", "if_velo", "of_velo"];
   let metrics = [], mxDraft = false;
   const ex = (t) => window.PSR.esc(t);
+  // ---- Where to see me play (player_schedule; owner-only by RLS, public sees upcoming events only) ----
+  const todayET = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+  const fmtEv = (d) => new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  const niceErr = (e) => { const m = (e && e.message) || ""; return /check constraint|violates/i.test(m) ? "Check the event name, dates and city (letters only, no phone numbers or links)." : (m || "Something went wrong. Try again."); };
+  async function loadSchedule() {
+    const box = $("scList"); if (!box || !player) return;
+    $("scStart").min = todayET(); $("scEnd").min = todayET();
+    const { data, error } = await sb.from("player_schedule").select("id,event_name,start_date,end_date,city,state").eq("player_id", player.id).order("start_date");
+    if (error) { box.innerHTML = `<p class="small muted">Couldn't load your events.</p>`; return; }
+    const t = todayET();
+    const up = (data || []).filter(e => (e.end_date || e.start_date) >= t);
+    box.innerHTML = up.length ? up.map(e => `<div class="sc-row"><div><b>${escH(e.event_name)}</b><span>${fmtEv(e.start_date)}${e.end_date && e.end_date !== e.start_date ? " – " + fmtEv(e.end_date) : ""} · ${escH(e.city)}, ${escH(e.state)}</span></div><button class="btn btn-line btn-sm" type="button" data-sc-del="${e.id}">Remove</button></div>`).join("")
+      : `<p class="small muted" style="margin:0">No upcoming events yet. When you add one, a "Where to see me play" box shows on your profile.</p>`;
+    box.querySelectorAll("[data-sc-del]").forEach(b => b.addEventListener("click", async () => {
+      b.disabled = true;
+      const { error } = await sb.from("player_schedule").delete().eq("id", b.dataset.scDel);
+      if (error) { P.msg($("scMsg"), niceErr(error), "err"); b.disabled = false; return; }
+      P.msg($("scMsg"), "Event removed.", "ok"); loadSchedule();
+    }));
+  }
+  function escH(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+  $("scAdd").addEventListener("click", async () => {
+    const row = { player_id: player && player.id, event_name: $("scName").value.trim(), start_date: $("scStart").value,
+      end_date: $("scEnd").value || null, city: $("scCity").value.trim(), state: $("scState").value };
+    if (!row.player_id) return;
+    if (row.event_name.length < 2 || !row.start_date || row.city.length < 2 || !row.state) { P.msg($("scMsg"), "Add the event name, start date, city and state.", "err"); return; }
+    if (row.end_date && row.end_date < row.start_date) { P.msg($("scMsg"), "The end date is before the start date.", "err"); return; }
+    if ((row.end_date || row.start_date) < todayET()) { P.msg($("scMsg"), "That event is already over.", "err"); return; }
+    $("scAdd").disabled = true;
+    const { error } = await sb.from("player_schedule").insert(row);
+    $("scAdd").disabled = false;
+    if (error) { P.msg($("scMsg"), niceErr(error), "err"); return; }
+    ["scName", "scStart", "scEnd", "scCity"].forEach(id => $(id).value = ""); $("scState").value = "";
+    P.msg($("scMsg"), "Event added. It shows on your profile now.", "ok");
+    loadSchedule();
+  });
+
   async function loadMetrics() {
     const { data, error } = await sb.from("player_metrics").select("id,key,label,value,status,proof_path,review_note,created_at").eq("player_id", player.id).order("created_at");
     metrics = error ? [] : data.sort((a, b) => ((MX_ORDER.indexOf(a.key) + 1) || 99) - ((MX_ORDER.indexOf(b.key) + 1) || 99));
