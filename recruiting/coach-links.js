@@ -34,8 +34,8 @@
       const { data } = await sb.auth.getSession();
       if (!data || !data.session) return state;
       state.signedIn = true;
-      const { data: pl } = await sb.from("players").select("id,slug").eq("owner_id", data.session.user.id).limit(1);
-      state.hasProfile = !!(pl && pl.length);
+      const { data: pl } = await sb.rpc("my_player");
+      state.hasProfile = !!(pl && (Array.isArray(pl) ? pl.length : pl.slug));
       if (state.hasProfile) {
         const { data: links, error } = await sb.rpc("my_coach_links");
         if (!error && Array.isArray(links)) state.links = links;

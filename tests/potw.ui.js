@@ -13,7 +13,7 @@ const ok = (c, n) => { if (c) pass++; else { fail++; failures.push(n); } console
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
 
 (async () => {
-  const pub = await (await fetch(`${SB}/rest/v1/players?published=eq.true&select=*&order=posted_at.desc.nullslast`, { headers: { apikey: KEY, Authorization: "Bearer " + KEY } })).json();
+  const pub = await (await fetch(`${SB}/rest/v1/players?published=eq.true&select=id,slug,name,sport,position,grad_year,school,team,location,height,weight,measurables,stats,academics,links,report,cover_url,video_url,video_poster,post_url,ig_media_id,ig_account,views,views_as_of,published,show_on_home,posted_at,created_at,updated_at,sample,sample_note,headline,player_instagram,coach_report,featured_rank,feature_date&order=posted_at.desc.nullslast`, { headers: { apikey: KEY, Authorization: "Bearer " + KEY } })).json();
   const live = await (await fetch(`${SB}/rest/v1/player_of_week?select=*`, { headers: { apikey: KEY, Authorization: "Bearer " + KEY } })).json();
   const pick = pub.find(p => p.cover_url) || pub[0];
   const TEST = { player_id: pick.id, note: "TEST VALUE: 3-for-4 with a double and two steals in Saturday's opener.", week_of: "2026-11-16" };

@@ -391,7 +391,7 @@
 <div class="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js?v=49"></script>
-<script src="shared.js?v=57"></script>
+<script src="shared.js?v=59"></script>
 <script src="portal.js?v=28"></script>
 <script>
 (async function () {
@@ -523,7 +523,7 @@
 
   // ---------- Data ----------
   async function loadPlayers() {
-    const { data, error } = await sb.from("players").select("*").order("posted_at", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false });
+    const { data, error } = await sb.rpc("admin_players");
     if (error) { $("players").innerHTML = `<p class="form-msg err">${esc(error.message)}</p>`; return; }
     players = data || [];
     const { data: pk } = await sb.from("player_packages").select("player_id,package");
@@ -1151,10 +1151,10 @@
 
       let saved;
       if (editing) {
-        ({ data: saved } = await sb.from("players").update(row).eq("id", editing.id).select().single().throwOnError());
+        ({ data: saved } = await sb.from("players").update(row).eq("id", editing.id).select(window.PSR.PLAYER_COLS).single().throwOnError());
       } else {
         row.posted_at = new Date().toISOString();
-        ({ data: saved } = await sb.from("players").insert(row).select().single().throwOnError());
+        ({ data: saved } = await sb.from("players").insert(row).select(window.PSR.PLAYER_COLS).single().throwOnError());
       }
       await sb.from("player_packages").upsert({ player_id: saved.id, package: $("e_package").value, updated_at: new Date().toISOString() }).throwOnError();
       pkgs[saved.id] = $("e_package").value;

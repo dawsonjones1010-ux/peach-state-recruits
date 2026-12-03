@@ -42,7 +42,7 @@ AUTHORITATIVE = False  # True when the player list came from the live database (
 
 def db_rows():
     url, key = cfg("supabaseUrl"), cfg("supabaseAnonKey")
-    req = urllib.request.Request(f"{url}/rest/v1/players?published=eq.true&select=*&order=posted_at.desc.nullslast",
+    req = urllib.request.Request(f"{url}/rest/v1/players?published=eq.true&select=id,slug,name,sport,position,grad_year,school,team,location,height,weight,measurables,stats,academics,links,report,cover_url,video_url,video_poster,post_url,ig_media_id,ig_account,views,views_as_of,published,show_on_home,posted_at,created_at,updated_at,sample,sample_note,headline,player_instagram,coach_report,featured_rank,feature_date&order=posted_at.desc.nullslast",
                                  headers={"apikey": key, "Authorization": f"Bearer {key}"})
     return json.load(urllib.request.urlopen(req, timeout=20))
 

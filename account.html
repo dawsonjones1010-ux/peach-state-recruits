@@ -207,10 +207,10 @@
 <div class="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js?v=49"></script>
-<script src="shared.js?v=58"></script>
+<script src="shared.js?v=59"></script>
 <script src="recruiting/return-panel.js?v=1"></script>
 <script src="portal.js?v=28"></script>
-<script src="recruiting/coach-links.js?v=1"></script>
+<script src="recruiting/coach-links.js?v=2"></script>
 <script>
 (async function () {
   const P = window.PORTAL, C = window.PSR_CONFIG, $ = (id) => document.getElementById(id);
@@ -305,9 +305,10 @@
     const { data: { user } } = await sb.auth.getUser();
     if (!user) return show("signIn");
     try { await sb.rpc("claim_my_profile"); } catch (e) {}
-    const { data, error } = await sb.from("players").select("*").eq("owner_id", user.id).limit(1);
-    if (error || !data || !data.length) return show("noProfile");
-    player = data[0];
+    const { data, error } = await sb.rpc("my_player");
+    const row = Array.isArray(data) ? data[0] : data;
+    if (error || !row) return show("noProfile");
+    player = row;
     try {
       const { data: pk } = await sb.from("player_packages").select("package").eq("player_id", player.id).maybeSingle();
       pkg = (pk && pk.package) || "basic";
@@ -453,7 +454,7 @@
     if (!confirm("Remove this video from your profile?")) return;
     try {
       if (it.legacy) {
-        const { data, error } = await sb.from("players").update({ video_url: null, video_poster: null }).eq("id", player.id).select().single();
+        const { data, error } = await sb.from("players").update({ video_url: null, video_poster: null }).eq("id", player.id).select(PSR.PLAYER_COLS).single();
         if (error) throw error; player = data;
       } else {
         const { error } = await sb.from("player_videos").delete().eq("id", it.v.id);
@@ -731,7 +732,7 @@
         const url = await P.upload(player.id, pendingCover, "cover");
         update.cover_url = url;
       }
-      const { data, error } = await sb.from("players").update(update).eq("id", player.id).select().single();
+      const { data, error } = await sb.from("players").update(update).eq("id", player.id).select(PSR.PLAYER_COLS).single();
       if (error) throw error;
       pendingCover = null;
       player = data; fill(player);

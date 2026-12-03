@@ -164,8 +164,9 @@
       async getUser() { const { data, error } = await sb.auth.getSession(); if (error) throw error; const u = data.session && data.session.user; return u ? { id: u.id, email: /@login\.peachstaterecruits\.com$/i.test(u.email || "") ? "" : u.email, mustChangePassword: !!(u.user_metadata && u.user_metadata.must_change_password) } : null; },
       async myFeaturedProfile() {
         const { data: s } = await sb.auth.getSession(); if (!s.session) return null;
-        const { data } = await sb.from("players").select("slug,name").eq("owner_id", s.session.user.id).limit(1).maybeSingle();
-        return data || null;
+        const { data } = await sb.rpc("my_player");
+        const row = Array.isArray(data) ? data[0] : data;
+        return row ? { slug: row.slug, name: row.name } : null;
       },
       onAuth(cb) { return sb.auth.onAuthStateChange(() => { setTimeout(() => Promise.resolve().then(cb).catch(e => console.error("Recruiting session refresh failed", e)), 0); }); },
       // Password sign-in. Email goes straight to Supabase Auth; a username is resolved on the server
