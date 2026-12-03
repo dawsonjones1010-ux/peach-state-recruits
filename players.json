@@ -16,6 +16,14 @@
     ],
     "measurables": [
       {
+        "label": "Height",
+        "value": "6'1\""
+      },
+      {
+        "label": "Weight",
+        "value": "190 lb"
+      },
+      {
         "label": "Position",
         "value": "RHP"
       }
