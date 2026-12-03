@@ -50,7 +50,9 @@ if (!qa.length) throw new Error("no FAQ found");
 const faq = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: qa };
 idx = idx.includes("<!--seo-static-->") ? between(idx, "<!--seo-static-->", "<!--/seo-static-->", "\n" + ld(offers) + "\n" + ld(faq) + "\n")
   : idx.replace("</head>", "<!--seo-static-->\n" + ld(offers) + "\n" + ld(faq) + "\n<!--/seo-static-->\n</head>");
+if (!idx.includes("Free, no card needed")) throw new Error("index.html is missing the hero line 'Free, no card needed' under Find My Level");
 fs.writeFileSync(path.join(ROOT, "index.html"), idx);
+
 
 // landing page
 const lp = path.join(ROOT, "baseball-player-features.html");
