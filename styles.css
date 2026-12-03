@@ -2268,3 +2268,15 @@ html.buy-step-open{overflow:hidden}
 .cl-btns{display:flex;gap:8px}
 .cl-btns .btn{min-height:40px}
 @media (max-width:520px){.cl-card{padding:18px 16px}.cl-btns{width:100%}.cl-btns .btn{flex:1}}
+/* Teams: team or club package and team pages (v85) */
+.tm-pkg{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:22px 24px;margin:28px 0;box-shadow:var(--shadow-sm);max-width:760px}
+.tm-pkg h2{margin:6px 0 10px}
+.tm-pkg p{margin:0 0 12px;line-height:1.6}
+.tm-pkg-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px!important}
+.tm-list{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.tm-list a{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);text-decoration:none;color:inherit}
+.tm-list a:hover{border-color:var(--peach)}
+.tm-list b{font-size:17px}
+.tm-list span{font-size:13px;color:var(--text-3)}
+.tm-note{max-width:70ch}
+@media (max-width:520px){.tm-pkg{padding:18px 16px}.tm-pkg-cta .btn{flex:1 1 100%}}

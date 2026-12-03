@@ -249,6 +249,11 @@ def build(players, verbose=True):
     n = build_players(players)
     import build_list_pages
     lists = build_list_pages.build(players, verbose=False)
+    try:  # teams/ pages (tools/build_teams.py) go in the sitemap with the list pages
+        import build_teams
+        lists = list(lists) + build_teams.build(players, verbose=False)
+    except Exception as ex:
+        print("team pages unchanged:", ex, file=sys.stderr)
     s = build_sitemap(players, lists)
     msg = [f"seo: {n} player links on players.html, {s} players and {len(lists)} list pages in sitemap"]
     try:
