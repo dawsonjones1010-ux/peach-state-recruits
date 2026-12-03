@@ -28,7 +28,8 @@ const cards = C.packages.map(p => {
   const label = paid ? `Buy ${p.name}, $${p.price}` : dmLabel;
   const termsPay = paid ? "Secure card checkout by Stripe." : "Order by Instagram DM to @" + handle + ".";
   return `
-    <article class="plan${p.highlight ? " featured" : ""}" id="plan-${esc(p.id)}"><h3>${esc(p.name)}</h3><p class="plan-tag">${esc(p.tagline)}</p><div class="price">$${p.price}<small>${esc(p.unit)}</small></div><ul class="ticks">${p.features.map(f => `<li>${esc(f)}</li>`).join("")}</ul><a class="btn ${p.highlight ? "btn-peach" : "btn-ink"} btn-block" href="${esc(href)}"${paid ? "" : ' target="_blank" rel="noopener"'}>${esc(label)}</a><p class="plan-terms">${esc(p.clips)}, ${esc(C.terms.revisions)}. ${esc(termsPay)}</p></article>`;
+    <article class="plan${p.highlight ? " featured" : ""}" id="plan-${esc(p.id)}"><h3>${esc(p.name)}</h3><p class="plan-tag">${esc(p.tagline)}</p><div class="price">$${p.price}<small>${esc(p.unit)}</small></div><ul class="ticks">${p.features.map(f => `<li>${esc(f)}</li>`).join("")}</ul><a class="btn ${p.highlight ? "btn-peach" : "btn-ink"} btn-block" href="${esc(href)}"${paid ? "" : ' target="_blank" rel="noopener"'}>${esc(label)}</a><ul class="plan-promise" aria-label="What to expect"><li>${esc(p.clips)}</li><li>${esc(C.terms.clock)}</li><li>${esc(C.terms.revisions)}</li></ul>`
+    + `<p class="plan-terms">${esc(termsPay)}</p></article>`;
 }).join("") + "\n    ";
 const offers = {
   "@context": "https://schema.org", "@type": "Service", name: "Baseball player features and recruiting media",

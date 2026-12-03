@@ -121,7 +121,7 @@ window.PSR_CONFIG = {
 
   // Order terms shown next to the buy buttons. Edit to match how you actually work.
   terms: {
-    revisions: "1 round of revisions",
+    revisions: "One free remake",
     clock: "Within the hour once your clips are in",
     renewal: "After the first year, your profile renews for $49/year. We'll remind you before it ends and never charge you automatically. Your video, PDF and files are yours to keep either way."
   },
