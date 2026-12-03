@@ -100,7 +100,7 @@
 </dialog>
 
 <script src="config.js?v=49"></script>
-<script src="shared.js?v=57"></script>
+<script src="shared.js?v=58"></script>
 <script>
 (async function () {
   const C = window.PSR_CONFIG, PSR = window.PSR, { esc, coverOrImage, photoFrame, photoSrc, toast, ICON } = PSR;
@@ -125,6 +125,13 @@
     return decodeURIComponent(location.hash.replace(/^#/, ""));
   }
 
+  // Tracked Email Coach link (?c=<token>): remember it, then tidy the address bar so a refresh or a copied link stays clean.
+  let linkToken = "";
+  try {
+    const qs = new URLSearchParams(location.search), c = qs.get("c") || "";
+    if (/^[A-Za-z0-9]{10}$/.test(c)) linkToken = c;
+    if (qs.has("c")) { qs.delete("c"); history.replaceState(null, "", location.pathname + (qs.toString() ? "?" + qs : "") + location.hash); }
+  } catch (e) {}
   let players = [];
   let currentPotw = null;
   players = await PSR.loadPlayers();
@@ -156,7 +163,8 @@
       const fc = document.getElementById("fmlCard"); if (fc) fc.hidden = true;
       return;
     }
-    PSR.countView(p.slug);
+    PSR.countView(p.slug, linkToken ? "coach-link" : "");
+    if (linkToken) PSR.recordLinkOpen(linkToken);
     const isPotw = PSR.isPotwPlayer(p, currentPotw);
     const cls = p.gradYear ? "Class of " + p.gradYear : "";
     // Built profile pages (player/<slug>/) already carry the search title, description and og tags

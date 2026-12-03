@@ -32,3 +32,17 @@
   .ec-is-wizard .ec-topline h2{font-size:24px}
   .ec-is-wizard textarea#ecBody{min-height:180px;rows:auto}
 }
+/* Tracked profile link (featured players), v42 */
+.ec-track{border:1px solid #f3c9ad;background:#fff7f1;border-radius:10px;padding:12px 14px;margin:0 0 18px}
+.ec-track .ec-help{margin:4px 0 8px}
+.ec-track-out{margin:0!important}
+.ec-track-out a{color:#a84415;font-weight:700}
+.ec-track-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ec-track-h b{font-size:14px;color:#172033}
+.ec-track-tag{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#a84415;background:#fff;border:1px solid #f3c9ad;border-radius:999px;padding:2px 8px}
+.ec-track-url{margin:6px 0 4px}
+.ec-track-url code{display:block;font-size:12px;background:#fff;border:1px solid #e6dcd3;border-radius:8px;padding:8px 10px;overflow-wrap:anywhere;color:#172033}
+.ec-track-stat{font-size:13px;font-weight:700;color:#637087;margin:0 0 8px}
+.ec-track-stat.is-open{color:#26533e}
+.ec-track-btns{display:flex;flex-wrap:wrap;gap:8px}
+.ec-track-msg:empty{display:none}

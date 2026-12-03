@@ -465,11 +465,32 @@
     return !!findPotwPlayer(potw, players);
   }
 
+  // A tracked Email Coach link (?c=<token>) was opened. Records only that the link was opened, never who
+  // opened it. Same skip rules as views (bots, owner devices, Do Not Track); the database also drops the
+  // player's own opens, staff, repeats within 30 minutes and unknown tokens.
+  function recordLinkOpen(token) {
+    const t = String(token || "");
+    if (!/^[A-Za-z0-9]{10}$/.test(t)) return;
+    whenTrackingReady(() => {
+      try {
+        if (!hasDb() || !canTrack()) return;
+        const key = "psr_c_" + t;
+        if (sessionStorage.getItem(key)) return;
+        sessionStorage.setItem(key, "1");
+        fetch(`${C().supabaseUrl}/rest/v1/rpc/record_coach_link_open`, {
+          method: "POST", keepalive: true,
+          headers: { apikey: C().supabaseAnonKey, Authorization: `Bearer ${loginToken() || C().supabaseAnonKey}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ p_token: t, p_visitor: visitorId(), p_ua: shortUa() })
+        }).catch(() => {});
+      } catch (e) {}
+    });
+  }
+
   // Counts a profile view for the player card and owner dashboard (database mode only).
   // Same skip rules as page views (bots, owner devices, local/dev). SessionStorage
   // drops refreshes in this tab. visitor_id lets the database count unique visitors
   // per day and drop the player's own visits; user_id is set from the login token.
-  function countView(slug) {
+  function countView(slug, sourceOverride) {
     const s = String(slug || "").toLowerCase();
     if (!s || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(s)) return;
     whenTrackingReady(() => {
@@ -478,7 +499,7 @@
         const key = "psr_v_" + s;
         if (sessionStorage.getItem(key)) return;
         sessionStorage.setItem(key, "1");
-        const ref = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, "").slice(0, 38) : "direct";
+        const ref = sourceOverride ? String(sourceOverride).slice(0, 38) : document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, "").slice(0, 38) : "direct";
         fetch(`${C().supabaseUrl}/rest/v1/profile_views`, {
           method: "POST", keepalive: true,
           headers: { apikey: C().supabaseAnonKey, Authorization: `Bearer ${loginToken() || C().supabaseAnonKey}`, "Content-Type": "application/json", Prefer: "return=minimal" },
@@ -1090,7 +1111,7 @@
     </aside>`;
   }
 
-  window.PSR = { track, renderAccountNav, loadPlayerOfWeek, renderPlayerOfWeek, weekLabel, findPotwPlayer, isPotwPlayer, featuredForHome, esc, LOGO, logoMark, cover, coverOrImage, photoFrame, photoFallback, photoSrc, photoVariants, cardPhotoUrl, publicAssetUrl, hydratePhotos, preloadCardPhotos, initials, PHOTO_SIZES, IMAGE_ACCEPT, prepareImageFile, isHeicFile, isImageFile, payLink, checkoutEnabled, checkoutDmHref, checkoutCtaLabel, applyCheckoutCopy, basicFeatureProof, toast, loadPlayers, loadPlayersProgressive, countView, recentFromPlayers, fromRow, hasDb, profileUrl, siteBase, shareProfileUrl, displayUrl,
+  window.PSR = { track, renderAccountNav, loadPlayerOfWeek, renderPlayerOfWeek, weekLabel, findPotwPlayer, isPotwPlayer, featuredForHome, esc, LOGO, logoMark, cover, coverOrImage, photoFrame, photoFallback, photoSrc, photoVariants, cardPhotoUrl, publicAssetUrl, hydratePhotos, preloadCardPhotos, initials, PHOTO_SIZES, IMAGE_ACCEPT, prepareImageFile, isHeicFile, isImageFile, payLink, checkoutEnabled, checkoutDmHref, checkoutCtaLabel, applyCheckoutCopy, basicFeatureProof, toast, loadPlayers, loadPlayersProgressive, countView, recordLinkOpen, recentFromPlayers, fromRow, hasDb, profileUrl, siteBase, shareProfileUrl, displayUrl,
     ICON, initNav, reveal, fitVideo, playIg, igPermalink, copyText, shareLink, qrSvg, reducedMotion, parseVideo, videoHtml, VIDEO_LABEL };
   window.PSR.buyStep = { normHandle, igRefId };
 })();
