@@ -2309,3 +2309,28 @@ html.buy-step-open{overflow:hidden}
   .buy-block .btn{width:100%}
 }
 @media print{.buy-block{display:none!important}}
+
+/* Coach quotes: login editor, confirm page, profile card, admin (v88) */
+.cq-page{max-width:640px;padding-top:28px;padding-bottom:48px}
+.cq-page h1{margin:0 0 12px}
+.cq-about{line-height:1.5}
+.cq-quote{margin:12px 0;padding:12px 14px;border-left:3px solid var(--peach);background:var(--paper,#f6f3ee);font-size:15px;line-height:1.55}
+.cq-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.cq-list{display:grid;gap:10px}
+.cq-row{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px 14px}
+.cq-row > div:first-child{display:flex;flex-direction:column;gap:2px}
+.cq-row span{font-size:13px;color:var(--text-3)}
+.cq-st{display:inline-block;margin-top:4px;font-weight:700;color:var(--text-2)}
+.cq-st-approved{color:#14683a}
+.cq-st-pending_admin{color:#8a5a00}
+.cq-preview{margin:8px 0 0;font-size:14px;line-height:1.5}
+.cq-add{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;border:1px dashed var(--line);border-radius:14px;padding:14px}
+.cq-add label{margin:0}
+.cq-add .wide{grid-column:1/-1}
+.pf-quote p{margin:0;line-height:1.55}
+.pf-quote .pf-quote-by{margin-top:10px;font-size:13px;color:var(--text-3)}
+.pf-quote .pf-quote-by b{color:var(--text);font-weight:800}
+@media (max-width:520px){.cq-actions .btn{flex:1 1 100%}}
+.cq-page label{display:flex;flex-direction:column;gap:6px;font-weight:700;margin:16px 0 0}
+.cq-page textarea,.cq-page input{width:100%;font-weight:500}
+.cq-page #cqCount{margin:6px 0 0}

@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Inter:wght@400;500;600;700;800&family=Kaushan+Script&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=82">
+<link rel="stylesheet" href="styles.css?v=88">
 </head>
 <body class="admin-body">
 <header class="nav">
@@ -82,7 +82,7 @@
     </div>
 
     <nav class="dash-tabs" aria-label="Dashboard sections">
-      <a href="#overview" class="on">Overview</a><a href="#orders">Orders</a><a href="#playersSec">Players</a><a href="#instagram">Instagram</a><a href="#levelReviews">Level reviews</a><a href="#metricsReview" id="mrNav">Metrics</a><a href="#buyClickers">Buy clickers</a><a href="#freeAccounts">Free accounts</a><a href="#visitors">Visitors</a>
+      <a href="#overview" class="on">Overview</a><a href="#orders">Orders</a><a href="#playersSec">Players</a><a href="#instagram">Instagram</a><a href="#levelReviews">Level reviews</a><a href="#metricsReview" id="mrNav">Metrics</a><a href="#coachQuotes" id="cqNav">Coach quotes</a><a href="#buyClickers">Buy clickers</a><a href="#freeAccounts">Free accounts</a><a href="#visitors">Visitors</a>
     </nav>
 
     <!-- Overview -->
@@ -212,6 +212,17 @@
       <h3 style="margin-top:22px">Recently reviewed</h3>
       <div class="fa-scroll"><table class="fa-table" style="min-width:640px"><thead><tr><th scope="col">Player</th><th scope="col">Metric</th><th scope="col">Result</th><th scope="col">Reviewed</th><th scope="col"></th></tr></thead><tbody id="mrRecent"></tbody></table></div>
       <p class="form-msg" id="mrMsg" hidden></p>
+    </div>
+    <div id="coachQuotes" class="panel-box dash-sec">
+      <div class="row-between">
+        <h2>Coach quotes <span class="muted small" id="cqCount"></span></h2>
+        <div class="portal-actions"><button class="btn btn-line btn-sm" id="cqRefresh" type="button">Refresh</button></div>
+      </div>
+      <p class="muted small">A quote a player's coach confirmed. Approve to put the coach's name, role, team and quote on the public profile. The coach's email stays private. Nothing is emailed from here.</p>
+      <div class="mr-list" id="cqPending"></div>
+      <h3 style="margin-top:22px">Recently reviewed</h3>
+      <div class="fa-scroll"><table class="fa-table" style="min-width:640px"><thead><tr><th scope="col">Player</th><th scope="col">Coach</th><th scope="col">Quote</th><th scope="col">Result</th><th scope="col">Reviewed</th></tr></thead><tbody id="cqRecent"></tbody></table></div>
+      <p class="form-msg" id="cqAdminMsg" hidden></p>
     </div>
     <div id="buyClickers" class="panel-box dash-sec">
       <div class="row-between">
@@ -481,7 +492,7 @@
     loadVisitors();
     renderOverview();
     loadAccounts();
-    loadFreeAccounts(); loadFeatureUsage(); loadMetricsReview(); loadBuyClickers();
+    loadFreeAccounts(); loadFeatureUsage(); loadMetricsReview(); loadCoachQuotes(); loadBuyClickers();
   }
 
   // ---------- Player of the Week ----------
@@ -654,6 +665,40 @@
   }
   $("metricsReview").addEventListener("click", (e) => { const b = e.target.closest("[data-mr]"); if (b) reviewMetric(b); });
   $("mrRefresh").addEventListener("click", loadMetricsReview);
+
+  async function loadCoachQuotes() {
+    const { data, error } = await sb.rpc("admin_coach_quotes");
+    if (error || !data) { P.msg($("cqAdminMsg"), "Couldn't load quotes: " + (error ? error.message : "no data"), "err"); return; }
+    P.msg($("cqAdminMsg"), "", "");
+    const pending = data.pending || [], recent = data.recent || [];
+    $("cqCount").textContent = pending.length ? pending.length + " waiting" : "none waiting";
+    $("cqNav").textContent = pending.length ? "Coach quotes (" + pending.length + ")" : "Coach quotes";
+    $("cqPending").innerHTML = pending.length ? pending.map(r => `<div class="mr-card" data-id="${esc(r.id)}">
+        <div class="mr-body">
+          <p class="mr-title"><b>${esc(r.player_name)}</b> <a class="small" href="player/${esc(r.slug)}/" target="_blank" rel="noopener">profile</a></p>
+          <p class="mr-metric">${esc(r.coach_name)}, ${esc(r.coach_role)} at ${esc(r.coach_team)}</p>
+          <blockquote class="cq-quote">${esc(r.quote)}</blockquote>
+          <p class="muted small">Confirmed ${esc(mrET(r.confirmed_at))}. Email (private, never published): ${esc(r.coach_email)}</p>
+          <label class="small">Note to the player (optional)<input class="cq-note" maxlength="300"></label>
+          <div class="portal-actions" style="margin-top:8px"><button class="btn btn-peach btn-sm" type="button" data-cq="approve">Publish</button><button class="btn btn-line btn-sm" type="button" data-cq="reject">Don't publish</button></div>
+        </div></div>`).join("") : `<p class="muted">Nothing waiting. Confirmed quotes show up here.</p>`;
+    $("cqRecent").innerHTML = recent.length ? recent.map(r => `<tr><td data-l="Player">${esc(r.player_name)}</td><td data-l="Coach">${esc(r.coach_name)}, ${esc(r.coach_role)}</td>
+        <td data-l="Quote">${esc((r.quote || "").slice(0, 120))}</td>
+        <td data-l="Result"><span class="fa-tag ${r.status === "approved" ? "fa-feat" : ""}">${esc(r.status === "approved" ? "Published" : r.status === "rejected" ? "Not published" : r.status)}</span></td>
+        <td data-l="Reviewed">${esc(mrET(r.reviewed_at))}</td></tr>`).join("") : `<tr><td colspan="5" class="muted">Nothing reviewed yet.</td></tr>`;
+  }
+  $("coachQuotes").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-cq]"); if (!b) return;
+    const row = b.closest("[data-id]"), note = row.querySelector(".cq-note");
+    b.disabled = true;
+    const { error } = await sb.rpc("admin_review_coach_quote", { p_id: row.dataset.id, p_decision: b.dataset.cq, p_note: note ? note.value.trim() || null : null });
+    if (error) { b.disabled = false; return P.msg($("cqAdminMsg"), "Couldn't save: " + error.message, "err"); }
+    window.PSR.toast(b.dataset.cq === "approve" ? "Quote published" : "Quote not published");
+    loadCoachQuotes();
+  });
+  $("cqRefresh").addEventListener("click", loadCoachQuotes);
+
+
 
   // ---------- Free accounts (admin-only RPC: admin_free_accounts) ----------
   let faData = null, faChip = "all";

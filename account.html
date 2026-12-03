@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Inter:wght@400;500;600;700;800&family=Kaushan+Script&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=86">
+<link rel="stylesheet" href="styles.css?v=88">
 </head>
 <body>
 <header class="nav">
@@ -160,6 +160,19 @@
         <p class="wide small muted" id="acState" style="margin:0"></p>
         <div class="wide"><button class="btn btn-ink" type="button" id="acSave">Save academics</button></div>
         <p class="form-msg wide" id="acMsg" hidden></p>
+      </fieldset>
+      <fieldset id="cqFs">
+        <legend>Coach quote</legend>
+        <p class="wide small muted" style="margin:0">Ask your high school or travel coach for a short quote college coaches can trust. You send them a private link (copy it, or open a draft in your email app). Nothing is emailed for you. The quote goes on your profile only after they confirm it and we review it. Their email is never shown on your public profile.</p>
+        <div class="wide cq-list" id="cqList"></div>
+        <div class="wide cq-add">
+          <label>Coach's name<input id="cqName" maxlength="80" autocomplete="name" placeholder="Jordan Lee"></label>
+          <label>Role<input id="cqRole" maxlength="60" placeholder="Head coach"></label>
+          <label>Team<input id="cqTeam" maxlength="80" placeholder="East Cobb or your high school"></label>
+          <label class="wide">Coach's email<input id="cqEmail" type="email" maxlength="120" inputmode="email" autocomplete="email" placeholder="coach@example.com"></label>
+          <div class="wide"><button class="btn btn-ink" type="button" id="cqAsk">Make a confirm link</button></div>
+        </div>
+        <p class="form-msg wide" id="cqMsg" hidden></p>
       </fieldset>
       <fieldset>
         <legend>Links</legend>
@@ -336,6 +349,7 @@
     loadViews();
     loadSchedule();
     loadAcademics();
+    loadQuotes();
     if (window.PSRCoachLinks) window.PSRCoachLinks.mountList($("clCard"));
   }
 
@@ -515,6 +529,77 @@
   const todayET = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
   const fmtEv = (d) => new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
   const niceErr = (e) => { const m = (e && e.message) || ""; return /check constraint|violates/i.test(m) ? "Check the event name, dates and city (letters only, no phone numbers or links)." : (m || "Something went wrong. Try again."); };
+
+  // ---- Coach quote (player requests; coach confirms via a private link the player sends; public after admin review) ----
+  const CQ_STATUS = {
+    pending_coach: "Waiting for your coach to confirm",
+    pending_admin: "Confirmed — waiting for our review",
+    approved: "On your profile",
+    declined: "Your coach declined",
+    rejected: "Not published"
+  };
+  function quoteUrl(token) {
+    const base = (window.PSR_CONFIG && window.PSR_CONFIG.siteUrl) || (location.origin + location.pathname.replace(/[^/]+$/, ""));
+    return String(base).replace(/\/$/, "") + "/coach-quote.html?t=" + encodeURIComponent(token);
+  }
+  async function copyQuoteLink(url) {
+    try { if (window.PSR && PSR.copyText) return PSR.copyText(url, "Link copied"); await navigator.clipboard.writeText(url); P.msg($("cqMsg"), "Link copied.", "ok"); } catch (e) { P.msg($("cqMsg"), "Copy the link from the box.", "err"); }
+  }
+  function mailtoQuote(q) {
+    const url = quoteUrl(q.token);
+    const sub = "Please confirm a short quote for " + (player && player.name ? player.name : "a player");
+    const body = "Hi " + q.coach_name + ",\n\nI'm putting together my recruiting profile on Peach State Recruits and asked you for a short quote. Use this private link to confirm and write it (about a minute):\n\n" + url + "\n\nOnly your name, role, team and the quote will appear on the profile, and only after they review it. Your email is never shown.\n\nThank you.";
+    return "mailto:" + encodeURIComponent(q.coach_email) + "?subject=" + encodeURIComponent(sub) + "&body=" + encodeURIComponent(body);
+  }
+  async function loadQuotes() {
+    const box = $("cqList"); if (!box) return;
+    const { data, error } = await sb.rpc("my_coach_quotes");
+    if (error) { box.innerHTML = `<p class="small muted">Couldn't load your quote requests.</p>`; return; }
+    const rows = Array.isArray(data) ? data : [];
+    if (!rows.length) { box.innerHTML = `<p class="small muted" style="margin:0">No quote requests yet. Add your coach below, then send them the link.</p>`; return; }
+    box.innerHTML = rows.map(q => {
+      const url = quoteUrl(q.token);
+      const canDel = q.status === "pending_coach" || q.status === "declined" || q.status === "rejected";
+      const send = q.status === "pending_coach";
+      return `<div class="cq-row" data-cq="${q.id}">
+        <div><b>${escH(q.coach_name)}</b><span>${escH(q.coach_role)} · ${escH(q.coach_team)}</span>
+          <span class="cq-st cq-st-${escH(q.status)}">${escH(CQ_STATUS[q.status] || q.status)}</span>
+          ${q.quote && q.status !== "pending_coach" ? `<p class="cq-preview">“${escH(q.quote)}”</p>` : ""}
+        </div>
+        <div class="cq-actions">${send ? `<button class="btn btn-line btn-sm" type="button" data-cq-copy>Copy link</button><a class="btn btn-line btn-sm" href="${escH(mailtoQuote(q))}">Open an email draft</a>` : ""}
+          ${canDel ? `<button class="btn btn-line btn-sm" type="button" data-cq-del>Remove</button>` : ""}</div>
+      </div>`;
+    }).join("");
+    box.querySelectorAll("[data-cq-copy]").forEach((b, i) => {
+      const q = rows[i] || rows.find(() => true);
+    });
+    box.querySelectorAll(".cq-row").forEach(row => {
+      const q = rows.find(x => x.id === row.dataset.cq);
+      const copy = row.querySelector("[data-cq-copy]");
+      if (copy) copy.addEventListener("click", () => copyQuoteLink(quoteUrl(q.token)));
+      const del = row.querySelector("[data-cq-del]");
+      if (del) del.addEventListener("click", async () => {
+        del.disabled = true;
+        const { error } = await sb.from("coach_quotes").delete().eq("id", q.id);
+        if (error) { P.msg($("cqMsg"), error.message || "Couldn't remove it.", "err"); del.disabled = false; return; }
+        P.msg($("cqMsg"), "Request removed.", "ok"); loadQuotes();
+      });
+    });
+  }
+  $("cqAsk").addEventListener("click", async () => {
+    const name = $("cqName").value.trim(), role = $("cqRole").value.trim(), team = $("cqTeam").value.trim(), email = $("cqEmail").value.trim();
+    if (name.length < 2 || role.length < 2 || team.length < 2 || !email.includes("@")) {
+      P.msg($("cqMsg"), "Add the coach's name, role, team and email.", "err"); return;
+    }
+    $("cqAsk").disabled = true;
+    const { data, error } = await sb.rpc("request_coach_quote", { p_name: name, p_role: role, p_team: team, p_email: email });
+    $("cqAsk").disabled = false;
+    if (error) { P.msg($("cqMsg"), error.message || "Couldn't create the link.", "err"); return; }
+    ["cqName","cqRole","cqTeam","cqEmail"].forEach(id => $(id).value = "");
+    P.msg($("cqMsg"), "Link ready. Copy it or open an email draft and send it yourself. Nothing was emailed for you.", "ok");
+    await loadQuotes();
+  });
+
   async function loadSchedule() {
     const box = $("scList"); if (!box || !player) return;
     $("scStart").min = todayET(); $("scEnd").min = todayET();

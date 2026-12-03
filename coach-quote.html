@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Confirm a coach quote | Peach State Recruits</title>
+<meta name="description" content="A private link for a coach to confirm a short quote for a player's Peach State Recruits profile.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
+<meta name="theme-color" content="#070b14">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=88">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="index.html" aria-label="Peach State Recruits home"><img class="logo-mark" src="images/logo-160.png" alt="" width="44" height="44" decoding="async"><span class="logo-text"><b>Peach State</b> Recruits</span></a>
+  </div>
+</header>
+<main id="main" class="wrap cq-page">
+  <p class="kicker">Coach quote</p>
+  <h1>Confirm a quote for a player</h1>
+  <div id="cqBox"><p class="muted">Loading this request…</p></div>
+</main>
+<script src="config.js"></script>
+<script>
+(function () {
+  const C = window.PSR_CONFIG || {};
+  const box = document.getElementById("cqBox");
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const token = new URLSearchParams(location.search).get("t") || "";
+  function rpc(fn, body) {
+    return fetch(C.supabaseUrl + "/rest/v1/rpc/" + fn, {
+      method: "POST",
+      headers: { apikey: C.supabaseAnonKey, Authorization: "Bearer " + C.supabaseAnonKey, "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    }).then(async r => {
+      const t = await r.text();
+      let d = null; try { d = t ? JSON.parse(t) : null; } catch (e) {}
+      if (!r.ok) throw new Error((d && d.message) || "That didn't work. Try again.");
+      return d;
+    });
+  }
+  function who(p) {
+    return [p.player_name, p.position, p.grad_year ? "Class of " + p.grad_year : "", p.school].filter(Boolean).join(" · ");
+  }
+  function paint(p) {
+    if (!p) {
+      box.innerHTML = `<p>This link isn't valid, or it has expired. Ask the player to send a new one.</p>`;
+      return;
+    }
+    const about = `<p class="cq-about">For <b>${esc(who(p))}</b>, requested as ${esc(p.coach_name)}, ${esc(p.coach_role)} at ${esc(p.coach_team)}.</p>
+      <p class="small muted">Your email is never shown on the player's public profile. Only your name, role, team and quote are published, and only after Peach State Recruits reviews it.</p>`;
+    if (p.status === "approved") {
+      box.innerHTML = about + `<p>Thank you. This quote is on the player's profile.</p><blockquote class="cq-quote">${esc(p.quote)}</blockquote>`;
+      return;
+    }
+    if (p.status === "pending_admin") {
+      box.innerHTML = about + `<p>Thank you. Your quote is in review and is not public yet.</p><blockquote class="cq-quote">${esc(p.quote)}</blockquote>`;
+      return;
+    }
+    if (p.status === "declined" || p.status === "rejected") {
+      box.innerHTML = about + `<p>This request is closed. If that seems wrong, ask the player to send a new link.</p>`;
+      return;
+    }
+    box.innerHTML = about + `<form id="cqForm">
+      <label>Your short quote<textarea id="cqQuote" required minlength="20" maxlength="400" rows="5" placeholder="What you'd tell a college coach about this player."></textarea></label>
+      <p class="small muted" id="cqCount">0 / 400</p>
+      <p class="small muted">Don't include phone numbers or website links. 20–400 characters.</p>
+      <p class="form-msg" id="cqMsg" hidden></p>
+      <div class="cq-actions">
+        <button class="btn btn-peach" type="submit">Confirm and submit</button>
+        <button class="btn btn-line" type="button" id="cqDecline">Decline</button>
+      </div>
+    </form>`;
+    const ta = document.getElementById("cqQuote");
+    const count = () => { document.getElementById("cqCount").textContent = (ta.value.trim().length) + " / 400"; };
+    ta.addEventListener("input", count);
+    document.getElementById("cqForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById("cqMsg");
+      msg.hidden = true;
+      try {
+        const d = await rpc("confirm_coach_quote", { p_token: token, p_quote: ta.value, p_action: "confirm", p_ua: navigator.userAgent || "" });
+        paint(Object.assign({}, p, d, { quote: ta.value.trim() }));
+      } catch (err) { msg.textContent = err.message; msg.className = "form-msg err"; msg.hidden = false; }
+    });
+    document.getElementById("cqDecline").addEventListener("click", async () => {
+      if (!confirm("Decline this request? The quote will not appear on the profile.")) return;
+      try {
+        const d = await rpc("confirm_coach_quote", { p_token: token, p_quote: "", p_action: "decline", p_ua: navigator.userAgent || "" });
+        paint(Object.assign({}, p, d));
+      } catch (err) { const msg = document.getElementById("cqMsg"); msg.textContent = err.message; msg.className = "form-msg err"; msg.hidden = false; }
+    });
+  }
+  if (!token || token.length < 20) { paint(null); return; }
+  rpc("coach_quote_preview", { p_token: token }).then(paint).catch(() => paint(null));
+})();
+</script>
+</body>
+</html>

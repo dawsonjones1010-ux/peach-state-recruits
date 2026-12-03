@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /admin.html
+Disallow: /coach-quote.html
 Disallow: /account.html
 Disallow: /admin-recruiting.html
 
@@ -8,6 +9,7 @@ Disallow: /admin-recruiting.html
 User-agent: GPTBot
 Allow: /
 Disallow: /admin.html
+Disallow: /coach-quote.html
 Disallow: /account.html
 Disallow: /admin-recruiting.html
 
@@ -23,6 +25,7 @@ Allow: /
 User-agent: ClaudeBot
 Allow: /
 Disallow: /admin.html
+Disallow: /coach-quote.html
 Disallow: /account.html
 Disallow: /admin-recruiting.html
 

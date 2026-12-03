@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=87">
+<link rel="stylesheet" href="styles.css?v=88">
 </head>
 <body>
 <a class="skip" href="#app">Skip to profile</a>
@@ -151,12 +151,12 @@
   const extrasBySlug = {};
   async function loadExtras(slug) {
     if (!slug || slug in extrasBySlug || !PSR.hasDb()) return;
-    extrasBySlug[slug] = { sched: [], acad: null };
+    extrasBySlug[slug] = { sched: [], acad: null, quotes: [] };
     const call = (fn) => fetch(`${C.supabaseUrl}/rest/v1/rpc/${fn}`, { method: "POST",
       headers: { apikey: C.supabaseAnonKey, Authorization: `Bearer ${C.supabaseAnonKey}`, "Content-Type": "application/json" }, body: JSON.stringify({ p_slug: slug }) })
       .then(r => r.ok ? r.json() : []).catch(() => []);
-    const [s, a] = await Promise.all([call("public_player_schedule"), call("public_player_academics")]);
-    extrasBySlug[slug] = { sched: Array.isArray(s) ? s : [], acad: Array.isArray(a) && a[0] ? a[0] : null };
+    const [s, a, q] = await Promise.all([call("public_player_schedule"), call("public_player_academics"), call("public_player_quotes")]);
+    extrasBySlug[slug] = { sched: Array.isArray(s) ? s : [], acad: Array.isArray(a) && a[0] ? a[0] : null, quotes: Array.isArray(q) ? q : [] };
   }
   await Promise.all([loadMetrics(currentSlug()), loadExtras(currentSlug())]);
   let stickyIO;
@@ -265,7 +265,7 @@
     const mItems = list => list.map(m => `<div><span>${esc(m.label)}</span><b>${esc(m.value)}</b></div>`).join("");
     const mSection = (title, list, check) => list.length ? `<section class="pf-msec"><h2>${title}${check ? ` ${vCheck}` : ""}</h2><div class="pf-keys keys">${mItems(list)}</div></section>` : "";
     const metricsBox = (mV.length || mU.length) ? `<div class="pf-metrics" aria-label="Metrics">${mSection("Metrics (Verified)", mV, true)}${mSection("Metrics (Unverified)", mU, false)}</div>` : "";
-    const ex = extrasBySlug[p.slug] || { sched: [], acad: null };
+    const ex = extrasBySlug[p.slug] || { sched: [], acad: null, quotes: [] };
     const ac = ex.acad;
     const acadRows = ac ? [["GPA", ac.gpa != null ? Number(ac.gpa).toFixed(2) + (/^\d/.test(ac.gpa_scale || "") ? ` / ${ac.gpa_scale}` : ac.gpa_scale ? ` ${ac.gpa_scale}` : "") : ""],
       ["Intended major", ac.intended_major], ["SAT", ac.sat], ["ACT", ac.act]].filter(x => x[1] != null && x[1] !== "") : [];
@@ -279,6 +279,10 @@
       : (e.start_date.slice(0, 7) === e.end_date.slice(0, 7) ? `${md(e.start_date)}–${Number(e.end_date.slice(8))}, ${e.end_date.slice(0, 4)}` : `${md(e.start_date)} – ${md(e.end_date, true)}`);
     const schedBox = evs.length ? `<div class="box pf-sched"><h3>Where to see me play</h3>
         <ul class="pf-sched-list">${evs.map(e => `<li><b>${esc(e.event_name)}</b><span>${esc(evDate(e))} · ${esc(e.city)}, ${esc(e.state)}</span></li>`).join("")}</ul></div>` : "";
+    const quotes = ex.quotes || [];
+    const quoteBox = quotes.length ? `<div class="box pf-quote"><h3>Coach quote</h3>
+        ${quotes.map(q => `<blockquote><p>${esc(q.quote)}</p><p class="pf-quote-by"><b>${esc(q.coach_name)}</b>, ${esc(q.coach_role)} · ${esc(q.coach_team)}</p></blockquote>`).join("")}
+        <p class="small muted" style="margin-top:8px">Confirmed by the coach.</p></div>` : "";
     const linksBox = otherLinks.length ? `<div class="box"><h3>Links</h3><div class="links" style="margin-top:0">${otherLinks.map(l => `<a href="${esc(l.url)}" ${ext$}>${esc(l.label)}<span aria-hidden="true">↗</span></a>`).join("")}</div></div>` : "";
     const qrBox = `<div class="box no-print"><h3>Share this profile</h3><div class="qr-box"><button type="button" class="qr" id="qrSmall" aria-label="Show a larger QR code" style="cursor:zoom-in"></button>
         <div><p>Scan with a phone camera to open this profile.</p>
@@ -333,7 +337,7 @@
               <p class="note">${coachHtml ? "Summarized from the Peach State Recruits feature, which was written from the player's film." : "Written by Peach State Recruits from the player's film."}</p></section>` : ""}
           </div>
           <aside class="pf-side side" aria-label="Player details">
-            ${coverBox}${schedBox}${statsBox}${acadBox}${linksBox}${qrBox}
+            ${coverBox}${schedBox}${quoteBox}${statsBox}${acadBox}${linksBox}${qrBox}
             <div class="cta-mini no-print"><h3>Get a profile like this, from $25</h3><p>Built from your film within the hour once your clips are in. One free remake.</p><a class="btn btn-peach" href="${base}index.html#packages">See packages</a></div>
           </aside>
         </div>
