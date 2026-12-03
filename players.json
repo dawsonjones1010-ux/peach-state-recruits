@@ -1,5 +1,60 @@
 [
   {
+    "slug": "john-papaemmanuel",
+    "active": true,
+    "name": "John Papaemmanuel",
+    "sport": "Baseball",
+    "position": "C/OF",
+    "gradYear": 2031,
+    "school": "John F Kennedy High School",
+    "team": "Finest Navy 14U",
+    "location": "",
+    "coverImage": "images/players/john-papaemmanuel.jpg",
+    "headline": "JOHN PAPAEMMANUEL IS A GRITTY BACKSTOP🧤📈",
+    "playerInstagram": [
+      "johnpapa_baseball7"
+    ],
+    "measurables": [
+      {
+        "label": "Position",
+        "value": "C/OF"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "John Papaemmanuel | C/OF | 2031 | John F Kennedy High School\n\n⚡️ John Papaemmanuel is a 2031 New York prospect who brings a gritty, team-first mindset and real two-position value to the diamond. The Finest Navy 14U standout keeps getting better.\n\n🔥 At the plate, the right-handed hitter is a tough out who competes every at bat. He hit .300 this fall, showing a knack for putting the ball in play and giving his lineup quality at bats. As he grows into his frame, the offensive upside is easy to see.\n\n🧤 Behind the plate and in the outfield, Papaemmanuel is a right-handed thrower who gives his team options. Catching experience and outfield versatility make him a useful defensive piece.\n\nWith a competitive bat and defensive flexibility, Papaemmanuel is a 2031 New York prospect to follow. 📈",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/john-papaemmanuel/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/john-papaemmanuel/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/john-papaemmanuel/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2031 C/OF. John F Kennedy High School; Finest Navy 14U.\nHitting: At the plate, the right-handed hitter is a tough out who competes every at bat. He hit .300 this fall, showing a knack for putting the ball in play and giving his lineup quality at bats. As he grows into his frame, the offensive upside is easy to see.\nDefense: Behind the plate and in the outfield, Papaemmanuel is a right-handed thrower who gives his team options. Catching experience and outfield versatility make him a useful defensive piece.",
+    "featuredRank": null,
+    "featureDate": "2026-12-03"
+  },
+  {
     "slug": "collin-vaughan",
     "active": true,
     "name": "Collin Vaughan",
