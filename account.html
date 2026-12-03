@@ -148,9 +148,21 @@
         </div>
         <p class="form-msg wide" id="scMsg" hidden></p>
       </fieldset>
+      <fieldset id="acadFs">
+        <legend>Academics</legend>
+        <p class="wide small muted" style="margin:0">Coaches look at grades early. Your academics stay private until you check the parent or guardian box below. Uncheck it any time to hide them again.</p>
+        <label>GPA<input id="acGpa" inputmode="decimal" placeholder="3.60" autocomplete="off"></label>
+        <label>GPA scale<select id="acScale"><option value="">Not listed</option><option value="4.0">4.0 scale</option><option value="5.0">5.0 scale</option><option value="unweighted">Unweighted</option><option value="weighted">Weighted</option></select></label>
+        <label class="wide">Intended major<input id="acMajor" maxlength="60" placeholder="Business" autocomplete="off"></label>
+        <label>SAT (optional)<input id="acSat" inputmode="numeric" placeholder="1210" autocomplete="off"></label>
+        <label>ACT (optional)<input id="acAct" inputmode="numeric" placeholder="26" autocomplete="off"></label>
+        <label class="wide ac-ok"><input type="checkbox" id="acOk"> <span>A parent or guardian approved sharing this</span></label>
+        <p class="wide small muted" id="acState" style="margin:0"></p>
+        <div class="wide"><button class="btn btn-ink" type="button" id="acSave">Save academics</button></div>
+        <p class="form-msg wide" id="acMsg" hidden></p>
+      </fieldset>
       <fieldset>
-        <legend>Academics and links</legend>
-        <label class="wide">Academics (one per line, "Label: value")<textarea id="f_academics" rows="3" placeholder="GPA: 3.6&#10;Intended major: Business"></textarea></label>
+        <legend>Links</legend>
         <label class="wide">Links (one per line, "Label | https://...")<textarea id="f_links" rows="3" placeholder="Hudl | https://www.hudl.com/...&#10;MaxPreps | https://..."></textarea></label>
       </fieldset>
       <fieldset id="videosFs">
@@ -314,7 +326,6 @@
     $("f_bats").value = metric("bats"); $("f_throws").value = metric("throws");
     const s = P.statsToFields(p.stats);
     $("f_stats_title").value = s.title; $("f_stats_cols").value = s.cols; $("f_stats_row").value = s.row;
-    $("f_academics").value = P.pairsToText(p.academics);
     $("f_links").value = P.linksToText(p.links);
     $("f_cover").value = "";
     pendingCover = null;
@@ -323,6 +334,7 @@
     loadMetrics();
     loadViews();
     loadSchedule();
+    loadAcademics();
     if (window.PSRCoachLinks) window.PSRCoachLinks.mountList($("clCard"));
   }
 
@@ -535,6 +547,34 @@
     loadSchedule();
   });
 
+  // ---- Academics (player_academics; public only after the parent or guardian box is checked) ----
+  function acadStateText(a) {
+    $("acState").textContent = a && a.parent_ok ? "Showing on your profile." : "Private: not on your profile until a parent or guardian approves.";
+  }
+  async function loadAcademics() {
+    if (!player || !$("acGpa")) return;
+    const { data } = await sb.from("player_academics").select("gpa,gpa_scale,intended_major,sat,act,parent_ok").eq("player_id", player.id).maybeSingle();
+    const a = data || {};
+    $("acGpa").value = a.gpa != null ? Number(a.gpa).toFixed(2) : ""; $("acScale").value = a.gpa_scale || "";
+    $("acMajor").value = a.intended_major || ""; $("acSat").value = a.sat || ""; $("acAct").value = a.act || "";
+    $("acOk").checked = !!a.parent_ok; acadStateText(a);
+  }
+  $("acSave").addEventListener("click", async () => {
+    if (!player) return;
+    const num = (id) => { const v = $(id).value.trim(); return v === "" ? null : Number(v); };
+    const row = { player_id: player.id, gpa: num("acGpa"), gpa_scale: $("acScale").value || null, intended_major: $("acMajor").value.trim() || null,
+      sat: num("acSat"), act: num("acAct"), parent_ok: $("acOk").checked };
+    if (row.gpa != null && !(row.gpa >= 0 && row.gpa <= 5)) { P.msg($("acMsg"), "GPA should be between 0 and 5.", "err"); return; }
+    if (row.sat != null && !(Number.isInteger(row.sat) && row.sat >= 400 && row.sat <= 1600)) { P.msg($("acMsg"), "SAT should be between 400 and 1600.", "err"); return; }
+    if (row.act != null && !(Number.isInteger(row.act) && row.act >= 1 && row.act <= 36)) { P.msg($("acMsg"), "ACT should be between 1 and 36.", "err"); return; }
+    $("acSave").disabled = true;
+    const { data, error } = await sb.from("player_academics").upsert(row, { onConflict: "player_id" }).select("parent_ok").single();
+    $("acSave").disabled = false;
+    if (error) { P.msg($("acMsg"), niceErr(error), "err"); return; }
+    acadStateText(data);
+    P.msg($("acMsg"), data.parent_ok ? "Saved. Your academics show on your profile." : "Saved. They stay private until a parent or guardian approves.", "ok");
+  });
+
   async function loadMetrics() {
     const { data, error } = await sb.from("player_metrics").select("id,key,label,value,status,proof_path,review_note,created_at").eq("player_id", player.id).order("created_at");
     metrics = error ? [] : data.sort((a, b) => ((MX_ORDER.indexOf(a.key) + 1) || 99) - ((MX_ORDER.indexOf(b.key) + 1) || 99));
@@ -684,7 +724,6 @@
         location: $("f_location").value.trim() || null, height: height || null, weight: weight || null,
         measurables,
         stats: P.fieldsToStats($("f_stats_title").value, $("f_stats_cols").value, $("f_stats_row").value),
-        academics: P.textToPairs($("f_academics").value),
         links: P.textToLinks($("f_links").value)
       };
       if (pendingCover) {

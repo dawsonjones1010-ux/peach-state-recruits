@@ -159,7 +159,7 @@
       if (r.ok) { const a = await r.json(); if (Array.isArray(a)) metricsBySlug[slug] = a; }
     } catch (e) {}
   }
-  // Upcoming events: shown only when the player filled them in
+  // Upcoming events and parent-approved academics: shown only when the player filled them in
   const extrasBySlug = {};
   async function loadExtras(slug) {
     if (!slug || slug in extrasBySlug || !PSR.hasDb()) return;
@@ -167,8 +167,8 @@
     const call = (fn) => fetch(`${C.supabaseUrl}/rest/v1/rpc/${fn}`, { method: "POST",
       headers: { apikey: C.supabaseAnonKey, Authorization: `Bearer ${C.supabaseAnonKey}`, "Content-Type": "application/json" }, body: JSON.stringify({ p_slug: slug }) })
       .then(r => r.ok ? r.json() : []).catch(() => []);
-    const s = await call("public_player_schedule");
-    extrasBySlug[slug] = { sched: Array.isArray(s) ? s : [], acad: null };
+    const [s, a] = await Promise.all([call("public_player_schedule"), call("public_player_academics")]);
+    extrasBySlug[slug] = { sched: Array.isArray(s) ? s : [], acad: Array.isArray(a) && a[0] ? a[0] : null };
   }
   await Promise.all([loadMetrics(currentSlug()), loadExtras(currentSlug())]);
   let stickyIO;
@@ -278,8 +278,12 @@
     const mSection = (title, list, check) => list.length ? `<section class="pf-msec"><h2>${title}${check ? ` ${vCheck}` : ""}</h2><div class="pf-keys keys">${mItems(list)}</div></section>` : "";
     const metricsBox = (mV.length || mU.length) ? `<div class="pf-metrics" aria-label="Metrics">${mSection("Metrics (Verified)", mV, true)}${mSection("Metrics (Unverified)", mU, false)}</div>` : "";
     const ex = extrasBySlug[p.slug] || { sched: [], acad: null };
-    const acadBox = (p.academics || []).length ? `<div class="box"><h3>Academics</h3>
-        <div class="kv">${p.academics.map(a => `<div><span>${esc(a.label)}</span><b>${esc(a.value)}</b></div>`).join("")}</div></div>` : "";
+    const ac = ex.acad;
+    const acadRows = ac ? [["GPA", ac.gpa != null ? Number(ac.gpa).toFixed(2) + (/^\d/.test(ac.gpa_scale || "") ? ` / ${ac.gpa_scale}` : ac.gpa_scale ? ` ${ac.gpa_scale}` : "") : ""],
+      ["Intended major", ac.intended_major], ["SAT", ac.sat], ["ACT", ac.act]].filter(x => x[1] != null && x[1] !== "") : [];
+    const acadBox = acadRows.length ? `<div class="box pf-acad"><h3>Academics</h3>
+        <div class="kv">${acadRows.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("")}</div>
+        <p class="small muted" style="margin-top:8px">Shared by the player with a parent or guardian's approval.</p></div>` : "";
     const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
     const evs = (ex.sched || []).filter(e => (e.end_date || e.start_date) >= today);
     const md = (d, y) => new Date(d + "T12:00:00").toLocaleDateString("en-US", y ? { month: "short", day: "numeric", year: "numeric" } : { month: "short", day: "numeric" });
