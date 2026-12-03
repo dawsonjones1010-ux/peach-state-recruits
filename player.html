@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=86">
+<link rel="stylesheet" href="styles.css?v=87">
 </head>
 <body>
 <a class="skip" href="#app">Skip to profile</a>
@@ -326,6 +326,7 @@
               ${video}
               ${highlightLinks.length ? `<div class="links">${highlightLinks.map(h => `<a href="${esc(h.url)}" ${ext$}>${esc(h.title)}<span aria-hidden="true">↗</span></a>`).join("")}</div>` : ""}
             </section>
+            <div class="buy-block no-print"><div><h3>Get a profile like this, from $25</h3><p>Instagram feature, 3-clip highlight edit and your own profile page. Within the hour once your clips are in. One free remake.</p></div><a class="btn btn-peach" href="${base}index.html#packages">See packages</a></div>
             ${coachHtml || fullHtml ? `<section class="pf-sec" aria-labelledby="rpT"><div class="pf-sec-h"><i>${num()}</i><h2 id="rpT">${coachHtml ? "Coach summary" : "Scouting report"}</h2></div>
               ${coachHtml || fullHtml}
               ${coachHtml && fullHtml ? `<details class="pf-full no-print"><summary>Read full feature write-up</summary>${fullHtml}</details>` : ""}
@@ -333,7 +334,7 @@
           </div>
           <aside class="pf-side side" aria-label="Player details">
             ${coverBox}${schedBox}${statsBox}${acadBox}${linksBox}${qrBox}
-            <div class="cta-mini no-print"><h3>Want a profile like this?</h3><p>Built from your film within the hour once your clips are in.</p><a class="btn btn-peach" href="${base}index.html#packages">Get featured</a></div>
+            <div class="cta-mini no-print"><h3>Get a profile like this, from $25</h3><p>Built from your film within the hour once your clips are in. One free remake.</p><a class="btn btn-peach" href="${base}index.html#packages">See packages</a></div>
           </aside>
         </div>
       </div>`;

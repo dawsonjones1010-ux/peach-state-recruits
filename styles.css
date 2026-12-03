@@ -226,6 +226,10 @@ section{padding:var(--sec) 0}
 .ticks li{display:grid;grid-template-columns:20px 1fr;gap:10px;align-items:start}
 .ticks li::before{content:"";width:20px;height:20px;margin-top:1px;border-radius:50%;background:var(--peach-wash) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%23a8410c' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/20px no-repeat}
 .plan.featured .ticks li::before,.dark .ticks li::before{background-color:rgba(255,138,76,.18);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%23ff8a4c' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.plan .plan-best{margin:-6px 0 0;font-size:14px;color:var(--text-2)}
+.plan .plan-best b{color:var(--peach-ink)}
+.plan.featured .plan-best{color:var(--on-ink-2)}
+.plan.featured .plan-best b{color:var(--peach)}
 .plan-promise{list-style:none;display:grid;gap:4px;margin:-4px 0 2px;padding:0;font-size:13.5px;font-weight:600;color:var(--text-2);text-align:center}
 .plan.featured .plan-promise{color:var(--on-ink-2)}
 .plan-terms{font-size:13.5px;color:var(--text-3);margin-top:auto;padding-top:14px;border-top:1px solid var(--line)}
@@ -2295,3 +2299,12 @@ html.buy-step-open{overflow:hidden}
 .pf-sched-list li{display:flex;flex-direction:column;gap:2px;padding-bottom:10px;border-bottom:1px solid var(--line)}
 .pf-sched-list li:last-child{border-bottom:0;padding-bottom:0}
 .pf-sched-list span{font-size:13px;color:var(--text-3)}
+/* "Get a profile like this" buyer block on player pages: in the main column on phones and tablets, where the sidebar CTA is far down */
+.buy-block{display:none}
+@media (max-width:980px){
+  .buy-block{display:grid;gap:14px;margin:22px 0 28px;padding:20px;border-radius:var(--r-lg);background:var(--ink);color:#fff}
+  .buy-block h3{font-size:22px;font-style:italic;color:#fff}
+  .buy-block p{margin:6px 0 0;font-size:14.5px;color:var(--on-ink-2)}
+  .buy-block .btn{width:100%}
+}
+@media print{.buy-block{display:none!important}}
