@@ -334,3 +334,14 @@
 .lvl-picks-count{margin:0 0 8px}
 button.lvl-picks-more{font:inherit;font-weight:700;font-size:inherit;color:#0b3a82;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
 @media (max-width:520px){.lvl-picks-filters{grid-template-columns:1fr}}
+
+/* Save a matched school (v62) */
+.lvl-pick-acts{flex:none;display:flex;align-items:center;gap:8px}
+.lvl-pick-save{flex:none;font:inherit;font-weight:800;font-size:14px;padding:7px 14px;border-radius:999px;border:2px solid #11151c;background:#fff;color:#11151c;cursor:pointer}
+.lvl-pick-save:hover{background:#f3f5f8}
+.lvl-pick-save:focus-visible{outline:3px solid #11151c;outline-offset:2px}
+.lvl-pick-save.is-saved{background:#e6f6ec;border-color:#17663a;color:#0f4f2b;cursor:default}
+.lvl-pick-save:disabled{opacity:.6;cursor:wait}
+.lvl-save-line{margin:2px 0 10px}
+.lvl-save-line a{color:#b4521c;font-weight:700}
+@media (max-width:520px){.lvl-pick-list li{flex-wrap:wrap}.lvl-pick-acts{width:100%}}

@@ -423,6 +423,56 @@
     const lvl = c.level ? (c.level === "NCAA D1" && c.band ? LG.BAND_LABELS[c.band] : c.level) : "";
     return `<li><div class="lvl-pick-n"><a href="camps.html?q=${encodeURIComponent(c.title)}&${q}from=fml" data-track="fml_list_click" data-track-detail="camp">${esc(c.title)}</a><span>${esc([c.program_name, lvl, [c.city, c.state].filter(Boolean).join(", ")].filter(Boolean).join(" · "))}</span><span class="lvl-camp-when">${esc(d + end)}</span></div></li>`;
   }
+  // ---- Save a matched school: the same saved_schools list College Finder uses (private to the account) ----
+  // Signed in: one tap saves it. Signed out: the free-account form (my-recruiting.html?next=fml, counted as my-recruiting.fml),
+  // then back here with the result and the school saved. Username and password only.
+  const SAVED = new Set(), PENDING_SAVE = "psr_fml_pending_save";
+  let SIGNED_IN = false, saveNote = "", savePromptSent = false;
+  function saveBtnHtml(p) {
+    const on = SAVED.has(p.id);
+    return `<button class="lvl-pick-save${on ? " is-saved" : ""}" type="button" data-save-school="${esc(p.id)}" data-school-name="${esc(p.name)}" aria-pressed="${on}" aria-label="${on ? "Saved: " : "Save "}${esc(p.name)}">${on ? "Saved" : "Save"}</button>`;
+  }
+  function saveLineHtml() {
+    if (saveNote) return saveNote;
+    return SIGNED_IN ? `Tap Save on the schools you like to add them to your plan. They show up in <a href="my-recruiting.html">My Recruiting</a>.`
+      : `Save the schools you like to your plan. Saving needs a free account, and your result stays with you.`;
+  }
+  function paintSaveUi() {
+    app.querySelectorAll("[data-save-line]").forEach(el => { el.innerHTML = saveLineHtml(); });
+    app.querySelectorAll("[data-save-school]").forEach(b => {
+      const on = SAVED.has(b.dataset.saveSchool);
+      b.classList.toggle("is-saved", on); b.setAttribute("aria-pressed", String(on)); b.textContent = on ? "Saved" : "Save";
+      b.setAttribute("aria-label", (on ? "Saved: " : "Save ") + (b.dataset.schoolName || ""));
+    });
+  }
+  async function trySave(id, name) {
+    const r = await window.PSRLevelSync.saveSchool(id);
+    if (r.ok) { SAVED.add(id); saveNote = `<b>Saved ${esc(name)} to your plan.</b> It's in <a href="my-recruiting.html">My Recruiting</a>.`; }
+    else saveNote = `Couldn't save ${esc(name)} right now. Try again in a moment.`;
+    return r.ok;
+  }
+  function onSaveSchool(btn) {
+    if (btn.classList.contains("is-saved") || btn.disabled || !window.PSRLevelSync) return;
+    const id = btn.dataset.saveSchool, name = btn.dataset.schoolName || "this school";
+    window.PSRLevelSync.signedIn().then(async on => {
+      try { window.PSR && window.PSR.track && window.PSR.track("fml_save_click", on ? "in" : "out"); } catch (_) {}
+      if (!on) {
+        try { sessionStorage.setItem(PENDING_SAVE, JSON.stringify({ id, name, t: Date.now() })); } catch (_) {}
+        location.href = "my-recruiting.html?next=fml#create";
+        return;
+      }
+      SIGNED_IN = true; btn.disabled = true;
+      await trySave(id, name);
+      btn.disabled = false; paintSaveUi();
+    }).catch(() => {});
+  }
+  // After sign-in or sign-up the person lands back here: save the school they tapped before the account step.
+  async function applyPendingSave() {
+    let pend = null;
+    try { pend = JSON.parse(sessionStorage.getItem(PENDING_SAVE) || "null"); sessionStorage.removeItem(PENDING_SAVE); } catch (_) {}
+    if (!pend || !pend.id || Date.now() - (pend.t || 0) > 3600e3) return;
+    await trySave(pend.id, pend.name || "your school");
+  }
   function drawPicks(sec) {
     const LG = window.PSRLogic, bands = sec.dataset.bands.split(","), idx = sec.dataset.picks, st = homeState();
     const label = levelLabel(bands), grad = state.input.gradYear;
@@ -449,7 +499,7 @@
     };
     const years = [...new Set(r.list.map(p => p.academic_year).filter(Boolean))];
     const cite = r.list.length ? `<p class="lvl-note-sm lvl-pick-cite">Cost and location: U.S. Department of Education <a href="https://collegescorecard.ed.gov/" target="_blank" rel="noopener">College Scorecard</a>${years.length ? ", " + esc(years.join(" and ")) + " data" : ""}, from our College Finder directory (spot-checked against Scorecard Dec 2, 2026). Net price is the average yearly cost after grants and scholarships for students who get federal aid. A max-price or school-size filter leaves out schools with no published net price or enrollment — we do not invent those figures. Costs and enrollment change every year, so confirm with the school.</p>` : "";
-    const colleges = r.list.length ? `<ul class="lvl-pick-list">${r.list.map(p => `<li><div class="lvl-pick-n"><a href="colleges.html#school=${encodeURIComponent(p.slug)}" data-track="fml_list_click" data-track-detail="college">${esc(p.name)}</a><span>${esc(LG.BAND_LABELS[p.band] || p.level)} · ${esc([p.city, p.state].filter(Boolean).join(", "))}</span>${costLine(p)}</div><button class="lvl-pick-email" type="button" data-email-handoff="${idx}" data-school="${esc(p.slug)}">Email coach</button></li>`).join("")}</ul>`
+    const colleges = r.list.length ? `<ul class="lvl-pick-list">${r.list.map(p => `<li><div class="lvl-pick-n"><a href="colleges.html#school=${encodeURIComponent(p.slug)}" data-track="fml_list_click" data-track-detail="college">${esc(p.name)}</a><span>${esc(LG.BAND_LABELS[p.band] || p.level)} · ${esc([p.city, p.state].filter(Boolean).join(", "))}</span>${costLine(p)}</div><div class="lvl-pick-acts">${saveBtnHtml(p)}<button class="lvl-pick-email" type="button" data-email-handoff="${idx}" data-school="${esc(p.slug)}">Email coach</button></div></li>`).join("")}</ul>`
       : `<p class="lvl-note-sm">No ${esc(label)} programs match these filters${st && !filters.state && !filters.region ? " in or next to " + esc(st) : ""}.</p>`;
     const cs = CAMP_ROWS.length ? campsFor(bands, st, grad) : null;
     const camps = !cs ? `<p class="lvl-note-sm">Camps couldn't load here. <a href="camps.html?${q}${grad ? "grad=" + encodeURIComponent(grad) + "&" : ""}from=fml" data-track="fml_list_click" data-track-detail="camps_all">Open Camp Finder</a> instead.</p>`
@@ -466,6 +516,7 @@
         <label><span>School size</span><select data-picks-size><option value="">Any size</option>${(Picks.SIZES || []).map(x => `<option value="${esc(x.id)}"${filters.size === x.id ? " selected" : ""}>${esc(x.label)}</option>`).join("")}</select></label>
       </div>
       <h4 class="lvl-fit-h">Matched schools${st || filters.state || filters.region ? "" : " (across the country)"}</h4>
+      ${r.list.length ? `<p class="lvl-note-sm lvl-save-line" data-save-line role="status">${saveLineHtml()}</p>` : ""}
       ${r.total ? `<p class="lvl-note-sm lvl-picks-count">Showing ${r.list.length} of ${r.total} matching school${r.total === 1 ? "" : "s"}${r.total > r.list.length ? `. <button type="button" class="lvl-picks-more" data-picks-more="${Math.min(LIST_COLLEGES_MAX, r.total)}">Show ${Math.min(LIST_COLLEGES_MAX, r.total)}</button>` : ""}.</p>` : ""}
       ${colleges}
       ${cite}
@@ -475,12 +526,19 @@
       ${camps}
       <p class="lvl-fit-more"><a href="camps.html?${q}${stQ}${grad ? "grad=" + encodeURIComponent(grad) + "&" : ""}from=fml" data-track="fml_list_click" data-track-detail="camps_all">See all upcoming camps${cs ? ` (${cs.total} at your level)` : ""}</a></p>
       <p class="lvl-note-sm">${st ? "Colleges are picked by level and distance from home, camps by level and date" : "Colleges and camps are picked by level only"}, not by how you'd fit a program. Confirm dates and details on the official page.</p>`;
+    if (!savePromptSent && r.list.length) { savePromptSent = true; try { window.PSR && window.PSR.track && window.PSR.track("fml_save_prompt", SIGNED_IN ? "in" : "out"); } catch (_) {} }
   }
   function fillPicks() {
     const secs = app.querySelectorAll("[data-picks]");
     if (!secs.length) return;
     const redraw = () => { if (PROGRAMS) app.querySelectorAll("[data-picks]").forEach(drawPicks); };
-    Promise.all([loadCamps(), loadPrograms().catch(() => null)]).then(() => {
+    const auth = window.PSRLevelSync ? window.PSRLevelSync.signedIn().catch(() => false) : Promise.resolve(false);
+    Promise.all([loadCamps(), loadPrograms().catch(() => null), auth]).then(async ([, , on]) => {
+      SIGNED_IN = !!on;
+      if (on && PROGRAMS) {
+        try { (await window.PSRLevelSync.savedSchoolIds()).forEach(i => SAVED.add(i)); } catch (_) {}
+        try { await applyPendingSave(); } catch (_) {}
+      }
       if (PROGRAMS) return redraw();
       secs.forEach(s => {
         s.querySelector(".lvl-picks-b").innerHTML = `<p class="lvl-note-sm">The school list couldn't load. <a href="colleges.html?bands=${encodeURIComponent(s.dataset.bands)}&from=fml">Open College Finder</a> or <a href="camps.html?bands=${encodeURIComponent(s.dataset.bands)}&from=fml">Camp Finder</a> instead.</p>`;
@@ -2007,6 +2065,7 @@
       app.querySelectorAll("[data-picks]").forEach(sec => { sec.dataset.filterCount = box.dataset.filterCount; drawPicks(sec); });
       return;
     }
+    const sv = e.target.closest("[data-save-school]"); if (sv) { onSaveSchool(sv); return; }
     const eh = e.target.closest("[data-email-handoff]");
     if(eh){if(window.PSR&&window.PSR.track)window.PSR.track("email_handoff",eh.dataset.school?"school":"general");try{sessionStorage.setItem("psr_email_handoff_v2",JSON.stringify(R.handoff(state.input,state.result.reads[+eh.dataset.emailHandoff])));location.href="email-coach.html?from=level"+(eh.dataset.school?"&school="+encodeURIComponent(eh.dataset.school):"");}catch(error){if(window.PSR)window.PSR.toast("This browser cannot transfer your metrics. Open Email Coach and enter them there.");}return;}
     const cp=e.target.closest("[data-copy-snapshot]");if(cp){const text=R.snapshot(state.input,state.result.reads[+cp.dataset.copySnapshot]);Promise.resolve().then(()=>navigator.clipboard.writeText(text)).then(()=>window.PSR&&window.PSR.toast("Coach snapshot copied")).catch(()=>{const out=document.getElementById("snapshotText"+cp.dataset.copySnapshot);out.hidden=false;out.value=text;out.focus();out.select();});return;}

@@ -72,6 +72,19 @@
     write(ACCT, mine); drop(KEY);
     return mine;
   }
+  // Saved schools: the same private saved_schools list College Finder uses (RLS: own rows only; user_id set by the database).
+  async function saveSchool(programId) {
+    const sb = client(), u = await user();
+    if (!sb || !u) return { ok: false, signedOut: true };
+    const { error } = await sb.from("saved_schools").insert({ program_id: programId });
+    return { ok: !error || error.code === "23505" };   // 23505: already saved
+  }
+  async function savedSchoolIds() {
+    const sb = client(), u = await user();
+    if (!sb || !u) return [];
+    const { data, error } = await sb.from("saved_schools").select("program_id").limit(1000);
+    return error || !data ? [] : data.map(r => r.program_id);
+  }
   function discardAnon() { drop(KEY); }
   // Sign-out: remove this account's copy from the device.
   function forgetAccount() { drop(ACCT); try { sessionStorage.removeItem(HANDOFF); } catch (_) {} }
@@ -84,5 +97,5 @@
   }
   // Backward compatible name used by older pages.
   const sync = current;
-  window.PSRLevelSync = { KEY, ACCT, user, save, current, sync, latest, pendingImport, importAnon, discardAnon, forgetAccount, clearDevice, anon, local: anon, signedIn: async () => !!(await user()) };
+  window.PSRLevelSync = { KEY, ACCT, user, save, current, sync, latest, pendingImport, importAnon, saveSchool, savedSchoolIds, discardAnon, forgetAccount, clearDevice, anon, local: anon, signedIn: async () => !!(await user()) };
 })();
