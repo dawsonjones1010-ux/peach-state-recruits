@@ -395,7 +395,7 @@
   }
   // Offer only (shown to signed-in players, as before). The college and camp lists are picksHtml's job.
   function offerOnlyHtml(bands) { return offerHtml(bands); }
-  const LIST_COLLEGES = 5, LIST_CAMPS = 3;
+  const LIST_COLLEGES = (window.PSRPicks && window.PSRPicks.COUNT) || 15, LIST_CAMPS = 3, LIST_COLLEGES_MAX = (window.PSRPicks && window.PSRPicks.COUNT_MAX) || 25;
   function levelLabel(bands) { const LG = window.PSRLogic; return bands.map(b => LG.BAND_LABELS[b]).join(" and "); }
   // Short lists on every result: colleges at the level they got (near their home state if they chose one) and the
   // next camps. Level only. It does not rate how a player fits any school.
@@ -427,27 +427,46 @@
     const LG = window.PSRLogic, bands = sec.dataset.bands.split(","), idx = sec.dataset.picks, st = homeState();
     const label = levelLabel(bands), grad = state.input.gradYear;
     const opts = LG.STATE_NAMES.map(n => `<option${n === st ? " selected" : ""}>${esc(n)}</option>`).join("");
-    const r = st ? window.PSRPicks.pick(PROGRAMS, bands, st, LIST_COLLEGES) : { list: nationwideSample(PROGRAMS, bands, LIST_COLLEGES) };
+    const Picks = window.PSRPicks;
+    const filters = {
+      region: sec.dataset.filterRegion || "",
+      state: sec.dataset.filterState || "",
+      maxNet: sec.dataset.filterMaxnet || "",
+      division: sec.dataset.filterDivision || "",
+      size: sec.dataset.filterSize || ""
+    };
+    const count = +sec.dataset.filterCount || LIST_COLLEGES;
+    const r = Picks.pick(PROGRAMS, bands, st, count, filters);
     const q = "bands=" + encodeURIComponent(bands.join(",")) + "&";
     const stQ = st ? "state=" + encodeURIComponent(st) + "&" : "";
     const usd = v => "$" + Math.round(v).toLocaleString("en-US");
     const costLine = p => {
       const bits = [p.avg_net_price != null ? `Avg net price ${usd(p.avg_net_price)}/yr` : "",
-        p.tuition_in_state != null ? (p.tuition_out_state != null && p.tuition_out_state !== p.tuition_in_state ? `Tuition ${usd(p.tuition_in_state)} in-state, ${usd(p.tuition_out_state)} out-of-state` : `Tuition ${usd(p.tuition_in_state)}`) : ""].filter(Boolean);
+        p.tuition_in_state != null ? (p.tuition_out_state != null && p.tuition_out_state !== p.tuition_in_state ? `Tuition ${usd(p.tuition_in_state)} in-state, ${usd(p.tuition_out_state)} out-of-state` : `Tuition ${usd(p.tuition_in_state)}`) : "",
+        p.undergrad_enrollment != null ? Number(p.undergrad_enrollment).toLocaleString("en-US") + " undergraduates" : ""].filter(Boolean);
       const src = /^https:\/\/collegescorecard\.ed\.gov\//.test(p.academic_source_url || "") ? ` <a class="lvl-pick-src" href="${esc(p.academic_source_url)}" target="_blank" rel="noopener">Scorecard</a>` : "";
       return bits.length ? `<span class="lvl-pick-cost">${esc(bits.join(" · "))}${p.academic_year ? ` (${esc(p.academic_year)})` : ""}${src}</span>` : `<span class="lvl-pick-cost">Cost not loaded for this school</span>`;
     };
     const years = [...new Set(r.list.map(p => p.academic_year).filter(Boolean))];
-    const cite = r.list.length ? `<p class="lvl-note-sm lvl-pick-cite">Cost and location: U.S. Department of Education <a href="https://collegescorecard.ed.gov/" target="_blank" rel="noopener">College Scorecard</a>${years.length ? ", " + esc(years.join(" and ")) + " data" : ""}, from our College Finder directory (spot-checked against Scorecard Dec 2, 2026). Net price is the average yearly cost after grants and scholarships for students who get federal aid. Costs change every year, so confirm with the school.</p>` : "";
+    const cite = r.list.length ? `<p class="lvl-note-sm lvl-pick-cite">Cost and location: U.S. Department of Education <a href="https://collegescorecard.ed.gov/" target="_blank" rel="noopener">College Scorecard</a>${years.length ? ", " + esc(years.join(" and ")) + " data" : ""}, from our College Finder directory (spot-checked against Scorecard Dec 2, 2026). Net price is the average yearly cost after grants and scholarships for students who get federal aid. A max-price or school-size filter leaves out schools with no published net price or enrollment — we do not invent those figures. Costs and enrollment change every year, so confirm with the school.</p>` : "";
     const colleges = r.list.length ? `<ul class="lvl-pick-list">${r.list.map(p => `<li><div class="lvl-pick-n"><a href="colleges.html#school=${encodeURIComponent(p.slug)}" data-track="fml_list_click" data-track-detail="college">${esc(p.name)}</a><span>${esc(LG.BAND_LABELS[p.band] || p.level)} · ${esc([p.city, p.state].filter(Boolean).join(", "))}</span>${costLine(p)}</div><button class="lvl-pick-email" type="button" data-email-handoff="${idx}" data-school="${esc(p.slug)}">Email coach</button></li>`).join("")}</ul>`
-      : `<p class="lvl-note-sm">No ${esc(label)} programs in or next to ${esc(st)}.</p>`;
+      : `<p class="lvl-note-sm">No ${esc(label)} programs match these filters${st && !filters.state && !filters.region ? " in or next to " + esc(st) : ""}.</p>`;
     const cs = CAMP_ROWS.length ? campsFor(bands, st, grad) : null;
     const camps = !cs ? `<p class="lvl-note-sm">Camps couldn't load here. <a href="camps.html?${q}${grad ? "grad=" + encodeURIComponent(grad) + "&" : ""}from=fml" data-track="fml_list_click" data-track-detail="camps_all">Open Camp Finder</a> instead.</p>`
       : cs.list.length ? `<ul class="lvl-pick-list lvl-camp-list">${cs.list.map(c => campRowHtml(c, q)).join("")}</ul>`
       : `<p class="lvl-note-sm">No upcoming ${esc(label)} camps are listed right now. Camp Finder also lists camps at every level.</p>`;
     sec.querySelector(".lvl-picks-b").innerHTML = `<p class="lvl-note-sm lvl-fit-for">Matched by level: <b>${esc(label)}</b>${grad ? ` · Class of ${esc(grad)}` : ""}${st ? ` · near ${esc(st)}` : ""}</p>
       <label class="lvl-picks-state"><span>Your home state <em>(optional)</em></span><select data-picks-state><option value="">Choose a state</option>${opts}</select></label>
-      <h4 class="lvl-fit-h">Matched schools${st ? "" : " (a few across the country)"}</h4>
+      <div class="lvl-picks-filters" data-picks-filters>
+        <p class="lvl-picks-filters-h">Narrow the list</p>
+        <label><span>Region</span><select data-picks-region><option value="">Any region</option>${(Picks.REGION_NAMES || []).map(n => `<option${filters.region === n ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
+        <label><span>State</span><select data-picks-filter-state><option value="">Any state${st && !filters.state ? " (nearby first)" : ""}</option>${LG.STATE_NAMES.map(n => `<option${filters.state === n ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
+        <label><span>Max average net price</span><select data-picks-maxnet><option value="">No max</option>${[15000,20000,25000,30000,40000].map(v => `<option value="${v}"${String(filters.maxNet) === String(v) ? " selected" : ""}>Up to ${usd(v)} / year</option>`).join("")}</select></label>
+        <label><span>Division</span><select data-picks-div><option value="">Any division</option>${(Picks.DIVISIONS || []).map(n => `<option${filters.division === n ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
+        <label><span>School size</span><select data-picks-size><option value="">Any size</option>${(Picks.SIZES || []).map(x => `<option value="${esc(x.id)}"${filters.size === x.id ? " selected" : ""}>${esc(x.label)}</option>`).join("")}</select></label>
+      </div>
+      <h4 class="lvl-fit-h">Matched schools${st || filters.state || filters.region ? "" : " (across the country)"}</h4>
+      ${r.total ? `<p class="lvl-note-sm lvl-picks-count">Showing ${r.list.length} of ${r.total} matching school${r.total === 1 ? "" : "s"}${r.total > r.list.length ? `. <button type="button" class="lvl-picks-more" data-picks-more="${Math.min(LIST_COLLEGES_MAX, r.total)}">Show ${Math.min(LIST_COLLEGES_MAX, r.total)}</button>` : ""}.</p>` : ""}
       ${colleges}
       ${cite}
       ${PROGRAMS_STALE ? `<p class="lvl-note-sm"><b>Using a saved copy of the college list.</b> Some schools may have changed; confirm in College Finder.</p>` : ""}
@@ -1966,6 +1985,14 @@
     render(NOV, true);
   });
   app.addEventListener("click", (e) => {
+    const more = e.target.closest("[data-picks-more]");
+    if (more) {
+      const box = more.closest("[data-picks]");
+      if (!box) return;
+      box.dataset.filterCount = more.getAttribute("data-picks-more") || String(LIST_COLLEGES_MAX);
+      app.querySelectorAll("[data-picks]").forEach(sec => { sec.dataset.filterCount = box.dataset.filterCount; drawPicks(sec); });
+      return;
+    }
     const eh = e.target.closest("[data-email-handoff]");
     if(eh){if(window.PSR&&window.PSR.track)window.PSR.track("email_handoff",eh.dataset.school?"school":"general");try{sessionStorage.setItem("psr_email_handoff_v2",JSON.stringify(R.handoff(state.input,state.result.reads[+eh.dataset.emailHandoff])));location.href="email-coach.html?from=level"+(eh.dataset.school?"&school="+encodeURIComponent(eh.dataset.school):"");}catch(error){if(window.PSR)window.PSR.toast("This browser cannot transfer your metrics. Open Email Coach and enter them there.");}return;}
     const cp=e.target.closest("[data-copy-snapshot]");if(cp){const text=R.snapshot(state.input,state.result.reads[+cp.dataset.copySnapshot]);Promise.resolve().then(()=>navigator.clipboard.writeText(text)).then(()=>window.PSR&&window.PSR.toast("Coach snapshot copied")).catch(()=>{const out=document.getElementById("snapshotText"+cp.dataset.copySnapshot);out.hidden=false;out.value=text;out.focus();out.select();});return;}
@@ -2009,7 +2036,31 @@
   app.addEventListener("input", e => { if (e.target.dataset.num) state.confirmed.delete(e.target.dataset.num); if (e.target.dataset.plain) state.confirmed.delete(e.target.dataset.plain); });
   app.addEventListener("change", (e) => {
     const t = e.target;
-    if (t.matches("[data-picks-state]")) { try { localStorage.setItem(window.PSRPicks.STATE_KEY, t.value); } catch (_) {} const which = t.closest("[data-picks]").dataset.picks; app.querySelectorAll("[data-picks]").forEach(drawPicks); const s = app.querySelector(`[data-picks="${which}"] [data-picks-state]`); if (s) s.focus(); return; }
+    if (t.matches("[data-picks-state], [data-picks-region], [data-picks-filter-state], [data-picks-maxnet], [data-picks-div], [data-picks-size], [data-picks-more]")) {
+      const box = t.closest("[data-picks]");
+      if (t.matches("[data-picks-state]")) { try { localStorage.setItem(window.PSRPicks.STATE_KEY, t.value); } catch (_) {} }
+      const bind = (key, sel) => { const el = box.querySelector(sel); if (el && el.value != null) box.dataset[key] = el.value; };
+      bind("filterRegion", "[data-picks-region]");
+      bind("filterState", "[data-picks-filter-state]");
+      bind("filterMaxnet", "[data-picks-maxnet]");
+      bind("filterDivision", "[data-picks-div]");
+      bind("filterSize", "[data-picks-size]");
+      if (t.matches("[data-picks-more]")) box.dataset.filterCount = t.getAttribute("data-picks-more") || String(LIST_COLLEGES_MAX);
+      const which = box.dataset.picks, focusSel = t.matches("[data-picks-more]") ? "[data-picks-more], .lvl-picks-count" : t.getAttribute("data-picks-state") != null ? "[data-picks-state]" : t.tagName === "SELECT" ? `[${[...t.attributes].find(a => a.name.startsWith("data-picks-")).name}]` : null;
+      app.querySelectorAll("[data-picks]").forEach(sec => {
+        if (sec !== box) {
+          sec.dataset.filterRegion = box.dataset.filterRegion || "";
+          sec.dataset.filterState = box.dataset.filterState || "";
+          sec.dataset.filterMaxnet = box.dataset.filterMaxnet || "";
+          sec.dataset.filterDivision = box.dataset.filterDivision || "";
+          sec.dataset.filterSize = box.dataset.filterSize || "";
+          sec.dataset.filterCount = box.dataset.filterCount || "";
+        }
+        drawPicks(sec);
+      });
+      const s = focusSel ? app.querySelector(`[data-picks="${which}"] ${focusSel}`) : null; if (s && s.focus) s.focus();
+      return;
+    }
     if(t.dataset.h)state.confirmed.delete("heightIn");
     if (t.dataset.unknown) {
       const k = t.dataset.unknown; collect();

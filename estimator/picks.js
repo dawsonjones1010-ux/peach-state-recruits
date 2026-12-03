@@ -1,10 +1,12 @@
 /*
   Find My Level: "Schools to start with".
-  After a result, lists a few college programs at the player's level, closest to home first,
+  After a result, lists college programs at the player's level, closest to home first,
   each with an "Email coach" button that opens Email Coach with the player's metrics and that school.
-  Selection is by level and location only. It is not a rating of fit for any school.
-  Reads the public directory (data/programs.json). Nothing about the player is sent anywhere;
-  the chosen home state is kept in this browser only.
+  Selection is by level, location and the filters the player sets (region or state, max net price, division, school size).
+  It is not a rating of fit for any school.
+  Cost and enrollment come from the College Scorecard fields already on the public directory.
+  Reads the public directory (live programs list, or data/programs.json as a fallback). Nothing about the player is sent anywhere;
+  the chosen home state and filters are kept in this browser only.
 */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory(require("../recruiting/logic.js"));
@@ -12,7 +14,8 @@
 })(typeof self !== "undefined" ? self : this, function (L) {
   "use strict";
 
-  const COUNT = 6;
+  const COUNT = 15;
+  const COUNT_MAX = 25;
   const STATE_KEY = "psr_home_state";
   // Bordering states (by postal code), used to fill the list when the home state has few programs.
   const NEAR = {
@@ -29,24 +32,60 @@
     VA: "MD DC WV KY TN NC", WA: "ID OR", WV: "OH PA MD VA KY", WI: "MI MN IA IL", WY: "MT SD NE CO UT ID"
   };
   const CODE = Object.fromEntries(Object.entries(L.STATES).map(([c, n]) => [n, c]));
+  // Named regions for the area filter (U.S. states; Puerto Rico is grouped with the Southeast).
+  const REGION = {
+    Southeast: "AL AR FL GA KY LA MS NC SC TN VA WV PR",
+    Northeast: "CT DE DC ME MD MA NH NJ NY PA RI VT",
+    Midwest: "IL IN IA KS MI MN MO NE ND OH SD WI",
+    Southwest: "AZ NM OK TX",
+    West: "AK CA CO HI ID MT NV OR UT WA WY"
+  };
+  const REGION_NAMES = Object.keys(REGION);
+  const DIVISIONS = ["NCAA D1", "NCAA D2", "NCAA D3", "NAIA", "JUCO"];
+  const SIZES = [
+    { id: "small", label: "Small (under 5,000 undergraduates)" },
+    { id: "medium", label: "Medium (5,000–15,000)" },
+    { id: "large", label: "Large (15,000 or more)" }
+  ];
 
   function nearNames(stateName) {
     const c = CODE[stateName];
     return new Set(((c && NEAR[c]) || "").split(" ").filter(Boolean).map(x => L.STATES[x]).filter(Boolean));
   }
+  function regionNames(region) {
+    return new Set(((REGION[region] || "").split(" ").filter(Boolean).map(x => L.STATES[x]).filter(Boolean)));
+  }
+  // College Scorecard undergraduate enrollment buckets. Null if the directory has no enrollment for that school — never invent a size.
+  function sizeBucket(enrollment) {
+    if (enrollment == null || enrollment === "" || Number.isNaN(Number(enrollment))) return null;
+    const n = Number(enrollment);
+    if (n < 5000) return "small";
+    if (n < 15000) return "medium";
+    return "large";
+  }
 
-  // Home state first, then bordering states. Within each, the player's level before the next one down, then A to Z.
-  // Programs farther away are left to the College Finder link.
-  function pick(programs, bands, homeState, n) {
+  // Home state first, then bordering states (unless a state/region filter is set). Within each, the player's level before the next one down, then A to Z.
+  // Filters: { state, region, maxNet, division, size }. Schools missing a Scorecard figure are dropped from a filter that needs that figure.
+  function pick(programs, bands, homeState, n, filters) {
     n = n || COUNT;
-    if (!homeState || !bands || !bands.length) return { list: [], total: 0 };
+    filters = filters || {};
+    if (!bands || !bands.length) return { list: [], total: 0, inState: 0 };
     const near = nearNames(homeState);
-    const pool = programs.filter(p => p.record_status !== "hidden" && bands.includes(p.band || L.bandOf(p)));
-    const tier = p => p.state === homeState ? 0 : near.has(p.state) ? 1 : 2;
-    const list = pool.filter(p => tier(p) < 2).sort((a, b) =>
+    const stateFilter = filters.state || "";
+    const regionSet = filters.region ? regionNames(filters.region) : null;
+    const maxNet = filters.maxNet == null || filters.maxNet === "" ? null : Number(filters.maxNet);
+    let pool = programs.filter(p => p.record_status !== "hidden" && bands.includes(p.band || L.bandOf(p)));
+    if (stateFilter) pool = pool.filter(p => p.state === stateFilter);
+    else if (regionSet) pool = pool.filter(p => regionSet.has(p.state));
+    else if (homeState) pool = pool.filter(p => (p.state === homeState ? 0 : near.has(p.state) ? 1 : 2) < 2);
+    if (maxNet != null && !Number.isNaN(maxNet)) pool = pool.filter(p => p.avg_net_price != null && Number(p.avg_net_price) <= maxNet);
+    if (filters.division) pool = pool.filter(p => p.level === filters.division);
+    if (filters.size) pool = pool.filter(p => sizeBucket(p.undergrad_enrollment) === filters.size);
+    const tier = p => !homeState ? 1 : p.state === homeState ? 0 : near.has(p.state) ? 1 : 2;
+    const list = pool.slice().sort((a, b) =>
       tier(a) - tier(b) || bands.indexOf(a.band || L.bandOf(a)) - bands.indexOf(b.band || L.bandOf(b)) || a.name.localeCompare(b.name)
     ).slice(0, n);
-    return { list, total: pool.filter(p => tier(p) < 2).length, inState: pool.filter(p => tier(p) === 0).length };
+    return { list, total: pool.length, inState: pool.filter(p => p.state === homeState).length };
   }
 
   // One directory for every recommendation (audit PSR-009): the same live, public program list College Finder uses.
@@ -60,7 +99,7 @@
       try {
         const rows = [];
         for (let from = 0; from < 10000; from += 1000) {
-          const r = await fetchFn(`${cfg.supabaseUrl.replace(/\/$/, "")}/rest/v1/programs?select=id,slug,name,level,conference,city,state,record_status,avg_net_price,tuition_in_state,tuition_out_state,academic_year,academic_source_url&order=name.asc,id.asc&offset=${from}&limit=1000`, { headers: { apikey: key, Authorization: "Bearer " + key } });
+          const r = await fetchFn(`${cfg.supabaseUrl.replace(/\/$/, "")}/rest/v1/programs?select=id,slug,name,level,conference,city,state,record_status,avg_net_price,tuition_in_state,tuition_out_state,undergrad_enrollment,academic_year,academic_source_url&order=name.asc,id.asc&offset=${from}&limit=1000`, { headers: { apikey: key, Authorization: "Bearer " + key } });
           if (!r.ok) throw new Error(String(r.status));
           const page = await r.json();
           rows.push.apply(rows, page);
@@ -74,5 +113,5 @@
     return { programs: withBand(d.programs || []), stale: true };
   }
 
-  return { pick, nearNames, loadPrograms, COUNT, STATE_KEY };
+  return { pick, nearNames, regionNames, sizeBucket, loadPrograms, COUNT, COUNT_MAX, STATE_KEY, REGION_NAMES, DIVISIONS, SIZES, REGION };
 });
