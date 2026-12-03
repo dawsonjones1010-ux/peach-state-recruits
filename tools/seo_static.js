@@ -51,6 +51,7 @@ const faq = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: 
 idx = idx.includes("<!--seo-static-->") ? between(idx, "<!--seo-static-->", "<!--/seo-static-->", "\n" + ld(offers) + "\n" + ld(faq) + "\n")
   : idx.replace("</head>", "<!--seo-static-->\n" + ld(offers) + "\n" + ld(faq) + "\n<!--/seo-static-->\n</head>");
 if (!idx.includes("Free, no card needed")) throw new Error("index.html is missing the hero line 'Free, no card needed' under Find My Level");
+if (!idx.includes("Featured for colleges.") && !idx.includes("Featured for<br>colleges.")) throw new Error("index.html is missing the hero headline 'Your film. Featured for colleges.'");
 fs.writeFileSync(path.join(ROOT, "index.html"), idx);
 
 
