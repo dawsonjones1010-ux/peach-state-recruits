@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Inter:wght@400;500;600;700;800&family=Kaushan+Script&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=89">
+<link rel="stylesheet" href="styles.css?v=90">
 </head>
 <body>
 <header class="nav">
@@ -73,6 +73,14 @@
         <a class="btn btn-line" href="my-recruiting.html">My Recruiting tools</a>
       </div>
     </div>
+
+    <aside class="pc-card" id="pcCard" hidden>
+      <h2>Profile completeness</h2>
+      <div class="pc-meter" role="img" id="pcMeter" aria-label="Profile completeness"><i id="pcBar"></i></div>
+      <p class="pc-score" id="pcScore"></p>
+      <ul class="pc-list" id="pcList"></ul>
+      <div class="pc-prompts" id="pcPrompts"></div>
+    </aside>
 
     <aside class="views-card" id="viewsCard" hidden>
       <h2>Profile views</h2>
@@ -361,6 +369,7 @@
     loadAcademics();
     loadQuotes();
     loadScoutLinks();
+    paintComplete();
     if (window.PSRCoachLinks) window.PSRCoachLinks.mountList($("clCard"));
   }
 
@@ -637,13 +646,58 @@
     $("scoutSave").disabled = false;
   });
 
+
+  let schedCount = 0, acadFilled = false, metricCount = 0;
+  function pcDismissed() {
+    try { return JSON.parse(localStorage.getItem("psr_pc_dismiss_" + (player && player.id || "")) || "{}"); } catch (e) { return {}; }
+  }
+  function pcDismiss(key) {
+    const d = pcDismissed(); d[key] = 1;
+    try { localStorage.setItem("psr_pc_dismiss_" + (player && player.id || ""), JSON.stringify(d)); } catch (e) {}
+    paintComplete();
+  }
+  function paintComplete() {
+    const box = $("pcCard"); if (!box || !player) return;
+    const val = id => (($(id) && $(id).value) || "").trim();
+    const items = [
+      ["name", "Name", !!val("f_name")],
+      ["class", "Class", !!val("f_grad_year")],
+      ["position", "Position", !!val("f_position")],
+      ["school", "High school", !!val("f_school")],
+      ["team", "Team", !!val("f_team")],
+      ["hometown", "Hometown", !!val("f_location")],
+      ["height", "Height", !!val("f_height")],
+      ["weight", "Weight", !!val("f_weight")],
+      ["ig", "Instagram handle", !!val("f_player_instagram")],
+      ["metrics", "At least one metric", metricCount > 0],
+      ["schedule", "Where to see you play", schedCount > 0],
+      ["academics", "Academics (GPA or major)", acadFilled]
+    ];
+    const done = items.filter(x => x[2]).length, n = items.length, pct = Math.round(done / n * 100);
+    $("pcBar").style.width = pct + "%";
+    $("pcMeter").setAttribute("aria-label", "Profile completeness: " + done + " of " + n);
+    $("pcScore").textContent = done + " of " + n + " complete (" + pct + "%)";
+    $("pcList").innerHTML = items.map(([id, label, ok]) => `<li class="${ok ? "is-done" : ""}"><a href="#${id === "schedule" ? "schedFs" : id === "academics" ? "acadFs" : id === "metrics" ? "metricsFs" : "profileForm"}">${ok ? "Done" : "Add"}: ${escH(label)}</a></li>`).join("");
+    const d = pcDismissed(), prompts = [];
+    if (!schedCount && !d.schedule) prompts.push(`<div class="pc-prompt"><p>Add where coaches can see you play — event name, dates and city. <a href="#schedFs">Add a date</a></p><button type="button" class="btn btn-line btn-sm" data-pc-dismiss="schedule">Dismiss</button></div>`);
+    if (!acadFilled && !d.academics) prompts.push(`<div class="pc-prompt"><p>Add your academics (GPA or intended major). They stay private until a parent or guardian approves. <a href="#acadFs">Add academics</a></p><button type="button" class="btn btn-line btn-sm" data-pc-dismiss="academics">Dismiss</button></div>`);
+    $("pcPrompts").innerHTML = prompts.join("");
+    box.hidden = false;
+  }
+  $("pcCard").addEventListener("click", e => {
+    const b = e.target.closest("[data-pc-dismiss]"); if (!b) return;
+    e.preventDefault(); pcDismiss(b.getAttribute("data-pc-dismiss"));
+  });
+
   async function loadSchedule() {
     const box = $("scList"); if (!box || !player) return;
     $("scStart").min = todayET(); $("scEnd").min = todayET();
     const { data, error } = await sb.from("player_schedule").select("id,event_name,start_date,end_date,city,state").eq("player_id", player.id).order("start_date");
-    if (error) { box.innerHTML = `<p class="small muted">Couldn't load your events.</p>`; return; }
+    if (error) { box.innerHTML = `<p class="small muted">Couldn't load your events.</p>`; schedCount = 0; paintComplete(); return; }
     const t = todayET();
     const up = (data || []).filter(e => (e.end_date || e.start_date) >= t);
+    schedCount = up.length;
+    paintComplete();
     box.innerHTML = up.length ? up.map(e => `<div class="sc-row"><div><b>${escH(e.event_name)}</b><span>${fmtEv(e.start_date)}${e.end_date && e.end_date !== e.start_date ? " – " + fmtEv(e.end_date) : ""} · ${escH(e.city)}, ${escH(e.state)}</span></div><button class="btn btn-line btn-sm" type="button" data-sc-del="${e.id}">Remove</button></div>`).join("")
       : `<p class="small muted" style="margin:0">No upcoming events yet. When you add one, a "Where to see me play" box shows on your profile.</p>`;
     box.querySelectorAll("[data-sc-del]").forEach(b => b.addEventListener("click", async () => {
@@ -678,6 +732,8 @@
     if (!player || !$("acGpa")) return;
     const { data } = await sb.from("player_academics").select("gpa,gpa_scale,intended_major,sat,act,parent_ok").eq("player_id", player.id).maybeSingle();
     const a = data || {};
+    acadFilled = !!(a.gpa != null && a.gpa !== "" || a.intended_major || a.sat || a.act);
+    paintComplete();
     $("acGpa").value = a.gpa != null ? Number(a.gpa).toFixed(2) : ""; $("acScale").value = a.gpa_scale || "";
     $("acMajor").value = a.intended_major || ""; $("acSat").value = a.sat || ""; $("acAct").value = a.act || "";
     $("acOk").checked = !!a.parent_ok; acadStateText(a);
@@ -695,6 +751,8 @@
     $("acSave").disabled = false;
     if (error) { P.msg($("acMsg"), niceErr(error), "err"); return; }
     acadStateText(data);
+    acadFilled = !!(row.gpa != null && row.gpa !== "" || row.intended_major || row.sat || row.act);
+    paintComplete();
     P.msg($("acMsg"), data.parent_ok ? "Saved. Your academics show on your profile." : "Saved. They stay private until a parent or guardian approves.", "ok");
   });
 
@@ -704,6 +762,8 @@
     renderMetrics();
   }
   function renderMetrics() {
+    metricCount = (metrics || []).length;
+    paintComplete();
     const used = new Set(metrics.map(m => m.key));
     const rows = metrics.map(m => {
       const [st, sub] = m.status === "verified" && m.evidence_kind === "event" ? ["Verified at event", "Checked against your proof photo"]
