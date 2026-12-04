@@ -1,5 +1,78 @@
 [
   {
+    "slug": "connor-smith",
+    "active": true,
+    "name": "Connor Smith",
+    "sport": "Baseball",
+    "position": "RHP/1B/3B",
+    "gradYear": 2030,
+    "school": "Gordon Lee High School",
+    "team": "",
+    "location": "Georgia",
+    "coverImage": "images/players/connor-smith.jpg",
+    "headline": "CONNOR SMITH IS A RANKED GEORGIA ARM🎯📈",
+    "playerInstagram": [
+      "connor_smith2030"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "6'2\""
+      },
+      {
+        "label": "Weight",
+        "value": "220 lb"
+      },
+      {
+        "label": "Position",
+        "value": "RHP/1B/3B"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Connor Smith | RHP/1B/3B | 2030 | 6’2 | 220 | Gordon Lee High School\n\n🔥 Connor Smith is a 2030 right-hander from Gordon Lee High School with a physical 6’2, 220-pound frame and a ranked arm. He checks in as the No. 4 right-handed pitcher in Georgia and No. 75 nationally.\n\n🎯 On the mound, Smith pairs an 84 mph fastball with the big, strong frame scouts want in a right-handed arm. As he fills out and sharpens his command, the room to add velocity is easy to see.\n\n💥 At the plate, a 94 mph exit velocity backs up legitimate raw power. His size and strength give him real damage potential.\n\n⚡️ Defensively, he gives his team options at first base and third base when he is not on the rubber.\n\nWith a ranked right-handed arm, a physical build and power in the box, Smith is a 2030 Georgia prospect to follow. 📈",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/connor-smith/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/connor-smith/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/connor-smith/clip3.mp4",
+        "title": "Highlight clip 3"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/connor-smith/clip4.mp4",
+        "title": "Highlight clip 4"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/connor-smith/clip5.mp4",
+        "title": "Highlight clip 5"
+      }
+    ],
+    "coachReport": "Profile: 2030 RHP/1B/3B from Georgia. Gordon Lee High School. 6'2\", 220 lb.\nPitching: On the mound, Smith pairs an 84 mph fastball with the big, strong frame scouts want in a right-handed arm. As he fills out and sharpens his command, the room to add velocity is easy to see.\nHitting: At the plate, a 94 mph exit velocity backs up legitimate raw power. His size and strength give him real damage potential.\nDefense: Defensively, he gives his team options at first base and third base when he is not on the rubber.",
+    "featuredRank": null,
+    "featureDate": "2026-12-04"
+  },
+  {
     "slug": "john-papaemmanuel",
     "active": true,
     "name": "John Papaemmanuel",
