@@ -1455,6 +1455,7 @@
         v: 1, t: new Date().toISOString(), position: U.POS[read.position] || read.position, gradYear: state.input.gradYear || null,
         level: lv ? { key: lv.key, label: lv.label, short: lv.short, score: lv.display, primary: !!fit.primary } : null,
         bands: ak ? [ak].concat(ai >= 0 && ai < 5 ? [LADDER[ai + 1]] : []) : [],
+        confidence: fit && fit.confidence && fit.confidence.label ? { label: String(fit.confidence.label), score: typeof fit.confidence.score === "number" ? fit.confidence.score : null } : null,
         handoff: (() => { try { return R.handoff(state.input, read); } catch (_) { return null; } })(),
         input: JSON.parse(JSON.stringify(state.input)), raw: Object.assign({}, state.raw)
       };

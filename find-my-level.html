@@ -30,7 +30,7 @@
 /* Phones can keep this page cached for ~10 minutes after an update. If version.json says a newer
    build is live, reload once with a cache-busting query so players never see stale scores.
    Bump PSR_FML_V and version.json together on every Find My Level release. */
-window.PSR_FML_V = 75;
+window.PSR_FML_V = 76;
 (function () {
   try {
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
@@ -171,7 +171,7 @@ window.PSR_FML_V = 75;
 <script src="estimator/report.js?v=39"></script>
 <script src="recruiting/logic.js?v=46"></script>
 <script src="estimator/picks.js?v=49"></script>
-<script src="estimator/ui.js?v=79"></script>
+<script src="estimator/ui.js?v=80"></script>
 <script src="estimator/getfeatured.js?v=3"></script>
 <script>
 (function () {

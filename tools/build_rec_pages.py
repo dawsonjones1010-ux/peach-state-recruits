@@ -11,12 +11,12 @@ ASSET_V = {
     "config.js": "49", "shared.js": "61", "recruiting/rec.css": "52", "recruiting/email.css": "42",
     "recruiting/logic.js": "47", "recruiting/data.js": "49", "recruiting/ui.js": "55",
     "recruiting/roadmap.js": "39", "recruiting/calendar.js": "39", "recruiting/colleges.js": "54", "recruiting/camps.js": "54",
-    "recruiting/research.js": "40", "recruiting/email.js": "42", "recruiting/email-ui.js": "48", "recruiting/hub.js": "65",
+    "recruiting/research.js": "40", "recruiting/email.js": "42", "recruiting/email-ui.js": "48", "recruiting/hub.js": "66", "recruiting/weekly-plan.js": "1", "estimator/picks.js": "1",
     "recruiting/admin.js": "49", "recruiting/coach-links.js": "2", "recruiting/levelsync.js": "3", "recruiting/return-panel.js": "2",
 }
 # Per-page pins where a page intentionally loads a different build.
 PAGE_V = {"colleges.html": {"recruiting/logic.js": "46"}, "camps.html": {"recruiting/logic.js": "46"}, "privacy.html": {"recruiting/logic.js": "46"}, "terms.html": {"recruiting/logic.js": "46"},
-          "my-recruiting.html": {"recruiting/data.js": "50"}, "admin-recruiting.html": {"recruiting/logic.js": "30"}}
+          "my-recruiting.html": {"recruiting/data.js": "51", "shared.js": "62", "recruiting/rec.css": "54"}, "admin-recruiting.html": {"recruiting/logic.js": "30"}}
 OUT = os.environ.get("REC_OUT", ROOT)  # REC_OUT=/tmp/x for a dry run
 BASE = "https://peachstaterecruits.com/"
 
@@ -237,7 +237,7 @@ PAGES = [
      "My Recruiting",
      "Your next steps, saved schools, coach emails and follow-ups in one private place.",
      """  <div id="app" aria-live="polite"><div class="rc-empty">Loading…</div></div>""",
-     ["recruiting/research.js", "recruiting/email.js", "recruiting/email-ui.js", "recruiting/coach-links.js", "recruiting/return-panel.js", "recruiting/hub.js"], "my-recruiting.html", True),
+     ["recruiting/research.js", "recruiting/email.js", "recruiting/email-ui.js", "recruiting/coach-links.js", "recruiting/return-panel.js", "estimator/picks.js", "recruiting/weekly-plan.js", "recruiting/hub.js"], "my-recruiting.html", True),
     ("camps.html",
      "Camp Finder: College Baseball Camps | Peach State Recruits",
      "Upcoming college baseball prospect camps from official school and registration pages. Dates, price, eligible grades, calendar export and travel cost estimates.",

@@ -21,7 +21,7 @@
     find_camp: "Shows when you have saved schools but no saved camps."
   };
 
-  const S = { user: null, profile: null, programs: [], byId: new Map(), saved: [], drafts: [], comms: [], tasks: [], camps: [], savedCamps: [], rules: [] };
+  const S = { user: null, profile: null, programs: [], byId: new Map(), saved: [], drafts: [], comms: [], tasks: [], camps: [], savedCamps: [], rules: [], progress: [] };
   const today = () => L.toISO(L.todayET());
   const pname = id => (S.byId.get(id) || {}).name || "";
   const plevel = id => (S.byId.get(id) || {}).level || "";
@@ -32,9 +32,11 @@
       api.table("communications").list(), api.table("plan_tasks").list(), api.listCamps(), api.table("saved_camps").list(), api.listRules()
     ]);
     const historical = await api.listSavedCamps(savedCamps.map(c => c.camp_id));
+    // This week's checked items. If the table is not there yet the card still works for the session.
+    const progress = await api.table("weekly_plan_progress").list().catch(() => []);
     if (generation != null && generation !== loadGeneration) return;
     const mergedCamps = [...new Map(camps.concat(historical).map(c => [c.id, c])).values()];
-    Object.assign(S, { profile, programs, saved, drafts, comms, tasks, camps: mergedCamps, savedCamps, rules });
+    Object.assign(S, { profile, programs, saved, drafts, comms, tasks, camps: mergedCamps, savedCamps, rules, progress });
     S.byId = new Map(programs.map(p => [p.id, p]));
     await fillFromLevel();
   }
@@ -159,7 +161,6 @@
       next = { t: "You're caught up this week", d: "Nothing is open on your roadmap right now. Saved schools and upcoming camps are below.", href: "#plan", label: "See my roadmap", k: "caught_up" };
     }
     const attention = due.map(c => ({ t: `Follow-up due: ${school(c.program_id)}`, s: `set for ${L.fmtDate(c.follow_up_on)}`, href: `#emails?kind=follow_up&program=${c.program_id}` }))
-      .concat(quiet.map(c => ({ t: `No reply logged: ${school(c.program_id)}`, s: `emailed ${L.fmtDate(c.occurred_on)}`, href: `#tracker?program=${c.program_id}` })))
       .concat(upcoming.filter(x => x.c.start_date <= addDays(t, 14)).map(x => ({ t: `Camp coming up: ${campName(x)}`, s: L.fmtDate(x.c.start_date, { weekday: "short", month: "short", day: "numeric" }), href: "#camps" })));
     // Last thing they did, from row timestamps.
     const ev = [];
@@ -172,7 +173,66 @@
     const openFu = L.openFollowUps(comms, t);
     return { next, lvl, savedN: colleges.length, emailsSent, draftsN: openDrafts.length, campsN: upcoming.length, colleges, upcoming, attention, last, due, openFu };
   }
-  function drawHome(level) {
+  // "This week" plan (recruiting/weekly-plan.js). Counted once per page load, after the Find My Level result is known.
+  let wpViewed = false;
+  function wpModel(level, roadmap) {
+    const WP = window.PSRWeeklyPlan; if (!WP) return null;
+    let home = ""; try { home = localStorage.getItem("psr_home_state") || ""; } catch (_) {}
+    return WP.build({
+      today: today(), profile: S.profile, saved: S.saved, programs: S.programs, comms: S.comms, drafts: S.drafts, level, progress: S.progress, homeState: home,
+      pick: window.PSRPicks ? window.PSRPicks.pick : null, roadmap
+    });
+  }
+  function wpTrack(action, detail) { try { if (window.PSR && window.PSR.track) window.PSR.track(action, detail); } catch (_) {} }
+  function wireWeekly(box, level) {
+    const card = $("#wpCard", box); if (!card) return;
+    const WP = window.PSRWeeklyPlan, ws = WP.weekStart(today());
+    const refresh = () => {
+      const boxes = $$("input[data-wp-key]", card), done = boxes.filter(b => b.checked).length;
+      const t = $(".wp-prog-t", card), bar = $(".wp-bar i", card);
+      if (t) t.innerHTML = `<b>${done}</b> of ${boxes.length} done`;
+      if (bar) bar.style.width = (boxes.length ? Math.round(100 * done / boxes.length) : 0) + "%";
+      $$(".wp-item", card).forEach(li => li.classList.toggle("done", !!(li.querySelector("input") || {}).checked));
+    };
+    const redraw = () => { const open = (document.getElementById("wpHow") || {}).open; drawHome(level); const h = document.getElementById("wpHow"); if (h && open) h.open = true; };
+    $$("input[data-wp-key]", card).forEach(cb => cb.onchange = async () => {
+      const key = cb.dataset.wpKey, sec = cb.dataset.wpSec; cb.disabled = true;
+      try {
+        if (cb.checked) {
+          if (!S.progress.some(r => r.week_start === ws && r.item_key === key)) S.progress.push(await api.table("weekly_plan_progress").insert({ week_start: ws, item_key: key }));
+          wpTrack("weekly_plan_item_done", sec);
+        } else {
+          const rows = S.progress.filter(r => r.week_start === ws && r.item_key === key);
+          for (const r of rows) await api.table("weekly_plan_progress").remove(r.id);
+          S.progress = S.progress.filter(r => !rows.includes(r));
+        }
+      } catch (_) { cb.checked = !cb.checked; U.toast("Couldn't save that. Try again."); }
+      cb.disabled = false; refresh();
+    });
+    // For emails sent outside the tool: log them here so follow-ups work from now on. Nothing is ever sent for you.
+    $$("[data-wp-log]", card).forEach(b => b.onclick = async () => {
+      const id = b.dataset.wpLog; b.disabled = true;
+      try {
+        const row = await api.table("communications").insert({ program_id: id, direction: "sent", kind: "introduction", channel: "email", occurred_on: today(), follow_up_on: addDays(today(), 10), summary: "Marked as emailed from This week" });
+        S.comms.push(row);
+        const sv = S.saved.find(x => x.program_id === id);
+        if (sv && sv.stage === "researching") { try { Object.assign(sv, await api.table("saved_schools").update(sv.id, { stage: "contacted" })); } catch (_) {} }
+        wpTrack("weekly_plan_item_done", "contact");
+        U.toast("Logged. A follow-up shows up here in 10 days if no reply is logged.");
+        redraw();
+      } catch (_) { b.disabled = false; U.toast("Couldn't save that. Try again."); }
+    });
+    $$("[data-wp-reply]", card).forEach(b => b.onclick = async () => {
+      const id = b.dataset.wpReply; b.disabled = true;
+      try {
+        S.comms.push(await api.table("communications").insert({ program_id: id, direction: "received", kind: "reply", channel: "email", occurred_on: today(), summary: "Marked as replied from This week" }));
+        if (!S.progress.some(r => r.week_start === ws && r.item_key === "followup:" + id)) S.progress.push(await api.table("weekly_plan_progress").insert({ week_start: ws, item_key: "followup:" + id }));
+        wpTrack("weekly_plan_item_done", "follow");
+        redraw();
+      } catch (_) { b.disabled = false; U.toast("Couldn't save that. Try again."); }
+    });
+  }
+  function drawHome(level, final) {
     const box = $("#mrHome"); if (!box) return;
     const m = homeModel(level), n = m.next;
     const RP = window.PSRReturnPanel;
@@ -180,7 +240,9 @@
       user: S.user, profile: S.profile, level, saved: S.saved, programs: S.byId,
       camps: S.camps, comms: S.comms, drafts: S.drafts, savedCamps: S.savedCamps, today: today()
     }, { allowPlayerLogin: true }) : { show: false };
-    const rpHtml = rpModel.show ? RP.html(rpModel) : "";
+    const wp = wpModel(level, n && n.k !== "caught_up" ? n : null);
+    // The card's own empty state replaces the "nothing saved yet" panel; the full return panel shows once there is something to pick up.
+    const rpHtml = rpModel.show && !(wp && rpModel.empty) ? RP.html(rpModel) : "";
     const when = iso => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString("en-US", { month: "short", day: "numeric" }); };
     const name = (S.profile && S.profile.first_name || "").trim().split(/\s+/)[0];
     const campWhen = c => L.fmtDate(c.start_date, { weekday: "short", month: "short", day: "numeric" });
@@ -213,18 +275,23 @@
       </div>
       ${fuBox}
       <div class="mr-box mr-attn"><h3>Needs attention</h3>${m.attention.length ? `<ul class="mr-list">${m.attention.slice(0, 6).map(a => `<li><a href="${esc(a.href)}">${esc(a.t)}</a><small>${esc(a.s)}</small></li>`).join("")}</ul>${m.attention.length > 6 ? `<p class="rc-small">+${m.attention.length - 6} more in Tracker and Camps</p>` : ""}` : `<p class="rc-muted">Nothing needs attention. Follow-ups that are due and camps in the next 14 days show up here.</p>`}</div>`;
-    box.innerHTML = `${rpHtml}<section class="mr-home" aria-labelledby="mrHomeT">
-      <div class="mr-next"><p class="mr-k" id="mrHomeT">${name ? `${esc(name)}, this week's step` : "This week's step"}</p><h2>${esc(n.t)}</h2>${n.d ? `<p>${esc(n.d)}</p>` : ""}
-        <a class="rc-btn primary" href="${esc(n.href)}" data-track="mr_next_click" data-track-detail="${esc(n.k)}">${esc(n.label)}</a></div>
+    // The weekly card replaces the old single "this week's step" banner; that step now sits at the bottom of the card.
+    const stepBanner = wp ? "" : `<div class="mr-next"><p class="mr-k" id="mrHomeT">${name ? `${esc(name)}, this week's step` : "This week's step"}</p><h2>${esc(n.t)}</h2>${n.d ? `<p>${esc(n.d)}</p>` : ""}
+        <a class="rc-btn primary" href="${esc(n.href)}" data-track="mr_next_click" data-track-detail="${esc(n.k)}">${esc(n.label)}</a></div>`;
+    box.innerHTML = `${wp ? window.PSRWeeklyPlan.html(wp) : ""}${rpHtml}<section class="mr-home" aria-label="Your recruiting at a glance">
+      ${stepBanner}
       ${rest}
     </section>`;
+    wireWeekly(box, level);
+    if (final && wp && !wpViewed) { wpViewed = true; wpTrack("weekly_plan_view", wp.emptyKind === "none" ? "empty" : wp.emptyKind ? "partial" : "filled"); }
     const icsBtn = $("#icsFollowups", box);
     if (icsBtn) icsBtn.onclick = () => U.download("follow-ups.ics", L.buildFollowUpICS((m.openFu || []).map(c => ({ id: c.id, program_id: c.program_id, follow_up_on: c.follow_up_on, subject: c.subject, school: pname(c.program_id) || "this school" }))), "text/calendar");
   }
     function fillHome() {
     drawHome(null);
     const LS = window.PSRLevelSync;
-    if (LS) LS.current().then(s => drawHome(s)).catch(() => {});
+    if (LS) LS.current().then(s => drawHome(s, true)).catch(() => drawHome(null, true));
+    else drawHome(null, true);
   }
 
   // ------------------------------------------------------------ PLAN
@@ -629,7 +696,7 @@
         </div>
       </div>
       <div class="mr-home mr-home-ex" aria-hidden="true">
-        <div class="mr-next"><p class="mr-k">This week's step</p><h2>Follow up with Coastal State University</h2><p>The follow-up date you set has arrived. Draft a short note and send it from your own email.</p><span class="rc-btn primary">Draft follow-up</span></div>
+        <div class="mr-next"><p class="mr-k">This week</p><h2>Contact 3 programs, follow up with 1 coach and update your video.</h2><p>Built from your saved schools, your emails and your Find My Level result. You can check items off, and it refreshes every Monday.</p><span class="rc-btn primary">Follow up with Coastal State University</span></div>
         <div class="mr-grid">
           <div class="mr-box"><h3>Your progress</h3><ul class="mr-stats"><li><b>High D2</b><span>Find My Level</span></li><li><b>3</b><span>saved schools</span></li><li><b>1</b><span>email sent</span></li><li><b>1</b><span>upcoming camps</span></li></ul></div>
           <div class="mr-box"><h3>Saved colleges</h3><ul class="mr-list"><li><b>Coastal State University</b><small>NCAA D2 · Contacted</small></li><li><b>Lakeview College</b><small>NAIA · Researching</small></li><li class="mr-x"><b>Northern Tech</b><small>NCAA D3 · Researching</small></li></ul></div>
