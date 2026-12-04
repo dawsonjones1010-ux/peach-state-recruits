@@ -23,15 +23,19 @@ const handle = C.instagram || "peachstaterecruits";
 const dmHref = "https://ig.me/m/" + handle;
 const dmLabel = "Get featured: DM @" + handle;
 const bestFor = (p) => { const r = (C.compare || []).find(x => x.label === "Best for"); return r && r[p.id] ? `<p class="plan-best"><b>Best for:</b> ${esc(r[p.id])}</p>` : ""; };
-const cards = C.packages.map(p => {
+const clipsLine = p => "Includes " + p.clips.charAt(0).toLowerCase() + p.clips.slice(1) + ".";
+const promiseHtml = p => `<ul class="plan-promise" aria-label="What to expect"><li>${esc(clipsLine(p))}</li><li>Delivered within an hour of receiving your clips.</li><li>${esc(C.terms.revisions)} included.</li></ul>`;
+// withTerms: the landing page keeps the per-card Stripe line; the homepage says it once, under the cards (#payNote).
+const makeCards = (withTerms) => C.packages.map(p => {
   const paid = checkoutOn && C.paymentLinks && C.paymentLinks[p.id];
   const href = paid ? C.paymentLinks[p.id] : dmHref;
   const label = paid ? `Buy ${p.name}, $${p.price}` : dmLabel;
   const termsPay = paid ? "Secure card checkout by Stripe." : "Order by Instagram DM to @" + handle + ".";
   return `
-    <article class="plan${p.highlight ? " featured" : ""}" id="plan-${esc(p.id)}"><h3>${esc(p.name)}</h3><p class="plan-tag">${esc(p.tagline)}</p>${bestFor(p)}<div class="price">$${p.price}<small>${esc(p.unit)}</small></div><ul class="ticks">${p.features.map(f => `<li>${esc(f)}</li>`).join("")}</ul><a class="btn ${p.highlight ? "btn-peach" : "btn-ink"} btn-block" href="${esc(href)}"${paid ? "" : ' target="_blank" rel="noopener"'}>${esc(label)}</a><ul class="plan-promise" aria-label="What to expect"><li>${esc(p.clips)}</li><li>${esc(C.terms.clock)}</li><li>${esc(C.terms.revisions)}</li></ul>`
-    + `<p class="plan-terms">${esc(termsPay)}</p></article>`;
+    <article class="plan${p.highlight ? " featured" : ""}" id="plan-${esc(p.id)}"><h3>${esc(p.name)}</h3><p class="plan-tag">${esc(p.tagline)}</p>${bestFor(p)}<div class="price">$${p.price}<small>${esc(p.unit)}</small></div><ul class="ticks">${p.features.map(f => `<li>${esc(f)}</li>`).join("")}</ul><a class="btn ${p.highlight ? "btn-peach" : "btn-ink"} btn-block" href="${esc(href)}"${paid ? "" : ' target="_blank" rel="noopener"'}>${esc(label)}</a>${promiseHtml(p)}`
+    + ((withTerms || !paid) ? `<p class="plan-terms">${esc(termsPay)}</p>` : "") + `</article>`;
 }).join("") + "\n    ";
+const cards = makeCards(false), lpCards = makeCards(true);
 const offers = {
   "@context": "https://schema.org", "@type": "Service", name: "Baseball player features and recruiting media",
   serviceType: "Baseball recruiting media", areaServed: { "@type": "Country", name: "United States" },
@@ -59,7 +63,7 @@ fs.writeFileSync(path.join(ROOT, "index.html"), idx);
 const lp = path.join(ROOT, "baseball-player-features.html");
 if (fs.existsSync(lp)) {
   let h = fs.readFileSync(lp, "utf8");
-  h = between(h, '<div class="pricing" id="pricing">', "</div><!--/pricing-->", cards);
+  h = between(h, '<div class="pricing" id="pricing">', "</div><!--/pricing-->", lpCards);
   h = between(h, "<!--seo-static-->", "<!--/seo-static-->", "\n" + ld(offers) + "\n");
   fs.writeFileSync(lp, h);
 }

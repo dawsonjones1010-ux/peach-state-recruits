@@ -2356,3 +2356,40 @@ html.buy-step-open{overflow:hidden}
 .pc-prompt{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px;padding:10px 12px;border:1px solid #f0c9a0;background:#fff7ef;border-radius:12px}
 .pc-prompt p{margin:0;flex:1;font-size:14px}
 @media (max-width:520px){.pc-list{grid-template-columns:1fr}}
+
+/* ===== Homepage fixes, Dec 4 2026 (critique) ===== */
+/* 1. Phone first screen: one short line under the headline, then Find My Level; stats stay below the carousel. */
+.hx-lead-m{display:none}
+@media (max-width:760px){
+  .hx-lead{display:none}
+  .hx-lead-m{display:block;margin:0;font-size:17px;line-height:1.5;color:var(--on-ink-2);max-width:26em}
+  .hx-cta{margin-top:20px}
+}
+/* 2. One "Get featured" on phones: the bottom bar (it hides in the hero, at the packages and at the closing CTA).
+   Header and menu buttons go; the hero, packages and closing sections have their own. Room so the bar never covers
+   the Shaun Munger link or the footer disclaimer. */
+@media (max-width:760px){
+  .nav-cta,.mobile-menu .mm-cta{display:none}
+  .work-sec{padding-bottom:calc(var(--sec) + 84px)}
+  footer{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+}
+/* 3. Package sub-lines: regular-weight sentences, left aligned */
+.plan-promise{text-align:left;font-weight:400;font-size:14px;line-height:1.45;margin:0;gap:3px}
+/* 4/5. Quick answers under the packages intro */
+.pkg-quick{list-style:none;margin:20px auto 0;padding:0;display:grid;gap:8px;max-width:46em;text-align:left;font-size:15px;line-height:1.5;color:var(--text-2)}
+.pkg-quick li{padding:10px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+.pkg-quick b{color:var(--text)}
+/* 7. Featured-example thumbnails: one 1:1 crop, no letterbox (the focal point keeps each name and face in frame) */
+.ex-media{aspect-ratio:1/1}
+.ex-media .photo-frame-bg{display:none}
+.ex-media .photo-frame-img{object-fit:cover;object-position:center top}
+.ex-media img[src*="beck-hoover"]{object-position:8% center}
+.ex-media img[src*="tim-ressegger"]{object-position:0% center}
+/* Minor: Basic card's "A real feature" block sits at the bottom of the card on desktop so all three Order buttons line up */
+@media (min-width:901px){
+  #plan-basic .feat-proof{order:1;margin-top:auto}
+}
+/* Minor: FAQ closing tile so both columns end level */
+.faq-more{margin:0;padding:18px 20px;border:1px dashed var(--line);border-radius:var(--r);font-size:15.5px;line-height:1.5;color:var(--text-2)}
+.faq-more a{color:var(--peach-ink);font-weight:700}
+@media (max-width:760px){.faq-more{margin-top:0}}

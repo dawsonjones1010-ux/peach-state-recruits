@@ -28,7 +28,7 @@ window.PSR_CONFIG = {
 
   // Optional one-line explanation shown under the "4M+ views" stats (e.g. what accounts/period it covers).
   // Leave empty to hide it.
-  statsCaption: "Instagram totals for @peachstaterecruits as of November 2026.",
+  statsCaption: "Instagram totals for @peachstaterecruits.",
 
   // Founder introduction. The section stays hidden until photo AND bio are filled in.
   // photo: an image file in the images folder, e.g. "images/founder.jpg".
@@ -108,7 +108,7 @@ window.PSR_CONFIG = {
       highlight: true,
       features: [
         "Everything in Pro",
-        "One-page recruiting PDF: video link, measurables, stats, grades and contact info",
+        "One-page recruiting PDF: video link, metrics, stats, grades and contact info",
         "Coach intro email written for your position and grad year, ready to send",
         "Schedule graphic: your upcoming tournaments, showcases and camps on one image you can post or send to coaches, so they know where to see you play",
         "Priority turnaround: your order is worked on first"
