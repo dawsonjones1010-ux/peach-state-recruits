@@ -206,6 +206,7 @@
           ${select("m_veloDevice", hasP() && hasField() ? "Velocity device (fastball and throws)" : hasP() ? "Fastball velocity device" : "Throwing velocity device", VELO_DEV, state.input.methods.veloDevice, v, { optional: true })}
         </div></details>
       <div class="lvl-actions"><button class="btn btn-line btn-lg" type="button" data-go="1">Back</button><button class="btn btn-peach btn-lg" type="submit">Next: about the metrics</button></div>
+      <p class="lvl-skip-row"><button class="lvl-skip" type="button" data-skip-evidence>Skip, see my results</button><span>The next step is optional. You can add it after your result.</span></p>
     </form>`;
   }
 
@@ -395,7 +396,7 @@
   }
   // Offer only (shown to signed-in players, as before). The college and camp lists are picksHtml's job.
   function offerOnlyHtml(bands) { return offerHtml(bands); }
-  const LIST_COLLEGES = (window.PSRPicks && window.PSRPicks.COUNT) || 15, LIST_CAMPS = 3, LIST_COLLEGES_MAX = (window.PSRPicks && window.PSRPicks.COUNT_MAX) || 25;
+  const LIST_COLLEGES = 5, LIST_COLLEGES_MID = 15, LIST_CAMPS = 3, LIST_COLLEGES_MAX = (window.PSRPicks && window.PSRPicks.COUNT_MAX) || 25;
   function levelLabel(bands) { const LG = window.PSRLogic; return bands.map(b => LG.BAND_LABELS[b]).join(" and "); }
   // Short lists on every result: colleges at the level they got (near their home state if they chose one) and the
   // next camps. Level only. It does not rate how a player fits any school.
@@ -517,7 +518,7 @@
       </div>
       <h4 class="lvl-fit-h">Matched schools${st || filters.state || filters.region ? "" : " (across the country)"}</h4>
       ${r.list.length ? `<p class="lvl-note-sm lvl-save-line" data-save-line role="status">${saveLineHtml()}</p>` : ""}
-      ${r.total ? `<p class="lvl-note-sm lvl-picks-count">Showing ${r.list.length} of ${r.total} matching school${r.total === 1 ? "" : "s"}${r.total > r.list.length ? `. <button type="button" class="lvl-picks-more" data-picks-more="${Math.min(LIST_COLLEGES_MAX, r.total)}">Show ${Math.min(LIST_COLLEGES_MAX, r.total)}</button>` : ""}.</p>` : ""}
+      ${r.total ? `<p class="lvl-note-sm lvl-picks-count">Showing ${r.list.length} of ${r.total} matching school${r.total === 1 ? "" : "s"}${r.total > r.list.length ? (() => { const nx = Math.min(r.list.length < LIST_COLLEGES_MID ? LIST_COLLEGES_MID : LIST_COLLEGES_MAX, r.total); return `. <button type="button" class="lvl-picks-more" data-picks-more="${nx}">Show ${nx - r.list.length} more</button>`; })() : ""}.</p>` : ""}
       ${colleges}
       ${cite}
       ${PROGRAMS_STALE ? `<p class="lvl-note-sm"><b>Using a saved copy of the college list.</b> Some schools may have changed; confirm in College Finder.</p>` : ""}
@@ -549,6 +550,12 @@
   // ---- Results layout: the answer first, the detail after ----
   // Top: level, how you line up, priorities, colleges at your level, next steps.
   // Everything else for that read goes into one closed "Full breakdown" section.
+  // Offered after the result, never before it: when and how the metrics were measured (the optional "Evidence" step).
+  function evidenceOfferHtml() {
+    const m = (state.input && state.input.meta) || {};
+    if (m.date || m.environment || m.method || m.source || m.link) return "";
+    return `<div class="lvl-evidence-offer"><p><b>Want a firmer read?</b> Tell us when and how these metrics were measured. It can raise your confidence score and adds context to the comparison.</p><button class="btn btn-line" type="button" data-edit-evidence>Add measurement details</button></div>`;
+  }
   function arrangeRead(readEl) {
     const board = readEl.querySelector(":scope > .lvl-board");
     if (!board || readEl.querySelector(":scope > .lvl-more")) return;
@@ -561,6 +568,12 @@
     const extra = document.createElement("div");
     extra.className = "lvl-board lvl-board-more";
     kids.filter(c => c.matches(".lvl-msum, .pro-source-note") && c !== where && c !== prio).forEach(c => extra.appendChild(c));
+    // Score, then the next-level gaps, then one primary action; Share and the free-account box come after it.
+    const shareEl = board.querySelector(".lvl-sharebar"), lockEl = board.querySelector(".lvl-lock-cta");
+    const act = document.createElement("div");
+    act.className = "lvl-board lvl-after-actions no-print";
+    [lockEl, shareEl].forEach(el => { if (el) act.appendChild(el); });
+    act.insertAdjacentHTML("beforeend", evidenceOfferHtml());
     const TOP = ".lvl-board, .lvl-up, .lvl-picks, .lvl-linksave, .lvl-offer, .lvl-onetap, .lvl-likeyou, .lvl-share";
     const rest = [...readEl.children].filter(c => !c.matches(TOP));
     const more = document.createElement("details");
@@ -570,7 +583,9 @@
     const body = more.querySelector(".lvl-more-b");
     if (extra.children.length) body.appendChild(extra);
     rest.forEach(c => body.appendChild(c));
-    ["lvl-picks", "lvl-linksave", "lvl-offer", "lvl-onetap", "lvl-likeyou", "lvl-share"].forEach(cls => { const el = readEl.querySelector(":scope > ." + cls); if (el) readEl.appendChild(el); });
+    ["lvl-onetap"].forEach(cls => { const el = readEl.querySelector(":scope > ." + cls); if (el) readEl.appendChild(el); });
+    if (act.children.length) readEl.appendChild(act);
+    ["lvl-picks", "lvl-linksave", "lvl-offer", "lvl-likeyou", "lvl-share"].forEach(cls => { const el = readEl.querySelector(":scope > ." + cls); if (el) readEl.appendChild(el); });
     readEl.appendChild(more);
   }
   window.addEventListener("beforeprint", () => document.querySelectorAll(".lvl-more:not([open])").forEach(d => { d.open = true; d.dataset.printOpened = "1"; }));
@@ -816,6 +831,20 @@
     const tip = conf.missing && conf.missing.length ? ` Would strengthen this: ${(conf.missing[0].replace(/\.$/, "").replace(/^./, c => c.toLowerCase()))}.` : "";
     return `<p class="lvl-conf-chip"><span>Confidence: <b>${esc(conf.label)}</b></span> How complete and checkable your metrics are, not how good they are.${esc(tip)}</p>`;
   }
+  // One plain sentence from the actual result: the fit at the headline level (and any tied level), then what would firm it up.
+  function plainVerdict(fit, anchor) {
+    try {
+      const lv = (k) => fit.levels.find(l => l.key === k);
+      const names = [anchor.short].concat((fit.ties || []).map(k => lv(k) && lv(k).short).filter(Boolean));
+      const list = names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names[names.length - 1] : names[0];
+      const sc = anchor.display;
+      const lead = !fit.primary ? `Closest level right now is ${list}, not a full match yet.`
+        : sc >= 90 ? `Strong fit for ${list}.` : sc >= 80 ? `Competitive fit for ${list}.` : sc >= 70 ? `Developing fit for ${list}.` : `Still building toward ${list}.`;
+      const conf = fit.confidence, m0 = conf && conf.label !== "High" && conf.missing && conf.missing[0] ? String(conf.missing[0]).replace(/\.$/, "") : "";
+      const tail = !m0 ? "" : /^add\b/i.test(m0) ? ` ${m0.charAt(0).toUpperCase() + m0.slice(1)} to firm this up.` : ` To firm this up: ${m0.charAt(0).toLowerCase() + m0.slice(1)}.`;
+      return `<p class="lvl-plain">${esc(lead + tail)}</p>`;
+    } catch (_) { return ""; }
+  }
   function matchSection(fit, M, young, idx) {
     const lv = (k) => fit.levels.find(l => l.key === k);
     const anchor = lv(fit.primary || fit.closest), stretch = fit.stretch ? lv(fit.stretch) : null, juco = lv("juco");
@@ -842,6 +871,7 @@
         <p class="lvl-pill-h">Where your metrics line up</p>
         <div class="lvl-fit-row">${pRing(anchor.display, anchor.short, anchor.classification)}
           <div class="lvl-best">
+            ${plainVerdict(fit, anchor)}
             ${fit.primary ? `<p class="lvl-best-k">Primary recruiting target${fit.provisional ? " (provisional)" : ""}</p><p class="lvl-best-l">${esc(anchor.label)}</p>`
               : `<p class="lvl-best-k">Closest level right now</p><p class="lvl-best-l">${esc(anchor.label)}</p><p class="lvl-best-a">Not a full match yet: no level has all of its core benchmarks met. Close the gaps in your plan below and this becomes your target.</p>`}
             ${shareBarHtml(idx)}
@@ -1373,7 +1403,7 @@
   function lockCtaHtml() {
     if (unlocked) return "";
     return `<div class="lvl-lock-cta no-print"><p class="lvl-lock-t">Save this result</p>
-      <p>It's free, and it unlocks your full report.</p>
+      <p>It's free, and it unlocks your full report. Your result stays on this device either way.</p>
       <a class="btn btn-peach btn-lg" href="my-recruiting.html?next=fml#create" data-lock-cta>Create a free account</a>
       <p class="lvl-note-sm">Already have one? <a href="my-recruiting.html?next=fml#signin">Sign in</a>.</p></div>`;
   }
@@ -1385,6 +1415,8 @@
   // One line under the level board: saved to the account, or sign in to keep it on any device.
   function paintAcct() {
     app.querySelectorAll(".lvl-acct-line").forEach(p => {
+      // Signed out: the "Save this result" box already says it, once. This line only reports the saved state.
+      p.hidden = !unlocked && acctStatus !== "saved" && acctStatus !== "saving";
       p.innerHTML = acctStatus === "saved" ? `<b>Saved to your account.</b> It's in <a href="my-recruiting.html">My Recruiting</a> and on any device you sign in on.`
         : acctStatus === "saving" ? "Saving…"
         : `<a href="my-recruiting.html#signin"><b>Sign in or create a free account</b></a> to keep this result on any device. It's saved on this one either way.`;
@@ -2023,7 +2055,7 @@
     trackStepView(state.step);
     if (state.step === 4) {
       app.querySelectorAll(".lvl-read[data-read]").forEach(arrangeRead);
-      app.querySelectorAll(".lvl-read[data-read] > .lvl-board").forEach(b => { if (!b.nextElementSibling || !b.nextElementSibling.classList.contains("lvl-acct-line")) b.insertAdjacentHTML("afterend", `<p class="lvl-acct-line no-print" role="status"></p>`); });
+      app.querySelectorAll(".lvl-read[data-read]").forEach(rd => { const b = rd.querySelector(":scope > .lvl-board"); if (b && (!b.nextElementSibling || !b.nextElementSibling.classList.contains("lvl-acct-line"))) b.insertAdjacentHTML("afterend", `<p class="lvl-acct-line no-print" role="status"></p>`); });
       if (!unlocked && window.PSRLevelSync) window.PSRLevelSync.signedIn().then(on => { if (on && !unlocked) { unlocked = true; render(); } }).catch(() => {});
       app.querySelectorAll("[data-lock-cta]").forEach(a => a.addEventListener("click", () => { try { window.PSR && window.PSR.track && window.PSR.track("fml_unlock_click", ""); } catch (_) {} }));
       if (!acctStatus && window.PSRLevelSync) window.PSRLevelSync.signedIn().then(on => { if (!acctStatus) { acctStatus = on && state.saved && state.saved.synced ? "saved" : "signedout"; paintAcct(); } });
@@ -2057,15 +2089,23 @@
     collect();
     const v = check(state.step);
     if (v.errors.length || v.warnings.length) { render(v); return; }
-    if (state.step === 3) {
-      state.result = L.evaluate(state.data, state.input); state.step = 4; state.tab = 0; saveProgress();
-      try { const r0 = state.result.reads[0]; if (window.PSR && window.PSR.track) window.PSR.track("fml_result", r0 ? fmlResultCode(r0) : "none"); } catch (_) {}
-      saveSummary();
-    }
+    if (state.step === 3) finishResults();
     else state.step += 1;
     render(NOV, true);
   });
+  // Same evaluation and the same fml_result count, whether it comes from step 3 or from "Skip, see my results" on step 2.
+  function finishResults() {
+    state.result = L.evaluate(state.data, state.input); state.step = 4; state.tab = 0; saveProgress();
+    try { const r0 = state.result.reads[0]; if (window.PSR && window.PSR.track) window.PSR.track("fml_result", r0 ? fmlResultCode(r0) : "none"); } catch (_) {}
+    saveSummary();
+  }
   app.addEventListener("click", (e) => {
+    if (e.target.closest("[data-skip-evidence]")) {
+      e.preventDefault(); collect();
+      const v = check(2);
+      if (v.errors.length || v.warnings.length) { render(v); return; }
+      finishResults(); render(NOV, true); return;
+    }
     const more = e.target.closest("[data-picks-more]");
     if (more) {
       const box = more.closest("[data-picks]");

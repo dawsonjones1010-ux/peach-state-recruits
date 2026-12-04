@@ -43,7 +43,7 @@ const rows=p=>p.evaluate(()=>JSON.parse(localStorage.getItem("__stubdb")||'{"lev
  // B signs out; a signed-out result is made on the device
  await p.evaluate(()=>localStorage.removeItem("__stubuser"));
  await runFml(p,'90');
- ok(/Sign in or create a free account/.test(await p.locator('.lvl-acct-line').first().innerText()),"signed-out result invites sign-in");
+ ok(/Create a free account/.test(await p.locator('.lvl-lock-cta').first().innerText()),"signed-out result invites sign-in once, in the Save this result box (the account line stays hidden)");
  r=await rows(p);ok(r.length===1,"signed-out result is not uploaded");
  // B signs in: no automatic upload, explicit import offered
  await p.evaluate(()=>localStorage.setItem("__stubuser","userB"));
