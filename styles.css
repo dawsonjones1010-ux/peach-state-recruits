@@ -2412,6 +2412,8 @@ html.buy-step-open{overflow:hidden}
   .players-page .lp-browse .lp-chip,.players-page .lp-browse .lp-lab{flex:none;white-space:nowrap}
   .players-page .lp-browse{margin-bottom:10px}
 }
+.players-page .samples + .claim-inline{margin:28px 0 8px}
+
 .pc-stats:empty{display:flex;align-items:center}
 .pc-stats:empty::before{content:"View profile";font-weight:700;font-size:13.5px;color:var(--text-2)}
 
