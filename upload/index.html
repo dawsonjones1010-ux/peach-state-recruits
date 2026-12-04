@@ -17,7 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css?v=82">
 <link rel="stylesheet" href="/recruiting/rec.css?v=52">
-<link rel="stylesheet" href="/upload/upload.css?v=4">
+<link rel="stylesheet" href="/upload/upload.css?v=5">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -30,7 +30,7 @@
 <section class="rc-intro">
   <div class="rc-wrap">
     <h1>Send your photo and clips</h1>
-    <p id="upLead">Thanks for your order. Upload one photo and three clips straight from your phone, plus a few details. Send the original files, we handle the editing. Takes about 3 minutes.</p>
+    <p id="upLead">Thanks for your order. Upload one photo and three clips straight from your phone, plus a few details. Send the original files, we handle the editing. Use Wi-Fi if you can, since video files are big. Takes a few minutes.</p>
   </div>
 </section>
 <div class="rc-wrap rc-body">
@@ -39,27 +39,25 @@
       <label>Player's full name<input name="player_name" id="upName" required maxlength="120" autocomplete="off" autocapitalize="words"></label>
       <div class="od-grid">
         <label>Position(s)<input name="position" id="upPos" required maxlength="60" placeholder="e.g. SS/RHP" autocapitalize="characters"></label>
-        <label>Class (graduation year)<input name="grad_year" id="upYear" type="number" required min="2024" max="2045" inputmode="numeric" placeholder="e.g. 2028"></label>
+        <label>Class (graduation year)<select name="grad_year" id="upYear" required><option value="" selected disabled>Choose a year</option><option value="2026">2026</option><option value="2027">2027</option><option value="2028">2028</option><option value="2029">2029</option><option value="2030">2030</option><option value="2031">2031</option><option value="2032">2032</option><option value="2033">2033</option></select></label>
       </div>
       <label>School<input name="school" id="upSchool" required maxlength="160" autocomplete="off" autocapitalize="words" placeholder="High school or current school"></label>
       <label>Instagram @<input name="player_instagram" id="upIg" required maxlength="61" placeholder="@handle" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off"><span class="od-hint">The player's Instagram, so we can tag it.</span></label>
       <label>Additional information (optional)<textarea name="additional_info" id="upInfo" rows="4" maxlength="2000" placeholder="Anything else we should know (stats, highlights, travel team, etc.)"></textarea></label>
     </fieldset>
     <fieldset><legend>2. Photo</legend>
-      <label class="up-pick">Player photo
-        <input type="file" id="upPhoto" name="photo" required accept="image/jpeg,image/png,image/heic,image/heif,image/webp">
-        <span class="od-hint">A clear vertical action or portrait photo. One photo, up to 15 MB.</span>
-      </label>
+      <input type="file" class="up-hide" id="upPhoto" name="photo" accept="image/jpeg,image/png,image/heic,image/heif,image/webp" aria-describedby="upPhotoHint">
+      <label class="up-drop" for="upPhoto" id="upPhotoDrop"><span class="up-drop-ic" aria-hidden="true">+</span><span class="up-drop-t" id="upPhotoBtnT">Choose a photo</span><span class="up-drop-s">Tap to pick from your camera roll</span></label>
+      <p class="od-hint" id="upPhotoHint">A clear vertical action or portrait photo. One photo, up to 15 MB.</p>
       <div class="od-cover" id="upPhotoBox" hidden><img id="upPhotoImg" alt="Your photo preview" width="96" height="128"><span id="upPhotoName"></span></div>
     </fieldset>
     <fieldset><legend>3. Clips</legend>
-      <p class="od-hint">Pick three clips from your camera roll. Choose the original videos, not ones saved from a message or app, so the quality stays full. Each clip up to 50 MB.</p>
-      <label class="up-pick">Clip 1<input type="file" class="up-clip" id="upClip1" required accept="video/mp4,video/quicktime,video/x-m4v,video/webm"></label>
-      <p class="up-file" id="upClip1Info" hidden></p>
-      <label class="up-pick">Clip 2<input type="file" class="up-clip" id="upClip2" required accept="video/mp4,video/quicktime,video/x-m4v,video/webm"></label>
-      <p class="up-file" id="upClip2Info" hidden></p>
-      <label class="up-pick">Clip 3<input type="file" class="up-clip" id="upClip3" required accept="video/mp4,video/quicktime,video/x-m4v,video/webm"></label>
-      <p class="up-file" id="upClip3Info" hidden></p>
+      <p class="od-hint">Pick three clips from your camera roll, all at once or one at a time. Choose the original videos, not ones saved from a message or app, so the quality stays full. Each clip up to 50 MB.</p>
+      <input type="file" class="up-hide" id="upClips" name="clips" multiple accept="video/mp4,video/quicktime,video/x-m4v,video/webm" aria-describedby="upClipCount">
+      <label class="up-drop" for="upClips" id="upClipsDrop"><span class="up-drop-ic" aria-hidden="true">+</span><span class="up-drop-t" id="upClipsBtnT">Choose up to 3 clips</span><span class="up-drop-s">Tap to pick from your camera roll</span></label>
+      <p class="up-count" id="upClipCount" aria-live="polite">No clips chosen yet.</p>
+      <ul class="up-list" id="upClipList"></ul>
+      <p class="up-wifi">Use Wi-Fi if you can, and keep this page open until the bar finishes.</p>
     </fieldset>
     <button class="btn btn-peach btn-lg btn-block" type="submit" id="upSubmit">Send photo and clips</button>
     <div class="up-prog" id="upProg" hidden>
@@ -84,7 +82,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/config.js?v=49"></script>
 <script src="/shared.js?v=60"></script>
-<script src="/upload/upload.js?v=5"></script>
+<script src="/upload/upload.js?v=6"></script>
 <script>document.getElementById("copy").textContent = "\u00a9 " + new Date().getFullYear() + " Peach State Recruits";</script>
 </body>
 </html>

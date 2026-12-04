@@ -31,7 +31,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=89">
+<link rel="stylesheet" href="styles.css?v=92">
 </head>
 <body>
 <a class="skip" href="#app">Skip to profile</a>
@@ -261,8 +261,8 @@
     // Contact: the family's approved email when set; otherwise honestly via Peach State's Instagram
     const dm = p.contactInstagram || p.account || C.instagram;
     const contactHref = `https://ig.me/m/${esc(dm)}`;
-    const contactBtn = `<a class="btn btn-peach btn-lg" href="${contactHref}" ${ext$}>${ICON.ig}Contact via Peach State</a>`;
-    const contactShort = `<a class="btn btn-peach" href="${contactHref}" ${ext$}>${ICON.ig}Contact via PSR</a>`;
+    const contactBtn = `<a class="btn btn-line btn-lg" href="${contactHref}" ${ext$}>${ICON.ig}Contact via Peach State</a>`;
+    const contactShort = `<a class="btn btn-peach" href="${contactHref}" ${ext$}>${ICON.ig}Contact via Peach State</a>`;
     const contactNote = `No family contact listed yet. Messages go to @${esc(dm)} on Instagram and we pass them along.`;
 
     const handles = (p.playerInstagram || []).map(h => String(h).replace(/^@/, "")).filter(h => /^[\w.]{1,30}$/.test(h));
@@ -323,16 +323,19 @@
           ${facts.length ? `<dl class="pf-facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}
           ${metricsBox}
           <div class="p-actions">
+            <a class="btn btn-peach btn-lg" href="#highlights" id="watchBtn">${ICON.play}Watch film</a>
             ${contactBtn}
-            <a class="btn btn-line btn-lg" href="#highlights" id="watchBtn">${ICON.play}Watch film</a>
-            <button class="btn btn-line btn-lg" id="shareBtn" type="button">${ICON.share}Share</button>
+            <div class="p-share no-print">
+              <button class="btn btn-line btn-lg" id="shareBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="shareMenu">${ICON.share}Share<span class="p-caret" aria-hidden="true"></span></button>
+              <div class="p-menu" id="shareMenu" role="menu" aria-label="Share this profile" hidden>
+                <button type="button" role="menuitem" id="nativeShare" hidden>${ICON.share}Share via…</button>
+                <button type="button" role="menuitem" data-copy>${ICON.link}Copy profile link</button>
+                <button type="button" role="menuitem" id="qrBtn">${ICON.qr}QR code</button>
+                <button type="button" role="menuitem" id="printBtn">${ICON.print}Print one-pager</button>
+              </div>
+            </div>
           </div>
           <p class="p-contact-note">${contactNote}</p>
-          <div class="p-tools">
-            <button class="btn btn-ghost btn-sm" type="button" data-copy style="color:var(--on-ink-2)">${ICON.link}Copy profile link</button>
-            <button class="btn btn-ghost btn-sm" type="button" id="qrBtn" style="color:var(--on-ink-2)">${ICON.qr}QR code</button>
-            <button class="btn btn-ghost btn-sm" type="button" id="printBtn" style="color:var(--on-ink-2)">${ICON.print}Print one-pager</button>
-          </div>
           <p class="print-only small" style="margin-top:10px">Profile: ${esc(shareUrl)}</p>
         </div>
       </section>
@@ -365,14 +368,35 @@
     const ps = document.getElementById("pSticky");
     const setSticky = (show) => { ps.classList.toggle("show", show); ps.setAttribute("aria-hidden", String(!show)); ps.querySelectorAll("a,button").forEach(b => b.tabIndex = show ? 0 : -1); };
     setSticky(false);
-    if ("IntersectionObserver" in window) { stickyIO = new IntersectionObserver(([e]) => setSticky(!e.isIntersecting)); stickyIO.observe(document.querySelector(".p-actions")); }
+    if ("IntersectionObserver" in window) { stickyIO = new IntersectionObserver(([e]) => setSticky(!e.isIntersecting && e.boundingClientRect.top < 0)); stickyIO.observe(document.querySelector(".p-actions")); }
 
     const share = () => PSR.shareLink(shareUrl, `${p.name} | Peach State Recruits`, `${p.name}, ${["baseball " + (p.position || "player"), cls].filter(Boolean).join(", ")}`);
     document.getElementById("watchBtn").addEventListener("click", e => {
       e.preventDefault();
       document.getElementById("highlights").scrollIntoView({ behavior: PSR.reducedMotion() ? "auto" : "smooth" });
     });
-    document.getElementById("shareBtn").addEventListener("click", share);
+    // Share menu (keyboard: Enter/Space/Down opens, Up/Down/Home/End move, Esc closes and returns focus, Tab closes)
+    const shBtn = document.getElementById("shareBtn"), shMenu = document.getElementById("shareMenu"), shNative = document.getElementById("nativeShare");
+    if (navigator.share) shNative.hidden = false;
+    const shItems = () => [...shMenu.querySelectorAll('[role="menuitem"]')].filter(b => !b.hidden);
+    const shClose = (refocus) => { if (shMenu.hidden) return; shMenu.hidden = true; shBtn.setAttribute("aria-expanded", "false"); if (refocus) shBtn.focus(); };
+    const shOpen = (focusItem) => { if (shBtn.getBoundingClientRect().top < 260) shBtn.scrollIntoView({ block: "center" }); shMenu.hidden = false; shBtn.setAttribute("aria-expanded", "true"); if (focusItem) shItems()[0].focus(); };
+    shBtn.addEventListener("click", e => { if (shMenu.hidden) shOpen(e.detail === 0); else shClose(false); });
+    shBtn.addEventListener("keydown", e => { if (e.key === "ArrowDown") { e.preventDefault(); shOpen(true); } else if (e.key === "Escape") shClose(true); });
+    shMenu.addEventListener("keydown", e => {
+      const its = shItems(), i = its.indexOf(document.activeElement);
+      if (e.key === "ArrowDown") { e.preventDefault(); its[(i + 1) % its.length].focus(); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); its[(i - 1 + its.length) % its.length].focus(); }
+      else if (e.key === "Home") { e.preventDefault(); its[0].focus(); }
+      else if (e.key === "End") { e.preventDefault(); its[its.length - 1].focus(); }
+      else if (e.key === "Escape") { e.preventDefault(); shClose(true); }
+      else if (e.key === "Tab") shClose(false);
+    });
+    shMenu.addEventListener("click", () => shClose(false));
+    shNative.addEventListener("click", share);
+    if (window.__pShareOff) document.removeEventListener("click", window.__pShareOff);
+    window.__pShareOff = e => { if (!e.target.closest || !e.target.closest(".p-share")) shClose(false); };
+    document.addEventListener("click", window.__pShareOff);
     ps.querySelector("[data-share]").addEventListener("click", share);
     document.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", () => PSR.copyText(shareUrl, "Profile link copied")));
     document.getElementById("printBtn").addEventListener("click", () => window.print());

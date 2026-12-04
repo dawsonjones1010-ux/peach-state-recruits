@@ -12,16 +12,18 @@
   const key = C.supabasePublishableKey || C.supabaseAnonKey;
   const sb = window.supabase && C.supabaseUrl && key ? (window.PSR_SB || (window.PSR_SB = window.supabase.createClient(C.supabaseUrl, key))) : null;
   const say = (t, err) => { status.textContent = t; status.classList.toggle("err", !!err); };
-  const mb = b => (b / 1048576).toFixed(b < 10485760 ? 1 : 0) + " MB";
+  const mb = b => b < 1048576 ? Math.max(1, Math.round(b / 1024)) + " KB" : (b / 1048576).toFixed(b < 10485760 ? 1 : 0) + " MB";
   const PKG = "pro";
   const MAX_SLOTS = 8, MIN_CLIPS = 1;
-  const photoIn = $("upPhoto"), clipIns = Array.from({length: MAX_SLOTS}, (_, i) => $("upClip" + (i + 1)));
+  const photoIn = $("upPhoto"), clipsIn = $("upClips");
+  let chosen = []; // clips picked so far, in the order picked (File objects); the picker can be used more than once
   const isVideo = f => !f.type || /^video\//.test(f.type) || /\.(mp4|mov|m4v|webm)$/i.test(f.name);
   const isImage = f => !f.type || /^image\/(jpeg|png|heic|heif|webp)$/.test(f.type) || /\.(jpe?g|png|heic|heif|webp)$/i.test(f.name);
 
   photoIn.addEventListener("change", () => {
     const f = photoIn.files && photoIn.files[0], box = $("upPhotoBox"), img = $("upPhotoImg");
-    if (!f) { box.hidden = true; return; }
+    if (!f) { box.hidden = true; $("upPhotoBtnT").textContent = "Choose a photo"; return; }
+    $("upPhotoBtnT").textContent = "Change photo";
     $("upPhotoName").textContent = `${f.name} · ${mb(f.size)}${f.size > MAX_PHOTO ? " · too big (15 MB max)" : ""}`;
     img.removeAttribute("src"); img.hidden = false;
     img.onerror = () => { img.hidden = true; };
@@ -33,22 +35,44 @@
     const m = String(msg || "").toLowerCase();
     return status === 413 || /payload too large|entitytoolarge|maximum size exceeded|exceeded the maximum allowed size/.test(m);
   };
-  const markClip = (i, tooBig) => {
-    const f = clipIns[i].files && clipIns[i].files[0], info = $("upClip" + (i + 1) + "Info");
-    if (!f) { info.hidden = true; info.classList.remove("bad"); info.textContent = ""; return; }
-    info.hidden = false;
-    if (tooBig) { info.textContent = SIZE_MSG; info.classList.add("bad"); }
-    else { info.textContent = `${f.name} · ${mb(f.size)}`; info.classList.remove("bad"); }
+  const badIdx = new Set(); // indexes of clips the server said were too big
+  const countEl = $("upClipCount"), listEl = $("upClipList"), clipsBtnT = $("upClipsBtnT");
+  const anyBig = () => chosen.some(f => f.size > MAX_CLIP);
+  const renderClips = () => {
+    listEl.textContent = "";
+    chosen.forEach((f, i) => {
+      const tooBig = f.size > MAX_CLIP || badIdx.has(i);
+      const li = document.createElement("li"); li.className = "up-file" + (tooBig ? " bad" : "");
+      const t = document.createElement("span"); t.className = "up-file-t";
+      t.textContent = tooBig ? `${f.name} · ${mb(f.size)} · ${SIZE_MSG}` : `${f.name} · ${mb(f.size)}`;
+      const rm = document.createElement("button"); rm.type = "button"; rm.className = "up-rm"; rm.textContent = "Remove";
+      rm.setAttribute("aria-label", `Remove ${f.name}`);
+      rm.addEventListener("click", () => { chosen.splice(i, 1); badIdx.clear(); renderClips(); if (!anyBig()) say(""); clipsIn.focus(); });
+      li.append(t, rm); listEl.appendChild(li);
+    });
+    const n = chosen.length;
+    countEl.textContent = n ? `${n} of ${MAX_SLOTS} clip${MAX_SLOTS === 1 ? "" : "s"} chosen.` : "No clips chosen yet.";
+    clipsBtnT.textContent = n >= MAX_SLOTS ? "Replace clips" : n ? "Add more clips" : `Choose up to ${MAX_SLOTS} clips`;
   };
-  const anyBig = () => clipIns.some(inp => inp.files && inp.files[0] && inp.files[0].size > MAX_CLIP);
-  clipIns.forEach((inp, i) => inp.addEventListener("change", () => {
-    const f = inp.files && inp.files[0];
-    if (!f) { markClip(i, false); if (!anyBig()) say(""); return; }
-    const big = f.size > MAX_CLIP;
-    markClip(i, big);
-    if (big || anyBig()) say(SIZE_MSG, true);
+  clipsIn.addEventListener("change", () => {
+    const picked = Array.from(clipsIn.files || []);
+    clipsIn.value = ""; // so the same file can be picked again after removing it
+    if (!picked.length) return;
+    badIdx.clear();
+    // choosing a full set again starts over; otherwise new picks are added to the ones already chosen
+    if (chosen.length >= MAX_SLOTS) chosen = [];
+    let skipped = 0;
+    for (const f of picked) {
+      if (chosen.some(c => c.name === f.name && c.size === f.size && c.lastModified === f.lastModified)) continue;
+      if (chosen.length >= MAX_SLOTS) { skipped++; continue; }
+      chosen.push(f);
+    }
+    renderClips();
+    if (anyBig()) say(SIZE_MSG, true);
+    else if (skipped) say(`You can send up to ${MAX_SLOTS} clips. We kept the first ${MAX_SLOTS} you picked.`, true);
     else say("");
-  }));
+  });
+  renderClips();
 
   const sbUrl = String(C.supabaseUrl || "").replace(/\/+$/, "");
   const prog = $("upProg"), bar = $("upBar"), fill = $("upBarFill"), pmeta = $("upProgMeta");
@@ -83,7 +107,7 @@
   form.addEventListener("submit", async e => {
     e.preventDefault();
     if (!form.reportValidity()) return;
-    const photo = photoIn.files && photoIn.files[0], clips = clipIns.map(i => i.files && i.files[0]).filter(Boolean);
+    const photo = photoIn.files && photoIn.files[0], clips = chosen.slice();
     if (!photo) return say("Add a photo of the player.", true);
     if (!isImage(photo)) return say("The photo must be a JPG, PNG, HEIC or WebP image.", true);
     if (photo.size > MAX_PHOTO) return say("The photo is over 15 MB. Pick a smaller one.", true);
@@ -93,14 +117,14 @@
     if (badType >= 0) return say(`Clip ${badType + 1} isn't a video. Pick a video from your camera roll.`, true);
     const big = clips.findIndex(c => c.size > MAX_CLIP);
     if (big >= 0) {
-      clipIns.forEach((inp, i) => { if (inp.files && inp.files[0] && inp.files[0].size > MAX_CLIP) markClip(i, true); });
-      $("upClip" + (big + 1) + "Info").scrollIntoView({ block: "center", behavior: "smooth" });
+      renderClips();
+      const badEl = listEl.querySelector(".up-file.bad"); if (badEl) badEl.scrollIntoView({ block: "center", behavior: "smooth" });
       return say(SIZE_MSG, true);
     }
     if (!sb) return say("The page couldn't connect. DM @peachstaterecruits on Instagram instead.", true);
     const v = k => String(new FormData(form).get(k) || "").trim();
     const year = Number(v("grad_year"));
-    if (!(year >= 2024 && year <= 2045)) return say("Enter the graduation year as four digits, like 2028.", true);
+    if (!(year >= 2024 && year <= 2045)) return say("Choose the graduation year.", true);
     const ig = v("player_instagram").replace(/^@+/, "").replace(/\s+/g, "");
     if (!/^[A-Za-z0-9._]{1,30}$/.test(ig)) return say("Enter the Instagram handle with letters, numbers, periods or underscores, like @name.", true);
 
@@ -118,7 +142,7 @@
         pmeta.textContent = `${label} · ${mb(all)} of ${mb(total)}`;
       }).then(() => { done += f.size; setBar(total ? done / total * 100 : 100); });
       const cpath = `${folder}/cover-${safeName(photo.name, "photo", 60)}`;
-      pmeta.textContent = `Photo · 0 MB of ${mb(total)}`;
+      pmeta.textContent = `Photo · starting, ${mb(total)} in all`;
       try { await send(cpath, photo, "Photo"); } catch (e) { throw new Error(`Couldn't upload the photo: ${e.message}`); }
       coverFile = { path: cpath, name: photo.name, size: photo.size, type: photo.type };
       for (let i = 0; i < clips.length; i++) {
@@ -126,7 +150,7 @@
         const path = `${folder}/${i + 1}-${safeName(f.name, "clip", 80)}`;
         try { await send(path, f, `Clip ${i + 1} of ${clips.length}`); } catch (e) {
           if (isSizeErr(e.status, e.message)) {
-            markClip(i, true);
+            badIdx.add(i); renderClips();
             const err = new Error(SIZE_MSG);
             err.size = true;
             throw err;
@@ -153,7 +177,7 @@
       btn.disabled = false;
       if (err && err.size) {
         say(SIZE_MSG, true);
-        const bad = document.querySelector(".up-file.bad");
+        const bad = listEl.querySelector(".up-file.bad");
         if (bad) bad.scrollIntoView({ block: "center", behavior: "smooth" });
       } else {
         say(`${err.message || "Something went wrong."} Try again, or DM @peachstaterecruits on Instagram.`, true);
