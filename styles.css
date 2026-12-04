@@ -495,7 +495,8 @@ footer .legal span:last-child{max-width:60em}
   .p-sticky{display:flex;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:35;gap:8px;padding:8px;border-radius:16px;background:rgba(10,17,32,.94);backdrop-filter:blur(12px);border:1px solid var(--ink-line);box-shadow:var(--shadow-lg);transform:translateY(140%);transition:transform .3s var(--ease)}
   .p-sticky.show{transform:none}
   .p-sticky .btn{flex:1}
-  body.has-psticky footer{padding-bottom:110px}
+  body.has-psticky{padding-bottom:calc(72px + env(safe-area-inset-bottom));scroll-padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+  body.has-psticky footer{padding-bottom:calc(28px + 72px + env(safe-area-inset-bottom))}
 }
 
 /* ===== Print: a clean one-page sheet for coaches ===== */
@@ -996,7 +997,7 @@ h3{font-size:clamp(22px,1.9vw,26px);letter-spacing:.015em;line-height:1}
 /* ----- Section rhythm ----- */
 .head{gap:16px}
 .head h2{text-transform:uppercase}
-.work-sec{background:var(--ink);padding-top:clamp(64px,8vw,112px)}
+.work-sec{background:var(--ink);padding-top:clamp(64px,8vw,112px);padding-bottom:clamp(64px,8vw,112px)}
 .work-sec .lead{color:var(--on-ink-2)}
 
 /* Feature cards (dark, editorial) */
@@ -1214,9 +1215,10 @@ footer .logo{margin-bottom:12px}
 .ex-media .photo-frame{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto}
 .ex-media.is-embed{aspect-ratio:auto;min-height:420px;overflow:visible;background:#fff;display:flex;justify-content:center}
 .ex-media.is-embed .instagram-media,.pf-ig-embed .instagram-media{min-width:0!important;width:100%!important;margin:0!important}
-.ex-play{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;padding:0 0 22px;border:0;cursor:pointer;color:#fff;font-family:var(--cond);font-weight:700;font-size:16px;letter-spacing:.12em;text-transform:uppercase;background:linear-gradient(180deg,transparent 45%,rgba(7,11,20,.85) 100%)}
-.ex-play-ic{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--peach-grad);color:var(--ink);box-shadow:0 14px 30px -10px rgba(255,138,76,.8);transition:transform .2s var(--ease)}
-.ex-play-ic svg{width:24px;height:24px;margin-left:3px}
+.ex-play{position:absolute;inset:auto;right:10px;bottom:10px;z-index:3;display:flex;align-items:center;justify-content:center;margin:0;padding:0;border:0;background:none;cursor:pointer;color:#fff}
+.ex-play>span:not(.ex-play-ic){position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.ex-play-ic{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--peach-grad);color:var(--ink);box-shadow:0 8px 18px -8px rgba(255,138,76,.85);transition:transform .2s var(--ease)}
+.ex-play-ic svg{width:16px;height:16px;margin-left:2px}
 .ex-play:hover .ex-play-ic{transform:scale(1.07)}
 .ex-body{display:grid;gap:6px;padding:16px 18px 18px;align-content:start;flex:1}
 .ex h3{font-size:clamp(24px,2vw,30px);text-transform:uppercase;color:#fff}
@@ -2367,7 +2369,6 @@ html.buy-step-open{overflow:hidden}
    the Shaun Munger link or the footer disclaimer. */
 @media (max-width:760px){
   .nav-cta,.mobile-menu .mm-cta{display:none}
-  .work-sec{padding-bottom:calc(var(--sec) + 84px)}
   footer{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 }
 /* 3. Package sub-lines: regular-weight sentences, left aligned */
@@ -2393,7 +2394,7 @@ html.buy-step-open{overflow:hidden}
 .pf-compact .p-share{position:relative;display:flex}
 .pf-compact .p-share > .btn{flex:1}
 .p-caret{width:7px;height:7px;margin:-3px 0 0 2px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);flex:none}
-.p-menu{position:absolute;right:0;bottom:calc(100% + 8px);z-index:40;min-width:240px;padding:6px;border-radius:14px;background:#fff;color:var(--text);border:1px solid var(--line);box-shadow:var(--shadow-lg);display:grid;gap:2px}
+.p-menu{position:absolute;right:0;top:calc(100% + 8px);bottom:auto;z-index:40;min-width:240px;padding:6px;border-radius:14px;background:#fff;color:var(--text);border:1px solid var(--line);box-shadow:var(--shadow-lg);display:grid;gap:2px}
 .p-menu[hidden]{display:none!important}
 .p-menu button{display:flex;align-items:center;gap:12px;min-height:46px;padding:10px 12px;border:0;border-radius:10px;background:none;font:inherit;font-size:15px;font-weight:600;color:var(--text);text-align:left;cursor:pointer}
 .p-menu button:hover,.p-menu button:focus-visible{background:#f4ece1;outline:none}
@@ -2430,3 +2431,97 @@ p.hx-kick{margin:0}
 .about-psr{padding:40px 0;background:var(--paper);border-top:1px solid var(--line);color:var(--text-2)}
 .about-psr h2{margin:0 0 10px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-3);font-family:var(--cond);font-weight:700}
 .about-psr p{margin:0;max-width:46em;font-size:15.5px;line-height:1.6;color:var(--text)}
+/* ===== Contrast: dark heroes/sections that are not .dark (Dec 2026) ===== */
+/* Outline buttons: white text + light border, at least 4.5:1 on navy. */
+.rc-intro .btn-line,
+.hero .btn-line,
+.pf-hero .btn-line,
+.pf-compact .btn-line,
+.closing .btn-line,
+.work-sec .btn-line,
+.dark .btn-line,
+.theme-dark .btn-line,
+.btn-line-dark{
+  --bd:rgba(247,244,239,.72);
+  --fg:#fff;
+}
+.rc-intro .btn-line:hover,
+.hero .btn-line:hover,
+.pf-hero .btn-line:hover,
+.pf-compact .btn-line:hover,
+.closing .btn-line:hover,
+.work-sec .btn-line:hover,
+.dark .btn-line:hover,
+.theme-dark .btn-line:hover,
+.btn-line-dark:hover{
+  --bd:#fff;
+  --bg:rgba(255,255,255,.06);
+}
+/* Breadcrumbs on navy: links at ~70% paper, current page full paper. Beats later .lp-crumbs ink colors. */
+.rc-intro .lp-crumbs,
+.rc-intro .pf-crumbs,
+.hero .lp-crumbs,
+.hero .pf-crumbs,
+.pf-hero .lp-crumbs,
+.pf-hero .pf-crumbs,
+.pf-compact .lp-crumbs,
+.dark .lp-crumbs,
+.dark .pf-crumbs,
+.work-sec .lp-crumbs,
+.closing .lp-crumbs{
+  color:rgba(247,244,239,.7);
+}
+.rc-intro .lp-crumbs a,
+.rc-intro .pf-crumbs a,
+.hero .lp-crumbs a,
+.hero .pf-crumbs a,
+.pf-hero .lp-crumbs a,
+.pf-hero .pf-crumbs a,
+.pf-compact .lp-crumbs a,
+.dark .lp-crumbs a,
+.dark .pf-crumbs a,
+.work-sec .lp-crumbs a,
+.closing .lp-crumbs a{
+  color:rgba(247,244,239,.7);
+}
+.rc-intro .lp-crumbs span,
+.rc-intro .pf-crumbs span,
+.hero .lp-crumbs span,
+.hero .pf-crumbs span,
+.pf-hero .lp-crumbs span,
+.pf-hero .pf-crumbs span,
+.pf-compact .lp-crumbs span,
+.dark .lp-crumbs span,
+.dark .pf-crumbs span,
+.work-sec .lp-crumbs span,
+.closing .lp-crumbs span{
+  color:#f7f4ef;
+}
+
+/* ===== Homepage pass 2: example cards less repetitive; captions unobstructed ===== */
+#examples .ex h3{font-size:15px;font-weight:600;letter-spacing:.06em;line-height:1.3;text-transform:uppercase;color:rgba(255,255,255,.72)}
+#examples .ex-body .fc-meta,
+#examples .ex-body .fc-sub{display:none}
+
+/* ===== Player profile pass 2 ===== */
+@media (max-width:760px){
+  .pf-pfp{margin-bottom:8px}
+  .pf-pfp .photo-frame-img,.pf-pfp .photo-frame>svg{max-height:min(28vh,220px)}
+  .pf-compact .wrap{display:flex;flex-direction:column}
+  .pf-compact .pf-back{order:1}
+  .pf-compact .pf-pfp{order:2}
+  .pf-compact .p-kicker{order:3}
+  .pf-compact .pf-name{order:4;margin-top:8px}
+  .pf-compact .pf-potw-meta{order:5}
+  .pf-compact .p-actions{order:6;margin-top:14px}
+  .pf-compact .p-contact-note{order:7}
+  .pf-compact .print-only{order:8}
+  .pf-compact .pf-keys{order:9;margin-top:16px}
+  .pf-compact .pf-facts{order:10}
+  .pf-compact .pf-metrics{order:11}
+  .pf-body .vids > :last-child:nth-child(odd){grid-column:1/-1}
+  .p-sticky{justify-content:stretch;padding:6px 8px;gap:0}
+  .p-sticky .btn{flex:1 1 auto;width:100%;min-height:44px;padding-inline:14px}
+  body.has-psticky .pf-related{padding-bottom:24px}
+}
+.cta-mini{margin:28px 0 8px}
