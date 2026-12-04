@@ -222,7 +222,7 @@
     const title = name ? `Welcome back, ${esc(name)}` : "Pick up where you left off";
     if (model.empty) {
       return `<section class="rp-panel" aria-labelledby="rpTitle">
-        <p class="rp-k">Pick up where you left off</p>
+        <p class="rp-k">My Recruiting</p>
         <h2 id="rpTitle">${title}</h2>
         <p class="rp-lead">You haven't saved a level or any schools yet. Start with Find My Level, then save a few colleges that fit.</p>
         <div class="rp-actions">
@@ -270,7 +270,7 @@
       </article>`);
     }
     return `<section class="rp-panel" aria-labelledby="rpTitle">
-      <p class="rp-k">Pick up where you left off</p>
+      <p class="rp-k">My Recruiting</p>
       <h2 id="rpTitle">${title}</h2>
       <div class="rp-grid">${parts.join("")}</div>
     </section>`;
@@ -287,7 +287,7 @@
     const sub = bits.length ? bits.join(" · ") : (model.empty ? "Find your level, save schools and come back anytime." : "Open My Recruiting to continue.");
     return `<div class="wrap"><div class="rp-banner-inner">
       <div class="rp-banner-copy">
-        <p class="rp-k">Pick up where you left off</p>
+        <p class="rp-k">My Recruiting</p>
         <p class="rp-banner-t">${name}</p>
         <p class="rp-banner-s">${esc(sub)}</p>
       </div>

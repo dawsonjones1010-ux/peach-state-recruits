@@ -56,7 +56,7 @@ test("shows a full panel for a signed-in free account", () => {
   assert.equal(m.roadmap.stage, "sophomore");
   assert.equal(m.roadmap.gradeLabel, "10th grade");
   const html = RP.html(m);
-  assert.match(html, /Pick up where you left off/);
+  assert.match(html, /<p class="rp-k">My Recruiting<\/p>/);
   assert.match(html, /Welcome back, Tyler/);
   assert.match(html, /High D2/);
   assert.match(html, /Email a coach about Valdosta State/);
@@ -109,7 +109,7 @@ test("empty state still renders the panel with starter links and no invented dat
   assert.equal(m.camp, null);
   assert.equal(m.roadmap, null);
   const html = RP.html(m);
-  assert.match(html, /Pick up where you left off/);
+  assert.match(html, /<p class="rp-k">My Recruiting<\/p>/);
   assert.match(html, /Welcome back, Ava/);
   assert.match(html, /haven't saved a level/);
   assert.match(html, /empty_level/);
@@ -125,7 +125,7 @@ test("allowPlayerLogin shows the panel on My Recruiting for a featured login tha
 
 test("banner copy uses metrics-free language and tracks the open click", () => {
   const html = RP.bannerHtml(model());
-  assert.match(html, /Pick up where you left off/);
+  assert.match(html, /<p class="rp-k">My Recruiting<\/p>/);
   assert.match(html, /Welcome back, Tyler/);
   assert.match(html, /High D2/);
   assert.match(html, /2 saved schools/);
