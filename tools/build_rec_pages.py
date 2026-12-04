@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mobile_menu import mobile_menu
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 V = "39"
-CSS_V = "98"
+CSS_V = "99"
 BASE = "https://peachstaterecruits.com/"
 
 NAV = [('players.html', 'Players'), ('recruiting-roadmap.html', 'Start Here'), ('find-my-level.html', 'Find My Level'), ('colleges.html', 'Colleges'), ('email-coach.html', 'Email Coach'), ('my-recruiting.html', 'My Recruiting'), ('index.html#packages', 'Packages')]
@@ -50,6 +50,7 @@ def page(fname, title, desc, h1, lead, body, scripts, current, robots=False, sub
       {nav}
     </nav>
     <div class="nav-right">
+      <a class="nav-login" href="account.html" rel="nofollow">Player login</a>
       <a class="btn btn-peach btn-sm" href="index.html#packages">Get featured</a>
       <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Menu"><span></span></button>
     </div>

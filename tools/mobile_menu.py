@@ -13,7 +13,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GROUPS = [
     ("mmTools", "Recruiting tools", [("recruiting-roadmap.html", "Start Here"), ("find-my-level.html", "Find My Level"), ("colleges.html", "College Finder"),
                                      ("camps.html", "Camp Finder"), ("email-coach.html", "Email Coach"), ("my-recruiting.html", "My Recruiting")]),
-    ("mmPsr", "Peach State", [("#examples", "Featured Examples"), ("players.html", "All Players"),
+    ("mmPsr", "Peach State", [("#examples", "Featured Examples"), ("players.html", "All Players"), ("account.html", "Player login"),
                               ("#packages", "Packages &amp; Prices"), ("#faq", "FAQ")]),
 ]
 HOME_PAGES = {"index.html"}  # pages where home anchors stay as #examples etc.
@@ -25,7 +25,7 @@ def mobile_menu(on_home=False, indent="  "):
     for gid, label, links in GROUPS:
         out.append(f'{i2}<p class="mm-label" id="{gid}">{label}</p>')
         out.append(f'{i2}<ul class="mm-list" aria-labelledby="{gid}">')
-        out += [f'{i2}  <li><a href="{fix(h)}">{t}</a></li>' for h, t in links]
+        out += [f'{i2}  <li><a href="{fix(h)}"' + (' rel="nofollow"' if h == "account.html" else '') + f'>{t}</a></li>' for h, t in links]
         out.append(f'{i2}</ul>')
     out.append(f'{i2}<a class="btn btn-peach btn-block" href="{fix("#packages")}">Get featured</a>')
     out.append(f'{indent}</nav>')
