@@ -422,3 +422,5 @@ button.lvl-picks-more{font:inherit;font-weight:700;font-size:inherit;color:#0b3a
 .lvl-picks-fwrap{margin:6px 0 12px}
 .lvl-picks-fwrap>summary{cursor:pointer;font-weight:700;font-size:14px;padding:8px 0;color:inherit}
 .lvl-picks-fwrap[open]>summary{margin-bottom:4px}
+.lvl-pick-citew{margin:8px 0}.lvl-pick-citew>summary{cursor:pointer;font-size:13px;font-weight:700;padding:6px 0}
+.lvl-pick-list li{padding-top:10px;padding-bottom:10px}

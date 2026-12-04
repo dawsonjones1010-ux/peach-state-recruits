@@ -229,7 +229,7 @@ const LEVELS = ["Power D1", "Mid-major D1", "Lower D1", "D2", "D3", "NAIA", "JUC
     let tx = await page.textContent("#tp0");
     ok(/Laser/.test(await page.textContent("#tp0 .lvl-nums")) && /TrackMan/.test(await page.textContent("#tp0 .lvl-nums")) && /Game/.test(await page.textContent("#tp0 .lvl-nums")), `${tag}: method chips shown next to each number`);
     ok(!!(await page.$("#tp0 .lvl-onetap [data-email-handoff]")) && !!(await page.$('#tp0 .lvl-onetap a[href^="camps.html"]')), `${tag}: one-tap next steps shown (coach email, schools, camps, save)`);
-    ok(await page.isVisible(".lvl-cta"), `${tag}: bottom CTA kept`);
+    ok(await page.isVisible(".lvl-review"), `${tag}: one free-look CTA kept (duplicate bottom ad removed v75)`);
     const clk = await page.textContent(".lvl-clock");
     ok(/Your recruiting clock/.test(clk) && /D1, D2, D3, NAIA and JUCO coaches can contact you now/.test(clk) && /one state's data/.test(clk) && /NAIA/.test(clk) && /does not regulate/.test(clk), `${tag}: recruiting clock (2027: all levels open, NAIA rule shown, wave labeled as one state)`);
     ok(!(await page.$(".lvl-young")) , `${tag}: no sophomore panel for junior-year numbers`);

@@ -499,7 +499,7 @@
       return bits.length ? `<span class="lvl-pick-cost">${esc(bits.join(" · "))}${p.academic_year ? ` (${esc(p.academic_year)})` : ""}${src}</span>` : `<span class="lvl-pick-cost">Cost not loaded for this school</span>`;
     };
     const years = [...new Set(r.list.map(p => p.academic_year).filter(Boolean))];
-    const cite = r.list.length ? `<p class="lvl-note-sm lvl-pick-cite">Cost and location: U.S. Department of Education <a href="https://collegescorecard.ed.gov/" target="_blank" rel="noopener">College Scorecard</a>${years.length ? ", " + esc(years.join(" and ")) + " data" : ""}, from our College Finder directory (spot-checked against Scorecard Dec 2, 2026). Net price is the average yearly cost after grants and scholarships for students who get federal aid. A max-price or school-size filter leaves out schools with no published net price or enrollment — we do not invent those figures. Costs and enrollment change every year, so confirm with the school.</p>` : "";
+    const cite = r.list.length ? `<details class="lvl-pick-citew"><summary>Where costs come from</summary><p class="lvl-note-sm lvl-pick-cite">Cost and location: U.S. Department of Education <a href="https://collegescorecard.ed.gov/" target="_blank" rel="noopener">College Scorecard</a>${years.length ? ", " + esc(years.join(" and ")) + " data" : ""}, from our College Finder directory (spot-checked against Scorecard Dec 2, 2026). Net price is the average yearly cost after grants and scholarships for students who get federal aid. A max-price or school-size filter leaves out schools with no published net price or enrollment — we do not invent those figures. Costs and enrollment change every year, so confirm with the school.</p></details>` : "";
     const colleges = r.list.length ? `<ul class="lvl-pick-list">${r.list.map(p => `<li><div class="lvl-pick-n"><a href="colleges.html#school=${encodeURIComponent(p.slug)}" data-track="fml_list_click" data-track-detail="college">${esc(p.name)}</a><span>${esc(LG.BAND_LABELS[p.band] || p.level)} · ${esc([p.city, p.state].filter(Boolean).join(", "))}</span>${costLine(p)}</div><div class="lvl-pick-acts">${saveBtnHtml(p)}<button class="lvl-pick-email" type="button" data-email-handoff="${idx}" data-school="${esc(p.slug)}">Email coach</button></div></li>`).join("")}</ul>`
       : `<p class="lvl-note-sm">No ${esc(label)} programs match these filters${st && !filters.state && !filters.region ? " in or next to " + esc(st) : ""}.</p>`;
     const cs = CAMP_ROWS.length ? campsFor(bands, st, grad) : null;
@@ -574,7 +574,8 @@
     act.className = "lvl-board lvl-after-actions no-print";
     [lockEl, shareEl].forEach(el => { if (el) act.appendChild(el); });
     act.insertAdjacentHTML("beforeend", evidenceOfferHtml());
-    const TOP = ".lvl-board, .lvl-up, .lvl-picks, .lvl-linksave, .lvl-offer, .lvl-onetap, .lvl-likeyou, .lvl-share";
+    // v75: the no-account result link moved into the Full breakdown (the free-account box already offers saving).
+    const TOP = ".lvl-board, .lvl-up, .lvl-picks, .lvl-offer, .lvl-onetap, .lvl-likeyou, .lvl-share";
     const rest = [...readEl.children].filter(c => !c.matches(TOP));
     const more = document.createElement("details");
     more.className = "lvl-more";
@@ -585,7 +586,7 @@
     rest.forEach(c => body.appendChild(c));
     ["lvl-onetap"].forEach(cls => { const el = readEl.querySelector(":scope > ." + cls); if (el) readEl.appendChild(el); });
     if (act.children.length) readEl.appendChild(act);
-    ["lvl-picks", "lvl-linksave", "lvl-offer", "lvl-likeyou", "lvl-share"].forEach(cls => { const el = readEl.querySelector(":scope > ." + cls); if (el) readEl.appendChild(el); });
+    ["lvl-picks", "lvl-offer", "lvl-likeyou", "lvl-share"].forEach(cls => { const el = readEl.querySelector(":scope > ." + cls); if (el) readEl.appendChild(el); });
     readEl.appendChild(more);
   }
   window.addEventListener("beforeprint", () => document.querySelectorAll(".lvl-more:not([open])").forEach(d => { d.open = true; d.dataset.printOpened = "1"; }));
@@ -868,7 +869,7 @@
         <p class="lvl-msum-k">${juco && juco.score != null ? `College target. Today: ${juco.display}/100. ` : ""}JUCO is its own pathway, not a level below NAIA or D3, and many players develop there before moving on to a four-year school.</p>
       </section>`;
     const p0 = (fit.priorities || [])[0], fl = fit.focusLevel ? lv(fit.focusLevel) : null;
-    const first = p0 && p0.current && p0.target ? `<p class="lvl-first"><span>Work on first${fl && fl.key !== anchor.key ? ` for ${esc(fl.short)}` : ""}</span><b>${esc(p0.label)}: ${esc(p0.current)} → ${esc(p0.target)}</b></p>`
+    const first = p0 && p0.current && p0.target ? `<p class="lvl-first"><span>Work on first${fl && fl.key !== anchor.key ? ` for ${esc(fl.short)}` : ""}</span><b>${p0.current === "Not entered" ? `Add your ${esc(p0.label.toLowerCase())} (target ${esc(p0.target)})` : `${esc(p0.label)}: ${esc(p0.current)} → ${esc(p0.target)}`}</b></p>`
       : (fit.primary && anchor.display >= 99 && fit.priorities && !fit.priorities.length ? `<p class="lvl-first"><span>Next move</span><b>You meet every benchmark we score here. Get film and verified numbers in front of coaches.</b></p>` : "");
     const det = [
       `<p class="lvl-best-s">${anchor.display}/100 benchmark alignment · ${esc(anchor.classification)}</p>`,
@@ -1371,7 +1372,6 @@
       ${sec("how", "How this works", how)}
       </div></details>
       ${printHtml()}
-      <div class="lvl-card lvl-cta no-print"><div><h3>Want coaches to see your film?</h3><p>Peach State Recruits builds Instagram features, highlight videos and recruiting profiles for baseball players.</p></div>${offerCta("")}</div>
     </div>`;
   }
 
@@ -2237,7 +2237,7 @@
 
   // ---------- Boot ----------
   const getJson = (u) => fetch(u, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
-  Promise.all([getJson(CFG.DATA_URL + "?v=1.0"), getJson(CFG.ADDITIONS_URL + "?v=1.1").catch(() => null), getJson(CFG.SIZE_URL + "?v=1").catch(() => null), getJson(CFG.FILLS_URL + "?v=1.2").catch(() => null), getJson(CFG.UPDATES_URL + "?v=1.3").catch(() => null)]).then(([d, a, z, f, u]) => {
+  Promise.all([getJson(CFG.DATA_URL + "?v=1.0"), getJson(CFG.ADDITIONS_URL + "?v=1.1").catch(() => null), getJson(CFG.SIZE_URL + "?v=1").catch(() => null), getJson(CFG.FILLS_URL + "?v=1.2").catch(() => null), getJson(CFG.UPDATES_URL + "?v=1.31").catch(() => null)]).then(([d, a, z, f, u]) => {
     state.data = L.withUpdates(L.withFills(d, f), u); state.add = a; state.size = z;
     // Before we know who is signed in, show only a signed-out result from this device.
     try { const s = window.PSRLevelSync ? window.PSRLevelSync.anon() : JSON.parse(localStorage.getItem(SUMMARY_KEY) || "null"); if (s && s.v === 1 && !s.owner) state.saved = s; } catch (_) {}

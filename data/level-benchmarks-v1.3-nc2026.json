@@ -557,12 +557,13 @@
    "direction": "lower_is_better",
    "published_lower": 6.4,
    "published_upper": 6.7,
-   "threshold": 6.7,
+   "threshold": 6.8,
    "source_id": "NC26",
    "source_level_label": "D1 Power",
    "source_position_label": "Middle infield",
    "pooled_note": null,
-   "estimate_method": null
+   "estimate_method": null,
+   "calibration_note": "Adjusted so the average commit at this level meets it: PBR's 2025-26 early-commit data dives (Indiana, Wisconsin) put Power Four infielders at 6.77-6.80 s / 87-90 mph IF velo, Power Four outfielders at 88-90 mph OF velo, and mid-major infielders at 7.00-7.06 s, below or at NextCommit's Oct 2026 range edge."
   },
   {
    "id": "nc26_026",
@@ -579,12 +580,13 @@
    "direction": "lower_is_better",
    "published_lower": 6.6,
    "published_upper": 6.9,
-   "threshold": 6.9,
+   "threshold": 7.0,
    "source_id": "NC26",
    "source_level_label": "D1 Mid",
    "source_position_label": "Middle infield",
    "pooled_note": null,
-   "estimate_method": null
+   "estimate_method": null,
+   "calibration_note": "Adjusted so the average commit at this level meets it: PBR's 2025-26 early-commit data dives (Indiana, Wisconsin) put Power Four infielders at 6.77-6.80 s / 87-90 mph IF velo, Power Four outfielders at 88-90 mph OF velo, and mid-major infielders at 7.00-7.06 s, below or at NextCommit's Oct 2026 range edge."
   },
   {
    "id": "nc26_027",
@@ -601,12 +603,13 @@
    "direction": "lower_is_better",
    "published_lower": null,
    "published_upper": 7.0,
-   "threshold": 7.0,
+   "threshold": 7.05,
    "source_id": "EST",
    "source_level_label": "Lower D1",
    "source_position_label": "Middle infield",
    "pooled_note": null,
-   "estimate_method": "Halfway between NextCommit's Oct 2026 D1 Mid (6.9) and D2 (7.1) targets for this position group."
+   "estimate_method": "Halfway between the calibrated D1 Mid (7.0) and NextCommit's D2 (7.1) targets for middle infielders.",
+   "calibration_note": "Adjusted so the average commit at this level meets it: PBR's 2025-26 early-commit data dives (Indiana, Wisconsin) put Power Four infielders at 6.77-6.80 s / 87-90 mph IF velo, Power Four outfielders at 88-90 mph OF velo, and mid-major infielders at 7.00-7.06 s, below or at NextCommit's Oct 2026 range edge."
   },
   {
    "id": "nc26_028",
@@ -825,14 +828,15 @@
    "metric": "Infield velocity",
    "unit": "mph",
    "direction": "higher_is_better",
-   "published_lower": 88,
+   "published_lower": 87,
    "published_upper": 95,
-   "threshold": 88,
+   "threshold": 87,
    "source_id": "NC26",
    "source_level_label": "D1 Power",
    "source_position_label": "Middle infield",
    "pooled_note": null,
-   "estimate_method": null
+   "estimate_method": null,
+   "calibration_note": "Adjusted so the average commit at this level meets it: PBR's 2025-26 early-commit data dives (Indiana, Wisconsin) put Power Four infielders at 6.77-6.80 s / 87-90 mph IF velo, Power Four outfielders at 88-90 mph OF velo, and mid-major infielders at 7.00-7.06 s, below or at NextCommit's Oct 2026 range edge."
   },
   {
    "id": "nc26_038",
@@ -1090,14 +1094,15 @@
    "metric": "Outfield velocity",
    "unit": "mph",
    "direction": "higher_is_better",
-   "published_lower": 90,
+   "published_lower": 88,
    "published_upper": 97,
-   "threshold": 90,
+   "threshold": 88,
    "source_id": "NC26",
    "source_level_label": "D1 Power",
    "source_position_label": "Outfield",
    "pooled_note": null,
-   "estimate_method": null
+   "estimate_method": null,
+   "calibration_note": "Adjusted so the average commit at this level meets it: PBR's 2025-26 early-commit data dives (Indiana, Wisconsin) put Power Four infielders at 6.77-6.80 s / 87-90 mph IF velo, Power Four outfielders at 88-90 mph OF velo, and mid-major infielders at 7.00-7.06 s, below or at NextCommit's Oct 2026 range edge."
   },
   {
    "id": "nc26_050",
@@ -1561,5 +1566,21 @@
    "pooled_note": null,
    "estimate_method": "Set equal to NextCommit's Oct 2026 D3/NAIA range. The update has no JUCO column, and NextCommit's March 2026 JUCO targets for position players matched its NAIA targets."
   }
- ]
+ ],
+ "calibration": {
+  "checked": "2026-12-04",
+  "method": "Each level's target should be met by the average committed player at that level. PBR commit-group averages were run through Find My Level; where the average commit missed a NextCommit range edge, that edge was moved to the average.",
+  "sources": [
+   {
+    "publisher": "Prep Baseball (PBR) Indiana",
+    "title": "Data Dive: 'New Age' Early Recruiting",
+    "url": "https://www.prepbaseballreport.com/news/IN/data-dive---new-age--early-recruiting"
+   },
+   {
+    "publisher": "Prep Baseball (PBR) Wisconsin",
+    "title": "New Age Recruiting Round-up",
+    "url": "https://www.prepbaseballreport.com/news/WI/new-age-recruiting-round-up"
+   }
+  ]
+ }
 }

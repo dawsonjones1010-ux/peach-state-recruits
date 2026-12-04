@@ -208,7 +208,10 @@
     levels.forEach(l => { l.priorities = priorities(l, read); });
     const sel = C.selectTargets(levels, { sufficient: true });
     const anchor = levels.find(l => l.key === (sel.primary || sel.closest));
-    const focusKey = sel.stretch || anchor.key;
+    // v3.4: nothing left to fix at the anchor and no stretch: point at the next level up instead of an empty plan.
+    const LADDER = ["p4", "mid", "low", "d2", "d3", "naia"], ai = LADDER.indexOf(anchor.key), upKey = ai > 0 ? LADDER[ai - 1] : null;
+    const upLv = upKey ? levels.find(l => l.key === upKey && l.score != null) : null;
+    const focusKey = sel.stretch || (!anchor.priorities.some(p => p.gap != null) && upLv ? upKey : anchor.key);
     const focus = levels.find(l => l.key === focusKey);
     const w = WEIGHTS[read.position] || WEIGHTS.SS;
     const categories = ["hitting", "defense", "speed", "performance"].map(k => ({

@@ -13,8 +13,8 @@ const thr = (pos, cat, tool) => L.positionRead(data, { primary: pos, metrics: {}
 test("update targets are used ahead of the March 2026 rows", () => {
   assert.equal(thr("1B", "p4", "hitting"), 98);
   assert.equal(thr("SS", "p4", "hitting"), 95);
-  assert.equal(thr("SS", "mid", "running"), 6.9);
-  assert.equal(thr("CF", "p4", "throwing"), 90);
+  assert.equal(thr("SS", "mid", "running"), 7.0);
+  assert.equal(thr("CF", "p4", "throwing"), 88);
   assert.equal(thr("C", "d2", "throwing"), 2.05);
   assert.equal(thr("SS", "juco", "hitting"), 80);
 });
@@ -42,4 +42,18 @@ test("one measurement gives a snapshot, never a level", () => {
   assert.equal(g.snapshot.top, null);
   assert.equal(g.snapshot.next, "d3");
   assert.equal(run(data, "SS", { maxEv: 92, sixty: 7 }).snapshot, undefined);
+});
+
+// Calibration: the average committed player at a level should land at that level.
+// PBR 2025-26 early-commit data dives (Indiana, Wisconsin).
+test("average PBR commit groups land at their own level", () => {
+  const cases = [
+    ["SS", { sixty: 6.77, ifVelo: 90, maxEv: 98.4 }, "p4"],
+    ["3B", { sixty: 7.08, ifVelo: 87, maxEv: 97.8 }, "p4"],
+    ["CF", { sixty: 6.72, ofVelo: 88, maxEv: 99.5 }, "p4"],
+    ["SS", { sixty: 6.80, ifVelo: 87, maxEv: 95.2 }, "p4"],
+    ["SS", { sixty: 7.06, ifVelo: 85, maxEv: 95.8 }, "mid"],
+    ["SS", { sixty: 7.00, ifVelo: 84, maxEv: 91.4 }, "mid"]
+  ];
+  for (const [pos, m, want] of cases) assert.equal(run(data, pos, m).primary, want, pos + " " + JSON.stringify(m));
 });

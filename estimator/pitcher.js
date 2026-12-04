@@ -257,6 +257,10 @@
         why: p.cat === "command" ? "Command matters at every level, and it carries more weight at D2, D3 and NAIA." : "Game results back up your tools, but they count less than velocity and command.",
         action: p.cat === "command" ? "Track strikes and walks every outing so you can show steady command." : "Keep logging full-season stats against the best competition you can find." });
     });
+    // v3.4: command not entered at all is the next thing to add once velocity is covered (never a scored gap).
+    const t = PERF.strikePct.t[key];
+    if (t != null && !isNum(d.strikePct) && !isNum(d.bb9) && !isNum(d.kbb) && isNum(d.sit)) out.push({ key: "command", label: "Strike %", current: "Not entered", target: t + "%+", gap: null, gapText: "Not entered", core: false, importance: (level.weights.command || 0) / 2, impact: null, meaningful: true,
+      why: "Coaches want to know you throw strikes, and command counts for more at D2, D3 and NAIA.", action: "Chart strikes and total pitches for your next few outings, then add your strike % (and walks per 9 if you have them)." });
     // Rank: core tools first, then score impact at this level, then importance. Never smallest-gap-first.
     out.sort((a, b) => (b.core - a.core) || ((b.impact || 0) - (a.impact || 0)) || (b.importance - a.importance));
     return out;
@@ -308,7 +312,11 @@
     }
     const anchorKey = sel.primary || sel.closest;
     const anchor = levels.find(l => l.key === anchorKey);
-    const focusKey = sel.stretch || anchorKey;
+    // v3.4: nothing left to fix at the anchor and no stretch: point at the next level up instead of an empty plan.
+    const LADDER = ["p4", "mid", "low", "d2", "d3", "naia"], ai = LADDER.indexOf(anchorKey);
+    const anchorLv = levels.find(l => l.key === anchorKey), upKey = ai > 0 ? LADDER[ai - 1] : null;
+    const anchorEmpty = !sel.stretch && !peakOnly && anchorLv && !anchorLv.priorities.some(p => p.gap != null || p.key === "sit");
+    const focusKey = sel.stretch || (anchorEmpty && upKey && levels.find(l => l.key === upKey && l.score != null) ? upKey : anchorKey);
     const focus = levels.find(l => l.key === focusKey);
     const categories = ["velocity", "command", "secondary", "characteristics", "performance"].map(k => ({
       key: k, label: CAT_LABEL[k], weight: anchor.weights[k],
