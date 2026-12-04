@@ -20,7 +20,7 @@ QA = [
  ("What does the Pro package include?",
   'Pro is $49.99. It includes everything in Basic, plus a 60 to 90 second coach-ready highlight video (horizontal, no music), a player stat card graphic and files delivered to you in HD, with up to 8 clips.'),
  ("What does the Elite package include?",
-  'Elite is $99.99. It includes everything in Pro, plus a one-page recruiting PDF with your video link, measurables, stats, grades and contact info, a coach intro email written for your position and grad year, a schedule graphic of your upcoming tournaments, showcases and camps, and priority turnaround, with unlimited clips.'),
+  'Elite is $99.99. It includes everything in Pro, plus a one-page recruiting PDF with your video link, metrics, stats, grades and contact info, a coach intro email written for your position and grad year, a schedule graphic of your upcoming tournaments, showcases and camps, and priority turnaround, with unlimited clips.'),
  ("How do I pay?",
   f'Pay by card, Apple Pay or Google Pay at the secure checkout on this site. If you would rather not check out on the site, message <a href="{IG}" target="_blank" rel="noopener">@peachstaterecruits</a> on Instagram with the package you want and we will reply with how to pay. We never see or store your card number.'),
  ("What do I need to send?",
@@ -32,7 +32,7 @@ QA = [
  ("Where will my feature post?",
   'On <a href="https://www.instagram.com/peachstaterecruits/" target="_blank" rel="noopener">@peachstaterecruits</a> as an Instagram collab post, so it is also shared to your own followers.'),
  ("What is on my player profile page?",
-  'Your own page on peachstaterecruits.com with your feature cover, film, measurables, school or team, hometown and a short coach summary. You can send the link to coaches. The contact button goes to an email your family approves. Until a family adds one, it goes to Peach State Recruits on Instagram and we pass messages along. We never show a home address or phone number. For players under 18, a parent or guardian approves anything that goes on a public page.'),
+  'Your own page on peachstaterecruits.com with your feature cover, film, metrics, school or team, hometown and a short coach summary. You can send the link to coaches. The contact button goes to an email your family approves. Until a family adds one, it goes to Peach State Recruits on Instagram and we pass messages along. We never show a home address or phone number. For players under 18, a parent or guardian approves anything that goes on a public page.'),
  ("How does my login work?",
   'Your profile page comes with a username and password from us. Sign in on the <a href="/account.html" rel="nofollow">featured player login</a> page to update your profile, metrics and videos. If you need a login or a reset, message <a href="' + IG + '" target="_blank" rel="noopener">@peachstaterecruits</a> on Instagram.'),
  ("What should I do after my feature goes live?",
@@ -100,7 +100,7 @@ page = f'''<!DOCTYPE html>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles.css?v=97">
+<link rel="stylesheet" href="/styles.css?v=98">
 <link rel="stylesheet" href="/recruiting/rec.css?v=52">
 <link rel="stylesheet" href="/faq/faq.css?v=2">
 {ld(faq_ld)}

@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=97">
+<link rel="stylesheet" href="styles.css?v=98">
 </head>
 <body>
 <a class="skip" href="#app">Skip to profile</a>
@@ -350,9 +350,26 @@
     document.body.insertAdjacentHTML("beforeend", `<div class="p-sticky" id="pSticky" aria-hidden="true">${contactShort}</div>`);
     document.body.classList.add("has-psticky");
     const ps = document.getElementById("pSticky");
-    const setSticky = (show) => { ps.classList.toggle("show", show); ps.setAttribute("aria-hidden", String(!show)); ps.querySelectorAll("a,button").forEach(b => b.tabIndex = show ? 0 : -1); };
+    let footerInView = false;
+    const actionsEl = document.querySelector(".p-actions");
+    const pastActions = () => !!(actionsEl && actionsEl.getBoundingClientRect().top < 0);
+    const setSticky = (show) => { const on = !!(show && !footerInView); ps.classList.toggle("show", on); ps.setAttribute("aria-hidden", String(!on)); ps.querySelectorAll("a,button").forEach(b => b.tabIndex = on ? 0 : -1); };
     setSticky(false);
-    if ("IntersectionObserver" in window) { stickyIO = new IntersectionObserver(([e]) => setSticky(!e.isIntersecting && e.boundingClientRect.top < 0)); stickyIO.observe(document.querySelector(".p-actions")); }
+    if ("IntersectionObserver" in window) {
+      stickyIO = new IntersectionObserver(([e]) => setSticky(!e.isIntersecting && e.boundingClientRect.top < 0));
+      if (actionsEl) stickyIO.observe(actionsEl);
+      const foot = document.querySelector("footer");
+      if (foot) {
+        const footIO = new IntersectionObserver(([e]) => { footerInView = e.isIntersecting; setSticky(pastActions()); });
+        footIO.observe(foot);
+      }
+    } else {
+      // No IntersectionObserver: fall back to showing once the hero actions are off-screen.
+      const onScroll = () => setSticky(pastActions());
+      addEventListener("scroll", onScroll, { passive: true });
+      addEventListener("resize", onScroll);
+      onScroll();
+    }
 
     const share = () => PSR.shareLink(shareUrl, `${p.name} | Peach State Recruits`, `${p.name}, ${["baseball " + (p.position || "player"), cls].filter(Boolean).join(", ")}`);
     document.getElementById("watchBtn").addEventListener("click", e => {

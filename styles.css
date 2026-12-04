@@ -2499,7 +2499,8 @@ p.hx-kick{margin:0}
 }
 
 /* ===== Homepage pass 2: example cards less repetitive; captions unobstructed ===== */
-#examples .ex h3{font-size:15px;font-weight:600;letter-spacing:.06em;line-height:1.3;text-transform:uppercase;color:rgba(255,255,255,.72)}
+/* Caption name is already baked into the cover; keep the h3 in the DOM for a11y/SEO, hide it visually. */
+#examples .ex h3{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 #examples .ex-body .fc-meta,
 #examples .ex-body .fc-sub{display:none}
 

@@ -311,11 +311,10 @@ def build(players, verbose=True):
     # Browse chips on players.html
     classes = [(f"Class of {y}", path) for (path, k, y, g, _) in pages if k == "class"]
     groups = [(GROUPS[g][0], path) for (path, k, y, g, _) in pages if k == "group"]
-    # Class-year chips were removed from players.html; the All classes dropdown filters the same list.
-    # Keep position chips and All lists, which go to different pages than the position dropdown.
-    chip_html = ('\n<nav class="lp-chips lp-browse" aria-label="Browse by position"><span class="lp-lab">Browse</span>'
-                 + chips(groups + [("All lists", "players/")]) + "</nav>\n")
-    S.write_block("players.html", "browse", chip_html)
+    # Class and position chips were removed from players.html; the All classes and
+    # All positions dropdowns filter the same directory. Leave the browse block empty
+    # so a nightly rebuild does not put the chips back.
+    S.write_block("players.html", "browse", "\n")
     if verbose:
         print(f"list pages: {len(out)} (hub, {sum(1 for p in pages if p[1] == 'class')} classes, {sum(1 for p in pages if p[1] == 'group')} positions, {sum(1 for p in pages if p[1] == 'combo')} class + position)")
     return out

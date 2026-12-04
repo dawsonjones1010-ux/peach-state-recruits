@@ -376,7 +376,7 @@ def main():
         if hl and hl[-1].isalnum():
             hl += "."
         desc = (hl + " " if hl else f"{p['name']}. ") + ", ".join([b for b in bits + [where] if b]) + \
-               ". Highlights, measurables and scouting report."
+               ". Highlights, metrics and scouting report."
         lc = local_cover(p.get("cover"))
         if lc:
             # Only new players get a card drawn; set PSR_FORCE_OG=1 after a cover or card-design change.
