@@ -156,6 +156,21 @@
       fill: true, estimated: !!f.estimate_method, estimateMethod: f.estimate_method || null, pooledNote: f.pooled_note || null
     };
   }
+  // v1.3: NextCommit's October 2026 ranges (data/level-benchmarks-v1.3-nc2026.json). When a record
+  // exists for this level, position and tool it is used ahead of the March 2026 row and the fills.
+  function updateRow(data, catKey, pos, tool) {
+    const f = (data.update_records || []).find(r => r.categories.includes(catKey) && r.positions.includes(pos) && r.tool === tool);
+    if (!f) return null;
+    const est = !!f.estimate_method;
+    return {
+      id: f.id, source_id: f.source_id, source_level_label: f.source_level_label, source_position_label: f.source_position_label,
+      metric: f.metric, unit: f.unit, direction: f.direction, published_lower: f.published_lower, published_upper: f.published_upper,
+      qualifier: est ? "Estimated target" : "Published range", measurement_or_grouping: "Testing context unspecified",
+      availability: "published", provisional_comparison_threshold: f.threshold, threshold_is_implementation_interpretation: true,
+      exclude_from_automatic_classification: false, same_source_pooled_group: null, review_note: null,
+      fill: est || !!f.pooled_note, estimated: est, estimateMethod: f.estimate_method || null, pooledNote: f.pooled_note || null
+    };
+  }
   // The main row when it can be compared, otherwise the fill row, otherwise the main row (its reason is kept).
   function usable(row) { return row && row.availability === "published" && !row.exclude_from_automatic_classification && row.provisional_comparison_threshold != null; }
   function pick(mainRow, fill) { return usable(mainRow) ? mainRow : (fill || mainRow); }
@@ -229,12 +244,13 @@
     const fam = g.family;
     const categories = CFG.CATEGORIES.map(cat => {
       const tools = {};
-      tools.hitting = compareGuideline(pick(targetRow(data, "NC", cat.nc, g.ncEv, "Exit velocity"), fillRow(data, cat.key, pos, "hitting")), m.maxEv);
-      const runFill = fillRow(data, cat.key, pos, "running");
-      tools.running = g.ncRun || runFill ? compareGuideline(pick(g.ncRun ? targetRow(data, "NC", cat.nc, g.ncRun, "60-yard dash") : null, runFill), m.sixty)
+      const upH = updateRow(data, cat.key, pos, "hitting"), upR = updateRow(data, cat.key, pos, "running"), upT = updateRow(data, cat.key, pos, "throwing");
+      tools.hitting = compareGuideline(upH || pick(targetRow(data, "NC", cat.nc, g.ncEv, "Exit velocity"), fillRow(data, cat.key, pos, "hitting")), m.maxEv);
+      const runFill = upR || fillRow(data, cat.key, pos, "running");
+      tools.running = upR ? compareGuideline(upR, m.sixty) : g.ncRun || runFill ? compareGuideline(pick(g.ncRun ? targetRow(data, "NC", cat.nc, g.ncRun, "60-yard dash") : null, runFill), m.sixty)
         : compareGuideline(null, m.sixty, `NextCommit publishes no 60-yard target for ${pos === "1B" || pos === "3B" ? "corner infielders (1B/3B)" : pos}. Not borrowed from another position.`);
-      const throwFill = fillRow(data, cat.key, pos, "throwing");
-      if (fam === "C") tools.throwing = compareGuideline(pick(targetRow(data, "NC", cat.nc, "C", "Pop time to 2B"), throwFill), m.pop);
+      const throwFill = upT || fillRow(data, cat.key, pos, "throwing");
+      if (fam === "C") tools.throwing = upT ? compareGuideline(upT, m.pop) : compareGuideline(pick(targetRow(data, "NC", cat.nc, "C", "Pop time to 2B"), throwFill), m.pop);
       else tools.throwing = throwFill ? compareGuideline(throwFill, m[THROW_INPUT[g.throwTest]])
         : compareGuideline(null, m[THROW_INPUT[g.throwTest]], "NextCommit publishes no throwing-velocity targets. See the separate NCSA reference.");
       // NCSA reference (separate guideline family; not part of the highlight rule)
@@ -498,11 +514,17 @@
   }
 
   // Merge the v1.2 fill file into the v1.0 benchmark data (a new object; inputs are not changed).
+  function withUpdates(data, upd) {
+    if (!upd || !Array.isArray(upd.update_records)) return data;
+    const ids = new Set(data.sources.map(s => s.id));
+    return Object.assign({}, data, { update_records: upd.update_records, updates_version: upd.schema_version, sources: data.sources.concat((upd.sources || []).filter(s => !ids.has(s.id))) });
+  }
+
   function withFills(data, fills) {
     if (!fills || !Array.isArray(fills.fill_records)) return data;
     const ids = new Set(data.sources.map(s => s.id));
     return Object.assign({}, data, { fill_records: fills.fill_records, fills_version: fills.schema_version, sources: data.sources.concat((fills.sources || []).filter(s => !ids.has(s.id))) });
   }
 
-  return { S, withFills, fillRow, parseEntry, validate, evaluate, readsFor, positionRead, pitchingRead, compareGuideline, compareMean, targetRow, gapsTo, gradeAt, bandText, fmt, envLabel, methodLabel, CFG };
+  return { S, withFills, withUpdates, updateRow, fillRow, parseEntry, validate, evaluate, readsFor, positionRead, pitchingRead, compareGuideline, compareMean, targetRow, gapsTo, gradeAt, bandText, fmt, envLabel, methodLabel, CFG };
 });

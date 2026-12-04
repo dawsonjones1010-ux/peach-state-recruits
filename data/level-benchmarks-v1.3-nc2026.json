@@ -1,0 +1,1565 @@
+{
+ "schema_version": "1.3",
+ "research_as_of": "2026-12-04",
+ "note": "NextCommit's October 2026 measurables table (D1 Power / D1 Mid / D2 / D3-NAIA). These replace the March 2026 NextCommit targets for position players where they exist. The comparison threshold is the slow/low end of each published range, so a player meets a level when he's inside the range where that level's recruits land, not just at an old floor. Lower D1 is estimated halfway between D1 Mid and D2. JUCO is set equal to D3/NAIA (estimated: the update has no JUCO column, and the March JUCO position targets matched NAIA). Pitchers are unchanged; the update's right-handed ranges match the March targets.",
+ "cross_check": "PBR 'New Age' early-commit data dives (Indiana and Wisconsin, 2025-26) report Power Four commit averages of 95.2-98.4 mph exit velo for shortstops, 98.9-99.5 for outfielders and 100.3-100.7 for catchers, which supports the higher D1 targets.",
+ "sources": [
+  {
+   "id": "NC26",
+   "publisher": "NextCommit",
+   "publication_or_check": "2026-10-18 (checked 2026-12-04)",
+   "evidence_type": "Recruiting guidelines (measurables by position and division)",
+   "url": "https://www.nextcommit.ai/blog/how-to-get-recruited-for-college-baseball",
+   "limitation": "Published ranges, not observed means. Testing context unspecified. D3 and NAIA are one group; no JUCO column; outfield is one group (CF not separated)."
+  }
+ ],
+ "update_records": [
+  {
+   "id": "nc26_001",
+   "categories": [
+    "p4"
+   ],
+   "positions": [
+    "2B",
+    "SS"
+   ],
+   "tool": "hitting",
+   "metric": "Exit velocity",
+   "unit": "mph",
+   "direction": "higher_is_better",
+   "published_lower": 95,
+   "published_upper": null,
+   "threshold": 95,
+   "source_id": "NC26",
+   "source_level_label": "D1 Power",
+   "source_position_label": "Middle infield",
+   "pooled_note": null,
+   "estimate_method": null
+  },
+  {
+   "id": "nc26_002",
+   "categories": [
+    "mid"
+   ],
+   "positions": [
+    "2B",
+    "SS"
+   ],
+   "tool": "hitting",
+   "metric": "Exit velocity",
+   "unit": "mph",
+   "direction": "higher_is_better",
+   "published_lower": 90,
+   "published_upper": 95,
+   "threshold": 90,
+   "source_id": "NC26",
+   "source_level_label": "D1 Mid",
+   "source_position_label": "Middle infield",
+   "pooled_note": null,
+   "estimate_method": null
+  },
+  {
+   "id": "nc26_003",
+   "categories": [
+    "low"
+   ],
+   "positions": [
+    "2B",
+    "SS"
+   ],
+   "tool": "hitting",
+   "metric": "Exit velocity",
+   "unit": "mph",
+   "direction": "higher_is_better",
+   "published_lower": 87.5,
+   "published_upper": null,
+   "threshold": 87.5,
+   "source_id": "EST",
+   "source_level_label": "Lower D1",
+   "source_position_label": "Middle infield",
+   "pooled_note": null,
+   "estimate_method": "Halfway between NextCommit's Oct 2026 D1 Mid (90) and D2 (85) targets for this position group."
+  },
+  {
+   "id": "nc26_004",
+   "categories": [
+    "d2"
+   ],
+   "positions": [
+    "2B",
+    "SS"
+   ],
+   "tool": "hitting",
+   "metric": "Exit velocity",
+   "unit": "mph",
+   "direction": "higher_is_better",
+   "published_lower": 85,
+   "published_upper": 90,
+   "threshold": 85,
+   "source_id": "NC26",
+   "source_level_label": "D2",
+   "source_position_label": "Middle infield",
+   "pooled_note": null,
+   "estimate_method": null
+  },
+  {
+   "id": "nc26_005",
+   "categories": [
+    "d3"
+   ],
+   "positions": [
+    "2B",
+    "SS"
+   ],
+   "tool": "hitting",
+   "metric": "Exit velocity",
+   "unit": "mph",
+   "direction": "higher_is_better",
+   "published_lower": 80,
+   "published_upper": 87,
+   "threshold": 80,
+   "source_id": "NC26",
+   "source_level_label": "D3/NAIA",
+   "source_position_label": "Middle infield",
+   "pooled_note": "NextCommit lists D3 and NAIA as one group.",
+   "estimate_method": null
+  },
+  {
+   "id": "nc26_006",
+   "categories": [
+    "naia"
+   ],
+   "positions": [
+    "2B",
+    "SS"
+   ],
+   "tool": "hitting",
+   "metric": "Exit velocity",
+   "unit": "mph",
+   "direction": "higher_is_better",
+   "published_lower": 80,
+   "published_upper": 87,
+   "threshold": 80,
+   "source_id": "NC26",
+   "source_level_label": "D3/NAIA",
+   "source_position_label": "Middle infield",
+   "pooled_note": "NextCommit lists D3 and NAIA as one group.",
+   "estimate_method": null
+  },
+  {
+   "id": "nc26_007",
+   "categories": [
+    "p4"
+   ],
+   "positions": [
+    "LF",
+    "CF",
+    "RF"
+   ],
+   "tool": "hitting",
+   "metric": "Exit velocity",
+   "unit": "mph",
+   "direction": "higher_is_better",
+   "published_lower": 95,
+   "published_upper": null,
+   "threshold": 95,
+   "source_id": "NC26",
+   "source_level_label": "D1 Power",
+   "source_position_label": "Outfield",
+   "pooled_note": null,
+   "estimate_method": null
+  },
+  {
+   "id": "nc26_008",
+   "categories": [
+    "mid"
+   ],
+   "positions": [
+    "LF",
+    "CF",
+    "RF"
+   ],
+   "tool": "hitting",
+   "metric": "Exit velocity",
+   "unit": "mph",
+   "direction": "higher_is_better",
+   "published_lower": 90,
+   "published_upper": 95,
+   "threshold": 90,
+   "source_id": "NC26",
+   "source_level_label": "D1 Mid",
+   "source_position_label": "Outfield",
+   "pooled_note": null,
+   "estimate_method": null
+  },
+  {
+   "id": "nc26_009",
+   "categories": [
+    "low"
+   ],
+   "positions": [
+    "LF",
+    "CF",
+    "RF"
+   ],
+   "tool": "hitting",
+   "metric": "Exit velocity",
+   "unit": "mph",
+   "direction": "higher_is_better",
+   "published_lower": 87.5,
+   "published_upper": null,
+   "threshold": 87.5,
+   "source_id": "EST",
+   "source_level_label": "Lower D1",
+   "source_position_label": "Outfield",
+   "pooled_note": null,
+   "estimate_method": "Halfway between NextCommit's Oct 2026 D1 Mid (90) and D2 (85) targets for this position group."
+  },
+  {
+   "id": "nc26_010",
+   "categories": [
+    "d2"
+   ],
+   "positions": [
+    "LF",
+    "CF",
+    "RF"
+   ],
+   "tool": "hitting",
+   "metric": "Exit velocity",
+   "unit": "mph",
+   "direction": "higher_is_better",
+   "published_lower": 85,
+   "published_upper": 90,
+   "threshold": 85,
+   "source_id": "NC26",
+   "source_level_label": "D2",
+   "source_position_label": "Outfield",
+   "pooled_note": null,
+   "estimate_method": null
+  },
+  {
+   "id": "nc26_011",
+   "categories": [
+    "d3"
+   ],
+   "positions": [
+    "LF",
+    "CF",
+    "RF"
+   ],
+   "tool": "hitting",
+   "metric": "Exit velocity",
+   "unit": "mph",
+   "direction": "higher_is_better",
+   "published_lower": 80,
+   "published_upper": 87,
+   "threshold": 80,
+   "source_id": "NC26",
+   "source_level_label": "D3/NAIA",
+   "source_position_label": "Outfield",
+   "pooled_note": "NextCommit lists D3 and NAIA as one group.",
+   "estimate_method": null
+  },
+  {
+   "id": "nc26_012",
+   "categories": [
+    "naia"
+   ],
+   "positions": [
+    "LF",
+    "CF",
+    "RF"
+   ],
+   "tool": "hitting",
+   "metric": "Exit velocity",
+   "unit": "mph",
+   "direction": "higher_is_better",
+   "published_lower": 80,
+   "published_upper": 87,
+   "threshold": 80,
+   "source_id": "NC26",
+   "source_level_label": "D3/NAIA",
+   "source_position_label": "Outfield",
+   "pooled_note": "NextCommit lists D3 and NAIA as one group.",
+   "estimate_method": null
+  },
+  {
+   "id": "nc26_013",
+   "categories": [
+    "p4"
+   ],
+   "positions": [
+    "C"
+   ],
+   "tool": "hitting",
+   "metric": "Exit velocity",
+   "unit": "mph",
+   "direction": "higher_is_better",
+   "published_lower": 95,
+   "published_upper": null,
+   "threshold": 95,
+   "source_id": "NC26",
+   "source_level_label": "D1 Power",
+   "source_position_label": "Catcher",
+   "pooled_note": null,
+   "estimate_method": null
+  },
+  {
+   "id": "nc26_014",
+   "categories": [
+    "mid"
+   ],
+   "positions": [
+    "C"
+   ],
+   "tool": "hitting",
+   "metric": "Exit velocity",
+   "unit": "mph",
+   "direction": "higher_is_better",
+   "published_lower": 90,
+   "published_upper": 95,
+   "threshold": 90,
+   "source_id": "NC26",
+   "source_level_label": "D1 Mid",
+   "source_position_label": "Catcher",
+   "pooled_note": null,
+   "estimate_method": null
+  },
+  {
+   "id": "nc26_015",
+   "categories": [
+    "low"
+   ],
+   "positions": [
+    "C"
+   ],
+   "tool": "hitting",
+   "metric": "Exit velocity",
+   "unit": "mph",
+   "direction": "higher_is_better",
+   "published_lower": 87.5,
+   "published_upper": null,
+   "threshold": 87.5,
+   "source_id": "EST",
+   "source_level_label": "Lower D1",
+   "source_position_label": "Catcher",
+   "pooled_note": null,
+   "estimate_method": "Halfway between NextCommit's Oct 2026 D1 Mid (90) and D2 (85) targets for this position group."
+  },
+  {
+   "id": "nc26_016",
+   "categories": [
+    "d2"
+   ],
+   "positions": [
+    "C"
+   ],
+   "tool": "hitting",
+   "metric": "Exit velocity",
+   "unit": "mph",
+   "direction": "higher_is_better",
+   "published_lower": 85,
+   "published_upper": 90,
+   "threshold": 85,
+   "source_id": "NC26",
+   "source_level_label": "D2",
+   "source_position_label": "Catcher",
+   "pooled_note": null,
+   "estimate_method": null
+  },
+  {
+   "id": "nc26_017",
+   "categories": [
+    "d3"
+   ],
+   "positions": [
+    "C"
+   ],
+   "tool": "hitting",
+   "metric": "Exit velocity",
+   "unit": "mph",
+   "direction": "higher_is_better",
+   "published_lower": 80,
+   "published_upper": 87,
+   "threshold": 80,
+   "source_id": "NC26",
+   "source_level_label": "D3/NAIA",
+   "source_position_label": "Catcher",
+   "pooled_note": "NextCommit lists D3 and NAIA as one group.",
+   "estimate_method": null
+  },
+  {
+   "id": "nc26_018",
+   "categories": [
+    "naia"
+   ],
+   "positions": [
+    "C"
+   ],
+   "tool": "hitting",
+   "metric": "Exit velocity",
+   "unit": "mph",
+   "direction": "higher_is_better",
+   "published_lower": 80,
+   "published_upper": 87,
+   "threshold": 80,
+   "source_id": "NC26",
+   "source_level_label": "D3/NAIA",
+   "source_position_label": "Catcher",
+   "pooled_note": "NextCommit lists D3 and NAIA as one group.",
+   "estimate_method": null
+  },
+  {
+   "id": "nc26_019",
+   "categories": [
+    "p4"
+   ],
+   "positions": [
+    "1B",
+    "3B"
+   ],
+   "tool": "hitting",
+   "metric": "Exit velocity",
+   "unit": "mph",
+   "direction": "higher_is_better",
+   "published_lower": 98,
+   "published_upper": null,
+   "threshold": 98,
+   "source_id": "NC26",
+   "source_level_label": "D1 Power",
+   "source_position_label": "Corner infield (1B/3B)",
+   "pooled_note": null,
+   "estimate_method": null
+  },
+  {
+   "id": "nc26_020",
+   "categories": [
+    "mid"
+   ],
+   "positions": [
+    "1B",
+    "3B"
+   ],
+   "tool": "hitting",
+   "metric": "Exit velocity",
+   "unit": "mph",
+   "direction": "higher_is_better",
+   "published_lower": 92,
+   "published_upper": 98,
+   "threshold": 92,
+   "source_id": "NC26",
+   "source_level_label": "D1 Mid",
+   "source_position_label": "Corner infield (1B/3B)",
+   "pooled_note": null,
+   "estimate_method": null
+  },
+  {
+   "id": "nc26_021",
+   "categories": [
+    "low"
+   ],
+   "positions": [
+    "1B",
+    "3B"
+   ],
+   "tool": "hitting",
+   "metric": "Exit velocity",
+   "unit": "mph",
+   "direction": "higher_is_better",
+   "published_lower": 90.0,
+   "published_upper": null,
+   "threshold": 90.0,
+   "source_id": "EST",
+   "source_level_label": "Lower D1",
+   "source_position_label": "Corner infield (1B/3B)",
+   "pooled_note": null,
+   "estimate_method": "Halfway between NextCommit's Oct 2026 D1 Mid (92) and D2 (88) targets for this position group."
+  },
+  {
+   "id": "nc26_022",
+   "categories": [
+    "d2"
+   ],
+   "positions": [
+    "1B",
+    "3B"
+   ],
+   "tool": "hitting",
+   "metric": "Exit velocity",
+   "unit": "mph",
+   "direction": "higher_is_better",
+   "published_lower": 88,
+   "published_upper": 93,
+   "threshold": 88,
+   "source_id": "NC26",
+   "source_level_label": "D2",
+   "source_position_label": "Corner infield (1B/3B)",
+   "pooled_note": null,
+   "estimate_method": null
+  },
+  {
+   "id": "nc26_023",
+   "categories": [
+    "d3"
+   ],
+   "positions": [
+    "1B",
+    "3B"
+   ],
+   "tool": "hitting",
+   "metric": "Exit velocity",
+   "unit": "mph",
+   "direction": "higher_is_better",
+   "published_lower": 82,
+   "published_upper": 88,
+   "threshold": 82,
+   "source_id": "NC26",
+   "source_level_label": "D3/NAIA",
+   "source_position_label": "Corner infield (1B/3B)",
+   "pooled_note": "NextCommit lists D3 and NAIA as one group.",
+   "estimate_method": null
+  },
+  {
+   "id": "nc26_024",
+   "categories": [
+    "naia"
+   ],
+   "positions": [
+    "1B",
+    "3B"
+   ],
+   "tool": "hitting",
+   "metric": "Exit velocity",
+   "unit": "mph",
+   "direction": "higher_is_better",
+   "published_lower": 82,
+   "published_upper": 88,
+   "threshold": 82,
+   "source_id": "NC26",
+   "source_level_label": "D3/NAIA",
+   "source_position_label": "Corner infield (1B/3B)",
+   "pooled_note": "NextCommit lists D3 and NAIA as one group.",
+   "estimate_method": null
+  },
+  {
+   "id": "nc26_025",
+   "categories": [
+    "p4"
+   ],
+   "positions": [
+    "2B",
+    "SS"
+   ],
+   "tool": "running",
+   "metric": "60-yard dash",
+   "unit": "seconds",
+   "direction": "lower_is_better",
+   "published_lower": 6.4,
+   "published_upper": 6.7,
+   "threshold": 6.7,
+   "source_id": "NC26",
+   "source_level_label": "D1 Power",
+   "source_position_label": "Middle infield",
+   "pooled_note": null,
+   "estimate_method": null
+  },
+  {
+   "id": "nc26_026",
+   "categories": [
+    "mid"
+   ],
+   "positions": [
+    "2B",
+    "SS"
+   ],
+   "tool": "running",
+   "metric": "60-yard dash",
+   "unit": "seconds",
+   "direction": "lower_is_better",
+   "published_lower": 6.6,
+   "published_upper": 6.9,
+   "threshold": 6.9,
+   "source_id": "NC26",
+   "source_level_label": "D1 Mid",
+   "source_position_label": "Middle infield",
+   "pooled_note": null,
+   "estimate_method": null
+  },
+  {
+   "id": "nc26_027",
+   "categories": [
+    "low"
+   ],
+   "positions": [
+    "2B",
+    "SS"
+   ],
+   "tool": "running",
+   "metric": "60-yard dash",
+   "unit": "seconds",
+   "direction": "lower_is_better",
+   "published_lower": null,
+   "published_upper": 7.0,
+   "threshold": 7.0,
+   "source_id": "EST",
+   "source_level_label": "Lower D1",
+   "source_position_label": "Middle infield",
+   "pooled_note": null,
+   "estimate_method": "Halfway between NextCommit's Oct 2026 D1 Mid (6.9) and D2 (7.1) targets for this position group."
+  },
+  {
+   "id": "nc26_028",
+   "categories": [
+    "d2"
+   ],
+   "positions": [
+    "2B",
+    "SS"
+   ],
+   "tool": "running",
+   "metric": "60-yard dash",
+   "unit": "seconds",
+   "direction": "lower_is_better",
+   "published_lower": 6.8,
+   "published_upper": 7.1,
+   "threshold": 7.1,
+   "source_id": "NC26",
+   "source_level_label": "D2",
+   "source_position_label": "Middle infield",
+   "pooled_note": null,
+   "estimate_method": null
+  },
+  {
+   "id": "nc26_029",
+   "categories": [
+    "d3"
+   ],
+   "positions": [
+    "2B",
+    "SS"
+   ],
+   "tool": "running",
+   "metric": "60-yard dash",
+   "unit": "seconds",
+   "direction": "lower_is_better",
+   "published_lower": 7.0,
+   "published_upper": 7.3,
+   "threshold": 7.3,
+   "source_id": "NC26",
+   "source_level_label": "D3/NAIA",
+   "source_position_label": "Middle infield",
+   "pooled_note": "NextCommit lists D3 and NAIA as one group.",
+   "estimate_method": null
+  },
+  {
+   "id": "nc26_030",
+   "categories": [
+    "naia"
+   ],
+   "positions": [
+    "2B",
+    "SS"
+   ],
+   "tool": "running",
+   "metric": "60-yard dash",
+   "unit": "seconds",
+   "direction": "lower_is_better",
+   "published_lower": 7.0,
+   "published_upper": 7.3,
+   "threshold": 7.3,
+   "source_id": "NC26",
+   "source_level_label": "D3/NAIA",
+   "source_position_label": "Middle infield",
+   "pooled_note": "NextCommit lists D3 and NAIA as one group.",
+   "estimate_method": null
+  },
+  {
+   "id": "nc26_031",
+   "categories": [
+    "p4"
+   ],
+   "positions": [
+    "LF",
+    "CF",
+    "RF"
+   ],
+   "tool": "running",
+   "metric": "60-yard dash",
+   "unit": "seconds",
+   "direction": "lower_is_better",
+   "published_lower": 6.5,
+   "published_upper": 6.8,
+   "threshold": 6.8,
+   "source_id": "NC26",
+   "source_level_label": "D1 Power",
+   "source_position_label": "Outfield",
+   "pooled_note": null,
+   "estimate_method": null
+  },
+  {
+   "id": "nc26_032",
+   "categories": [
+    "mid"
+   ],
+   "positions": [
+    "LF",
+    "CF",
+    "RF"
+   ],
+   "tool": "running",
+   "metric": "60-yard dash",
+   "unit": "seconds",
+   "direction": "lower_is_better",
+   "published_lower": 6.7,
+   "published_upper": 7.0,
+   "threshold": 7.0,
+   "source_id": "NC26",
+   "source_level_label": "D1 Mid",
+   "source_position_label": "Outfield",
+   "pooled_note": null,
+   "estimate_method": null
+  },
+  {
+   "id": "nc26_033",
+   "categories": [
+    "low"
+   ],
+   "positions": [
+    "LF",
+    "CF",
+    "RF"
+   ],
+   "tool": "running",
+   "metric": "60-yard dash",
+   "unit": "seconds",
+   "direction": "lower_is_better",
+   "published_lower": null,
+   "published_upper": 7.1,
+   "threshold": 7.1,
+   "source_id": "EST",
+   "source_level_label": "Lower D1",
+   "source_position_label": "Outfield",
+   "pooled_note": null,
+   "estimate_method": "Halfway between NextCommit's Oct 2026 D1 Mid (7.0) and D2 (7.2) targets for this position group."
+  },
+  {
+   "id": "nc26_034",
+   "categories": [
+    "d2"
+   ],
+   "positions": [
+    "LF",
+    "CF",
+    "RF"
+   ],
+   "tool": "running",
+   "metric": "60-yard dash",
+   "unit": "seconds",
+   "direction": "lower_is_better",
+   "published_lower": 6.9,
+   "published_upper": 7.2,
+   "threshold": 7.2,
+   "source_id": "NC26",
+   "source_level_label": "D2",
+   "source_position_label": "Outfield",
+   "pooled_note": null,
+   "estimate_method": null
+  },
+  {
+   "id": "nc26_035",
+   "categories": [
+    "d3"
+   ],
+   "positions": [
+    "LF",
+    "CF",
+    "RF"
+   ],
+   "tool": "running",
+   "metric": "60-yard dash",
+   "unit": "seconds",
+   "direction": "lower_is_better",
+   "published_lower": 7.0,
+   "published_upper": 7.4,
+   "threshold": 7.4,
+   "source_id": "NC26",
+   "source_level_label": "D3/NAIA",
+   "source_position_label": "Outfield",
+   "pooled_note": "NextCommit lists D3 and NAIA as one group.",
+   "estimate_method": null
+  },
+  {
+   "id": "nc26_036",
+   "categories": [
+    "naia"
+   ],
+   "positions": [
+    "LF",
+    "CF",
+    "RF"
+   ],
+   "tool": "running",
+   "metric": "60-yard dash",
+   "unit": "seconds",
+   "direction": "lower_is_better",
+   "published_lower": 7.0,
+   "published_upper": 7.4,
+   "threshold": 7.4,
+   "source_id": "NC26",
+   "source_level_label": "D3/NAIA",
+   "source_position_label": "Outfield",
+   "pooled_note": "NextCommit lists D3 and NAIA as one group.",
+   "estimate_method": null
+  },
+  {
+   "id": "nc26_037",
+   "categories": [
+    "p4"
+   ],
+   "positions": [
+    "2B",
+    "SS"
+   ],
+   "tool": "throwing",
+   "metric": "Infield velocity",
+   "unit": "mph",
+   "direction": "higher_is_better",
+   "published_lower": 88,
+   "published_upper": 95,
+   "threshold": 88,
+   "source_id": "NC26",
+   "source_level_label": "D1 Power",
+   "source_position_label": "Middle infield",
+   "pooled_note": null,
+   "estimate_method": null
+  },
+  {
+   "id": "nc26_038",
+   "categories": [
+    "mid"
+   ],
+   "positions": [
+    "2B",
+    "SS"
+   ],
+   "tool": "throwing",
+   "metric": "Infield velocity",
+   "unit": "mph",
+   "direction": "higher_is_better",
+   "published_lower": 82,
+   "published_upper": 88,
+   "threshold": 82,
+   "source_id": "NC26",
+   "source_level_label": "D1 Mid",
+   "source_position_label": "Middle infield",
+   "pooled_note": null,
+   "estimate_method": null
+  },
+  {
+   "id": "nc26_039",
+   "categories": [
+    "low"
+   ],
+   "positions": [
+    "2B",
+    "SS"
+   ],
+   "tool": "throwing",
+   "metric": "Infield velocity",
+   "unit": "mph",
+   "direction": "higher_is_better",
+   "published_lower": 80.0,
+   "published_upper": null,
+   "threshold": 80.0,
+   "source_id": "EST",
+   "source_level_label": "Lower D1",
+   "source_position_label": "Middle infield",
+   "pooled_note": null,
+   "estimate_method": "Halfway between NextCommit's Oct 2026 D1 Mid (82) and D2 (78) targets for this position group."
+  },
+  {
+   "id": "nc26_040",
+   "categories": [
+    "d2"
+   ],
+   "positions": [
+    "2B",
+    "SS"
+   ],
+   "tool": "throwing",
+   "metric": "Infield velocity",
+   "unit": "mph",
+   "direction": "higher_is_better",
+   "published_lower": 78,
+   "published_upper": 84,
+   "threshold": 78,
+   "source_id": "NC26",
+   "source_level_label": "D2",
+   "source_position_label": "Middle infield",
+   "pooled_note": null,
+   "estimate_method": null
+  },
+  {
+   "id": "nc26_041",
+   "categories": [
+    "d3"
+   ],
+   "positions": [
+    "2B",
+    "SS"
+   ],
+   "tool": "throwing",
+   "metric": "Infield velocity",
+   "unit": "mph",
+   "direction": "higher_is_better",
+   "published_lower": 74,
+   "published_upper": 80,
+   "threshold": 74,
+   "source_id": "NC26",
+   "source_level_label": "D3/NAIA",
+   "source_position_label": "Middle infield",
+   "pooled_note": "NextCommit lists D3 and NAIA as one group.",
+   "estimate_method": null
+  },
+  {
+   "id": "nc26_042",
+   "categories": [
+    "naia"
+   ],
+   "positions": [
+    "2B",
+    "SS"
+   ],
+   "tool": "throwing",
+   "metric": "Infield velocity",
+   "unit": "mph",
+   "direction": "higher_is_better",
+   "published_lower": 74,
+   "published_upper": 80,
+   "threshold": 74,
+   "source_id": "NC26",
+   "source_level_label": "D3/NAIA",
+   "source_position_label": "Middle infield",
+   "pooled_note": "NextCommit lists D3 and NAIA as one group.",
+   "estimate_method": null
+  },
+  {
+   "id": "nc26_043",
+   "categories": [
+    "p4"
+   ],
+   "positions": [
+    "1B",
+    "3B"
+   ],
+   "tool": "throwing",
+   "metric": "Infield velocity",
+   "unit": "mph",
+   "direction": "higher_is_better",
+   "published_lower": 85,
+   "published_upper": 92,
+   "threshold": 85,
+   "source_id": "NC26",
+   "source_level_label": "D1 Power",
+   "source_position_label": "Corner infield (1B/3B)",
+   "pooled_note": null,
+   "estimate_method": null
+  },
+  {
+   "id": "nc26_044",
+   "categories": [
+    "mid"
+   ],
+   "positions": [
+    "1B",
+    "3B"
+   ],
+   "tool": "throwing",
+   "metric": "Infield velocity",
+   "unit": "mph",
+   "direction": "higher_is_better",
+   "published_lower": 80,
+   "published_upper": 86,
+   "threshold": 80,
+   "source_id": "NC26",
+   "source_level_label": "D1 Mid",
+   "source_position_label": "Corner infield (1B/3B)",
+   "pooled_note": null,
+   "estimate_method": null
+  },
+  {
+   "id": "nc26_045",
+   "categories": [
+    "low"
+   ],
+   "positions": [
+    "1B",
+    "3B"
+   ],
+   "tool": "throwing",
+   "metric": "Infield velocity",
+   "unit": "mph",
+   "direction": "higher_is_better",
+   "published_lower": 78.0,
+   "published_upper": null,
+   "threshold": 78.0,
+   "source_id": "EST",
+   "source_level_label": "Lower D1",
+   "source_position_label": "Corner infield (1B/3B)",
+   "pooled_note": null,
+   "estimate_method": "Halfway between NextCommit's Oct 2026 D1 Mid (80) and D2 (76) targets for this position group."
+  },
+  {
+   "id": "nc26_046",
+   "categories": [
+    "d2"
+   ],
+   "positions": [
+    "1B",
+    "3B"
+   ],
+   "tool": "throwing",
+   "metric": "Infield velocity",
+   "unit": "mph",
+   "direction": "higher_is_better",
+   "published_lower": 76,
+   "published_upper": 82,
+   "threshold": 76,
+   "source_id": "NC26",
+   "source_level_label": "D2",
+   "source_position_label": "Corner infield (1B/3B)",
+   "pooled_note": null,
+   "estimate_method": null
+  },
+  {
+   "id": "nc26_047",
+   "categories": [
+    "d3"
+   ],
+   "positions": [
+    "1B",
+    "3B"
+   ],
+   "tool": "throwing",
+   "metric": "Infield velocity",
+   "unit": "mph",
+   "direction": "higher_is_better",
+   "published_lower": 72,
+   "published_upper": 78,
+   "threshold": 72,
+   "source_id": "NC26",
+   "source_level_label": "D3/NAIA",
+   "source_position_label": "Corner infield (1B/3B)",
+   "pooled_note": "NextCommit lists D3 and NAIA as one group.",
+   "estimate_method": null
+  },
+  {
+   "id": "nc26_048",
+   "categories": [
+    "naia"
+   ],
+   "positions": [
+    "1B",
+    "3B"
+   ],
+   "tool": "throwing",
+   "metric": "Infield velocity",
+   "unit": "mph",
+   "direction": "higher_is_better",
+   "published_lower": 72,
+   "published_upper": 78,
+   "threshold": 72,
+   "source_id": "NC26",
+   "source_level_label": "D3/NAIA",
+   "source_position_label": "Corner infield (1B/3B)",
+   "pooled_note": "NextCommit lists D3 and NAIA as one group.",
+   "estimate_method": null
+  },
+  {
+   "id": "nc26_049",
+   "categories": [
+    "p4"
+   ],
+   "positions": [
+    "LF",
+    "CF",
+    "RF"
+   ],
+   "tool": "throwing",
+   "metric": "Outfield velocity",
+   "unit": "mph",
+   "direction": "higher_is_better",
+   "published_lower": 90,
+   "published_upper": 97,
+   "threshold": 90,
+   "source_id": "NC26",
+   "source_level_label": "D1 Power",
+   "source_position_label": "Outfield",
+   "pooled_note": null,
+   "estimate_method": null
+  },
+  {
+   "id": "nc26_050",
+   "categories": [
+    "mid"
+   ],
+   "positions": [
+    "LF",
+    "CF",
+    "RF"
+   ],
+   "tool": "throwing",
+   "metric": "Outfield velocity",
+   "unit": "mph",
+   "direction": "higher_is_better",
+   "published_lower": 85,
+   "published_upper": 90,
+   "threshold": 85,
+   "source_id": "NC26",
+   "source_level_label": "D1 Mid",
+   "source_position_label": "Outfield",
+   "pooled_note": null,
+   "estimate_method": null
+  },
+  {
+   "id": "nc26_051",
+   "categories": [
+    "low"
+   ],
+   "positions": [
+    "LF",
+    "CF",
+    "RF"
+   ],
+   "tool": "throwing",
+   "metric": "Outfield velocity",
+   "unit": "mph",
+   "direction": "higher_is_better",
+   "published_lower": 82.5,
+   "published_upper": null,
+   "threshold": 82.5,
+   "source_id": "EST",
+   "source_level_label": "Lower D1",
+   "source_position_label": "Outfield",
+   "pooled_note": null,
+   "estimate_method": "Halfway between NextCommit's Oct 2026 D1 Mid (85) and D2 (80) targets for this position group."
+  },
+  {
+   "id": "nc26_052",
+   "categories": [
+    "d2"
+   ],
+   "positions": [
+    "LF",
+    "CF",
+    "RF"
+   ],
+   "tool": "throwing",
+   "metric": "Outfield velocity",
+   "unit": "mph",
+   "direction": "higher_is_better",
+   "published_lower": 80,
+   "published_upper": 86,
+   "threshold": 80,
+   "source_id": "NC26",
+   "source_level_label": "D2",
+   "source_position_label": "Outfield",
+   "pooled_note": null,
+   "estimate_method": null
+  },
+  {
+   "id": "nc26_053",
+   "categories": [
+    "d3"
+   ],
+   "positions": [
+    "LF",
+    "CF",
+    "RF"
+   ],
+   "tool": "throwing",
+   "metric": "Outfield velocity",
+   "unit": "mph",
+   "direction": "higher_is_better",
+   "published_lower": 76,
+   "published_upper": 82,
+   "threshold": 76,
+   "source_id": "NC26",
+   "source_level_label": "D3/NAIA",
+   "source_position_label": "Outfield",
+   "pooled_note": "NextCommit lists D3 and NAIA as one group.",
+   "estimate_method": null
+  },
+  {
+   "id": "nc26_054",
+   "categories": [
+    "naia"
+   ],
+   "positions": [
+    "LF",
+    "CF",
+    "RF"
+   ],
+   "tool": "throwing",
+   "metric": "Outfield velocity",
+   "unit": "mph",
+   "direction": "higher_is_better",
+   "published_lower": 76,
+   "published_upper": 82,
+   "threshold": 76,
+   "source_id": "NC26",
+   "source_level_label": "D3/NAIA",
+   "source_position_label": "Outfield",
+   "pooled_note": "NextCommit lists D3 and NAIA as one group.",
+   "estimate_method": null
+  },
+  {
+   "id": "nc26_055",
+   "categories": [
+    "p4"
+   ],
+   "positions": [
+    "C"
+   ],
+   "tool": "throwing",
+   "metric": "Pop time to 2B",
+   "unit": "seconds",
+   "direction": "lower_is_better",
+   "published_lower": 1.85,
+   "published_upper": 1.95,
+   "threshold": 1.95,
+   "source_id": "NC26",
+   "source_level_label": "D1 Power",
+   "source_position_label": "Catcher",
+   "pooled_note": null,
+   "estimate_method": null
+  },
+  {
+   "id": "nc26_056",
+   "categories": [
+    "mid"
+   ],
+   "positions": [
+    "C"
+   ],
+   "tool": "throwing",
+   "metric": "Pop time to 2B",
+   "unit": "seconds",
+   "direction": "lower_is_better",
+   "published_lower": 1.9,
+   "published_upper": 2.0,
+   "threshold": 2.0,
+   "source_id": "NC26",
+   "source_level_label": "D1 Mid",
+   "source_position_label": "Catcher",
+   "pooled_note": null,
+   "estimate_method": null
+  },
+  {
+   "id": "nc26_057",
+   "categories": [
+    "low"
+   ],
+   "positions": [
+    "C"
+   ],
+   "tool": "throwing",
+   "metric": "Pop time to 2B",
+   "unit": "seconds",
+   "direction": "lower_is_better",
+   "published_lower": null,
+   "published_upper": 2.02,
+   "threshold": 2.02,
+   "source_id": "EST",
+   "source_level_label": "Lower D1",
+   "source_position_label": "Catcher",
+   "pooled_note": null,
+   "estimate_method": "Halfway between NextCommit's Oct 2026 D1 Mid (2.0) and D2 (2.05) targets for this position group."
+  },
+  {
+   "id": "nc26_058",
+   "categories": [
+    "d2"
+   ],
+   "positions": [
+    "C"
+   ],
+   "tool": "throwing",
+   "metric": "Pop time to 2B",
+   "unit": "seconds",
+   "direction": "lower_is_better",
+   "published_lower": 1.95,
+   "published_upper": 2.05,
+   "threshold": 2.05,
+   "source_id": "NC26",
+   "source_level_label": "D2",
+   "source_position_label": "Catcher",
+   "pooled_note": null,
+   "estimate_method": null
+  },
+  {
+   "id": "nc26_059",
+   "categories": [
+    "d3"
+   ],
+   "positions": [
+    "C"
+   ],
+   "tool": "throwing",
+   "metric": "Pop time to 2B",
+   "unit": "seconds",
+   "direction": "lower_is_better",
+   "published_lower": 2.0,
+   "published_upper": 2.15,
+   "threshold": 2.15,
+   "source_id": "NC26",
+   "source_level_label": "D3/NAIA",
+   "source_position_label": "Catcher",
+   "pooled_note": "NextCommit lists D3 and NAIA as one group.",
+   "estimate_method": null
+  },
+  {
+   "id": "nc26_060",
+   "categories": [
+    "naia"
+   ],
+   "positions": [
+    "C"
+   ],
+   "tool": "throwing",
+   "metric": "Pop time to 2B",
+   "unit": "seconds",
+   "direction": "lower_is_better",
+   "published_lower": 2.0,
+   "published_upper": 2.15,
+   "threshold": 2.15,
+   "source_id": "NC26",
+   "source_level_label": "D3/NAIA",
+   "source_position_label": "Catcher",
+   "pooled_note": "NextCommit lists D3 and NAIA as one group.",
+   "estimate_method": null
+  },
+  {
+   "id": "nc26_006j",
+   "categories": [
+    "juco"
+   ],
+   "positions": [
+    "2B",
+    "SS"
+   ],
+   "tool": "hitting",
+   "metric": "Exit velocity",
+   "unit": "mph",
+   "direction": "higher_is_better",
+   "published_lower": 80,
+   "published_upper": 87,
+   "threshold": 80,
+   "source_id": "EST",
+   "source_level_label": "JUCO",
+   "source_position_label": "Middle infield",
+   "pooled_note": null,
+   "estimate_method": "Set equal to NextCommit's Oct 2026 D3/NAIA range. The update has no JUCO column, and NextCommit's March 2026 JUCO targets for position players matched its NAIA targets."
+  },
+  {
+   "id": "nc26_012j",
+   "categories": [
+    "juco"
+   ],
+   "positions": [
+    "LF",
+    "CF",
+    "RF"
+   ],
+   "tool": "hitting",
+   "metric": "Exit velocity",
+   "unit": "mph",
+   "direction": "higher_is_better",
+   "published_lower": 80,
+   "published_upper": 87,
+   "threshold": 80,
+   "source_id": "EST",
+   "source_level_label": "JUCO",
+   "source_position_label": "Outfield",
+   "pooled_note": null,
+   "estimate_method": "Set equal to NextCommit's Oct 2026 D3/NAIA range. The update has no JUCO column, and NextCommit's March 2026 JUCO targets for position players matched its NAIA targets."
+  },
+  {
+   "id": "nc26_018j",
+   "categories": [
+    "juco"
+   ],
+   "positions": [
+    "C"
+   ],
+   "tool": "hitting",
+   "metric": "Exit velocity",
+   "unit": "mph",
+   "direction": "higher_is_better",
+   "published_lower": 80,
+   "published_upper": 87,
+   "threshold": 80,
+   "source_id": "EST",
+   "source_level_label": "JUCO",
+   "source_position_label": "Catcher",
+   "pooled_note": null,
+   "estimate_method": "Set equal to NextCommit's Oct 2026 D3/NAIA range. The update has no JUCO column, and NextCommit's March 2026 JUCO targets for position players matched its NAIA targets."
+  },
+  {
+   "id": "nc26_024j",
+   "categories": [
+    "juco"
+   ],
+   "positions": [
+    "1B",
+    "3B"
+   ],
+   "tool": "hitting",
+   "metric": "Exit velocity",
+   "unit": "mph",
+   "direction": "higher_is_better",
+   "published_lower": 82,
+   "published_upper": 88,
+   "threshold": 82,
+   "source_id": "EST",
+   "source_level_label": "JUCO",
+   "source_position_label": "Corner infield (1B/3B)",
+   "pooled_note": null,
+   "estimate_method": "Set equal to NextCommit's Oct 2026 D3/NAIA range. The update has no JUCO column, and NextCommit's March 2026 JUCO targets for position players matched its NAIA targets."
+  },
+  {
+   "id": "nc26_030j",
+   "categories": [
+    "juco"
+   ],
+   "positions": [
+    "2B",
+    "SS"
+   ],
+   "tool": "running",
+   "metric": "60-yard dash",
+   "unit": "seconds",
+   "direction": "lower_is_better",
+   "published_lower": 7.0,
+   "published_upper": 7.3,
+   "threshold": 7.3,
+   "source_id": "EST",
+   "source_level_label": "JUCO",
+   "source_position_label": "Middle infield",
+   "pooled_note": null,
+   "estimate_method": "Set equal to NextCommit's Oct 2026 D3/NAIA range. The update has no JUCO column, and NextCommit's March 2026 JUCO targets for position players matched its NAIA targets."
+  },
+  {
+   "id": "nc26_036j",
+   "categories": [
+    "juco"
+   ],
+   "positions": [
+    "LF",
+    "CF",
+    "RF"
+   ],
+   "tool": "running",
+   "metric": "60-yard dash",
+   "unit": "seconds",
+   "direction": "lower_is_better",
+   "published_lower": 7.0,
+   "published_upper": 7.4,
+   "threshold": 7.4,
+   "source_id": "EST",
+   "source_level_label": "JUCO",
+   "source_position_label": "Outfield",
+   "pooled_note": null,
+   "estimate_method": "Set equal to NextCommit's Oct 2026 D3/NAIA range. The update has no JUCO column, and NextCommit's March 2026 JUCO targets for position players matched its NAIA targets."
+  },
+  {
+   "id": "nc26_042j",
+   "categories": [
+    "juco"
+   ],
+   "positions": [
+    "2B",
+    "SS"
+   ],
+   "tool": "throwing",
+   "metric": "Infield velocity",
+   "unit": "mph",
+   "direction": "higher_is_better",
+   "published_lower": 74,
+   "published_upper": 80,
+   "threshold": 74,
+   "source_id": "EST",
+   "source_level_label": "JUCO",
+   "source_position_label": "Middle infield",
+   "pooled_note": null,
+   "estimate_method": "Set equal to NextCommit's Oct 2026 D3/NAIA range. The update has no JUCO column, and NextCommit's March 2026 JUCO targets for position players matched its NAIA targets."
+  },
+  {
+   "id": "nc26_048j",
+   "categories": [
+    "juco"
+   ],
+   "positions": [
+    "1B",
+    "3B"
+   ],
+   "tool": "throwing",
+   "metric": "Infield velocity",
+   "unit": "mph",
+   "direction": "higher_is_better",
+   "published_lower": 72,
+   "published_upper": 78,
+   "threshold": 72,
+   "source_id": "EST",
+   "source_level_label": "JUCO",
+   "source_position_label": "Corner infield (1B/3B)",
+   "pooled_note": null,
+   "estimate_method": "Set equal to NextCommit's Oct 2026 D3/NAIA range. The update has no JUCO column, and NextCommit's March 2026 JUCO targets for position players matched its NAIA targets."
+  },
+  {
+   "id": "nc26_054j",
+   "categories": [
+    "juco"
+   ],
+   "positions": [
+    "LF",
+    "CF",
+    "RF"
+   ],
+   "tool": "throwing",
+   "metric": "Outfield velocity",
+   "unit": "mph",
+   "direction": "higher_is_better",
+   "published_lower": 76,
+   "published_upper": 82,
+   "threshold": 76,
+   "source_id": "EST",
+   "source_level_label": "JUCO",
+   "source_position_label": "Outfield",
+   "pooled_note": null,
+   "estimate_method": "Set equal to NextCommit's Oct 2026 D3/NAIA range. The update has no JUCO column, and NextCommit's March 2026 JUCO targets for position players matched its NAIA targets."
+  },
+  {
+   "id": "nc26_060j",
+   "categories": [
+    "juco"
+   ],
+   "positions": [
+    "C"
+   ],
+   "tool": "throwing",
+   "metric": "Pop time to 2B",
+   "unit": "seconds",
+   "direction": "lower_is_better",
+   "published_lower": 2.0,
+   "published_upper": 2.15,
+   "threshold": 2.15,
+   "source_id": "EST",
+   "source_level_label": "JUCO",
+   "source_position_label": "Catcher",
+   "pooled_note": null,
+   "estimate_method": "Set equal to NextCommit's Oct 2026 D3/NAIA range. The update has no JUCO column, and NextCommit's March 2026 JUCO targets for position players matched its NAIA targets."
+  }
+ ]
+}

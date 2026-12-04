@@ -172,6 +172,27 @@
     }));
   }
 
+  // ---------- One-number snapshot (v3.3) ----------
+  // With only one benchmarked measurement there's no level read (minTools is 2), but the player still
+  // sees which level's target that one number reaches and what the next level up asks for. It never
+  // becomes a level result and is labeled as one number only.
+  function snapshot(levels, read) {
+    const keys = ["p4", "mid", "low", "d2", "d3", "naia", "juco"];
+    const withVal = (levels[0] ? levels[0].tools : []).filter(t => t.value != null && t.threshold != null);
+    if (withVal.length !== 1) return null;
+    const tool = withVal[0].tool;
+    const at = (k) => { const l = levels.find(x => x.key === k); return l && l.tools.find(t => t.tool === tool); };
+    const reached = keys.filter(k => { const t = at(k); return t && t.meets === true; });
+    const top = keys.find(k => reached.includes(k)) || null;
+    const nextKey = top ? keys[keys.indexOf(top) - 1] || null : ["d3", "naia", "juco"].find(k => at(k)) || null;
+    const t0 = withVal[0], f = (v) => t0.unit === "seconds" ? Number(v).toFixed(2) + " s" : v + " mph";
+    const L = (k) => (LEVELS.find(x => x.key === k) || {}).short || k;
+    const nt = nextKey ? at(nextKey) : null;
+    const missing = ["hitting", "running", "throwing"].filter(k => k !== tool && read.toolKeys.includes(k) && levels.some(l => (l.tools.find(t => t.tool === k) || {}).threshold != null)).map(k => toolName(k, read).toLowerCase());
+    return { tool, label: t0.label, value: f(t0.value), top, topLabel: top ? L(top) : null, next: nextKey, nextLabel: nextKey ? L(nextKey) : null,
+      nextTarget: nt ? f(nt.threshold) + (nt.estimated ? " (estimated)" : "") : null, missing };
+  }
+
   function band(score) { return C.classify(score); }
 
   function evaluate(read, input) {
@@ -181,7 +202,7 @@
     const conf = confidence(input, read);
     const stats = hittingStats(input.metrics);
     if (!levels.some(l => l.score != null)) {
-      return { model: C.MODEL_VERSION, enough: false, levels, confidence: conf, position: read.position, stats, also: [], ties: [], standouts: [],
+      return { model: C.MODEL_VERSION, enough: false, levels, confidence: conf, position: read.position, stats, also: [], ties: [], standouts: [], snapshot: snapshot(levels, read),
         message: read.family === "C" ? "Enter at least two of your max exit velocity, pop time and 60-yard dash to get an evaluation." : "Enter at least two of your max exit velocity, 60-yard dash and throwing velocity to get an evaluation." };
     }
     levels.forEach(l => { l.priorities = priorities(l, read); });
@@ -222,6 +243,6 @@
     }) });
   }
 
-  return { LEVELS, WEIGHTS, CAT_LABEL, FOCUS, UNSCORED, metricScore, levelFit, hittingStats, confidence, priorities, standouts, evaluate, withValues, band,
+  return { LEVELS, WEIGHTS, CAT_LABEL, FOCUS, UNSCORED, metricScore, levelFit, hittingStats, confidence, priorities, standouts, evaluate, withValues, band, snapshot,
     DISCLAIMER: "These scores compare the measurements you entered with published recruiting targets for your position at each level. They are not the chance of being recruited or getting an offer. Coaches also weigh game performance, defense, film, academics and roster needs. Levels are listed for easy navigation, not as a strict talent ladder." };
 });

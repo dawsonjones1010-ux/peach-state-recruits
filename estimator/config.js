@@ -21,6 +21,8 @@
   const SIZE_URL = "data/size-benchmarks-v1.json";
   // v1.2: fills every position-player target the main guideline source leaves blank.
   const FILLS_URL = "data/level-benchmarks-v1.2-fills.json";
+  // v1.3: NextCommit's October 2026 position-player ranges, used ahead of the March 2026 targets.
+  const UPDATES_URL = "data/level-benchmarks-v1.3-nc2026.json";
   const SIZE_CSV_URL = "data/PSR_College_Roster_Size_Sample_2026.csv";
 
   // The seven comparison categories, in a fixed display order. The order is for reading only:
@@ -141,5 +143,5 @@
 
   const NOTE = "This compares your current metrics with published benchmarks. Coaches also evaluate game performance, defense, projection and roster needs. It does not predict an offer.";
 
-  return { DATA_URL, ADDITIONS_URL, SIZE_URL, FILLS_URL, SIZE_CSV_URL, CATEGORIES, POSITIONS, POSITION_GROUPS, TOOLS, HIGHLIGHT_RULE, RANGES, NOTE };
+  return { DATA_URL, ADDITIONS_URL, SIZE_URL, FILLS_URL, UPDATES_URL, SIZE_CSV_URL, CATEGORIES, POSITIONS, POSITION_GROUPS, TOOLS, HIGHLIGHT_RULE, RANGES, NOTE };
 });

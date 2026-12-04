@@ -345,3 +345,7 @@ button.lvl-picks-more{font:inherit;font-weight:700;font-size:inherit;color:#0b3a
 .lvl-save-line{margin:2px 0 10px}
 .lvl-save-line a{color:#b4521c;font-weight:700}
 @media (max-width:520px){.lvl-pick-list li{flex-wrap:wrap}.lvl-pick-acts{width:100%}}
+
+/* v71 one-number snapshot */
+.lvl-snap{margin:6px 0 14px;padding:14px 16px;border:1px solid rgba(255,138,76,.35);border-radius:12px;background:rgba(255,138,76,.06)}
+.lvl-snap .lvl-best-l{font-size:clamp(20px,3vw,28px)}

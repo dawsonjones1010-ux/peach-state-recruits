@@ -1046,11 +1046,12 @@
   // only published same-age data is sophomore-year (v2.js youngPanel), so younger players get an
   // honest note instead of a percentile.
   function youngCtx() {
-    try { const c = PF && PF.classContext(state.input.gradYear); return c && c.yearsLeft >= 3 ? c : null; } catch (_) { return null; }
+    try { const c = PF && PF.classContext(state.input.gradYear); return c && c.yearsLeft >= 2 ? c : null; } catch (_) { return null; }
   }
   function gradeName(yearsLeft) {
     const g = 12 - yearsLeft;
     if (g === 9) return "9th grade (freshman year)";
+    if (g === 10) return "10th grade (sophomore year)";
     if (g >= 1 && g <= 8) return g + (g === 1 ? "st" : g === 2 ? "nd" : g === 3 ? "rd" : "th") + " grade";
     return "";
   }
@@ -1072,7 +1073,7 @@
     return `<section class="lvl-start" aria-label="Your starting line">
         <p class="lvl-pill-h">Your starting line</p>
         <p class="lvl-best-l">Class of ${esc(i.gradYear)}${grade ? " · " + esc(grade) : ""}</p>
-        <p class="lvl-best-a">This is where you start, not where you finish. You have ${yc.yearsLeft} years before you graduate, and most college recruiting contact starts after sophomore year. Every retest is a chance to show progress.</p>
+        <p class="lvl-best-a">This is where you start, not where you finish. You have ${yc.yearsLeft} years before you graduate, and ${yc.yearsLeft === 2 ? "D1 coaches can start contacting you June 15 after this school year, so the next 12 months of retests matter most" : "most college recruiting contact starts after sophomore year"}. Every retest is a chance to show progress.</p>
         ${same}
         ${items ? `<ol class="lvl-start-list">${items}</ol><p class="lvl-best-a">${esc(anchor.label)} is the college level your metrics are closest to today. Save this result and retest every few months to see your progress here.</p>` : ""}
       </section>`;
@@ -1210,7 +1211,7 @@
   function positionBoard(read, fit, idx) {
     const i = state.input;
     const head = fitHead(read, idx, `${read.position} · Class of ${i.gradYear}`);
-    if (!fit.enough) return `<div class="lvl-board lvl-pboard">${head}<section class="lvl-match"><p class="lvl-pill-h">Your recruiting evaluation</p><p class="lvl-match-need">${esc(fit.message)}</p></section>${shareBarHtml(idx)}</div>`;
+    if (!fit.enough) return `<div class="lvl-board lvl-pboard">${head}<section class="lvl-match"><p class="lvl-pill-h">Your recruiting evaluation</p>${fit.snapshot ? snapshotHtml(fit.snapshot, read) : `<p class="lvl-match-need">${esc(fit.message)}</p>`}</section>${shareBarHtml(idx)}</div>`;
     const anchor = fit.levels.find(l => l.key === (fit.primary || fit.closest)), stretch = fit.stretch ? fit.levels.find(l => l.key === fit.stretch) : null;
     const est = anchor.tools.concat(stretch ? stretch.tools : []).some(t => t.estimated);
     const notes = [];
@@ -1230,8 +1231,16 @@
         ${prioritiesSection(fit, cls ? `<p class="lvl-pclass">${esc(cls.text)}</p>` : "")}
         ${outlookHtml([["maxEv", "Max exit velocity", false, "mph"], ["sixty", "60-yard dash", true, "s"], [tk, read.family === "C" ? "Pop time" : "Throwing velocity", read.family === "C", read.family === "C" ? "s" : "mph"]])}
         ${lockClose()}
-        <p class="pro-source-note">Targets: <a href="https://www.nextcommit.ai/downloads/college-baseball-recruiting-standards-by-division.pdf" target="_blank" rel="noopener">NextCommit</a>, with gaps filled from NextCommit's catcher page, TP College Showcase, Uncommitted University, GoBig Recruiting and NCSA. The scoring weights are Peach State Recruits' provisional model for your position (model ${esc(FC.MODEL_VERSION)}).</p>
+        <p class="pro-source-note">Targets: <a href="https://www.nextcommit.ai/blog/how-to-get-recruited-for-college-baseball" target="_blank" rel="noopener">NextCommit's October 2026 ranges</a> (a level counts when you're inside its published range), plus their earlier <a href="https://www.nextcommit.ai/downloads/college-baseball-recruiting-standards-by-division.pdf" target="_blank" rel="noopener">standards</a>, with gaps filled from NextCommit's catcher page, TP College Showcase, Uncommitted University, GoBig Recruiting and NCSA. The scoring weights are Peach State Recruits' provisional model for your position (model ${esc(FC.MODEL_VERSION)}).</p>
       </div>`;
+  }
+  // One measurement entered: show what that number reaches and the next target, never a level result.
+  function snapshotHtml(sn, read) {
+    if (!sn) return "";
+    const reach = sn.top ? `reaches the <b>${esc(sn.topLabel)}</b> target for a ${esc(read.position)}` : `is below the published targets for a ${esc(read.position)} at every level for now`;
+    const next = sn.next ? `<p class="lvl-best-a">Next target: <b>${esc(sn.nextTarget)}</b> for ${esc(sn.nextLabel)}.</p>` : `<p class="lvl-best-a">That's at the top of the published ranges.</p>`;
+    const miss = sn.missing && sn.missing.length ? `<p class="lvl-best-a">One number isn't a full read. Add your ${esc(sn.missing.join(" and "))} to see your level.</p>` : "";
+    return `<div class="lvl-snap"><p class="lvl-best-l">One-number snapshot</p><p class="lvl-best-a">Your ${esc(sn.label.toLowerCase())} of <b>${esc(sn.value)}</b> ${reach}.</p>${next}${miss}</div>`;
   }
   function positionWhatIfHtml(read, idx, fit) {
     if (!fit.enough) return "";
@@ -2149,8 +2158,8 @@
 
   // ---------- Boot ----------
   const getJson = (u) => fetch(u, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
-  Promise.all([getJson(CFG.DATA_URL + "?v=1.0"), getJson(CFG.ADDITIONS_URL + "?v=1.1").catch(() => null), getJson(CFG.SIZE_URL + "?v=1").catch(() => null), getJson(CFG.FILLS_URL + "?v=1.2").catch(() => null)]).then(([d, a, z, f]) => {
-    state.data = L.withFills(d, f); state.add = a; state.size = z;
+  Promise.all([getJson(CFG.DATA_URL + "?v=1.0"), getJson(CFG.ADDITIONS_URL + "?v=1.1").catch(() => null), getJson(CFG.SIZE_URL + "?v=1").catch(() => null), getJson(CFG.FILLS_URL + "?v=1.2").catch(() => null), getJson(CFG.UPDATES_URL + "?v=1.3").catch(() => null)]).then(([d, a, z, f, u]) => {
+    state.data = L.withUpdates(L.withFills(d, f), u); state.add = a; state.size = z;
     // Before we know who is signed in, show only a signed-out result from this device.
     try { const s = window.PSRLevelSync ? window.PSRLevelSync.anon() : JSON.parse(localStorage.getItem(SUMMARY_KEY) || "null"); if (s && s.v === 1 && !s.owner) state.saved = s; } catch (_) {}
     // A saved result link (#r=...) rebuilds that result. A homepage start (?grad=2028&pos=SS) prefills the first two answers.
