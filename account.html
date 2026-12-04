@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Inter:wght@400;500;600;700;800&family=Kaushan+Script&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=100">
+<link rel="stylesheet" href="styles.css?v=101">
 </head>
 <body>
 <header class="nav">
@@ -35,11 +35,13 @@
   <section id="signIn" class="panel-box narrow" hidden>
     <h1 class="edge">Featured player login</h1>
     <p class="muted">For players with a Peach State profile page. Sign in to update your profile, metrics and videos.</p>
-    <p class="claim-inline"><b>Featured by us before but no login yet?</b> DM <a href="https://ig.me/m/peachstaterecruits" target="_blank" rel="noopener" data-track="account_dm_click" data-track-detail="claim">@peachstaterecruits</a> on Instagram from the player’s or a parent’s account and we’ll set up your login.</p>
+    <p class="claim-inline acct-claim"><b>Featured by us before but no login yet?</b> DM <a href="https://ig.me/m/peachstaterecruits" target="_blank" rel="noopener" data-track="account_dm_click" data-track-detail="claim">@peachstaterecruits</a> on Instagram from the player’s or a parent’s account and we’ll set up your login.</p>
     <p class="small acct-one"><b>One login for everything.</b> The same username and password also opens <a href="my-recruiting.html#signin">My Recruiting</a>: saved schools, coach emails and your level.</p>
     <form id="loginForm" class="form" novalidate>
-      <label>Username or email<input type="text" id="email" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" required></label>
-      <label>Password<input type="password" id="password" autocomplete="current-password" required></label>
+      <label>Username or email<input type="text" id="email" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" required aria-describedby="emailErr"></label>
+      <p class="field-err" id="emailErr" hidden></p>
+      <label>Password<input type="password" id="password" autocomplete="current-password" required aria-describedby="passwordErr"></label>
+      <p class="field-err" id="passwordErr" hidden></p>
       <button class="btn btn-peach btn-block" type="submit">Sign in</button>
       <p class="form-msg" id="loginMsg" hidden></p>
     </form>
@@ -255,10 +257,20 @@
   window.PSR_SB = window.PSR_SB || sb;
   let player = null, pkg = "basic";
 
+  // Per-field error: red outline, message right under the field, cleared as soon as they type.
+  function fieldErr(id, text) {
+    const input = $(id), msg = $(id + "Err");
+    msg.textContent = text; msg.hidden = !text;
+    if (text) input.setAttribute("aria-invalid", "true"); else input.removeAttribute("aria-invalid");
+  }
+  ["email", "password"].forEach(id => $(id).addEventListener("input", () => fieldErr(id, "")));
   $("loginForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-    if (!$("email").value.trim()) { $("email").focus(); return P.msg($("loginMsg"), "Enter your username or email.", "err"); }
-    if (!$("password").value) { $("password").focus(); return P.msg($("loginMsg"), "Enter your password. Forgot it? DM @peachstaterecruits on Instagram and we'll reset it.", "err"); }
+    $("loginMsg").hidden = true;
+    const bad = [["email", !$("email").value.trim(), "Enter your username or email."],
+                 ["password", !$("password").value, "Enter your password. Forgot it? DM @peachstaterecruits on Instagram and we'll reset it."]]
+      .filter(([id, empty, text]) => { fieldErr(id, empty ? text : ""); return empty; });
+    if (bad.length) { $(bad[0][0]).focus(); return; }
     const id = $("email").value.trim(), pw = $("password").value;
     let error = null;
     if (id.includes("@")) ({ error } = await sb.auth.signInWithPassword({ email: id, password: pw }));

@@ -5,7 +5,7 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mobile_menu import mobile_menu
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CSS_V = "100"
+CSS_V = "101"
 # Cache-bust versions for every asset these pages load: bump here (one place) when the file changes.
 ASSET_V = {
     "config.js": "49", "shared.js": "61", "recruiting/rec.css": "52", "recruiting/email.css": "42",

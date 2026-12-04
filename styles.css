@@ -2531,6 +2531,7 @@ p.hx-kick{margin:0}
 .nav-login{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;border-radius:10px;border:1.5px solid rgba(255,255,255,.22);color:rgba(255,255,255,.86);font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap}
 .nav-login:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
 @media (max-width:400px){header.nav .nav-login{font-size:13.5px;padding:0 10px}}
+@media (max-width:374px){header.nav .nav-login{font-size:13px;padding:0 8px;min-height:44px}}
 @media (max-width:339px){header.nav .nav-login{display:none}}
 .nav-back{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;color:#fff;font-weight:600;font-size:14px;text-decoration:none}
 .nav-back:hover{text-decoration:underline}
@@ -2538,3 +2539,6 @@ p.hx-kick{margin:0}
 .portal .acct-help{list-style:none;margin:14px 0 0;padding:0;font-size:15px;line-height:1.5}
 .portal .acct-help li+li{margin-top:6px}
 #noProfile .btn{margin-top:14px}
+.portal .acct-claim{margin-bottom:12px}
+.portal .form input[aria-invalid="true"],.portal .form input[aria-invalid="true"]:focus{border-color:#c62828;outline:2px solid #c62828;outline-offset:0;box-shadow:0 0 0 3px rgba(198,40,40,.18)}
+.portal .field-err{margin:-6px 0 4px;color:#b3261e;font-size:14px;font-weight:600}
