@@ -21,21 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://eqghenbqsbvifzkzkdwf.supabase.co" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=90">
-<style>
-/* SEO H1 + company line: compact on phones so Find My Level stays above the fold */
-h1.hx-kick{display:flex;align-items:flex-start;gap:10px;max-width:100%;letter-spacing:.12em}
-h1.hx-kick span{min-width:0;flex:1;font:inherit;letter-spacing:inherit}
-.hx-what{margin:10px 0 0;font-size:15px;line-height:1.45;font-weight:400;color:var(--on-ink-2);max-width:38em;text-transform:none;letter-spacing:0}
-@media (max-width:900px){
-  h1.hx-kick{font-size:12.5px;letter-spacing:.06em;line-height:1.35}
-  .hx-what{font-size:13px;line-height:1.4;margin:8px 0 0}
-  p.hx-title{margin-top:12px}
-}
-@media (max-width:760px){
-  .hx-lead-m{display:none} /* company line under the H1 already says what they get */
-}
-</style>
+<link rel="stylesheet" href="styles.css?v=93">
 <link rel="canonical" href="https://peachstaterecruits.com/">
 <meta property="og:url" content="https://peachstaterecruits.com/">
 <meta name="twitter:title" content="Peach State Recruits">
@@ -97,11 +83,10 @@ h1.hx-kick span{min-width:0;flex:1;font:inherit;letter-spacing:inherit}
   <div class="hx-bg" id="hxBg" aria-hidden="true"></div>
   <div class="wrap hx-grid">
     <div class="hx-copy">
-      <h1 id="heroTitle" class="hx-kick"><i></i><span>Baseball recruiting features and free tools for middle school and high school players</span></h1>
-      <p class="hx-what">Peach State Recruits is a baseball recruiting media company. We feature your film on Instagram, build coach-ready highlight videos and recruiting profiles, and give you free tools to find your level, pick colleges and email coaches, for middle school, high school and travel players in every state.</p>
+      <h1 id="heroTitle" class="sr-only">Baseball recruiting features and free tools for middle school and high school players</h1>
+      <p class="hx-kick" aria-hidden="true"><i></i>Baseball recruiting. Free tools.</p>
       <p class="hx-title"><span class="l1">Your film.</span><span class="l2">Featured for<br>colleges.</span></p>
-      <p class="hx-lead-m" aria-hidden="true">Free recruiting tools, plus Instagram features and coach-ready highlight videos.</p>
-      <p class="hx-lead">Free tools to find your level, pick colleges and email coaches. When you’re ready, we feature your film on Instagram and build coach-ready highlight videos and recruiting profiles. For players in every state.</p>
+      <p class="hx-lead">Instagram features and coach-ready highlight videos, for every player.</p>
       <div class="hx-cta hx-routes">
         <a class="btn btn-peach btn-lg hx-primary" href="find-my-level.html" data-track="home_route" data-track-detail="fml"><span class="hx-primary-t">Find My Level</span><small>See where your numbers fit, D1 to JUCO</small></a>
         <p class="hx-fml-free">Free, no card needed</p>
@@ -275,7 +260,15 @@ h1.hx-kick span{min-width:0;flex:1;font:inherit;letter-spacing:inherit}
     </div>
   </div>
 </section>
+
+<section class="about-psr" id="about" aria-labelledby="aboutTitle">
+  <div class="wrap">
+    <h2 id="aboutTitle">About Peach State Recruits</h2>
+    <p>Peach State Recruits is a baseball recruiting media company. We feature your film on Instagram, build coach-ready highlight videos and recruiting profiles, and give you free tools to find your level, pick colleges and email coaches, for middle school, high school and travel players in every state.</p>
+  </div>
+</section>
 </main>
+
 
 <footer>
   <div class="wrap">

@@ -2358,12 +2358,9 @@ html.buy-step-open{overflow:hidden}
 @media (max-width:520px){.pc-list{grid-template-columns:1fr}}
 
 /* ===== Homepage fixes, Dec 4 2026 (critique) ===== */
-/* 1. Phone first screen: one short line under the headline, then Find My Level; stats stay below the carousel. */
-.hx-lead-m{display:none}
+/* 1. Phone first screen: headline, one short line, then Find My Level; stats stay below the carousel. */
 @media (max-width:760px){
-  .hx-lead{display:none}
-  .hx-lead-m{display:block;margin:0;font-size:17px;line-height:1.5;color:var(--on-ink-2);max-width:26em}
-  .hx-cta{margin-top:20px}
+  .hx-cta{margin-top:16px}
 }
 /* 2. One "Get featured" on phones: the bottom bar (it hides in the hero, at the packages and at the closing CTA).
    Header and menu buttons go; the hero, packages and closing sections have their own. Room so the bar never covers
@@ -2417,3 +2414,19 @@ html.buy-step-open{overflow:hidden}
 }
 .pc-stats:empty{display:flex;align-items:center}
 .pc-stats:empty::before{content:"View profile";font-weight:700;font-size:13.5px;color:var(--text-2)}
+
+/* ===== Homepage hero tightness, Dec 4 2026 (Dawson: too heavy on iPhone) ===== */
+/* Official SEO H1 stays in the DOM via .sr-only (clipped, not display:none). Visible eyebrow is a short one-liner. */
+p.hx-kick{margin:0}
+.hx-lead{margin:0}
+/* Phone: headline sits directly under the header. Short eyebrow is desktop-only so it cannot push the title down. */
+@media (max-width:760px){
+  .hx .hx-kick{display:none}
+  .hx{padding-top:16px}
+  .hx p.hx-title{margin:0 0 12px}
+  .hx-lead{font-size:16px;line-height:1.45;max-width:26em}
+}
+/* About: the long company description, kept verbatim for search/AI, lower on the page near the footer */
+.about-psr{padding:40px 0;background:var(--paper);border-top:1px solid var(--line);color:var(--text-2)}
+.about-psr h2{margin:0 0 10px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-3);font-family:var(--cond);font-weight:700}
+.about-psr p{margin:0;max-width:46em;font-size:15.5px;line-height:1.6;color:var(--text)}
