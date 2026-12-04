@@ -436,7 +436,7 @@
   function saveLineHtml() {
     if (saveNote) return saveNote;
     return SIGNED_IN ? `Tap Save on the schools you like to add them to your plan. They show up in <a href="my-recruiting.html">My Recruiting</a>.`
-      : `Save the schools you like to your plan. Saving needs a free account, and your result stays with you.`;
+      : `Save the schools you like to your plan. Your result stays with you.`;
   }
   function paintSaveUi() {
     app.querySelectorAll("[data-save-line]").forEach(el => { el.innerHTML = saveLineHtml(); });
@@ -2195,6 +2195,37 @@
     if (t.dataset.shareMetrics != null) { state.shareMetrics = !!t.checked; share(+t.dataset.shareMetrics, true); return; }
     if (t.dataset.gap != null) { state.gapCat[t.dataset.gap] = t.value; const y = window.scrollY; render(NOV); window.scrollTo(0, y); const s = document.getElementById("gap" + t.dataset.gap); if (s) s.focus({ preventScroll: true }); }
   });
+
+  // Clear a field's error as soon as the player fixes it (no full re-render, so focus stays put).
+  // Reproduced: after a failed Next, picking Throws/Bats left "Choose a throwing hand / batting side" on screen until the next submit.
+  function clearResolvedErrors() {
+    if (state.step < 1 || state.step > 3) return;
+    if (!app.querySelector(".is-invalid, .lvl-err, .lvl-warn, #lvlSummary")) return;
+    collect();
+    const v = check(state.step);
+    const bad = new Set(v.errors.concat(v.warnings).map(e => e.field));
+    app.querySelectorAll("[data-wrap].is-invalid").forEach(wrap => {
+      const f = wrap.dataset.wrap;
+      if (!f || bad.has(f)) return;
+      wrap.classList.remove("is-invalid");
+      wrap.querySelectorAll(".lvl-err, .lvl-warn").forEach(n => n.remove());
+      wrap.querySelectorAll("[aria-invalid]").forEach(el => {
+        el.removeAttribute("aria-invalid");
+        const ids = (el.getAttribute("aria-describedby") || "").split(/\s+/).filter(id => id && !id.startsWith("err-"));
+        if (ids.length) el.setAttribute("aria-describedby", ids.join(" "));
+        else el.removeAttribute("aria-describedby");
+      });
+      const sum = document.getElementById("lvlSummary");
+      if (sum) {
+        sum.querySelectorAll('a[data-focus="' + f + '"]').forEach(a => { const li = a.closest("li"); if (li) li.remove(); });
+        const left = sum.querySelectorAll("li");
+        if (!left.length) sum.remove();
+        else { const b = sum.querySelector("b"); if (b) b.textContent = "Please check " + (left.length === 1 ? "this entry" : "these entries") + ":"; }
+      }
+    });
+  }
+  app.addEventListener("input", clearResolvedErrors);
+  app.addEventListener("change", clearResolvedErrors);
 
   // ---------- Boot ----------
   const getJson = (u) => fetch(u, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });

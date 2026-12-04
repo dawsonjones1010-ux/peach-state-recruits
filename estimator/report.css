@@ -254,7 +254,8 @@
 .lvl-pfit .lvl-match-pct{white-space:nowrap}
 
 /* Soft gate: the full report behind a free account */
-.lvl-lock{position:relative;max-height:420px;overflow:hidden;filter:blur(6px);opacity:.55;pointer-events:none;user-select:none}
+/* Blurred teaser read as an empty gap (no label, unreadable). Hidden; the Save this result box is the unlock prompt. Full report still renders when signed in. */
+.lvl-lock{display:none}
 .lvl-lock::after{content:"";position:absolute;inset:auto 0 0 0;height:160px;background:linear-gradient(transparent,var(--paper,#f6f4ef))}
 /* Sits on the free result (not under the blurred report) so it shows on a 390px phone without scrolling */
 .lvl-lock-cta{position:relative;margin:10px 0 8px;max-width:520px;text-align:center;background:#fff;border:1.5px solid var(--peach,#ff8a4c);border-radius:16px;padding:14px 16px;box-shadow:0 10px 30px rgba(17,21,28,.12);color:#11151c}
@@ -389,3 +390,21 @@ button.lvl-picks-more{font:inherit;font-weight:700;font-size:inherit;color:#0b3a
 .lvl-picks-filters label,.lvl-picks-filters select,.lvl-picks-state select{min-width:0;max-width:100%;width:100%;box-sizing:border-box}
 @media (max-width:520px){.lvl-picks-filters{grid-template-columns:minmax(0,1fr)}}
 .lvl-after-actions{grid-template-columns:minmax(0,1fr)}.lvl-after-actions>*{min-width:0;max-width:100%;box-sizing:border-box}
+
+/* ===== Dec 4 2026 critique round 2: contrast and type size ===== */
+.lvl-up .lvl-msum-k,
+.lvl-board .lvl-msum-k{font-size:13.5px;line-height:1.5;color:#d7dbe6}
+.lvl-up .lvl-ptable,
+.lvl-board .lvl-ptable{font-size:13px}
+.lvl-up .lvl-ptable thead th,
+.lvl-board .lvl-ptable thead th{font-size:13px;color:#d7dbe6}
+.lvl-up .lvl-ptable em,
+.lvl-board .lvl-ptable em{font-size:13px}
+.lvl-up .lvl-pill-h,
+.lvl-board .lvl-pill-h{font-size:13px}
+/* Helper text under inputs: 13px+ and 4.5:1 on white / paper */
+.lvl-form .lvl-hint,
+.lvl-form .lvl-opt,
+.lvl-form .lvl-privacy,
+.lvl-skip-row span{font-size:13.5px;color:#3e4758}
+.lvl-hint{font-size:13.5px;color:#3e4758}
