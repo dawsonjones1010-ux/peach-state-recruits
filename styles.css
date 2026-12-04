@@ -2528,7 +2528,13 @@ p.hx-kick{margin:0}
 .cta-mini{margin:28px 0 8px}
 
 /* Player login link in the header (all sizes; compact on phones) */
-.nav-login{display:inline-flex;align-items:center;min-height:40px;padding:0 6px;color:rgba(255,255,255,.86);font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap}
+.nav-login{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;border-radius:10px;border:1.5px solid rgba(255,255,255,.22);color:rgba(255,255,255,.86);font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap}
 .nav-login:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
-@media (max-width:400px){header.nav .nav-login{font-size:13px;padding:0 2px}}
-@media (max-width:349px){header.nav .nav-login{display:none}}
+@media (max-width:400px){header.nav .nav-login{font-size:13.5px;padding:0 10px}}
+@media (max-width:339px){header.nav .nav-login{display:none}}
+.nav-back{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;color:#fff;font-weight:600;font-size:14px;text-decoration:none}
+.nav-back:hover{text-decoration:underline}
+.portal .acct-one{margin-bottom:16px}
+.portal .acct-help{list-style:none;margin:14px 0 0;padding:0;font-size:15px;line-height:1.5}
+.portal .acct-help li+li{margin-top:6px}
+#noProfile .btn{margin-top:14px}

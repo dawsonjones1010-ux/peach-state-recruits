@@ -652,24 +652,24 @@
     if (/\/(admin|admin-recruiting|account)\.html$/.test(location.pathname)) return;
     const email = signedInEmail(), base = siteBase();
     const href = base + "/my-recruiting.html" + (email ? "" : "#signin");
+    // One header control: the "Player login" text link (pages carry it in their HTML). Signed in, it opens My Recruiting.
     const right = document.querySelector(".nav-right");
     if (right) {
-      let a = right.querySelector(".nav-acct");
-      if (!a) { a = document.createElement("a"); a.className = "nav-acct"; right.insertBefore(a, right.firstChild); }
-      a.href = href;
-      a.setAttribute("aria-label", email ? `My account, signed in as ${email}` : "Sign in or create an account");
-      a.innerHTML = email
-        ? `<span class="nav-acct-i" aria-hidden="true">${esc(email.charAt(0).toUpperCase())}</span><span class="nav-acct-t">My account</span>`
-        : `<svg class="nav-acct-svg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1.2-4 4.4-6 8-6s6.8 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="nav-acct-t">Sign in</span>`;
+      const old = right.querySelector(".nav-acct"); if (old) old.remove();
+      let a = right.querySelector(".nav-login");
+      if (!a) { a = document.createElement("a"); a.className = "nav-login"; a.rel = "nofollow"; right.insertBefore(a, right.firstChild); }
+      if (email) { a.href = base + "/my-recruiting.html"; a.textContent = "My account"; a.setAttribute("aria-label", `My account, signed in as ${email}`); a.removeAttribute("rel"); }
+      else { a.href = base + "/account.html"; a.textContent = "Player login"; a.removeAttribute("aria-label"); }
     }
     const menu = document.getElementById("mobileMenu");
     if (menu) {
       let m = menu.querySelector(".mm-acct");
       if (!m) { m = document.createElement("a"); m.className = "mm-acct"; menu.insertBefore(m, menu.firstChild); }
-      m.href = href;
+      m.href = email ? href : base + "/account.html";
+      if (email) m.removeAttribute("rel"); else m.rel = "nofollow";
       m.innerHTML = email
         ? `<b>My account</b><span>Signed in as ${esc(email)}</span>`
-        : `<b>Sign in</b><span>Or create a free account to save schools, emails and camps</span>`;
+        : `<b>Player login</b><span>Update your profile, metrics and videos, and open My Recruiting.</span>`;
     }
   }
 
