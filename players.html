@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://eqghenbqsbvifzkzkdwf.supabase.co" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=95">
+<link rel="stylesheet" href="styles.css?v=97">
 <link rel="canonical" href="https://peachstaterecruits.com/players.html">
 <meta property="og:url" content="https://peachstaterecruits.com/players.html">
 <meta name="twitter:title" content="Peach State Recruits">
@@ -74,7 +74,7 @@
       <p class="lead" id="playersLead">Every featured player, with film, metrics and a short coach summary.</p>
     </div>
     <!--seo:browse-->
-<nav class="lp-chips lp-browse" aria-label="Browse by class and position"><span class="lp-lab">Browse</span><a class="lp-chip" href="players/class-of-2027/">Class of 2027</a><a class="lp-chip" href="players/class-of-2028/">Class of 2028</a><a class="lp-chip" href="players/class-of-2029/">Class of 2029</a><a class="lp-chip" href="players/class-of-2030/">Class of 2030</a><a class="lp-chip" href="players/class-of-2031/">Class of 2031</a><a class="lp-chip" href="players/pitchers/">Pitchers</a><a class="lp-chip" href="players/catchers/">Catchers</a><a class="lp-chip" href="players/infielders/">Infielders</a><a class="lp-chip" href="players/outfielders/">Outfielders</a><a class="lp-chip" href="players/">All lists</a></nav>
+<nav class="lp-chips lp-browse" aria-label="Browse by position"><span class="lp-lab">Browse</span><a class="lp-chip" href="players/pitchers/">Pitchers</a><a class="lp-chip" href="players/catchers/">Catchers</a><a class="lp-chip" href="players/infielders/">Infielders</a><a class="lp-chip" href="players/outfielders/">Outfielders</a><a class="lp-chip" href="players/">All lists</a></nav>
 <!--/seo:browse-->
     <div class="finder" role="search">
       <label class="field"><span class="sr-only">Search players</span><span id="searchIcon"></span><input class="input" id="q" type="search" placeholder="Search name, school, position" autocomplete="off"></label>
@@ -146,7 +146,7 @@
   <div class="wrap">
     <div>
       <div class="logo" id="footLogo"><img class="logo-mark" src="images/logo-160.png" alt="" width="44" height="44" decoding="async"><span class="logo-text"><b>Peach State</b> Recruits</span></div>
-      <p style="max-width:28em">A baseball media brand creating player features, highlight videos and recruiting profiles for high school and travel ball players.</p>
+      <p>Player features, highlight videos and free recruiting tools.</p>
       <div id="footSocial" class="foot-social"></div>
     </div>
     <div>
@@ -160,8 +160,6 @@
     </div>
     <div>
       <h5>Explore</h5>
-      <a href="index.html#examples">Examples</a>
-      <a href="index.html#packages">Packages</a>
       <a href="baseball-player-features.html">Player features</a>
       <a href="players.html">All players</a>
       <a href="index.html#faq">FAQ</a>
@@ -203,7 +201,7 @@
   const card = (p, i) => {
     const m = (p.measurables || []).filter(x => !/position/i.test(x.label)).slice(0, 2);
     const potw = PSR.isPotwPlayer(p, currentPotw);
-    return `<a class="pc reveal" href="${profileUrl(p.slug)}">
+    return `<a class="pc reveal" href="${profileUrl(p.slug)}" aria-label="Open ${esc(p.name)}'s profile">
       <div class="pc-media">${photoFrame(p, { sizes: PSR.PHOTO_SIZES.card, eager: i < 6 })}${potw ? `<span class="pc-potw">Player of the Week</span>` : ""}${p.gradYear ? `<span class="pc-class">${esc(p.gradYear)}</span>` : ""}</div>
       <div class="pc-body">
         <span class="pc-meta">${esc([p.position, p.gradYear ? "Class of " + p.gradYear : ""].filter(Boolean).join(" · "))}</span>

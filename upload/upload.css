@@ -38,3 +38,8 @@ body:has(main.up-page) header.nav .logo-mark{
 .up-page .up-bar{height:14px;border-radius:999px;background:#ece5da;overflow:hidden}
 .up-page .up-bar span{display:block;height:100%;width:0;border-radius:999px;background:var(--peach);transition:width .25s ease}
 .up-page .up-prog-meta{margin:8px 0 0;font-size:14px;color:var(--text-2);overflow-wrap:anywhere}
+
+/* Short upload footer: logo + one line, then legal (no empty top band). */
+body:has(main.up-page) footer .wrap{grid-template-columns:1fr;gap:20px}
+body:has(main.up-page) footer{padding-top:40px}
+.up-pkg-label{display:inline-flex;align-items:center;margin:0 0 10px;padding:4px 10px;border-radius:999px;background:var(--peach);color:#1a0b02;font-weight:700;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
