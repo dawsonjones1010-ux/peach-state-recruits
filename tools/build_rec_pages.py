@@ -5,19 +5,32 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mobile_menu import mobile_menu
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = "39"
 CSS_V = "100"
+# Cache-bust versions for every asset these pages load: bump here (one place) when the file changes.
+ASSET_V = {
+    "config.js": "49", "shared.js": "61", "recruiting/rec.css": "52", "recruiting/email.css": "42",
+    "recruiting/logic.js": "47", "recruiting/data.js": "49", "recruiting/ui.js": "55",
+    "recruiting/roadmap.js": "39", "recruiting/calendar.js": "39", "recruiting/colleges.js": "54", "recruiting/camps.js": "54",
+    "recruiting/research.js": "40", "recruiting/email.js": "42", "recruiting/email-ui.js": "48", "recruiting/hub.js": "65",
+    "recruiting/admin.js": "49", "recruiting/coach-links.js": "2", "recruiting/levelsync.js": "3", "recruiting/return-panel.js": "2",
+}
+# Per-page pins where a page intentionally loads a different build.
+PAGE_V = {"colleges.html": {"recruiting/logic.js": "46"}, "camps.html": {"recruiting/logic.js": "46"}, "privacy.html": {"recruiting/logic.js": "46"}, "terms.html": {"recruiting/logic.js": "46"},
+          "my-recruiting.html": {"recruiting/data.js": "50"}, "admin-recruiting.html": {"recruiting/logic.js": "30"}}
+OUT = os.environ.get("REC_OUT", ROOT)  # REC_OUT=/tmp/x for a dry run
 BASE = "https://peachstaterecruits.com/"
 
 NAV = [('players.html', 'Players'), ('recruiting-roadmap.html', 'Start Here'), ('find-my-level.html', 'Find My Level'), ('colleges.html', 'Colleges'), ('email-coach.html', 'Email Coach'), ('my-recruiting.html', 'My Recruiting'), ('index.html#packages', 'Packages')]
 
 def page(fname, title, desc, h1, lead, body, scripts, current, robots=False, sub=""):
+    v = lambda a: PAGE_V.get(fname, {}).get(a, ASSET_V[a])
     nav = "\n      ".join('<a href="{}"{}>{}</a>'.format(h, ' aria-current="page"' if h == current else "", t) for h, t in NAV)
-    extra_styles = f'<link rel="stylesheet" href="recruiting/email.css?v={V}">' if "recruiting/email-ui.js" in scripts else ""
+    extra_styles = f'<link rel="stylesheet" href="recruiting/email.css?v={v('recruiting/email.css')}">' if "recruiting/email-ui.js" in scripts else ""
     scripts = list(scripts)
     if "recruiting/colleges.js" in scripts: scripts.insert(0, "recruiting/roadmap.js")
-    if "recruiting/email.js" in scripts: scripts.insert(0, "recruiting/calendar.js")
-    js = "\n".join(f'<script src="{s}?v={V}"></script>' for s in scripts)
+    if "recruiting/email.js" in scripts: scripts.insert(scripts.index("recruiting/email.js"), "recruiting/calendar.js")
+    levelsync = f'<script src="recruiting/levelsync.js?v={v("recruiting/levelsync.js")}"></script>\n' if fname == "my-recruiting.html" else ""
+    js = "\n".join(f'<script src="{s}?v={v(s)}"></script>' for s in scripts)
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -38,7 +51,7 @@ def page(fname, title, desc, h1, lead, body, scripts, current, robots=False, sub
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v={CSS_V}">
-<link rel="stylesheet" href="recruiting/rec.css?v={V}">
+<link rel="stylesheet" href="recruiting/rec.css?v={v("recruiting/rec.css")}">
 {extra_styles}
 </head>
 <body>
@@ -102,11 +115,11 @@ def page(fname, title, desc, h1, lead, body, scripts, current, robots=False, sub
   </div>
 </footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js?v={V}"></script>
-<script src="shared.js?v={V}"></script>
-<script src="recruiting/logic.js?v={V}"></script>
-<script src="recruiting/data.js?v={V}"></script>
-<script src="recruiting/ui.js?v={V}"></script>
+<script src="config.js?v={v("config.js")}"></script>
+<script src="shared.js?v={v("shared.js")}"></script>
+{levelsync}<script src="recruiting/logic.js?v={v("recruiting/logic.js")}"></script>
+<script src="recruiting/data.js?v={v("recruiting/data.js")}"></script>
+<script src="recruiting/ui.js?v={v("recruiting/ui.js")}"></script>
 {js}
 <script>document.getElementById("copy").textContent = "\\u00a9 " + new Date().getFullYear() + " Peach State Recruits"; try {{ window.PSR.logoMark(window.PSR_CONFIG || {{}}); }} catch (e) {{}}</script>
 </body>
@@ -224,7 +237,7 @@ PAGES = [
      "My Recruiting",
      "Your next steps, saved schools, coach emails and follow-ups in one private place.",
      """  <div id="app" aria-live="polite"><div class="rc-empty">Loading…</div></div>""",
-     ["recruiting/research.js", "recruiting/email.js", "recruiting/email-ui.js", "recruiting/hub.js"], "my-recruiting.html", True),
+     ["recruiting/research.js", "recruiting/email.js", "recruiting/email-ui.js", "recruiting/coach-links.js", "recruiting/return-panel.js", "recruiting/hub.js"], "my-recruiting.html", True),
     ("camps.html",
      "Camp Finder: College Baseball Camps | Peach State Recruits",
      "Upcoming college baseball prospect camps from official school and registration pages. Dates, price, eligible grades, calendar export and travel cost estimates.",
@@ -256,8 +269,12 @@ PAGES = [
      TERMS_BODY, [], "", False),
 ]
 
+if OUT == ROOT and "--force" not in sys.argv:
+    # The live pages have hand edits this template doesn't carry yet (meta copy, nav, footer, legal text).
+    # Writing over them would undo those, so a real run needs --force. Dry run: REC_OUT=/tmp/rec python3 tools/build_rec_pages.py
+    sys.exit("build_rec_pages: refusing to overwrite the live pages without --force (set REC_OUT for a dry run)")
 for fname, title, desc, h1, lead, body, scripts, cur, robots, *rest in PAGES:
     sub = rest[0] if rest else ""
-    with open(os.path.join(ROOT, fname), "w") as f:
+    with open(os.path.join(OUT, fname), "w") as f:
         f.write(page(fname, title, desc, h1, lead, body, scripts, cur, robots, sub))
     print("wrote", fname)
