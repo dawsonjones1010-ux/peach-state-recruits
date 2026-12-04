@@ -6,6 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mobile_menu import mobile_menu
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 V = "39"
+CSS_V = "97"
 BASE = "https://peachstaterecruits.com/"
 
 NAV = [('players.html', 'Players'), ('recruiting-roadmap.html', 'Start Here'), ('find-my-level.html', 'Find My Level'), ('colleges.html', 'Colleges'), ('email-coach.html', 'Email Coach'), ('my-recruiting.html', 'My Recruiting'), ('index.html#packages', 'Packages')]
@@ -36,7 +37,7 @@ def page(fname, title, desc, h1, lead, body, scripts, current, robots=False, sub
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v={V}">
+<link rel="stylesheet" href="styles.css?v={CSS_V}">
 <link rel="stylesheet" href="recruiting/rec.css?v={V}">
 {extra_styles}
 </head>
@@ -73,7 +74,7 @@ def page(fname, title, desc, h1, lead, body, scripts, current, robots=False, sub
   <div class="wrap">
     <div>
       <div class="logo" id="footLogo"><img class="logo-mark" src="images/logo-160.png" alt="" width="44" height="44" decoding="async"><span class="logo-text"><b>Peach State</b> Recruits</span></div>
-      <p style="max-width:28em">A baseball media brand creating player features, highlight videos and recruiting profiles for high school and travel ball players.</p>
+      <p>Player features, highlight videos and free recruiting tools.</p>
     </div>
     <div>
       <h5>Recruiting tools</h5>
