@@ -1428,7 +1428,7 @@
     if (!s || !s.input || state.result || state.welcomeClosed) return "";
     const lv = s.level, d = new Date(s.t), when = isNaN(d) ? "" : d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
     return `<section class="lvl-welcome" aria-label="Your last result"><p class="lvl-welcome-k">Welcome back</p>
-      <p class="lvl-welcome-r">${lv ? `<b>${esc(lv.label)}</b> ${esc(lv.score)}/100` : "<b>Your last result</b>"}<span>${esc([s.position ? s.position.charAt(0).toUpperCase() + s.position.slice(1) : "", when].filter(Boolean).join(", "))}</span></p>
+      <p class="lvl-welcome-r">${lv ? `<b>${esc(lv.label)}</b>${lv.score != null && lv.score !== "" ? ` <span class="lvl-welcome-score">Benchmark fit ${esc(lv.score)}/100</span>` : ""}` : "<b>Your last result</b>"}<span>${esc([s.position ? s.position.charAt(0).toUpperCase() + s.position.slice(1) : "", when].filter(Boolean).join(", "))}</span></p>
       <div class="lvl-welcome-b"><button class="btn btn-peach" type="button" data-reopen>See my results</button><button class="btn btn-line" type="button" data-fresh>Start fresh</button></div></section>`;
   }
   function reopenSaved() {
