@@ -31,7 +31,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=92">
+<link rel="stylesheet" href="styles.css?v=97">
 </head>
 <body>
 <a class="skip" href="#app">Skip to profile</a>
@@ -298,9 +298,6 @@
     const scoutLinks = (ex.scout || []).filter(l => l && l.url && SCOUT_LABEL[l.kind]);
     const scoutBox = scoutLinks.length ? `<div class="box"><h3>Scouting pages</h3><div class="pf-scout">${scoutLinks.map(l => `<a class="btn btn-ink" href="${esc(l.url)}" ${ext$}>${esc(SCOUT_LABEL[l.kind])}<span aria-hidden="true"> ↗</span></a>`).join("")}</div></div>` : "";
     const linksBox = otherLinks.length ? `<div class="box"><h3>Links</h3><div class="links" style="margin-top:0">${otherLinks.map(l => `<a href="${esc(l.url)}" ${ext$}>${esc(l.label)}<span aria-hidden="true">↗</span></a>`).join("")}</div></div>` : "";
-    const qrBox = `<div class="box no-print"><h3>Share this profile</h3><div class="qr-box"><button type="button" class="qr" id="qrSmall" aria-label="Show a larger QR code" style="cursor:zoom-in"></button>
-        <div><p>Scan with a phone camera to open this profile.</p>
-        <div class="acts"><button class="btn btn-line btn-sm" type="button" data-copy>${ICON.link}Copy link</button></div></div></div></div>`;
 
     const paras = (t) => String(t || "").split(/\n\s*\n/).map(x => x.trim()).filter(Boolean).map(x => `<p>${esc(x)}</p>`).join("");
     const coachHtml = p.coachReport ? `<dl class="pf-coach">${String(p.coachReport).split(/\n+/).map(l => l.trim()).filter(Boolean).map(l => {
@@ -347,15 +344,14 @@
               ${video}
               ${highlightLinks.length ? `<div class="links">${highlightLinks.map(h => `<a href="${esc(h.url)}" ${ext$}>${esc(h.title)}<span aria-hidden="true">↗</span></a>`).join("")}</div>` : ""}
             </section>
-            <div class="buy-block no-print"><div><h3>Get a profile like this, from $25</h3><p>Instagram feature, 3-clip highlight edit and your own profile page. Within the hour once your clips are in. One free remake.</p></div><a class="btn btn-peach" href="${base}index.html#packages">See packages</a></div>
             ${coachHtml || fullHtml ? `<section class="pf-sec" aria-labelledby="rpT"><div class="pf-sec-h"><i>${num()}</i><h2 id="rpT">${coachHtml ? "Coach summary" : "Scouting report"}</h2></div>
               ${coachHtml || fullHtml}
               ${coachHtml && fullHtml ? `<details class="pf-full no-print"><summary>Read full feature write-up</summary>${fullHtml}</details>` : ""}
               <p class="note">${coachHtml ? "Summarized from the Peach State Recruits feature, which was written from the player's film." : "Written by Peach State Recruits from the player's film."}</p></section>` : ""}
+            <div class="cta-mini no-print"><h3>Get a profile like this, from $25</h3><p>Built from your film within the hour once your clips are in. One free remake.</p><a class="btn btn-peach" href="${base}index.html#packages">See packages</a></div>
           </div>
           <aside class="pf-side side" aria-label="Player details">
-            ${coverBox}${schedBox}${quoteBox}${statsBox}${acadBox}${scoutBox}${linksBox}${qrBox}
-            <div class="cta-mini no-print"><h3>Get a profile like this, from $25</h3><p>Built from your film within the hour once your clips are in. One free remake.</p><a class="btn btn-peach" href="${base}index.html#packages">See packages</a></div>
+            ${coverBox}${schedBox}${quoteBox}${statsBox}${acadBox}${scoutBox}${linksBox}
           </aside>
         </div>
       </div>`;
@@ -363,7 +359,7 @@
     if (igBox) igBox.querySelector(".pf-ig-play").addEventListener("click", () => { const box = document.createElement("div"); box.className = "pf-ig-embed"; igBox.replaceWith(box); PSR.playIg(box, igBox.dataset.ig); });
 
     // Mobile sticky actions
-    document.body.insertAdjacentHTML("beforeend", `<div class="p-sticky" id="pSticky" aria-hidden="true">${contactShort}<button class="btn btn-line" type="button" data-share>${ICON.share}Share</button></div>`);
+    document.body.insertAdjacentHTML("beforeend", `<div class="p-sticky" id="pSticky" aria-hidden="true">${contactShort}</div>`);
     document.body.classList.add("has-psticky");
     const ps = document.getElementById("pSticky");
     const setSticky = (show) => { ps.classList.toggle("show", show); ps.setAttribute("aria-hidden", String(!show)); ps.querySelectorAll("a,button").forEach(b => b.tabIndex = show ? 0 : -1); };
@@ -397,7 +393,6 @@
     if (window.__pShareOff) document.removeEventListener("click", window.__pShareOff);
     window.__pShareOff = e => { if (!e.target.closest || !e.target.closest(".p-share")) shClose(false); };
     document.addEventListener("click", window.__pShareOff);
-    ps.querySelector("[data-share]").addEventListener("click", share);
     document.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", () => PSR.copyText(shareUrl, "Profile link copied")));
     document.getElementById("printBtn").addEventListener("click", () => window.print());
 
@@ -405,7 +400,7 @@
     const dlg = document.getElementById("qrDlg");
     const label = `QR code linking to ${p.name}'s profile`;
     PSR.qrSvg(shareUrl, label).then(svg => {
-      document.getElementById("qrSmall").innerHTML = svg;
+      const qrSmall = document.getElementById("qrSmall"); if (qrSmall) qrSmall.innerHTML = svg;
       document.getElementById("qrBig").innerHTML = svg;
       const dl = document.getElementById("qrDownload");
       dl.href = URL.createObjectURL(new Blob([svg.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ')], { type: "image/svg+xml" }));
