@@ -408,3 +408,17 @@ button.lvl-picks-more{font:inherit;font-weight:700;font-size:inherit;color:#0b3a
 .lvl-form .lvl-privacy,
 .lvl-skip-row span{font-size:13.5px;color:#3e4758}
 .lvl-hint{font-size:13.5px;color:#3e4758}
+
+/* v72 simpler top card */
+.lvl-board .lvl-best .lvl-plain{margin:8px 0 0;font-size:16px;font-weight:700;color:rgba(255,255,255,.88)}
+.lvl-first{display:flex;flex-direction:column;gap:2px;margin:14px 0 4px;padding:12px 14px;border-radius:12px;background:rgba(255,138,76,.12);border:1px solid rgba(255,138,76,.35)}
+.lvl-first span{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--peach,#ff8a4c)}
+.lvl-first b{font-size:16px;line-height:1.35;color:#fff}
+.lvl-sdet{margin:10px 0 4px;border-top:1px solid rgba(255,255,255,.12);padding-top:8px}
+.lvl-sdet>summary{cursor:pointer;font-size:14px;font-weight:700;color:rgba(255,255,255,.8);padding:6px 0;list-style-position:inside}
+.lvl-sdet>summary:focus-visible{outline:2px solid var(--peach,#ff8a4c);outline-offset:2px}
+.lvl-sdet[open]>summary{margin-bottom:6px}
+@media(max-width:600px){.lvl-where th:nth-child(n+6),.lvl-where td:nth-child(n+6){display:none}.lvl-where em{font-size:11px;padding:2px 6px;white-space:nowrap}}
+.lvl-picks-fwrap{margin:6px 0 12px}
+.lvl-picks-fwrap>summary{cursor:pointer;font-weight:700;font-size:14px;padding:8px 0;color:inherit}
+.lvl-picks-fwrap[open]>summary{margin-bottom:4px}

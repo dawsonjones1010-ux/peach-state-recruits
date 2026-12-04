@@ -228,7 +228,7 @@
       ${seg("source", "Where do the metrics come from?", SOURCE, m.source, v, true)}
       <div class="lvl-field${v.errors.some(x => x.field === "link") ? " is-invalid" : ""}" data-wrap="link"><label for="f_link">Result link <span class="lvl-opt">optional</span></label>
         <input class="input" type="url" id="f_link" data-meta="link" inputmode="url" placeholder="https://" value="${esc(m.link)}" autocomplete="off">
-        <p class="lvl-hint">Saved as a reference on your result only. A link alone doesn't verify the metrics, and we don't open or analyze it.</p>${errorsFor("link", v)}</div>
+        <p class="lvl-hint">Tested at a PBR, Perfect Game or other showcase? Choose "Event or showcase result" above and paste your results page here. An event result with a link raises your confidence rating. We don't open or check the link.</p>${errorsFor("link", v)}</div>
       <div class="lvl-actions"><button class="btn btn-line btn-lg" type="button" data-go="2">Back</button><button class="btn btn-peach btn-lg" type="submit">See my results</button></div>
     </form>`;
   }
@@ -508,14 +508,14 @@
       : `<p class="lvl-note-sm">No upcoming ${esc(label)} camps are listed right now. Camp Finder also lists camps at every level.</p>`;
     sec.querySelector(".lvl-picks-b").innerHTML = `<p class="lvl-note-sm lvl-fit-for">Matched by level: <b>${esc(label)}</b>${grad ? ` · Class of ${esc(grad)}` : ""}${st ? ` · near ${esc(st)}` : ""}</p>
       <label class="lvl-picks-state"><span>Your home state <em>(optional)</em></span><select data-picks-state><option value="">Choose a state</option>${opts}</select></label>
+      <details class="lvl-picks-fwrap"${filters.region || filters.state || filters.maxNet || filters.division || filters.size ? " open" : ""}><summary>Filter by region, cost, division or size</summary>
       <div class="lvl-picks-filters" data-picks-filters>
-        <p class="lvl-picks-filters-h">Narrow the list</p>
         <label><span>Region</span><select data-picks-region><option value="">Any region</option>${(Picks.REGION_NAMES || []).map(n => `<option${filters.region === n ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
         <label><span>State</span><select data-picks-filter-state><option value="">Any state${st && !filters.state ? " (nearby first)" : ""}</option>${LG.STATE_NAMES.map(n => `<option${filters.state === n ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
         <label><span>Max average net price</span><select data-picks-maxnet><option value="">No max</option>${[15000,20000,25000,30000,40000].map(v => `<option value="${v}"${String(filters.maxNet) === String(v) ? " selected" : ""}>Up to ${usd(v)} / year</option>`).join("")}</select></label>
         <label><span>Division</span><select data-picks-div><option value="">Any division</option>${(Picks.DIVISIONS || []).map(n => `<option${filters.division === n ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
         <label><span>School size</span><select data-picks-size><option value="">Any size</option>${(Picks.SIZES || []).map(x => `<option value="${esc(x.id)}"${filters.size === x.id ? " selected" : ""}>${esc(x.label)}</option>`).join("")}</select></label>
-      </div>
+      </div></details>
       <h4 class="lvl-fit-h">Matched schools${st || filters.state || filters.region ? "" : " (across the country)"}</h4>
       ${r.list.length ? `<p class="lvl-note-sm lvl-save-line" data-save-line role="status">${saveLineHtml()}</p>` : ""}
       ${r.total ? `<p class="lvl-note-sm lvl-picks-count">Showing ${r.list.length} of ${r.total} matching school${r.total === 1 ? "" : "s"}${r.total > r.list.length ? (() => { const nx = Math.min(r.list.length < LIST_COLLEGES_MID ? LIST_COLLEGES_MID : LIST_COLLEGES_MAX, r.total); return `. <button type="button" class="lvl-picks-more" data-picks-more="${nx}">Show ${nx - r.list.length} more</button>`; })() : ""}.</p>` : ""}
@@ -842,7 +842,7 @@
         : sc >= 90 ? `Strong fit for ${list}.` : sc >= 80 ? `Competitive fit for ${list}.` : sc >= 70 ? `Developing fit for ${list}.` : `Still building toward ${list}.`;
       const conf = fit.confidence, m0 = conf && conf.label !== "High" && conf.missing && conf.missing[0] ? String(conf.missing[0]).replace(/\.$/, "") : "";
       const tail = !m0 ? "" : /^add\b/i.test(m0) ? ` ${m0.charAt(0).toUpperCase() + m0.slice(1)} to firm this up.` : ` To firm this up: ${m0.charAt(0).toLowerCase() + m0.slice(1)}.`;
-      return `<p class="lvl-plain">${esc(lead + tail)}</p>`;
+      return `<p class="lvl-plain">${esc(lead)}</p>`;
     } catch (_) { return ""; }
   }
   function matchSection(fit, M, young, idx) {
@@ -867,23 +867,30 @@
         <p class="lvl-pill-h">JUCO recruiting pathway</p>
         <p class="lvl-msum-k">${juco && juco.score != null ? `College target. Today: ${juco.display}/100. ` : ""}JUCO is its own pathway, not a level below NAIA or D3, and many players develop there before moving on to a four-year school.</p>
       </section>`;
+    const p0 = (fit.priorities || [])[0], fl = fit.focusLevel ? lv(fit.focusLevel) : null;
+    const first = p0 && p0.current && p0.target ? `<p class="lvl-first"><span>Work on first${fl && fl.key !== anchor.key ? ` for ${esc(fl.short)}` : ""}</span><b>${esc(p0.label)}: ${esc(p0.current)} → ${esc(p0.target)}</b></p>`
+      : (fit.primary && anchor.display >= 99 && fit.priorities && !fit.priorities.length ? `<p class="lvl-first"><span>Next move</span><b>You meet every benchmark we score here. Get film and verified numbers in front of coaches.</b></p>` : "");
+    const det = [
+      `<p class="lvl-best-s">${anchor.display}/100 benchmark alignment · ${esc(anchor.classification)}</p>`,
+      confChip(fit.confidence),
+      `<p class="lvl-best-a"><b>Stretch target:</b> ${stretch ? `${esc(stretch.label)} (${esc(fmtFit(stretch))}, ${esc(stretch.classification.toLowerCase())})` : esc(fit.stretchReason || "Not established with current data.")}</p>`,
+      also.length ? `<p class="lvl-best-a"><b>Additional opportunities:</b> ${esc(also.join(", "))}</p>` : "",
+      tie,
+      fit.provisional ? `<p class="lvl-best-a lvl-prov">Provisional: there isn't enough complete, recent, well-documented data to stand behind this target yet. See Evaluation confidence below.</p>` : ""
+    ].join("");
     return `<section class="lvl-match" aria-label="Your college fit">
-        <p class="lvl-pill-h">Where your metrics line up</p>
+        <p class="lvl-pill-h">Your level</p>
         <div class="lvl-fit-row">${pRing(anchor.display, anchor.short, anchor.classification)}
           <div class="lvl-best">
-            ${plainVerdict(fit, anchor)}
             ${fit.primary ? `<p class="lvl-best-k">Primary recruiting target${fit.provisional ? " (provisional)" : ""}</p><p class="lvl-best-l">${esc(anchor.label)}</p>`
-              : `<p class="lvl-best-k">Closest level right now</p><p class="lvl-best-l">${esc(anchor.label)}</p><p class="lvl-best-a">Not a full match yet: no level has all of its core benchmarks met. Close the gaps in your plan below and this becomes your target.</p>`}
-            ${shareBarHtml(idx)}
-            ${lockCtaHtml()}
-            ${confChip(fit.confidence)}
-            <p class="lvl-best-s">${anchor.display}/100 benchmark alignment · ${esc(anchor.classification)}</p>
-            <p class="lvl-best-a"><b>Stretch target:</b> ${stretch ? `${esc(stretch.label)} (${esc(fmtFit(stretch))}, ${esc(stretch.classification.toLowerCase())})` : esc(fit.stretchReason || "Not established with current data.")}</p>
-            ${also.length ? `<p class="lvl-best-a"><b>Additional opportunities:</b> ${esc(also.join(", "))}</p>` : ""}
-            ${tie}
-            ${fit.provisional ? `<p class="lvl-best-a lvl-prov">Provisional: there isn't enough complete, recent, well-documented data to stand behind this target yet. See Evaluation confidence below.</p>` : ""}
+              : `<p class="lvl-best-k">Closest level right now</p><p class="lvl-best-l">${esc(anchor.label)}</p>`}
+            ${plainVerdict(fit, anchor)}
           </div></div>
+        ${first}
+        ${shareBarHtml(idx)}
+        ${lockCtaHtml()}
         <ol class="lvl-match-list lvl-pfit">${tiles}</ol>
+        <details class="lvl-sdet"><summary>Score details${fit.provisional ? " (provisional)" : ""}${fit.ties.length ? " · tie" : ""}</summary>${det}</details>
         <p class="lvl-match-disc">${esc(M.DISCLAIMER)}</p>
       </section>
       <section class="lvl-msum lvl-juco" aria-label="JUCO recruiting pathway" data-level="juco">
@@ -1402,8 +1409,8 @@
   let unlocked = false;
   function lockCtaHtml() {
     if (unlocked) return "";
-    return `<div class="lvl-lock-cta no-print"><p class="lvl-lock-t">Save this result</p>
-      <p>It's free, and it unlocks your full report. Your result stays on this device either way.</p>
+    return `<div class="lvl-lock-cta no-print"><p class="lvl-lock-t">Save it and track your progress</p>
+      <p>Free. Unlocks your full report and saves your schools. Retest anytime and see how your numbers move toward the next level.</p>
       <a class="btn btn-peach btn-lg" href="my-recruiting.html?next=fml#create" data-lock-cta>Create a free account</a>
       <p class="lvl-note-sm">Already have one? <a href="my-recruiting.html?next=fml#signin">Sign in</a>.</p></div>`;
   }
