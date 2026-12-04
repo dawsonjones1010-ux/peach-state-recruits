@@ -2380,8 +2380,6 @@ html.buy-step-open{overflow:hidden}
 .ex-media{aspect-ratio:1/1}
 .ex-media .photo-frame-bg{display:none}
 .ex-media .photo-frame-img{object-fit:cover;object-position:center top}
-.ex-media img[src*="beck-hoover"]{object-position:8% center}
-.ex-media img[src*="tim-ressegger"]{object-position:0% center}
 /* Minor: Basic card's "A real feature" block sits at the bottom of the card on desktop so all three Order buttons line up */
 @media (min-width:901px){
   #plan-basic .feat-proof{order:1;margin-top:auto}

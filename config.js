@@ -21,6 +21,12 @@ window.PSR_CONFIG = {
   // The most complete profile, used for "Explore a player profile" and the profile preview.
   featuredProfile: "eduardo-vazquez",
 
+  // Featured-examples row on the homepage (the 1:1 thumbnails). Use public feature covers that
+  // can show the player's face and the baked-in name in a square crop. Landscape covers get
+  // sides cut off, so don't add those. tools/build_seo_static.py and the homepage script both
+  // read this list, so the nightly rebuild will keep the same three cards.
+  homepageExamples: ["chase-doyle", "cj-castillo", "andrew-campon"],
+
   // Real features shown on the homepage. Add new ones at the top.
   // image: cover file in the images folder. views + viewsAsOf: from Instagram insights.
   // postUrl: paste the link to the exact Instagram post (Share > Copy link). profile: the player's profile slug, if they have one.

@@ -32,6 +32,20 @@ def cfg(key):
     return m.group(1) if m else ""
 
 
+# Homepage featured-examples slugs, kept in config.js so the nightly bake matches the live page.
+DEFAULT_HOMEPAGE_EXAMPLES = ["chase-doyle", "cj-castillo", "andrew-campon"]
+
+
+def homepage_example_slugs():
+    raw = open(os.path.join(ROOT, "config.js"), encoding="utf-8").read()
+    m = re.search(r"homepageExamples\s*:\s*\[(.*?)\]", raw, re.S)
+    if not m:
+        return list(DEFAULT_HOMEPAGE_EXAMPLES)
+    slugs = [x.lower() for x in re.findall(r'["\']([\w-]+)["\']', m.group(1))]
+    return slugs or list(DEFAULT_HOMEPAGE_EXAMPLES)
+
+
+
 def rest(path, page=1000):
     """GET a PostgREST path with the anon key, following pages past the 1,000-row cap."""
     url, key = cfg("supabaseUrl"), cfg("supabaseAnonKey")
@@ -164,9 +178,14 @@ def build_players(players):
     cards = "".join(player_card(p, i) for i, p in enumerate(pl)) + "\n"
     write_block("players.html", "players", cards)
     write_block("players.html", "count", f"{len(pl)} players")
-    with_post = [p for p in pl if IG.search(p.get("postUrl") or "")]
-    ranked = sorted([p for p in with_post if p.get("featuredRank")], key=lambda p: p["featuredRank"])
-    ex = (ranked + [p for p in with_post if not p.get("featuredRank")])[:3]
+    by = {p["slug"]: p for p in pl}
+    ex = [by[s] for s in homepage_example_slugs() if s in by and IG.search(by[s].get("postUrl") or "")]
+    if len(ex) < 3:
+        seen = {p["slug"] for p in ex}
+        with_post = [p for p in pl if IG.search(p.get("postUrl") or "") and p["slug"] not in seen]
+        ranked = sorted([p for p in with_post if p.get("featuredRank")], key=lambda p: p["featuredRank"])
+        extras = ranked + [p for p in with_post if not p.get("featuredRank")]
+        ex = (ex + extras)[:3]
     if len(ex) < 3:
         ex += [p for p in pl if p not in ex][:3 - len(ex)]
     write_block("index.html", "examples", "".join(example_card(p, i) for i, p in enumerate(ex)) + "\n")
