@@ -29,8 +29,13 @@
   function place() {
     const res = app.querySelector(".lvl-results");
     if (!res || res.querySelector(".lvl-getfeat")) return;
-    const anchor = res.querySelector(":scope > .lvl-res-actions");
-    if (anchor) res.insertBefore(card(), anchor); else res.appendChild(card());
+    const el = card();
+    const more = res.querySelector(".lvl-more-you .lvl-more-b");
+    if (more) more.appendChild(el);
+    else {
+      const anchor = res.querySelector(":scope > .lvl-res-actions");
+      if (anchor) res.insertBefore(el, anchor); else res.appendChild(el);
+    }
   }
   new MutationObserver(place).observe(app, { childList: true, subtree: true });
   place();

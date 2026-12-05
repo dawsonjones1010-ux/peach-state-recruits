@@ -141,12 +141,12 @@
       </div>
       <div class="lvl-hw">
         <div class="lvl-grid">
-          <div class="lvl-field${v.errors.some(x => x.field === "heightIn") || v.warnings.some(x => x.field === "heightIn") ? " is-invalid" : ""}" data-wrap="heightIn"><span class="lvl-label" id="hLbl">Height</span><div class="lvl-pair">
-            <select class="select" id="f_heightIn" data-h="ft" aria-labelledby="hLbl" aria-required="true"${v.errors.some(x => x.field === "heightIn") ? ` aria-invalid="true" aria-describedby="err-heightIn"` : ""}>${ft.map(([a, b]) => `<option value="${a}" ${hFt === a ? "selected" : ""}>${b}</option>`).join("")}</select>
-            <select class="select" data-h="in" aria-label="Height, inches">${inch.map(([a, b]) => `<option value="${a}" ${hIn === a ? "selected" : ""}>${b}</option>`).join("")}</select></div>${errorsFor("heightIn", v)}</div>
-          <div class="lvl-field${v.errors.some(x => x.field === "weightLb") || v.warnings.some(x => x.field === "weightLb") ? " is-invalid" : ""}" data-wrap="weightLb"><label for="f_weightLb">Weight</label><div class="lvl-input-unit"><input class="input" id="f_weightLb" data-plain="weightLb" inputmode="numeric" autocomplete="off" aria-required="true"${v.errors.some(x => x.field === "weightLb") ? ` aria-invalid="true" aria-describedby="err-weightLb"` : ""} value="${esc(state.raw.weightLb != null ? state.raw.weightLb : (i.weightLb != null ? i.weightLb : ""))}"><span class="lvl-unit" aria-hidden="true">lb</span></div>${errorsFor("weightLb", v)}</div>
+          <div class="lvl-field${v.errors.some(x => x.field === "heightIn") || v.warnings.some(x => x.field === "heightIn") ? " is-invalid" : ""}" data-wrap="heightIn"><div class="lvl-labrow"><span class="lvl-label" id="hLbl">Height <span class="lvl-opt">optional</span></span><label class="lvl-check"><input type="checkbox" data-unknown="heightIn" ${state.unknown.has("heightIn") ? "checked" : ""}> I don't know</label></div><div class="lvl-pair">
+            <select class="select" id="f_heightIn" data-h="ft" aria-labelledby="hLbl"${state.unknown.has("heightIn") ? " disabled" : ""}${v.errors.some(x => x.field === "heightIn") ? ` aria-invalid="true" aria-describedby="err-heightIn"` : ""}>${ft.map(([a, b]) => `<option value="${a}" ${!state.unknown.has("heightIn") && hFt === a ? "selected" : ""}>${b}</option>`).join("")}</select>
+            <select class="select" data-h="in" aria-label="Height, inches"${state.unknown.has("heightIn") ? " disabled" : ""}>${inch.map(([a, b]) => `<option value="${a}" ${!state.unknown.has("heightIn") && hIn === a ? "selected" : ""}>${b}</option>`).join("")}</select></div>${errorsFor("heightIn", v)}</div>
+          <div class="lvl-field${v.errors.some(x => x.field === "weightLb") || v.warnings.some(x => x.field === "weightLb") ? " is-invalid" : ""}" data-wrap="weightLb"><div class="lvl-labrow"><label for="f_weightLb">Weight <span class="lvl-opt">optional</span></label><label class="lvl-check"><input type="checkbox" data-unknown="weightLb" ${state.unknown.has("weightLb") ? "checked" : ""}> I don't know</label></div><div class="lvl-input-unit"><input class="input" id="f_weightLb" data-plain="weightLb" inputmode="numeric" autocomplete="off"${state.unknown.has("weightLb") ? " disabled" : ""}${v.errors.some(x => x.field === "weightLb") ? ` aria-invalid="true" aria-describedby="err-weightLb"` : ""} value="${esc(state.unknown.has("weightLb") ? "" : (state.raw.weightLb != null ? state.raw.weightLb : (i.weightLb != null ? i.weightLb : "")))}"><span class="lvl-unit" aria-hidden="true">lb</span></div>${errorsFor("weightLb", v)}</div>
         </div>
-        <p class="lvl-hint">Used for the "Your frame" comparison only. Height and weight never change your level.</p>
+        <p class="lvl-hint">Optional. Used for the "Your frame" comparison only. Height and weight never change your level. Leave blank or tick "I don't know" if you don't have them.</p>
       </div>
       <div class="lvl-actions"><span class="lvl-privacy">Your metrics stay on this device, and in your private account if you're signed in. <a href="privacy.html">Privacy</a></span><button class="btn btn-peach btn-lg" type="submit">Next: your metrics</button></div>
     </form>`;
@@ -568,14 +568,14 @@
     const extra = document.createElement("div");
     extra.className = "lvl-board lvl-board-more";
     kids.filter(c => c.matches(".lvl-msum, .pro-source-note") && c !== where && c !== prio).forEach(c => extra.appendChild(c));
-    // Score, then the next-level gaps, then one primary action; Share and the free-account box come after it.
+    // Keep the save box in the open payoff with one primary action. Share and other extras go into More for you.
     const shareEl = board.querySelector(".lvl-sharebar"), lockEl = board.querySelector(".lvl-lock-cta");
     const act = document.createElement("div");
     act.className = "lvl-board lvl-after-actions no-print";
-    [lockEl, shareEl].forEach(el => { if (el) act.appendChild(el); });
-    act.insertAdjacentHTML("beforeend", evidenceOfferHtml());
-    // v75: the no-account result link moved into the Full breakdown (the free-account box already offers saving).
-    const TOP = ".lvl-board, .lvl-up, .lvl-picks, .lvl-offer, .lvl-onetap, .lvl-likeyou, .lvl-share";
+    if (lockEl) act.appendChild(lockEl);
+    // Score, work-on, tiles, gap table stay on the board. Next steps stay visible. Camps, featured
+    // players, Get featured and extra actions are gathered later into one "More for you" disclosure.
+    const TOP = ".lvl-board, .lvl-up, .lvl-onetap, .lvl-after-actions, .lvl-picks, .lvl-offer, .lvl-likeyou, .lvl-share, .lvl-weekly";
     const rest = [...readEl.children].filter(c => !c.matches(TOP));
     const more = document.createElement("details");
     more.className = "lvl-more";
@@ -584,10 +584,60 @@
     const body = more.querySelector(".lvl-more-b");
     if (extra.children.length) body.appendChild(extra);
     rest.forEach(c => body.appendChild(c));
-    ["lvl-onetap"].forEach(cls => { const el = readEl.querySelector(":scope > ." + cls); if (el) readEl.appendChild(el); });
+    ["lvl-onetap", "lvl-weekly"].forEach(cls => { const el = readEl.querySelector(":scope > ." + cls); if (el) readEl.appendChild(el); });
     if (act.children.length) readEl.appendChild(act);
-    ["lvl-picks", "lvl-offer", "lvl-likeyou", "lvl-share"].forEach(cls => { const el = readEl.querySelector(":scope > ." + cls); if (el) readEl.appendChild(el); });
+    if (shareEl) shareEl.classList.add("lvl-deferred");
+    if (shareEl && shareEl.parentNode === board) readEl.appendChild(shareEl);
+    const ev = document.createElement("div");
+    ev.className = "lvl-deferred no-print";
+    ev.insertAdjacentHTML("beforeend", evidenceOfferHtml());
+    if (ev.children.length) readEl.appendChild(ev);
     readEl.appendChild(more);
+  }
+  function arrangeResults() {
+    const res = app.querySelector(".lvl-results");
+    if (!res || res.querySelector(":scope > .lvl-more-you")) return;
+    const you = document.createElement("details");
+    you.className = "lvl-more lvl-more-you no-print";
+    you.dataset.more = "you";
+    you.innerHTML = `<summary><b>More for you</b><span>Camps, featured players, a free look, Get featured and more actions</span></summary><div class="lvl-more-b"></div>`;
+    const body = you.querySelector(".lvl-more-b");
+    res.querySelectorAll(".lvl-picks, .lvl-offer, .lvl-likeyou, .lvl-share, .lvl-deferred, .lvl-getfeat, .lvl-review, .lvl-res-actions").forEach(el => body.appendChild(el));
+    const sources = res.querySelector(":scope > .lvl-more[data-more='g']");
+    if (sources) sources.before(you); else res.appendChild(you);
+  }
+  function syncPageChrome() {
+    const page = document.querySelector(".lvl-page");
+    if (page) {
+      page.classList.toggle("is-forming", state.step >= 1 && state.step <= 3);
+      page.classList.toggle("is-result", state.step === 4);
+    }
+    const path = document.querySelector(".tool-path");
+    if (path) path.hidden = state.step !== 4;
+    const learn = document.querySelector(".lvl-learn");
+    if (!learn) return;
+    const host = document.querySelector(".lvl-main");
+    if (state.step !== 4) {
+      learn.hidden = true;
+      if (host && learn.previousElementSibling !== host) host.after(learn);
+      return;
+    }
+    learn.hidden = false;
+    const wrap = learn.querySelector(".wrap") || learn;
+    if (!wrap.querySelector(":scope > details.lvl-learn-box")) {
+      const det = document.createElement("details");
+      det.className = "lvl-learn-box";
+      const sum = document.createElement("summary");
+      sum.innerHTML = "<b>The five levels of college baseball and FAQ</b>";
+      const inner = document.createElement("div");
+      inner.className = "lvl-learn-b";
+      [...wrap.childNodes].forEach(n => inner.appendChild(n));
+      det.appendChild(sum);
+      det.appendChild(inner);
+      wrap.appendChild(det);
+    }
+    const res = app.querySelector(".lvl-results");
+    if (res && !res.contains(learn)) res.appendChild(learn);
   }
   window.addEventListener("beforeprint", () => document.querySelectorAll(".lvl-more:not([open])").forEach(d => { d.open = true; d.dataset.printOpened = "1"; }));
   window.addEventListener("afterprint", () => document.querySelectorAll(".lvl-more[data-print-opened]").forEach(d => { d.open = false; delete d.dataset.printOpened; }));
@@ -1410,7 +1460,7 @@
   function lockCtaHtml() {
     if (unlocked) return "";
     return `<div class="lvl-lock-cta no-print"><p class="lvl-lock-t">Save it and track your progress</p>
-      <p>Free. Unlocks your full report and saves your schools. Retest anytime and see how your numbers move toward the next level.</p>
+      <p>Free. Unlocks your full report and saves your schools. Retest anytime and see how your metrics move toward the next level.</p>
       <a class="btn btn-peach btn-lg" href="my-recruiting.html?next=fml#create" data-lock-cta>Create a free account</a>
       <p class="lvl-note-sm">Already have one? <a href="my-recruiting.html?next=fml#signin">Sign in</a>.</p></div>`;
   }
@@ -2013,7 +2063,8 @@
     ["throws", "bats"].forEach(n => { const el = app.querySelector(`input[name="${n}"]:checked`); if (el) i[n] = el.value; else if (app.querySelector(`input[name="${n}"]`)) i[n] = ""; });
     const src = app.querySelector('input[name="source"]:checked'); if (src) i.meta.source = src.value;
     const hf = app.querySelector('[data-h="ft"]'), hi = app.querySelector('[data-h="in"]');
-    if (hf) { state.raw.hFt = hf.value; state.raw.hIn = hi.value; i.heightIn = hf.value ? parseInt(hf.value, 10) * 12 + (hi.value ? parseInt(hi.value, 10) : 0) : null; }
+    if (hf) { state.raw.hFt = hf.value; state.raw.hIn = hi ? hi.value : ""; i.heightIn = hf.value ? parseInt(hf.value, 10) * 12 + (hi && hi.value ? parseInt(hi.value, 10) : 0) : null; }
+    if (state.unknown.has("heightIn")) { i.heightIn = null; state.raw.hFt = ""; state.raw.hIn = ""; }
     app.querySelectorAll("[data-num]").forEach(el => { state.raw[el.dataset.num] = el.value; });
     app.querySelectorAll("[data-rep]").forEach(el => {
       const rep = new Set(i.metrics.repertoire || []); el.checked ? rep.add(el.dataset.rep) : rep.delete(el.dataset.rep); i.metrics.repertoire = PITCHES.filter(p => rep.has(p));
@@ -2030,7 +2081,7 @@
       const p = L.parseEntry(raw, kind);
       if (p.error) { errors.push({ field: k, msg: p.error }); i[k] = null; } else i[k] = p.value;
     };
-    plain("weightLb", "number");
+    if (state.unknown.has("weightLb")) i.weightLb = null; else plain("weightLb", "number");
     const active = step2Fields();
     Object.keys(F).forEach(k => {
       if (!active.includes(k) || state.unknown.has(k)) { i.metrics[k] = null; return; }
@@ -2061,8 +2112,10 @@
     const openMore = state.step === 4 ? [...app.querySelectorAll(".lvl-more[open]")].map(d => d.dataset.more) : [];
     app.innerHTML = state.step === 1 ? linkNoteHtml() + welcomeHtml() + step1(v) : state.step === 2 ? step2(v) : state.step === 3 ? step3(v) : results();
     trackStepView(state.step);
+    syncPageChrome();
     if (state.step === 4) {
       app.querySelectorAll(".lvl-read[data-read]").forEach(arrangeRead);
+      arrangeResults();
       app.querySelectorAll(".lvl-read[data-read]").forEach(rd => { const b = rd.querySelector(":scope > .lvl-board"); if (b && (!b.nextElementSibling || !b.nextElementSibling.classList.contains("lvl-acct-line"))) b.insertAdjacentHTML("afterend", `<p class="lvl-acct-line no-print" role="status"></p>`); });
       if (!unlocked && window.PSRLevelSync) window.PSRLevelSync.signedIn().then(on => { if (on && !unlocked) { unlocked = true; render(); } }).catch(() => {});
       app.querySelectorAll("[data-lock-cta]").forEach(a => a.addEventListener("click", () => { try { window.PSR && window.PSR.track && window.PSR.track("fml_unlock_click", ""); } catch (_) {} }));
@@ -2072,9 +2125,13 @@
       fillLikeYou(); fillPicks();
     }
     openSecs.forEach(k => { const [r, sct] = k.includes(":") ? k.split(":") : [null, k]; const d = app.querySelector(r != null ? `[data-read="${r}"] [data-sec="${sct}"]` : `.lvl-results [data-more="g"] [data-sec="${sct}"]`); if (d) d.open = true; });
+    const navH = () => { const nav = document.querySelector(".nav"); return (nav ? nav.offsetHeight : 64) + 8; };
     const sum = document.getElementById("lvlSummary");
-    if (sum) sum.focus();
-    else if (focus) { const h = app.querySelector(state.step === 4 ? ".lvl-tabpanel:not([hidden]) h2" : "h2"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); } const top = state.step === 4 ? app.querySelector(".lvl-results") : document.querySelector(".lvl-main"); const nav = document.querySelector(".nav"); if (top) window.scrollTo({ top: top.getBoundingClientRect().top + window.scrollY - (nav ? nav.offsetHeight : 64) - 8, behavior: "instant" }); }
+    if (sum) {
+      const y = sum.getBoundingClientRect().top + window.scrollY - navH();
+      window.scrollTo({ top: Math.max(0, y), behavior: "instant" });
+      sum.focus({ preventScroll: true });
+    } else if (focus) { const h = app.querySelector(state.step === 4 ? ".lvl-tabpanel:not([hidden]) h2" : "h2"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); } const top = state.step === 4 ? app.querySelector(".lvl-results") : document.querySelector(".lvl-main"); if (top) window.scrollTo({ top: top.getBoundingClientRect().top + window.scrollY - navH(), behavior: "instant" }); }
   }
 
   // Passive funnel counts: each form step seen once per page load (fml_step s1-s3) and the first answer typed (fml_start).
@@ -2194,8 +2251,18 @@
     if(t.dataset.h)state.confirmed.delete("heightIn");
     if (t.dataset.unknown) {
       const k = t.dataset.unknown; collect();
-      if (t.checked) { state.unknown.add(k); if (k !== "date") state.raw[k] = ""; } else state.unknown.delete(k);
-      const inp = document.getElementById("f_" + k); if (inp) { inp.disabled = t.checked; if (t.checked) inp.value = ""; else inp.focus(); }
+      if (t.checked) {
+        state.unknown.add(k);
+        if (k !== "date") state.raw[k] = "";
+        if (k === "heightIn") { state.raw.hFt = ""; state.raw.hIn = ""; state.input.heightIn = null; }
+        if (k === "weightLb") state.input.weightLb = null;
+      } else state.unknown.delete(k);
+      if (k === "heightIn") {
+        app.querySelectorAll("[data-h]").forEach(el => { el.disabled = t.checked; if (t.checked) el.value = ""; });
+        if (!t.checked) { const ft = app.querySelector('[data-h="ft"]'); if (ft) ft.focus(); }
+      } else {
+        const inp = document.getElementById("f_" + k); if (inp) { inp.disabled = t.checked; if (t.checked) inp.value = ""; else inp.focus(); }
+      }
       return;
     }
     if (t.dataset.confirm) { t.checked ? state.confirmed.add(t.dataset.confirm) : state.confirmed.delete(t.dataset.confirm); return; }
@@ -2223,13 +2290,7 @@
         if (ids.length) el.setAttribute("aria-describedby", ids.join(" "));
         else el.removeAttribute("aria-describedby");
       });
-      const sum = document.getElementById("lvlSummary");
-      if (sum) {
-        sum.querySelectorAll('a[data-focus="' + f + '"]').forEach(a => { const li = a.closest("li"); if (li) li.remove(); });
-        const left = sum.querySelectorAll("li");
-        if (!left.length) sum.remove();
-        else { const b = sum.querySelector("b"); if (b) b.textContent = "Please check " + (left.length === 1 ? "this entry" : "these entries") + ":"; }
-      }
+      // Leave #lvlSummary in place until the next Next click so the page doesn't jump as it shrinks.
     });
   }
   app.addEventListener("input", clearResolvedErrors);

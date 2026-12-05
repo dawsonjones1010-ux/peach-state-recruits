@@ -1,5 +1,5 @@
-// v18: "Your frame" (height and weight study). Height and weight are REQUIRED in the form (owner
-// override of 6.5), and are context only: they never change the level result or the highlight rule.
+// "Your frame" (height and weight study). Height and weight are optional in the form,
+// and are context only: they never change the level result or the highlight rule.
 const test = require("node:test"), assert = require("node:assert/strict");
 const fs = require("fs"), path = require("path");
 const L = require("../estimator/logic.js"), U = require("../estimator/summary.js"), Z = require("../estimator/size.js");
@@ -19,16 +19,24 @@ test("size data file is Part 6.4 exactly, context only, CSV shipped", () => {
   assert.equal(csv.length - 1, 751); assert.match(csv[0], /source_url/);
 });
 
-test("height and weight are required, with friendly errors like grad year", () => {
+test("height and weight are optional; range-check only when entered", () => {
   let v = L.validate(base({ heightIn: null }));
-  assert.ok(v.errors.some(e => e.field === "heightIn" && e.msg === "Enter height (feet and inches)."));
+  assert.equal(v.errors.filter(e => e.field === "heightIn").length, 0);
   v = L.validate(base({ weightLb: null }));
-  assert.ok(v.errors.some(e => e.field === "weightLb" && e.msg === "Enter weight in pounds."));
+  assert.equal(v.errors.filter(e => e.field === "weightLb").length, 0);
   v = L.validate(base({ heightIn: null, weightLb: null, gradYear: null }));
-  assert.deepEqual(["gradYear", "heightIn", "weightLb"].map(f => v.errors.some(e => e.field === f)), [true, true, true]);
+  assert.deepEqual(["gradYear", "heightIn", "weightLb"].map(f => v.errors.some(e => e.field === f)), [true, false, false]);
   assert.equal(L.validate(base({})).errors.filter(e => /height|weight/i.test(e.field)).length, 0);
   assert.ok(L.validate(base({ heightIn: 40 })).errors.some(e => e.field === "heightIn"));
   assert.ok(L.validate(base({ weightLb: 95 })).warnings.some(e => e.field === "weightLb"));
+});
+
+test("evaluate still works when height and weight are missing", () => {
+  const withSize = L.evaluate(data, base({ primary: "CF", metrics: { maxEv: 94, sixty: 6.75, ofVelo: 88 } }));
+  const noSize = L.evaluate(data, base({ primary: "CF", heightIn: null, weightLb: null, metrics: { maxEv: 94, sixty: 6.75, ofVelo: 88 } }));
+  assert.ok(withSize.reads.length && noSize.reads.length);
+  assert.deepEqual(hl(noSize), hl(withSize));
+  assert.equal(Z.frame(S, base({ heightIn: null, weightLb: null }), noSize.reads[0]), null);
 });
 
 test("height and weight never change the highlighted level or the level result", () => {

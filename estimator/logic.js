@@ -98,12 +98,10 @@
     if (input.secondary && input.secondary === input.primary) err("secondary", "Second position must be different from the primary position.");
     if (!["R","L"].includes(input.throws)) err("throws", "Choose a throwing hand.");
     if (!["R","L","S"].includes(input.bats)) err("bats", "Choose a batting side.");
-    // Height and weight are required (owner decision, v18) but are context only: they never reach
-    // the comparison or the highlight rule.
-    if (!isNum(input.heightIn)) err("heightIn", "Enter height (feet and inches).");
-    else range("heightIn", input.heightIn, "heightIn", "Height");
-    if (!isNum(input.weightLb)) err("weightLb", "Enter weight in pounds.");
-    else range("weightLb", input.weightLb, "weightLb", "Weight");
+    // Height and weight are optional (context only). They never reach the comparison or the
+    // highlight rule. Range-check only when a value is entered.
+    if (isNum(input.heightIn)) range("heightIn", input.heightIn, "heightIn", "Height");
+    if (isNum(input.weightLb)) range("weightLb", input.weightLb, "weightLb", "Weight");
 
     const L = {
       maxFb: "Max fastball", typFb: "Typical game fastball", maxEv: "Max exit velocity", avgEv: "Average exit velocity",

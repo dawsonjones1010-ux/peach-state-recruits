@@ -112,7 +112,7 @@ const LEVELS = ["Power D1", "Mid-major D1", "Lower D1", "D2", "D3", "NAIA", "JUC
     ok(!/probability|percentile|fit score|% chance/i.test(resMain), `${tag}: no fabricated scores or probabilities (the Sources list may name published studies)`);
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/${tag}-results-ss.png`, fullPage: !mobile ? false : false });
     // Update my numbers keeps values
-    await page.click("text=Update my metrics"); await page.waitForSelector('form[data-step="1"]');
+    await page.locator(".lvl-more-you").evaluate(d => { d.open = true; }); await page.click("text=Update my metrics"); await page.waitForSelector('form[data-step="1"]');
     ok((await page.inputValue("#f_gradYear")) === "2027" && !(await page.$("#f_age")) && (await page.inputValue("#f_primary")) === "SS", `${tag}: "Update my metrics" keeps entries`);
     await next(page); ok((await page.inputValue("#f_maxEv")) === "93", `${tag}: step 2 values kept after update`);
 
@@ -238,7 +238,7 @@ const LEVELS = ["Power D1", "Mid-major D1", "Lower D1", "D2", "D3", "NAIA", "JUC
     ok(await fitsFirst(), `${tag}: CF 2027 headline and "what moves you up" fit the first results screen`);
     await toResults(); await shot("p1-cf2027-first"); await shot("p1-cf2027-full", true);
     // Progress on return
-    await page.click("text=Update my metrics"); await page.waitForSelector('form[data-step="1"]'); await next(page);
+    await page.locator(".lvl-more-you").evaluate(d => { d.open = true; }); await page.click("text=Update my metrics"); await page.waitForSelector('form[data-step="1"]'); await next(page);
     await page.fill("#f_maxEv", "96"); await next(page); await evidence(page, {});
     const pr = await page.textContent(".lvl-prog");
     ok(/Since last time/.test(pr) && /\+2 mph max exit velocity since/.test(pr) && (await page.$$(".lvl-prog svg.lvl-spark")).length >= 1, `${tag}: "Since last time" change and sparkline on return`);
@@ -316,21 +316,23 @@ const LEVELS = ["Power D1", "Mid-major D1", "Lower D1", "D2", "D3", "NAIA", "JUC
     await toResults(); await shot("p5-blank-first"); await shot("p5-blank-full", true);
     await overflow("blank results");
 
-    // ===== v18: Your frame (height and weight required, context only) =====
+    // ===== Your frame (height and weight optional, context only) =====
     await page.goto(BASE + "find-my-level.html", { waitUntil: "networkidle" }); await page.waitForSelector('form[data-step="1"]');
     await page.evaluate(() => { document.documentElement.style.scrollBehavior = "auto"; });
     if (SHOTS) { await page.selectOption("#f_gradYear", "2027"); await page.selectOption("#f_primary", "SS"); await page.selectOption("#f_heightIn", "5"); await page.selectOption('select[data-h="in"]', "10"); await page.fill("#f_weightLb", "170");
       await page.evaluate(() => { const f = document.querySelector('[data-wrap="secondary"]'); window.scrollTo(0, f.getBoundingClientRect().top + scrollY - document.querySelector(".nav").offsetHeight - 8); }); await page.screenshot({ path: `${SHOTS}/${tag}-form-height-weight.png` });
       await page.goto(BASE + "find-my-level.html", { waitUntil: "networkidle" }); await page.waitForSelector('form[data-step="1"]'); }
-    const hwUi = await page.evaluate(() => { const h = document.querySelector('[data-wrap="heightIn"]'), w = document.querySelector('[data-wrap="weightLb"]'); const vis = (e) => !!e && e.getBoundingClientRect().height > 0 && !e.closest("details:not([open])"); return { vis: vis(h) && vis(w), opt: /optional/i.test(h.textContent + w.textContent) || /optional/i.test((h.closest(".lvl-hw") || h.parentElement).textContent), req: document.querySelector("#f_heightIn").getAttribute("aria-required") === "true" && document.querySelector("#f_weightLb").getAttribute("aria-required") === "true" }; });
-    ok(hwUi.vis && !hwUi.opt && hwUi.req, `${tag}: height and weight shown on step 1 as required (no "optional" label)`);
+    const hwUi = await page.evaluate(() => { const h = document.querySelector('[data-wrap="heightIn"]'), w = document.querySelector('[data-wrap="weightLb"]'); const vis = (e) => !!e && e.getBoundingClientRect().height > 0 && !e.closest("details:not([open])"); return { vis: vis(h) && vis(w), opt: /optional/i.test(h.textContent + w.textContent) || /optional/i.test((h.closest(".lvl-hw") || h.parentElement).textContent), req: document.querySelector("#f_heightIn").getAttribute("aria-required") === "true" || document.querySelector("#f_weightLb").getAttribute("aria-required") === "true", unk: !!document.querySelector('[data-unknown="heightIn"]') && !!document.querySelector('[data-unknown="weightLb"]') }; });
+    ok(hwUi.vis && hwUi.opt && !hwUi.req && hwUi.unk, `${tag}: height and weight shown on step 1 as optional, with I don't know`);
     await page.selectOption("#f_gradYear", "2027"); await page.selectOption("#f_primary", "SS");
     await page.$eval("input[name=throws][value=R]", el => { el.checked = true; el.dispatchEvent(new Event("change", { bubbles: true })); });
     await page.$eval("input[name=bats][value=R]", el => { el.checked = true; el.dispatchEvent(new Event("change", { bubbles: true })); });
-    await page.click("form button[type=submit]"); await page.waitForTimeout(150);
-    const hwErr = await page.textContent('form[data-step="1"]');
-    ok(!!(await page.$('form[data-step="1"]')) && hwErr.includes("Enter height (feet and inches).") && hwErr.includes("Enter weight in pounds."), `${tag}: blank height and weight block step 1 with friendly errors`);
-    if (SHOTS) { await page.evaluate(() => { document.documentElement.style.scrollBehavior = "auto"; document.querySelector('[data-wrap="heightIn"]').scrollIntoView({ block: "center" }); }); await page.screenshot({ path: `${SHOTS}/${tag}-form-height-weight-errors.png` }); }
+    await page.click("form button[type=submit]"); await page.waitForSelector('form[data-step="2"]');
+    ok(!!(await page.$('form[data-step="2"]')), `${tag}: blank height and weight do not block step 1`);
+    await page.goto(BASE + "find-my-level.html", { waitUntil: "networkidle" }); await page.waitForSelector('form[data-step="1"]');
+    await page.selectOption("#f_gradYear", "2027"); await page.selectOption("#f_primary", "SS");
+    await page.$eval("input[name=throws][value=R]", el => { el.checked = true; el.dispatchEvent(new Event("change", { bubbles: true })); });
+    await page.$eval("input[name=bats][value=R]", el => { el.checked = true; el.dispatchEvent(new Event("change", { bubbles: true })); });
     await page.selectOption("#f_heightIn", "5"); await page.selectOption('select[data-h="in"]', "10"); await page.fill("#f_weightLb", "170");
     await page.click("form button[type=submit]"); await page.waitForSelector('form[data-step="2"]');
     await numbers(page, { maxEv: 90, sixty: 6.9, ifVelo: 84 }); await next(page); await evidence(page, {});
@@ -343,7 +345,7 @@ const LEVELS = ["Power D1", "Mid-major D1", "Lower D1", "D2", "D3", "NAIA", "JUC
     ok(/PSR_College_Roster_Size_Sample_2026\.csv/.test(await page.innerHTML('[data-sec="sources"]')), `${tag}: roster CSV linked from Sources`);
     if (SHOTS) { await page.evaluate(() => { document.documentElement.style.scrollBehavior = "auto"; const e = document.querySelector("#tp0 .lvl-frame"); window.scrollTo(0, e.getBoundingClientRect().top + scrollY - document.querySelector(".nav").offsetHeight - 8); }); await page.screenshot({ path: `${SHOTS}/${tag}-frame-ss-5-10-170.png` }); await panelShot("#tp0 .lvl-frame", `${SHOTS}/${tag}-frame-ss-5-10-170-panel.png`); }
     // Same numbers, different body: level result identical
-    await page.click("text=Update my metrics"); await page.waitForSelector('form[data-step="1"]');
+    await page.locator(".lvl-more-you").evaluate(d => { d.open = true; }); await page.click("text=Update my metrics"); await page.waitForSelector('form[data-step="1"]');
     await page.selectOption("#f_heightIn", "6"); await page.selectOption('select[data-h="in"]', "5"); await page.fill("#f_weightLb", "240");
     await next(page); await next(page); await evidence(page, {});
     ok(JSON.stringify(await hlCats(page, 0)) === JSON.stringify(hlSS) && hlSS.length > 0, `${tag}: changing height and weight never changes the highlighted levels (${hlSS.join(",")})`);
