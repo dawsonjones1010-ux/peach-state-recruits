@@ -1,5 +1,68 @@
 [
   {
+    "slug": "liam-stewart",
+    "active": true,
+    "name": "Liam Stewart",
+    "sport": "Baseball",
+    "position": "RHP/1B",
+    "gradYear": 2030,
+    "school": "The Bennett School",
+    "team": "LoudBoyz",
+    "location": "Texas",
+    "coverImage": "images/players/liam-stewart.jpg",
+    "headline": "LIAM STEWART IS A PHYSICAL TEXAS RIGHTY💪📈",
+    "playerInstagram": [
+      "liam_stewart_13"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "6'3\""
+      },
+      {
+        "label": "Weight",
+        "value": "239 lb"
+      },
+      {
+        "label": "Position",
+        "value": "RHP/1B"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Liam Stewart | RHP/1B | 2030 | 6’3 | 239 | The Bennett School\n\n🔥 Liam Stewart is a 2030 right-hander out of Texas with a physical 6’3, 239-pound frame. The LoudBoyz two-way player impacts both sides of the ball.\n\n🎯 On the mound, Stewart has posted a 1.67 ERA and throws a fastball, curveball and changeup. His size and strength give him real presence on the mound, with room to keep building.\n\n💥 At the plate, he has hit .365 with a .545 on-base percentage. He is a strong kid with very projectable power, showing good strength off the barrel and bat speed, plus deep fly balls in the gaps.\n\n⚡️ Defensively, he offers a big target at first base and has shown arm strength from the position.\n\nWith a physical build, a three-pitch mix and power that projects, Stewart is a 2030 Texas prospect to follow. 📈",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/liam-stewart/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/liam-stewart/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/liam-stewart/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2030 RHP/1B from Texas. The Bennett School; LoudBoyz. 6'3\", 239 lb.\nPitching: On the mound, Stewart has posted a 1.67 ERA and throws a fastball, curveball and changeup. His size and strength give him real presence on the mound, with room to keep building.\nHitting: At the plate, he has hit .365 with a .545 on-base percentage. He is a strong kid with very projectable power, showing good strength off the barrel and bat speed, plus deep fly balls in the gaps.\nDefense: Defensively, he offers a big target at first base and has shown arm strength from the position.",
+    "featuredRank": null,
+    "featureDate": "2026-12-04"
+  },
+  {
     "slug": "connor-smith",
     "active": true,
     "name": "Connor Smith",
