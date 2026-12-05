@@ -457,3 +457,5 @@ button.lvl-picks-more{font:inherit;font-weight:700;font-size:inherit;color:#0b3a
   .lvl-pfit li{min-height:108px;padding:10px 8px;box-sizing:border-box}
   .lvl-pfit .lvl-match-pct{font-size:15px;white-space:normal}
 }
+.lvl-basis{margin:8px 0 0;font-size:13px;line-height:1.45;color:rgba(255,255,255,.72)}
+.lvl-basis b{color:#fff}

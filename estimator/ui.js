@@ -901,6 +901,23 @@
   }
   // A maxed-out level reads as "Above benchmark", not a flat 100 that looks more certain than the evidence.
   const fmtFit = (l) => l.display >= 100 ? "Above benchmark" : `${l.display}/100`;
+  // Audit Dec 4: say right beside the score what it's built on and what isn't entered yet,
+  // so a missing number never reads as a weakness and a velocity-only read never reads as complete.
+  function basisHtml(fit, anchor) {
+    try {
+      const name = { hitting: "exit velo", running: "60", throwing: "arm", velocity: "fastball velocity", command: "command", performance: "game stats" };
+      let used = [], missing = [];
+      if (Array.isArray(anchor.tools)) {
+        anchor.tools.forEach(t => (t.value != null ? used : missing).push(t.tool === "throwing" && /pop/i.test(t.label || "") ? "pop time" : (name[t.tool] || t.tool)));
+      } else if (Array.isArray(anchor.used)) {
+        used = anchor.used.map(u => name[u.key] || u.key);
+        missing = (fit.categories || []).filter(c => c.scored && c.score == null && ["command", "performance"].includes(c.key)).map(c => name[c.key]);
+      }
+      if (!used.length) return "";
+      const conf = fit.confidence && fit.confidence.label ? ` Confidence: <b>${esc(fit.confidence.label)}</b>` : "";
+      return `<p class="lvl-basis">Scored on ${esc(used.join(", "))}${used.length === 1 ? " only" : ""}.${missing.length ? ` Not entered yet: ${esc(missing.join(", "))} (missing, not a weakness).` : ""}${conf}</p>`;
+    } catch (_) { return ""; }
+  }
   function confChip(conf) {
     if (!conf) return "";
     const tip = conf.missing && conf.missing.length ? ` Would strengthen this: ${(conf.missing[0].replace(/\.$/, "").replace(/^./, c => c.toLowerCase()))}.` : "";
@@ -960,6 +977,7 @@
             ${fit.primary ? `<p class="lvl-best-k">Primary recruiting target${fit.provisional ? " (provisional)" : ""}</p><p class="lvl-best-l">${esc(anchor.label)}</p>`
               : `<p class="lvl-best-k">Closest level right now</p><p class="lvl-best-l">${esc(anchor.label)}</p>`}
             ${plainVerdict(fit, anchor)}
+            ${basisHtml(fit, anchor)}
           </div></div>
         ${first}
         ${shareBarHtml(idx)}

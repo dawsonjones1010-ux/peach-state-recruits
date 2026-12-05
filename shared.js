@@ -669,7 +669,7 @@
       if (email) m.removeAttribute("rel"); else m.rel = "nofollow";
       m.innerHTML = email
         ? `<b>My account</b><span>Signed in as ${esc(email)}</span>`
-        : `<b>Player login</b><span>Update your profile, metrics and videos, and open My Recruiting.</span>`;
+        : `<b>Log in</b><span>Free accounts and featured players. My Recruiting, your level and your profile.</span>`;
     }
   }
 

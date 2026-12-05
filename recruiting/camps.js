@@ -76,10 +76,15 @@
   function render() {
     const res = L.filterCamps(camps, { q: f.q, states: f.states, bands: f.bands, gradYear: f.gradYear, maxPrice: f.maxPrice ? Number(f.maxPrice) : null, from: f.from, to: f.to }, L.todayET());
     $("#results").innerHTML = `<div class="rc-results-head"><p style="margin:0"><b>${res.length}</b> upcoming camp${res.length === 1 ? "" : "s"}</p>
-      <div class="rc-row"><button class="rc-btn sm rc-filters-toggle" id="tf" type="button">Filters</button>${res.length ? `<button class="rc-btn sm" id="icsAll">Add these to calendar</button>` : ""}${user ? `<a class="rc-btn sm" href="my-recruiting.html#camps">My camps (${saved.size})</a>` : ""}</div></div>
+      <div class="rc-row"><button class="rc-btn sm rc-filters-toggle" id="tf" type="button" aria-controls="filters" aria-expanded="${String(!$("#filters").classList.contains("collapsed"))}">Filters</button>${res.length ? `<button class="rc-btn sm" id="icsAll">Add these to calendar</button>` : ""}${user ? `<a class="rc-btn sm" href="my-recruiting.html#camps">My camps (${saved.size})</a>` : ""}</div></div>
       ${f.bands.length ? `<p class="rc-note">Showing camps hosted by ${esc(f.bands.map(x => L.BAND_LABELS[x]).join(" and "))} programs. Most camps are open to any player, so it's worth checking other levels too. <button class="rc-btn sm" id="allLv" type="button">Show every level</button></p>` : ""}
       <div class="rc-list">${res.map(card).join("") || `<div class="rc-empty">No upcoming camps match these filters. <button class="rc-btn sm" id="clearCampF" type="button">Clear filters</button><br>Many schools also post winter and summer camps on their own athletics site, so check the camps page of the schools on your list.</div>`}</div>`;
-    $("#tf").onclick = () => $("#filters").classList.toggle("collapsed");
+    $("#tf").onclick = e => {
+      const f = $("#filters"); f.classList.toggle("collapsed");
+      const open = !f.classList.contains("collapsed");
+      e.currentTarget.setAttribute("aria-expanded", String(open));
+      if (open) { f.scrollIntoView({ behavior: "smooth", block: "start" }); const c = f.querySelector("input, select, button"); if (c) setTimeout(() => c.focus({ preventScroll: true }), 250); }
+    };
     if ($("#allLv")) $("#allLv").onclick = () => { f.bands = []; $$("input[name=lvl]").forEach(c => c.checked = false); render(); };
     if ($("#clearCampF")) $("#clearCampF").onclick = () => { Object.assign(f, { q: "", states: [], bands: [], gradYear: "", maxPrice: "", from: "", to: "" }); filters(); render(); };
     if ($("#icsAll")) $("#icsAll").onclick = () => U.download("camps.ics", L.buildICS(res), "text/calendar");

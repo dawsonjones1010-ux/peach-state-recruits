@@ -120,7 +120,7 @@
     $("#results").innerHTML = `
       <div class="rc-results-head">
         <p style="margin:0"><b>${res.length.toLocaleString()}</b> program${res.length === 1 ? "" : "s"}${state.bands.length ? ` at ${esc(state.bands.map(b => L.BAND_LABELS[b]).join(", "))}` : ""}</p>
-        <div class="rc-row"><button class="rc-btn sm rc-filters-toggle" id="toggleFilters" type="button" aria-expanded="false">Filters</button>${user ? `<a class="rc-btn sm" href="my-recruiting.html#saved">My saved schools (${saved.size})</a>` : ""}</div>
+        <div class="rc-row"><button class="rc-btn sm rc-filters-toggle" id="toggleFilters" type="button" aria-controls="filters" aria-expanded="${String(!(document.getElementById("filters") || { classList: { contains: () => true } }).classList.contains("collapsed"))}">Filters</button>${user ? `<a class="rc-btn sm" href="my-recruiting.html#saved">My saved schools (${saved.size})</a>` : ""}</div>
       </div>
       ${state.fromFml && state.bands.length ? `<p class="rc-note">Showing the levels from your Find My Level comparison. These are levels to explore, not a judgment about any specific program. Every school decides on its own.</p>${state.states.length ? "" : `<label class="rc-field" style="max-width:320px;margin:0 0 12px">Show schools in your state<select class="rc-select" id="fmlState">${U.stateOptions("")}</select></label>`}` : ""}
       <div class="rc-list">${slice.map(cardHtml).join("") || `<div class="rc-empty">No programs match these filters. <button class="rc-btn sm" id="clearColF" type="button">Clear filters</button></div>`}</div>
@@ -130,7 +130,13 @@
     if ($("#clearColF")) $("#clearColF").onclick = () => { Object.assign(state, { q: "", bands: [], states: [], conference: "", verifiedOnly: false, maxNetPrice: "", hasAcademics: false, sort: "name" }); page = 1; renderAll(); };
     if ($("#prev")) $("#prev").onclick = () => go(-1);
     if ($("#next")) $("#next").onclick = () => go(1);
-    $("#toggleFilters").onclick = e => { const f = $("#filters"); f.classList.toggle("collapsed"); e.target.setAttribute("aria-expanded", String(!f.classList.contains("collapsed"))); };
+    $("#toggleFilters").onclick = e => {
+      const f = $("#filters"); f.classList.toggle("collapsed");
+      const open = !f.classList.contains("collapsed");
+      e.currentTarget.setAttribute("aria-expanded", String(open));
+      // Phone: the panel sits above the results, so bring it into view and put focus on its first control.
+      if (open) { f.scrollIntoView({ behavior: "smooth", block: "start" }); const c = f.querySelector("input, select, button"); if (c) setTimeout(() => c.focus({ preventScroll: true }), 250); }
+    };
   }
 
   function bindFilters() {

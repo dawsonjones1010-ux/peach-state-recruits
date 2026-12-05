@@ -28,7 +28,7 @@ QA = [
  ("How do I send my clips and photo?",
   'Use our <a href="/upload/">upload page</a>. Upload the original files straight from your phone so the quality stays full. Instagram shrinks videos that are sent in a message, so a clip saved from a message or app will look worse than the original.'),
  ("How long does it take?",
-  'Once your clips are in, we aim to have your feature up within the hour. Before it posts, we send it to you to approve.'),
+  'Within an hour of receiving your clips. We send it to you to approve before it posts, and Elite orders are handled first.'),
  ("Where will my feature post?",
   'On <a href="https://www.instagram.com/peachstaterecruits/" target="_blank" rel="noopener">@peachstaterecruits</a> as an Instagram collab post, so it is also shared to your own followers.'),
  ("What is on my player profile page?",
