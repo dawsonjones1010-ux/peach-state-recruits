@@ -430,9 +430,15 @@ button.lvl-picks-more{font:inherit;font-weight:700;font-size:inherit;color:#0b3a
 .lvl-page.is-forming .tool-path,
 .lvl-page.is-forming .lvl-learn{display:none}
 .lvl-page .tool-path[hidden]{display:none}
-.lvl-learn-box{margin:8px 0 0;border-top:1px dashed var(--line,#e5e7eb);padding-top:10px}
-.lvl-learn-box>summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center}
-.lvl-learn-box[open]>summary{margin-bottom:12px}
+.lvl-results>.lvl-learn{padding:0;margin:8px 0 0}
+.lvl-results>.lvl-learn>.wrap{padding-inline:0;max-width:none}
+.lvl-learn-box.lvl-more{margin:0}
+.lvl-learn-box.lvl-more>summary{padding:14px 52px 14px 18px}
+.lvl-learn-box.lvl-more>summary::after{top:22px}
+.lvl-learn-box.lvl-more[open]>summary::after{top:27px}
+.lvl-learn-box .lvl-learn-b{padding:0 14px 16px}
+.lvl-picks-schools{min-width:0}
+.lvl-picks-camps{margin:0 0 16px;padding:16px;border:1px solid #e3e6eb;border-radius:14px;background:#fff}
 .lvl-more-you{margin:8px 0 4px}
 .lvl-more-you>summary span,.lvl-more>summary span{display:block;font-weight:600;font-size:13px;color:var(--text-3,#5b6472)}
 .lvl-hw .lvl-labrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}

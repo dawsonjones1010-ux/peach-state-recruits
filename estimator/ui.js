@@ -402,8 +402,8 @@
   // next camps. Level only. It does not rate how a player fits any school.
   function picksHtml(bands, idx) {
     if (!window.PSRPicks || !window.PSRLogic || !bands || !bands.length) return "";
-    return `<section class="lvl-picks lvl-fitlists no-print" data-picks="${idx}" data-bands="${esc(bands.join(","))}" aria-label="Matched schools and camps for your level">
-      <p class="lvl-cta2-t">Matched schools and camps for your level</p><div class="lvl-picks-b" aria-live="polite"><p class="lvl-note-sm">Loading schools and camps…</p></div></section>`;
+    return `<section class="lvl-picks lvl-fitlists no-print" id="picks${idx}" data-picks="${idx}" data-bands="${esc(bands.join(","))}" aria-label="Matched schools for your level">
+      <p class="lvl-cta2-t">Matched schools for your level</p><div class="lvl-picks-b" aria-live="polite"><p class="lvl-note-sm">Loading schools…</p></div></section>`;
   }
   function nationwideSample(programs, bands, n) {
     const by = new Map();
@@ -506,7 +506,8 @@
     const camps = !cs ? `<p class="lvl-note-sm">Camps couldn't load here. <a href="camps.html?${q}${grad ? "grad=" + encodeURIComponent(grad) + "&" : ""}from=fml" data-track="fml_list_click" data-track-detail="camps_all">Open Camp Finder</a> instead.</p>`
       : cs.list.length ? `<ul class="lvl-pick-list lvl-camp-list">${cs.list.map(c => campRowHtml(c, q)).join("")}</ul>`
       : `<p class="lvl-note-sm">No upcoming ${esc(label)} camps are listed right now. Camp Finder also lists camps at every level.</p>`;
-    sec.querySelector(".lvl-picks-b").innerHTML = `<p class="lvl-note-sm lvl-fit-for">Matched by level: <b>${esc(label)}</b>${grad ? ` · Class of ${esc(grad)}` : ""}${st ? ` · near ${esc(st)}` : ""}</p>
+    sec.querySelector(".lvl-picks-b").innerHTML = `<div class="lvl-picks-schools">
+      <p class="lvl-note-sm lvl-fit-for">Matched by level: <b>${esc(label)}</b>${grad ? ` · Class of ${esc(grad)}` : ""}${st ? ` · near ${esc(st)}` : ""}</p>
       <label class="lvl-picks-state"><span>Your home state <em>(optional)</em></span><select data-picks-state><option value="">Choose a state</option>${opts}</select></label>
       <details class="lvl-picks-fwrap"${filters.region || filters.state || filters.maxNet || filters.division || filters.size ? " open" : ""}><summary>Filter by region, cost, division or size</summary>
       <div class="lvl-picks-filters" data-picks-filters>
@@ -523,11 +524,28 @@
       ${cite}
       ${PROGRAMS_STALE ? `<p class="lvl-note-sm"><b>Using a saved copy of the college list.</b> Some schools may have changed; confirm in College Finder.</p>` : ""}
       <p class="lvl-fit-more"><a href="colleges.html?${q}${stQ}from=fml" data-track="fml_list_click" data-track-detail="colleges_all">See every ${esc(label)} program${st ? " in " + esc(st) : ""}</a></p>
+      <p class="lvl-note-sm">Schools are picked by level${st ? " and distance from home" : " only"}, not by how you'd fit a program.</p>
+      </div>
+      <div class="lvl-picks-camps no-print">
       <h4 class="lvl-fit-h">Upcoming camps</h4>
       ${camps}
       <p class="lvl-fit-more"><a href="camps.html?${q}${stQ}${grad ? "grad=" + encodeURIComponent(grad) + "&" : ""}from=fml" data-track="fml_list_click" data-track-detail="camps_all">See all upcoming camps${cs ? ` (${cs.total} at your level)` : ""}</a></p>
-      <p class="lvl-note-sm">${st ? "Colleges are picked by level and distance from home, camps by level and date" : "Colleges and camps are picked by level only"}, not by how you'd fit a program. Confirm dates and details on the official page.</p>`;
+      <p class="lvl-note-sm">${st ? "Camps are picked by level and date" : "Camps are picked by level only"}, not by how you'd fit a program. Confirm dates and details on the official page.</p>
+      </div>`;
+    placePicksCamps();
     if (!savePromptSent && r.list.length) { savePromptSent = true; try { window.PSR && window.PSR.track && window.PSR.track("fml_save_prompt", SIGNED_IN ? "in" : "out"); } catch (_) {} }
+  }
+  function placePicksCamps() {
+    const more = app.querySelector(".lvl-more-you .lvl-more-b");
+    if (!more) return;
+    app.querySelectorAll(".lvl-picks .lvl-picks-camps").forEach(el => {
+      const id = el.closest("[data-picks]") && el.closest("[data-picks]").dataset.picks;
+      if (id != null) {
+        el.dataset.fromPicks = id;
+        more.querySelectorAll('.lvl-picks-camps[data-from-picks="' + id + '"]').forEach(old => { if (old !== el) old.remove(); });
+      }
+      more.appendChild(el);
+    });
   }
   function fillPicks() {
     const secs = app.querySelectorAll("[data-picks]");
@@ -584,7 +602,7 @@
     const body = more.querySelector(".lvl-more-b");
     if (extra.children.length) body.appendChild(extra);
     rest.forEach(c => body.appendChild(c));
-    ["lvl-onetap", "lvl-weekly"].forEach(cls => { const el = readEl.querySelector(":scope > ." + cls); if (el) readEl.appendChild(el); });
+    ["lvl-onetap", "lvl-picks", "lvl-weekly"].forEach(cls => { const el = readEl.querySelector(":scope > ." + cls); if (el) readEl.appendChild(el); });
     if (act.children.length) readEl.appendChild(act);
     if (shareEl) shareEl.classList.add("lvl-deferred");
     if (shareEl && shareEl.parentNode === board) readEl.appendChild(shareEl);
@@ -602,7 +620,7 @@
     you.dataset.more = "you";
     you.innerHTML = `<summary><b>More for you</b><span>Camps, featured players, a free look, Get featured and more actions</span></summary><div class="lvl-more-b"></div>`;
     const body = you.querySelector(".lvl-more-b");
-    res.querySelectorAll(".lvl-picks, .lvl-offer, .lvl-likeyou, .lvl-share, .lvl-deferred, .lvl-getfeat, .lvl-review, .lvl-res-actions").forEach(el => body.appendChild(el));
+    res.querySelectorAll(".lvl-picks-camps, .lvl-offer, .lvl-likeyou, .lvl-share, .lvl-deferred, .lvl-getfeat, .lvl-review, .lvl-res-actions").forEach(el => body.appendChild(el));
     const sources = res.querySelector(":scope > .lvl-more[data-more='g']");
     if (sources) sources.before(you); else res.appendChild(you);
   }
@@ -626,9 +644,10 @@
     const wrap = learn.querySelector(".wrap") || learn;
     if (!wrap.querySelector(":scope > details.lvl-learn-box")) {
       const det = document.createElement("details");
-      det.className = "lvl-learn-box";
+      det.className = "lvl-more lvl-learn-box no-print";
+      det.dataset.more = "learn";
       const sum = document.createElement("summary");
-      sum.innerHTML = "<b>The five levels of college baseball and FAQ</b>";
+      sum.innerHTML = "<b>The five levels of college baseball and FAQ</b><span>What D1, D2, D3, NAIA and JUCO mean, and common questions</span>";
       const inner = document.createElement("div");
       inner.className = "lvl-learn-b";
       [...wrap.childNodes].forEach(n => inner.appendChild(n));
@@ -642,6 +661,11 @@
   window.addEventListener("beforeprint", () => document.querySelectorAll(".lvl-more:not([open])").forEach(d => { d.open = true; d.dataset.printOpened = "1"; }));
   window.addEventListener("afterprint", () => document.querySelectorAll(".lvl-more[data-print-opened]").forEach(d => { d.open = false; delete d.dataset.printOpened; }));
 
+  function schoolTapHtml(idx, title, where, q, bands) {
+    const hasList = window.PSRPicks && window.PSRLogic && bands && bands.length;
+    if (hasList) return `<a class="lvl-tap" href="#picks${idx}" data-scroll-picks="${idx}"><b>${esc(title)}</b><span>${esc(where)} programs</span></a>`;
+    return `<a class="lvl-tap" href="colleges.html?${q}from=fml"><b>${esc(title)}</b><span>${esc(where)} programs</span></a>`;
+  }
   function oneTapHtml(read, idx) {
     const at = U.schoolsAtLevel(read);
     const q = at.bands && at.bands.length ? "bands=" + encodeURIComponent(at.bands.join(",")) + "&" : "";
@@ -653,7 +677,7 @@
       <p class="lvl-cta2-t">Your next steps</p>
       <div class="lvl-onetap-grid">
         <button class="lvl-tap lvl-tap-main" type="button" data-email-handoff="${idx}"><b>Email a coach</b><span>A personal email with your real metrics</span></button>
-        <a class="lvl-tap" href="colleges.html?${q}from=fml"><b>${schoolTitle}</b><span>${esc(where)} programs</span></a>
+        ${schoolTapHtml(idx, schoolTitle, where, q, at.bands)}
         <a class="lvl-tap" href="camps.html?${q}${grad}from=fml"><b>${campTitle}</b><span>Upcoming college camps</span></a>
         <a class="lvl-tap" href="my-recruiting.html?from=fml#profile"><b>Save to My Recruiting</b><span>Your metrics, schools and follow-ups</span></a>
       </div>
@@ -1251,7 +1275,7 @@
       <p class="lvl-cta2-t">Your next steps</p>
       <div class="lvl-onetap-grid">
         <button class="lvl-tap lvl-tap-main" type="button" data-email-handoff="${idx}"><b>Email a coach</b><span>A personal email with your real metrics</span></button>
-        <a class="lvl-tap" href="colleges.html?${q}from=fml"><b>${at.length ? "Schools at your level" : "Explore schools"}</b><span>${esc(where)} programs</span></a>
+        ${schoolTapHtml(idx, at.length ? "Schools at your level" : "Explore schools", where, q, at)}
         <a class="lvl-tap" href="camps.html?${q}${grad}from=fml"><b>${at.length ? "Camps for your level" : "Explore camps"}</b><span>Upcoming college camps</span></a>
         <a class="lvl-tap" href="my-recruiting.html?from=fml#profile"><b>Save to My Recruiting</b><span>Your metrics, schools and follow-ups</span></a>
       </div>
@@ -1363,7 +1387,7 @@
         <p class="lvl-cta2-t">Your next steps</p>
         <div class="lvl-onetap-grid">
           <button class="lvl-tap lvl-tap-main" type="button" data-email-handoff="${idx}"><b>Email a coach</b><span>A personal email with your real metrics</span></button>
-          <a class="lvl-tap" href="colleges.html?${q}from=fml"><b>${at.length ? "Schools at your level" : "Explore schools"}</b><span>${esc(where)} programs</span></a>
+          ${schoolTapHtml(idx, at.length ? "Schools at your level" : "Explore schools", where, q, at)}
           <a class="lvl-tap" href="camps.html?${q}${grad}from=fml"><b>${at.length ? "Camps for your level" : "Explore camps"}</b><span>Upcoming college camps</span></a>
           <a class="lvl-tap" href="my-recruiting.html?from=fml#profile"><b>Save to My Recruiting</b><span>Your metrics, schools and follow-ups</span></a>
         </div>
@@ -2165,6 +2189,19 @@
     saveSummary();
   }
   app.addEventListener("click", (e) => {
+    const toPicks = e.target.closest("[data-scroll-picks]");
+    if (toPicks) {
+      const target = document.getElementById("picks" + toPicks.getAttribute("data-scroll-picks")) || app.querySelector("[data-picks='" + toPicks.getAttribute("data-scroll-picks") + "']");
+      if (target) {
+        e.preventDefault();
+        const nav = document.querySelector(".nav");
+        const y = target.getBoundingClientRect().top + window.scrollY - (nav ? nav.offsetHeight : 64) - 8;
+        window.scrollTo({ top: Math.max(0, y), behavior: "instant" });
+        const h = target.querySelector(".lvl-cta2-t, .lvl-fit-h");
+        if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
+      }
+      return;
+    }
     if (e.target.closest("[data-skip-evidence]")) {
       e.preventDefault(); collect();
       const v = check(2);
