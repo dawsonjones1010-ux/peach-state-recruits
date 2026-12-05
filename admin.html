@@ -224,6 +224,15 @@
       <div class="fa-scroll"><table class="fa-table" style="min-width:640px"><thead><tr><th scope="col">Player</th><th scope="col">Coach</th><th scope="col">Quote</th><th scope="col">Result</th><th scope="col">Reviewed</th></tr></thead><tbody id="cqRecent"></tbody></table></div>
       <p class="form-msg" id="cqAdminMsg" hidden></p>
     </div>
+    <div id="journey" class="panel-box dash-sec">
+      <div class="row-between">
+        <h2>Player journey</h2>
+        <div class="portal-actions"><select id="jnDays" class="mini-select" aria-label="Time range"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select></div>
+      </div>
+      <p class="muted small">People who got a Find My Level result, then each later step. Every step counts only people who also did all the steps before it.</p>
+      <div id="jnBody"></div>
+      <p class="form-msg" id="jnMsg" hidden></p>
+    </div>
     <div id="buyClickers" class="panel-box dash-sec">
       <div class="row-between">
         <h2>Buy-button clickers <span class="muted small" id="bcCount"></span></h2>
@@ -492,7 +501,7 @@
     loadVisitors();
     renderOverview();
     loadAccounts();
-    loadFreeAccounts(); loadFeatureUsage(); loadMetricsReview(); loadCoachQuotes(); loadBuyClickers();
+    loadFreeAccounts(); loadFeatureUsage(); loadMetricsReview(); loadCoachQuotes(); loadBuyClickers(); loadJourney();
   }
 
   // ---------- Player of the Week ----------
@@ -759,6 +768,21 @@
     const url = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv" }));
     const a = document.createElement("a"); a.href = url; a.download = "peach-state-accounts-" + new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" }) + ".csv"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
   });
+
+  // ---------- Player journey (admin-only RPC: admin_journey_funnel) ----------
+  async function loadJourney() {
+    const { data, error } = await sb.rpc("admin_journey_funnel", { p_days: Number($("jnDays").value) || 30 });
+    if (error || !data) { P.msg($("jnMsg"), "Couldn't load the journey: " + (error ? error.message : "no data"), "err"); return; }
+    P.msg($("jnMsg"), "", "");
+    const steps = data.steps || [], top = (steps[0] && steps[0].n) || 0;
+    const pct = (n, d) => d ? Math.round(n / d * 100) + "%" : "–";
+    $("jnBody").innerHTML = `<div class="fa-scroll"><table class="fa-table"><thead><tr><th scope="col">Step</th><th scope="col">People</th><th scope="col">Of previous step</th><th scope="col">Of all results</th></tr></thead><tbody>${steps.map((s, i) => {
+      const prev = i ? steps[i - 1].n : null;
+      return s.n == null ? `<tr><td>${s.label}</td><td colspan="3" class="muted">Not launched yet</td></tr>`
+        : `<tr><td>${s.label}</td><td><b>${s.n}</b></td><td>${i ? `${s.n} / ${prev} = ${pct(s.n, prev)}` : "–"}</td><td>${pct(s.n, top)}</td></tr>`; }).join("")}</tbody></table></div>
+      <p class="muted small">Did each step in any order: account ${data.any_order.account}, saved a school ${data.any_order.saved}, coach email ${data.any_order.draft}, came back ${data.any_order.return}.</p>`;
+  }
+  $("jnDays").addEventListener("change", loadJourney);
 
   // ---------- Buy-button clickers (admin-only RPC: admin_buy_clickers) ----------
   let bcData = null;

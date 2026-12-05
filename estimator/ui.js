@@ -439,6 +439,7 @@
       : `Save the schools you like to your plan. Your result stays with you.`;
   }
   function paintSaveUi() {
+    paintJourney();
     app.querySelectorAll("[data-save-line]").forEach(el => { el.innerHTML = saveLineHtml(); });
     app.querySelectorAll("[data-save-school]").forEach(b => {
       const on = SAVED.has(b.dataset.saveSchool);
@@ -590,7 +591,8 @@
     const shareEl = board.querySelector(".lvl-sharebar"), lockEl = board.querySelector(".lvl-lock-cta");
     const act = document.createElement("div");
     act.className = "lvl-board lvl-after-actions no-print";
-    if (lockEl) act.appendChild(lockEl);
+    if (lockEl && !readEl.querySelector("[data-journey]")) act.appendChild(lockEl);
+    else if (lockEl) lockEl.remove();
     // Score, work-on, tiles, gap table stay on the board. Next steps stay visible. Camps, featured
     // players, Get featured and extra actions are gathered later into one "More for you" disclosure.
     const TOP = ".lvl-board, .lvl-up, .lvl-onetap, .lvl-after-actions, .lvl-picks, .lvl-offer, .lvl-likeyou, .lvl-share, .lvl-weekly";
@@ -666,22 +668,66 @@
     if (hasList) return `<a class="lvl-tap" href="#picks${idx}" data-scroll-picks="${idx}"><b>${esc(title)}</b><span>${esc(where)} programs</span></a>`;
     return `<a class="lvl-tap" href="colleges.html?${q}from=fml"><b>${esc(title)}</b><span>${esc(where)} programs</span></a>`;
   }
+  // Dec 5: one guided path after the result. Save the result, save schools, prepare an email, schedule the next step.
+  // Each step checks itself off from what actually happened (account, saved schools, email opened, reminder added).
+  const JOURNEY_KEY = "psr_fml_journey_v1", SCHOOL_GOAL = 3, JOURNEY_CTX = {};
+  function journeyFlags() { try { return JSON.parse(localStorage.getItem(JOURNEY_KEY) || "{}") || {}; } catch (_) { return {}; } }
+  function setJourneyFlag(k) { try { const f = journeyFlags(); f[k] = Date.now(); localStorage.setItem(JOURNEY_KEY, JSON.stringify(f)); } catch (_) {} }
+  function journeyStepsHtml(idx) {
+    const f = journeyFlags(), n = SAVED.size;
+    const done = { save: SIGNED_IN, schools: n >= SCHOOL_GOAL, email: !!f.email, next: !!f.next };
+    const step = (k, num, title, body, action) => `<li class="lvl-j-step${done[k] ? " is-done" : ""}" data-j="${k}">
+        <span class="lvl-j-n" aria-hidden="true">${done[k] ? "✓" : num}</span>
+        <div class="lvl-j-b"><b>${title}${done[k] ? '<span class="sr-only"> (done)</span>' : ""}</b><span>${body}</span>${done[k] ? "" : `<div class="lvl-j-a">${action}</div>`}</div></li>`;
+    const retest = new Date(Date.now() + 42 * 864e5).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    return [
+      step("save", 1, SIGNED_IN ? "Result saved to your account" : "Save your result",
+        SIGNED_IN ? "It's in My Recruiting, with every retest kept so you can see progress." : "Free. Keeps this result, unlocks your full report and holds your college list.",
+        `<a class="btn btn-peach" href="my-recruiting.html?next=fml#create" data-lock-cta data-j-click="save">Create a free account</a><a class="lvl-j-alt" href="my-recruiting.html?next=fml#signin" data-j-click="signin">I have an account</a>`),
+      step("schools", 2, "Save " + SCHOOL_GOAL + " schools to your list",
+        n ? `${Math.min(n, SCHOOL_GOAL)} of ${SCHOOL_GOAL} saved. ${n >= SCHOOL_GOAL ? "" : "Tap Save on schools you'd want to attend."}` : "Pick from your matched schools below. Tap Save on the ones you'd want to attend.",
+        (JOURNEY_CTX[idx] || {}).hasList ? `<a class="btn btn-line" href="#picks${idx}" data-scroll-picks="${idx}" data-j-click="schools">Show my matched schools</a>`
+          : `<a class="btn btn-line" href="colleges.html?${(JOURNEY_CTX[idx] || {}).q || ""}from=fml" data-j-click="schools">Find schools to save</a>`),
+      step("email", 3, "Prepare your first coach email",
+        "We fill in your real numbers. You review it and send it from your own email.",
+        `<button class="btn btn-line" type="button" data-email-handoff="${idx}" data-j-click="email">Write my coach email</button>`),
+      step("next", 4, "Schedule your next step",
+        `Put a retest on your calendar (${esc(retest)}). After you email a coach, My Recruiting sets a follow-up 10 days later.`,
+        `<button class="btn btn-line" type="button" data-retest-ics data-j-click="next">Add retest to my calendar</button>${SIGNED_IN ? `<a class="lvl-j-alt" href="my-recruiting.html#tracker" data-j-click="tracker">Open my tracker</a>` : ""}`)
+    ].join("");
+  }
+  function paintJourney() {
+    app.querySelectorAll("[data-journey]").forEach(el => {
+      el.querySelector(".lvl-j-list").innerHTML = journeyStepsHtml(el.dataset.journey);
+      const left = el.querySelectorAll(".lvl-j-step:not(.is-done)").length;
+      el.querySelector(".lvl-j-count").textContent = left ? `${4 - left} of 4 done` : "All 4 done. Nice work.";
+    });
+  }
+  function retestIcs() {
+    const d = new Date(Date.now() + 42 * 864e5), ymd = d.toISOString().slice(0, 10).replace(/-/g, ""), stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
+    const url = (window.PSR && window.PSR.siteBase ? window.PSR.siteBase().replace(/\/$/, "") : "https://peachstaterecruits.com") + "/find-my-level.html";
+    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Peach State Recruits//Find My Level//EN", "BEGIN:VEVENT", "UID:fml-retest-" + ymd + "@peachstaterecruits.com",
+      "DTSTAMP:" + stamp, "DTSTART;VALUE=DATE:" + ymd, "SUMMARY:Retest my numbers (Find My Level)", "DESCRIPTION:Retest under the same conditions\\, then run Find My Level again: " + url,
+      "BEGIN:VALARM", "TRIGGER:-PT9H", "ACTION:DISPLAY", "DESCRIPTION:Retest my numbers", "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+    const blob = new Blob([ics], { type: "text/calendar" }), a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "retest-reminder.ics"; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
   function oneTapHtml(read, idx) {
     const at = U.schoolsAtLevel(read);
     const q = at.bands && at.bands.length ? "bands=" + encodeURIComponent(at.bands.join(",")) + "&" : "";
     const grad = state.input.gradYear ? "grad=" + encodeURIComponent(state.input.gradYear) + "&" : "";
-    const where = at.atLevel ? at.labels.join(" · ") : "Every level's";
-    const schoolTitle = at.atLevel ? "Schools at your level" : "Explore schools";
-    const campTitle = at.atLevel ? "Camps for your level" : "Explore camps";
-    return `<section class="lvl-onetap no-print" aria-label="Your next steps">
-      <p class="lvl-cta2-t">Your next steps</p>
-      <div class="lvl-onetap-grid">
-        <button class="lvl-tap lvl-tap-main" type="button" data-email-handoff="${idx}"><b>Email a coach</b><span>A personal email with your real metrics</span></button>
-        ${schoolTapHtml(idx, schoolTitle, where, q, at.bands)}
-        <a class="lvl-tap" href="camps.html?${q}${grad}from=fml"><b>${campTitle}</b><span>Upcoming college camps</span></a>
-        <a class="lvl-tap" href="my-recruiting.html?from=fml#profile"><b>Save to My Recruiting</b><span>Your metrics, schools and follow-ups</span></a>
-      </div>
-      <p class="lvl-note-sm">School and camp lists are filtered by level only. They don't rate how you fit any specific school.</p>
+    return journeySection(idx, at.bands || [], q, grad, !!at.atLevel);
+  }
+  function journeySection(idx, bands, q, grad, atLevel) {
+    const campTitle = atLevel ? "camps for your level" : "upcoming camps";
+    const hasList = !!(window.PSRPicks && window.PSRLogic && bands && bands.length);
+    JOURNEY_CTX[idx] = { q, hasList };
+    const steps = journeyStepsHtml(idx), doneN = (steps.match(/lvl-j-step is-done/g) || []).length;
+    return `<section class="lvl-onetap lvl-journey no-print" aria-label="Your next steps" data-journey="${idx}">
+      <div class="lvl-j-head"><p class="lvl-cta2-t">Save your result and build your college list</p><span class="lvl-j-count" aria-live="polite">${doneN === 4 ? "All 4 done. Nice work." : doneN + " of 4 done"}</span></div>
+      <ol class="lvl-j-list">${steps}</ol>
+      <p class="lvl-note-sm">${hasList ? "" : `<a href="colleges.html?${q}from=fml">Browse schools at your level</a> · `}<a href="camps.html?${q}${grad}from=fml">See ${esc(campTitle)}</a>. School and camp lists are filtered by level only; they don't rate your fit at a specific school.</p>
     </section>`;
   }
   const FAMILY_TOKENS = { P: ["P", "RHP", "LHP"], C: ["C"], IF: ["1B", "2B", "SS", "3B", "MIF", "IF", "INF", "UTL"], OF: ["OF", "LF", "CF", "RF"] };
@@ -1289,16 +1335,7 @@
     const q = at.length ? "bands=" + encodeURIComponent(at.join(",")) + "&" : "";
     const grad = state.input.gradYear ? "grad=" + encodeURIComponent(state.input.gradYear) + "&" : "";
     const where = at.length ? at.map(k => PF.LEVELS.find(l => l.key === k).short).join(" · ") : "Every level's";
-    const taps = `<section class="lvl-onetap no-print" aria-label="Your next steps">
-      <p class="lvl-cta2-t">Your next steps</p>
-      <div class="lvl-onetap-grid">
-        <button class="lvl-tap lvl-tap-main" type="button" data-email-handoff="${idx}"><b>Email a coach</b><span>A personal email with your real metrics</span></button>
-        ${schoolTapHtml(idx, at.length ? "Schools at your level" : "Explore schools", where, q, at)}
-        <a class="lvl-tap" href="camps.html?${q}${grad}from=fml"><b>${at.length ? "Camps for your level" : "Explore camps"}</b><span>Upcoming college camps</span></a>
-        <a class="lvl-tap" href="my-recruiting.html?from=fml#profile"><b>Save to My Recruiting</b><span>Your metrics, schools and follow-ups</span></a>
-      </div>
-      <p class="lvl-note-sm">School and camp lists are filtered by level only. They don't rate how you fit any specific school.</p>
-    </section>`;
+    const taps = journeySection(idx, at, q, grad, at.length > 0);
     const compare = `<p class="lvl-note-sm">These are averages of researched groups, not pass/fail lines. Being below an average doesn't rule you out. Each group is kept separate.</p>
       ${read.panels.map(panelHtml).join("")}${collegeHtml(read.college)}${idx === 0 ? advancedHtml() : ""}`;
     return `<section class="lvl-read" aria-labelledby="read${idx}" data-read="${idx}">
@@ -1401,16 +1438,7 @@
       ${nextLevelHtml(fit, positionWhereRows)}
       ${picksHtml(at, idx)}${linkSaveHtml()}
       ${unlocked ? positionWhatIfHtml(read, idx, fit) + offerOnlyHtml(at) + (fit.enough ? levelExplainSection(fit, QF, QF.CAT_LABEL) : "") : ""}
-      <section class="lvl-onetap no-print" aria-label="Your next steps">
-        <p class="lvl-cta2-t">Your next steps</p>
-        <div class="lvl-onetap-grid">
-          <button class="lvl-tap lvl-tap-main" type="button" data-email-handoff="${idx}"><b>Email a coach</b><span>A personal email with your real metrics</span></button>
-          ${schoolTapHtml(idx, at.length ? "Schools at your level" : "Explore schools", where, q, at)}
-          <a class="lvl-tap" href="camps.html?${q}${grad}from=fml"><b>${at.length ? "Camps for your level" : "Explore camps"}</b><span>Upcoming college camps</span></a>
-          <a class="lvl-tap" href="my-recruiting.html?from=fml#profile"><b>Save to My Recruiting</b><span>Your metrics, schools and follow-ups</span></a>
-        </div>
-        <p class="lvl-note-sm">School and camp lists are filtered by level only. They don't rate how you fit any specific school.</p>
-      </section>
+      ${journeySection(idx, at, q, grad, at.length > 0)}
       <div class="lvl-likeyou no-print" data-likeyou="${idx}" hidden></div>
       ${unlocked ? `${numbersStrip(read)}
       ${sec("age-frame", "Same-grade, height and weight context", youngHtml(read, idx) + frameHtml(read, idx))}
@@ -2207,6 +2235,8 @@
     saveSummary();
   }
   app.addEventListener("click", (e) => {
+    const jt = e.target.closest("[data-j-click]");
+    if (jt) { try { window.PSR && window.PSR.track && window.PSR.track("fml_journey_click", jt.dataset.jClick); } catch (_) {} }
     const toPicks = e.target.closest("[data-scroll-picks]");
     if (toPicks) {
       const target = document.getElementById("picks" + toPicks.getAttribute("data-scroll-picks")) || app.querySelector("[data-picks='" + toPicks.getAttribute("data-scroll-picks") + "']");
@@ -2233,6 +2263,12 @@
       box.dataset.filterCount = more.getAttribute("data-picks-more") || String(LIST_COLLEGES_MAX);
       app.querySelectorAll("[data-picks]").forEach(sec => { sec.dataset.filterCount = box.dataset.filterCount; drawPicks(sec); });
       return;
+    }
+    const jc = e.target.closest("[data-j-click]");
+    if (jc) {
+      const k = jc.dataset.jClick;
+      if (k === "email") setJourneyFlag("email");
+      if (k === "next") { setJourneyFlag("next"); try { window.PSR.track("fml_retest_reminder", "ics"); } catch (_) {} retestIcs(); paintJourney(); if (window.PSR && window.PSR.toast) window.PSR.toast("Retest reminder added. Open the file to put it on your calendar."); return; }
     }
     const sv = e.target.closest("[data-save-school]"); if (sv) { onSaveSchool(sv); return; }
     const eh = e.target.closest("[data-email-handoff]");

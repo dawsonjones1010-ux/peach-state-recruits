@@ -459,3 +459,18 @@ button.lvl-picks-more{font:inherit;font-weight:700;font-size:inherit;color:#0b3a
 }
 .lvl-basis{margin:8px 0 0;font-size:13px;line-height:1.45;color:rgba(255,255,255,.72)}
 .lvl-basis b{color:#fff}
+
+/* Dec 5 guided journey after the result */
+.lvl-journey .lvl-j-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.lvl-j-count{font-size:13px;font-weight:700;color:var(--peach,#ff8a4c)}
+.lvl-j-list{list-style:none;margin:10px 0 8px;padding:0;display:grid;gap:10px}
+.lvl-j-step{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04)}
+.lvl-j-step.is-done{opacity:.72;background:rgba(80,200,120,.07);border-color:rgba(80,200,120,.35)}
+.lvl-j-n{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:rgba(255,138,76,.18);color:var(--peach,#ff8a4c)}
+.lvl-j-step.is-done .lvl-j-n{background:rgba(80,200,120,.25);color:#5fd38a}
+.lvl-j-b{display:flex;flex-direction:column;gap:4px;min-width:0}
+.lvl-j-b>b{font-size:16px}
+.lvl-j-b>span{font-size:14px;line-height:1.45;color:rgba(255,255,255,.78)}
+.lvl-j-a{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:8px}
+.lvl-j-alt{font-size:14px;font-weight:700;text-decoration:underline}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
