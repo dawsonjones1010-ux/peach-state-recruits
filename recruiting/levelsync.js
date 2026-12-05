@@ -42,6 +42,14 @@
     return Object.assign({}, data[0].summary, { owner: u.id, synced: true });
   }
 
+  // Every saved result for this account, newest first (progress history on My Recruiting).
+  async function history(limit) {
+    const sb = client(), u = await user();
+    if (!sb || !u) return [];
+    const { data, error } = await sb.from("level_results").select("summary,created_at").order("created_at", { ascending: false }).limit(limit || 20);
+    if (error || !data) return [];
+    return data.map(r => Object.assign({}, r.summary, { t: (r.summary && r.summary.t) || r.created_at }));
+  }
   // A new result from Find My Level. Signed in: it belongs to that account. Signed out: it stays on this device.
   async function save(summary) {
     const u = await user();
@@ -97,5 +105,5 @@
   }
   // Backward compatible name used by older pages.
   const sync = current;
-  window.PSRLevelSync = { KEY, ACCT, user, save, current, sync, latest, pendingImport, importAnon, saveSchool, savedSchoolIds, discardAnon, forgetAccount, clearDevice, anon, local: anon, signedIn: async () => !!(await user()) };
+  window.PSRLevelSync = { KEY, ACCT, user, save, current, sync, latest, history, pendingImport, importAnon, saveSchool, savedSchoolIds, discardAnon, forgetAccount, clearDevice, anon, local: anon, signedIn: async () => !!(await user()) };
 })();

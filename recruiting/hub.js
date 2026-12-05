@@ -322,6 +322,35 @@
       </div>`}
     </article>`;
   }
+  // Progress history: every Find My Level result saved to the account, with what changed since the last one.
+  const HIST_METRICS = [
+    ["maxEv", "Exit velo", "mph", 1], ["sixty", "60", "s", -1], ["ifVelo", "IF arm", "mph", 1], ["ofVelo", "OF arm", "mph", 1],
+    ["pop", "Pop", "s", -1], ["cVelo", "C arm", "mph", 1], ["typFb", "FB sits", "mph", 1], ["maxFb", "FB peak", "mph", 1], ["strikePct", "Strike %", "%", 1]
+  ];
+  function histMetrics(r) { return (r && r.input && r.input.metrics) || {}; }
+  function drawHistory(list) {
+    const el = $("#levelHistory"); if (!el) return;
+    const rows = (list || []).filter(r => r && r.level);
+    if (rows.length < 2) { el.innerHTML = `<p class="rc-small rc-hist-empty">Retest anytime: each result you save here is kept, so you can see your numbers move toward the next level.</p>`; return; }
+    const keys = HIST_METRICS.filter(([k]) => rows.some(r => histMetrics(r)[k] != null));
+    const fmt = (v, u) => v == null ? "–" : (u === "s" ? Number(v).toFixed(2) : String(Math.round(v * 10) / 10));
+    const chg = (now, prev, dir, u) => {
+      if (now == null || prev == null || now === prev) return "";
+      const d = Math.round((now - prev) * 100) / 100, better = d * dir > 0;
+      return `<small class="${better ? "rc-up" : "rc-down"}">${d > 0 ? "+" : "−"}${fmt(Math.abs(d), u)}</small>`;
+    };
+    const first = rows[rows.length - 1], last = rows[0];
+    const gains = keys.map(([k, lbl, u, dir]) => { const a = histMetrics(first)[k], b = histMetrics(last)[k]; return a != null && b != null && b !== a ? { lbl, u, d: b - a, better: (b - a) * dir > 0 } : null; }).filter(Boolean);
+    const headline = gains.length ? gains.filter(g => g.better).map(g => `${g.lbl} ${g.d > 0 ? "+" : "−"}${fmt(Math.abs(g.d), g.u)}${g.u === "%" ? " pts" : " " + g.u}`).join(", ") : "";
+    const date = t => { const d = new Date(t); return isNaN(d) ? "" : d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "2-digit" }); };
+    el.innerHTML = `<details class="rc-hist" open><summary>Your progress <span class="rc-small">(${rows.length} results)</span></summary>
+      ${headline ? `<p class="rc-hist-win">Since ${esc(new Date(first.t).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }))}: ${esc(headline)}</p>` : ""}
+      <div class="rc-hist-wrap"><table class="rc-hist-t"><thead><tr><th>Date</th><th>Level</th>${keys.map(([, l]) => `<th>${esc(l)}</th>`).join("")}</tr></thead><tbody>
+      ${rows.slice(0, 10).map((r, i) => { const prev = rows[i + 1], m = histMetrics(r), pm = histMetrics(prev);
+        return `<tr><td>${esc(date(r.t))}</td><td>${esc(r.level.short || r.level.label)} <small>${esc(r.level.score)}</small></td>${keys.map(([k, , u, dir]) => `<td>${fmt(m[k], u)}${prev ? chg(m[k], pm[k], dir, u) : ""}</td>`).join("")}</tr>`; }).join("")}
+      </tbody></table></div>
+      <p class="rc-small">Your own entered numbers. Retest under the same conditions so changes are real.</p></details>`;
+  }
   // Find My Level result from the account (or this device), with the next two steps.
   function fillLevelCard() {
     const box = $("#levelCard"); if (!box) return;
@@ -334,7 +363,9 @@
       box.innerHTML = `<div class="rc-card rc-levelcard"><p class="rc-levelcard-k">Your level</p>
         <p class="rc-levelcard-l"><b>${esc(s.level.label)}</b><span>${esc(s.level.score)}/100 ${s.level.primary ? "best college match" : "closest level"}</span></p>
         <p class="rc-small">${esc([s.position ? s.position.charAt(0).toUpperCase() + s.position.slice(1) : "", s.gradYear ? "Class of " + s.gradYear : "", when ? "checked " + when : ""].filter(Boolean).join(", "))}</p>
-        <div class="rc-row" style="gap:8px;flex-wrap:wrap"><a class="rc-btn primary" href="colleges.html?bands=${encodeURIComponent(bands)}&from=fml">Colleges at my level</a><a class="rc-btn" href="find-my-level.html">See or update my results</a></div></div>`;
+        <div class="rc-row" style="gap:8px;flex-wrap:wrap"><a class="rc-btn primary" href="colleges.html?bands=${encodeURIComponent(bands)}&from=fml">Colleges at my level</a><a class="rc-btn" href="find-my-level.html">See or update my results</a></div>
+        <div id="levelHistory"></div></div>`;
+      if (LS && LS.history) LS.history(20).then(h => drawHistory(h)).catch(() => {});
     };
     const LS = window.PSRLevelSync;
     if (!LS) { box.innerHTML = ""; return; }
@@ -440,16 +471,32 @@
   }
 
   // ------------------------------------------------------------ SAVED SCHOOLS
+  // Outreach status for a saved school, from what's actually saved: drafts and logged messages (never guessed).
+  const OUT = { researching: "Researching", drafted: "Drafted", sent: "Sent", replied: "Replied", followup: "Follow up due", closed: "Closed" };
+  function outreachStatus(s, st) {
+    if (["not_a_fit", "committed"].includes(s.stage)) return "closed";
+    if (st.nextFollowUpOn && st.nextFollowUpOn <= L.toISO(today())) return "followup";
+    if (st.received) return "replied";
+    if (st.sent) return "sent";
+    if ((S.drafts || []).some(d => d.program_id === s.program_id && d.status !== "sent")) return "drafted";
+    return "researching";
+  }
   function renderSaved() {
     const rows = S.saved.map(s => ({ s, p: S.byId.get(s.program_id) || { name: "(school removed)", level: "" }, st: L.schoolStatus(s.program_id, S.comms) }))
       .sort((a, b) => ["high", "medium", "low"].indexOf(a.s.interest) - ["high", "medium", "low"].indexOf(b.s.interest) || a.p.name.localeCompare(b.p.name));
     const lv = {}; rows.forEach(r => lv[r.p.level] = (lv[r.p.level] || 0) + 1);
+    rows.forEach(r => r.out = outreachStatus(r.s, r.st));
+    const urgent = { followup: 0, replied: 1 };   // things waiting on the player come first
+    rows.sort((a, b) => (urgent[a.out] ?? 9) - (urgent[b.out] ?? 9));
+    const oc = {}; rows.forEach(r => oc[r.out] = (oc[r.out] || 0) + 1);
+    const outBar = rows.length ? `<div class="rc-outbar" role="list" aria-label="Outreach status">${Object.keys(OUT).filter(k => oc[k]).map(k => `<span role="listitem" class="rc-out rc-out-${k}"><b>${oc[k]}</b> ${esc(OUT[k])}</span>`).join("")}</div>` : "";
     $("#tab").innerHTML = `
       <div class="rc-spread" style="margin-bottom:12px"><p style="margin:0"><b>${rows.length}</b> saved school${rows.length === 1 ? "" : "s"}${Object.keys(lv).length ? ` · ${Object.entries(lv).map(([k, n]) => `${esc(k)} ${n}`).join(" · ")}` : ""}</p><a class="rc-btn primary" href="colleges.html">Find schools</a></div>
-      <div class="rc-list">${rows.map(({ s, p, st }) => `
+      ${outBar}
+      <div class="rc-list">${rows.map(({ s, p, st, out }) => `
         <article class="rc-panel" data-saved="${esc(s.id)}">
           <div class="rc-spread"><div><h3 style="margin:0 0 4px;font-family:var(--body);font-weight:800;font-size:18px;text-transform:none;letter-spacing:0;line-height:1.3"><a href="colleges.html#school=${encodeURIComponent(p.slug || "")}">${esc(p.name)}</a></h3>
-            <div class="rc-meta" style="margin:0">${p.level ? U.levelBadge(p.level) : ""}<span>${esc([p.city, p.state].filter(Boolean).join(", "))}</span>
+            <div class="rc-meta" style="margin:0"><span class="rc-out rc-out-${out}">${esc(OUT[out])}</span>${p.level ? U.levelBadge(p.level) : ""}<span>${esc([p.city, p.state].filter(Boolean).join(", "))}</span>
             <span>${st.sent} sent · ${st.received} received${st.lastOn ? ` · last ${esc(L.fmtDate(st.lastOn))}` : ""}</span>${st.nextFollowUpOn ? `<span${st.nextFollowUpOn <= L.toISO(today()) ? ' class="rc-badge peach"' : ""}>Next follow-up ${esc(L.fmtDate(st.nextFollowUpOn))}${st.nextFollowUpOn <= L.toISO(today()) ? " · due" : ""}</span>` : (st.sent ? "<span>No follow-up date</span>" : "")}${st.awaitingReply ? '<span class="rc-badge peach">Coach replied</span>' : ""}</div></div>
             <div class="rc-row"><a class="rc-btn sm primary" href="#emails?program=${esc(s.program_id)}&kind=${st.sent ? "update" : "introduction"}">Draft email</a><a class="rc-btn sm" href="#tracker?program=${esc(s.program_id)}">Log message</a></div></div>
           <div class="rc-grid3" style="margin-top:12px">
