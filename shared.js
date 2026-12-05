@@ -659,7 +659,7 @@
       let a = right.querySelector(".nav-login");
       if (!a) { a = document.createElement("a"); a.className = "nav-login"; a.rel = "nofollow"; right.insertBefore(a, right.firstChild); }
       if (email) { a.href = base + "/my-recruiting.html"; a.textContent = "My account"; a.setAttribute("aria-label", `My account, signed in as ${email}`); a.removeAttribute("rel"); }
-      else { a.href = base + "/account.html"; a.textContent = "Player login"; a.removeAttribute("aria-label"); }
+      else { a.href = base + "/account.html"; a.textContent = "Log in"; a.removeAttribute("aria-label"); }
     }
     const menu = document.getElementById("mobileMenu");
     if (menu) {

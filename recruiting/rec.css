@@ -319,3 +319,5 @@ dialog.rc-dialog::backdrop{background:rgba(7,11,20,.55)}
 .rc-hist-t td small{display:block;font-size:11px;font-weight:700}
 .rc-up{color:#5fd38a}.rc-down{color:#ff8a8a}
 .rc-hist-empty{margin:10px 0 0}
+.wp-start{display:flex;flex-direction:column;gap:3px;margin:0 0 12px;padding:12px 14px;border-radius:12px;background:rgba(255,138,76,.12);border:1px solid rgba(255,138,76,.4)}
+.wp-start span{font-size:14px;opacity:.85}

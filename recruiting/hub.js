@@ -209,6 +209,16 @@
       } catch (_) { cb.checked = !cb.checked; U.toast("Couldn't save that. Try again."); }
       cb.disabled = false; refresh();
     });
+    // One-tap save from the plan: builds the college list the outreach tracker runs on.
+    $$("[data-wp-save]", card).forEach(b => b.onclick = async () => {
+      const id = b.dataset.wpSave; b.disabled = true;
+      try {
+        if (!S.saved.some(x => x.program_id === id)) S.saved.push(await api.table("saved_schools").insert({ program_id: id, interest: "medium", stage: "researching" }));
+        wpTrack("weekly_plan_item_click", "save");
+        const n = S.saved.length; U.toast(n >= 3 ? "Saved. Your list has " + n + " schools." : "Saved. " + n + " of 3.");
+        redraw();
+      } catch (_) { b.disabled = false; U.toast("Couldn't save that. Try again."); }
+    });
     // For emails sent outside the tool: log them here so follow-ups work from now on. Nothing is ever sent for you.
     $$("[data-wp-log]", card).forEach(b => b.onclick = async () => {
       const id = b.dataset.wpLog; b.disabled = true;

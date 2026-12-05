@@ -2542,3 +2542,10 @@ p.hx-kick{margin:0}
 .portal .acct-claim{margin-bottom:12px}
 .portal .form input[aria-invalid="true"],.portal .form input[aria-invalid="true"]:focus{border-color:#c62828;outline:2px solid #c62828;outline-offset:0;box-shadow:0 0 0 3px rgba(198,40,40,.18)}
 .portal .field-err{margin:-6px 0 4px;color:#b3261e;font-size:14px;font-weight:600}
+
+/* Dec 5: phone hero tighter so the featured player card shows on the first screen */
+@media (max-width:600px){
+  .hx p.hx-title{font-size:clamp(48px,14.5vw,76px);margin:0 0 10px}
+  .hx .hx-lead{margin-top:0}
+  .hx .hx-fml-free{margin:6px 0 10px}
+}

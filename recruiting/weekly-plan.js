@@ -123,7 +123,8 @@
     let fresh = [];
     let matches = [];
     if (input.pick && lvl && lvl.bands.length) { try { matches = (input.pick(programs, lvl.bands, homeState, 25) || {}).list || []; } catch (_) { matches = []; } }
-    if (savedFresh.length) { fresh = savedFresh; source = "saved"; }
+    // Saved schools first; while the list is short, fill the rest from the Find My Level range so there's always something to save.
+    if (savedFresh.length) { fresh = savedFresh.concat(savedRows.length < MAX_CONTACT ? matches.filter(p => !savedIds.has(p.id) && !emailed.has(p.id)) : []); source = "saved"; }
     else if (matches.length) { fresh = matches.filter(p => !emailed.has(p.id)); source = fresh.length ? "matches" : "none"; }
     // Keep this week's progress on screen: schools already emailed this week (that we suggested) and anything checked off.
     const carry = [], seen = new Set();
@@ -178,7 +179,7 @@
     return `<li class="wp-item${it.done ? " done" : ""}"><div class="wp-row">
       <input type="checkbox" id="${id}" data-wp-key="${esc(it.key)}" data-wp-sec="${esc(it.section)}"${it.done ? " checked" : ""}${it.auto ? " disabled" : ""}>
       <label for="${id}"><b>${esc(it.name)}</b>${it.why ? `<span class="wp-why">${esc(it.why)}</span>` : ""}${it.auto ? `<span class="wp-auto">${esc(it.auto)}</span>` : ""}</label></div>
-      ${it.auto ? "" : `<div class="wp-acts"><a class="rc-btn sm primary" href="${esc(it.href)}"${trk("weekly_plan_item_click", it.section)}>${esc(it.label)}<span class="wp-sr"> for ${esc(it.name)}</span></a>${it.canLog ? `<button class="rc-btn sm" type="button" data-wp-log="${esc(it.programId)}">I emailed this school<span class="wp-sr">: ${esc(it.name)}</span></button>` : ""}${it.canReply ? `<button class="rc-btn sm" type="button" data-wp-reply="${esc(it.programId)}">They replied<span class="wp-sr">: ${esc(it.name)}</span></button>` : ""}</div>`}
+      ${it.auto ? "" : `<div class="wp-acts"><a class="rc-btn sm primary" href="${esc(it.href)}"${trk("weekly_plan_item_click", it.section)}>${esc(it.label)}<span class="wp-sr"> for ${esc(it.name)}</span></a>${it.section === "contact" && !it.saved && it.programId ? `<button class="rc-btn sm" type="button" data-wp-save="${esc(it.programId)}">Save<span class="wp-sr"> ${esc(it.name)} to my list</span></button>` : ""}${it.canLog ? `<button class="rc-btn sm" type="button" data-wp-log="${esc(it.programId)}">I emailed this school<span class="wp-sr">: ${esc(it.name)}</span></button>` : ""}${it.canReply ? `<button class="rc-btn sm" type="button" data-wp-reply="${esc(it.programId)}">They replied<span class="wp-sr">: ${esc(it.name)}</span></button>` : ""}</div>`}
     </li>`;
   }
   function html(m) {
@@ -229,6 +230,7 @@
         <div class="wp-prog" role="status" aria-live="polite"><span class="wp-prog-t"><b>${m.doneCount}</b> of ${m.totalCount} done</span><span class="wp-bar" aria-hidden="true"><i style="width:${pct}%"></i></span></div></div>
       ${m.basis ? `<p class="wp-basis">${esc(m.basis)}</p>` : `<p class="wp-basis">No Find My Level result yet, so nothing here is based on a level estimate.</p>`}
       <p class="wp-honest">These are estimates and suggestions, not offers or a prediction of interest from any school.</p>
+      ${m.savedCount < 3 && nC ? `<div class="wp-start" role="note"><b>Start your college list: save 3 schools.</b><span>${m.savedCount} of 3 saved. Tap Save on the ones you'd want to attend; your list tracks every email and follow-up.</span></div>` : ""}
       <div class="wp-sec" data-sec="contact"><h3>${nC ? (nC === 1 ? "Contact this program" : `Contact these ${nC} programs`) : "Contact programs"}</h3>${c}</div>
       <div class="wp-sec" data-sec="follow"><h3>${nF ? `Follow up with ${nF === 1 ? "this coach" : `these ${nF} coaches`}` : "Follow up with coaches"}</h3>${f}</div>
       <div class="wp-sec" data-sec="video"><h3>Update your video</h3>${v}</div>

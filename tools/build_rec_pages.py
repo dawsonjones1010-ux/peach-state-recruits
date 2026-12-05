@@ -63,7 +63,7 @@ def page(fname, title, desc, h1, lead, body, scripts, current, robots=False, sub
       {nav}
     </nav>
     <div class="nav-right">
-      <a class="nav-login" href="account.html" rel="nofollow">Player login</a>
+      <a class="nav-login" href="account.html" rel="nofollow">Log in</a>
       <a class="btn btn-peach btn-sm" href="index.html#packages">Get featured</a>
       <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Menu"><span></span></button>
     </div>
