@@ -17,7 +17,7 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap"><link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="/styles.css?v=104">
 <link rel="stylesheet" href="/recruiting/rec.css?v=52">
-<link rel="stylesheet" href="/upload/upload.css?v=7">
+<link rel="stylesheet" href="/upload/upload.css?v=8">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -59,6 +59,7 @@
       <p class="up-count" id="upClipCount" aria-live="polite">No clips chosen yet.</p>
       <ul class="up-list" id="upClipList"></ul>
       <p class="up-wifi">Use Wi-Fi if you can, and keep this page open until the bar finishes.</p>
+      <p class="up-wifi up-ig-hint" id="upIgHint" hidden>You're in the Instagram browser. Large clips upload more reliably in Safari — tap ••• and Open in Safari, then send them from there.</p>
     </fieldset>
     <button class="btn btn-peach btn-lg btn-block" type="submit" id="upSubmit">Send photo and clips</button>
     <div class="up-prog" id="upProg" hidden>
@@ -87,7 +88,8 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/config.js?v=56"></script>
 <script src="/shared.js?v=63"></script>
-<script src="/upload/pro/upload.js?v=2"></script>
+<script src="/upload/send.js?v=1"></script>
+<script src="/upload/pro/upload.js?v=3"></script>
 <script>document.getElementById("copy").textContent = "\u00a9 " + new Date().getFullYear() + " Peach State Recruits";</script>
 </body>
 </html>

@@ -78,29 +78,15 @@
   const prog = $("upProg"), bar = $("upBar"), fill = $("upBarFill"), pmeta = $("upProgMeta");
   const setBar = pct => { pct = Math.max(0, Math.min(100, Math.round(pct))); fill.style.width = pct + "%"; bar.setAttribute("aria-valuenow", String(pct)); };
   const guard = e => { e.preventDefault(); e.returnValue = ""; return ""; };
-  // One file to the private bucket via XHR so the browser reports real upload progress (plain, works in iOS Safari and in-app browsers).
-  // Same endpoint, headers and bucket rules the Supabase client uses for upload() with upsert off.
-  const putFile = (path, file, token, onBytes) => new Promise((resolve, reject) => {
-    const x = new XMLHttpRequest();
-    x.open("POST", `${sbUrl}/storage/v1/object/order-uploads/${path.split("/").map(encodeURIComponent).join("/")}`);
-    x.setRequestHeader("apikey", key);
-    x.setRequestHeader("Authorization", "Bearer " + token);
-    x.setRequestHeader("x-upsert", "false");
-    x.setRequestHeader("cache-control", "max-age=3600");
-    if (file.type) x.setRequestHeader("Content-Type", file.type);
-    x.upload.onprogress = ev => { if (ev.lengthComputable) onBytes(Math.min(ev.loaded, file.size)); };
-    x.onload = () => {
-      if (x.status >= 200 && x.status < 300) return resolve();
-      let m = "";
-      try { m = JSON.parse(x.responseText).message || JSON.parse(x.responseText).error || ""; } catch (_) {}
-      const err = new Error(m || `upload failed (${x.status})`);
-      err.status = x.status;
-      reject(err);
-    };
-    x.onerror = () => reject(new Error("the connection dropped"));
-    x.onabort = () => reject(new Error("the upload was interrupted"));
-    x.send(file);
-  });
+  // Large clips go out in 4 MB resumable chunks (with retries) so a dropped Instagram
+  // in-app connection can resume. Smaller files still use a plain POST, retried on drop.
+  const putFile = (path, file, token, onBytes) => {
+    if (!window.PSR_UPLOAD || !window.PSR_UPLOAD.putFile) return Promise.reject(new Error("The page couldn't load the uploader. Refresh and try again."));
+    return window.PSR_UPLOAD.putFile({ sbUrl, key, token, path, file, onBytes });
+  };
+
+  const igHint = $("upIgHint");
+  if (igHint && window.PSR_UPLOAD && window.PSR_UPLOAD.inInstagram && window.PSR_UPLOAD.inInstagram()) igHint.hidden = false;
 
   const safeName = (n, fallback, len) => String(n || "").toLowerCase().replace(/[^a-z0-9.]+/g, "-").replace(/^-+|-+$/g, "").slice(-len) || fallback;
 
@@ -180,7 +166,11 @@
         const bad = listEl.querySelector(".up-file.bad");
         if (bad) bad.scrollIntoView({ block: "center", behavior: "smooth" });
       } else {
-        say(`${err.message || "Something went wrong."} Try again, or DM @peachstaterecruits on Instagram.`, true);
+        const inIg = window.PSR_UPLOAD && window.PSR_UPLOAD.inInstagram && window.PSR_UPLOAD.inInstagram();
+        const tip = inIg
+          ? " Try again, or open this page in Safari (tap ••• then Open in Safari). If it still fails, DM @peachstaterecruits."
+          : " Try again, or DM @peachstaterecruits on Instagram.";
+        say(`${err.message || "Something went wrong."}${tip}`, true);
       }
     }
   });
