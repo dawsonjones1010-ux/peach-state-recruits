@@ -1,5 +1,68 @@
 [
   {
+    "slug": "logan-winter",
+    "active": true,
+    "name": "Logan Winter",
+    "sport": "Baseball",
+    "position": "C/OF",
+    "gradYear": 2030,
+    "school": "Frankfort-Schuyler Central",
+    "team": "",
+    "location": "New York",
+    "coverImage": "images/players/logan-winter.jpg",
+    "headline": "LOGAN WINTER IS A NEW YORK CATCH-AND-THROW THREAT🧤⚡",
+    "playerInstagram": [
+      "loganwinterr"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "6'0\""
+      },
+      {
+        "label": "Weight",
+        "value": "156 lb"
+      },
+      {
+        "label": "Position",
+        "value": "C/OF"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Logan Winter | C/OF | 2030 | 6’0 | 156 | Frankfort-Schuyler Central\n\n🔥 Logan Winter is a 2030 catcher and outfielder out of New York with a 6’0, 156-pound frame. The Frankfort-Schuyler Central product hits and throws right-handed, and also plays with Ghost National and 315 Ghost while training at PRD Academy.\n\n💥 At the plate, Winter has posted a 93 mph exit velocity. That kind of impact in the box is a strong marker in the 2030 class, and it should only grow as he gets stronger.\n\n⚡️ Behind the plate, he has recorded a 1.93 pop time and a 73 mph catcher velocity. He also gives his team another option in the outfield.\n\nWith a bat that can do damage and catch-and-throw numbers that stand out, Winter is a 2030 New York catcher to keep on the board. 📈",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/logan-winter/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/logan-winter/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/logan-winter/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2030 C/OF from New York. Frankfort-Schuyler Central. 6'0\", 156 lb.\nHitting: At the plate, Winter has posted a 93 mph exit velocity. That kind of impact in the box is a strong marker in the 2030 class, and it should only grow as he gets stronger.\nDefense: Behind the plate, he has recorded a 1.93 pop time and a 73 mph catcher velocity. He also gives his team another option in the outfield.",
+    "featuredRank": null,
+    "featureDate": "2026-12-06"
+  },
+  {
     "slug": "judd-pearson",
     "active": true,
     "name": "Judd Pearson",
