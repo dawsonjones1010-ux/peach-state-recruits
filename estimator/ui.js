@@ -377,7 +377,7 @@
   function offerCta(band) {
     const C = window.PSR_CONFIG || {}, PSR = window.PSR || {};
     const on = PSR.checkoutEnabled ? PSR.checkoutEnabled(C) : !!C.checkoutEnabled;
-    if (on) return `<a class="btn btn-peach" href="index.html#packages" data-track="fml_offer_click" data-track-detail="${esc(band)}">See packages</a>`;
+    if (on) return `<a class="btn btn-peach" href="/#packages" data-track="fml_offer_click" data-track-detail="${esc(band)}">See packages</a>`;
     const href = PSR.checkoutDmHref ? PSR.checkoutDmHref(C) : "https://ig.me/m/peachstaterecruits";
     const label = PSR.checkoutCtaLabel ? PSR.checkoutCtaLabel(C) : "Get featured: DM @peachstaterecruits";
     return `<a class="btn btn-peach" href="${esc(href)}" target="_blank" rel="noopener" data-track="fml_offer_click" data-track-detail="${esc(band)}">${esc(label)}</a>`;
@@ -751,7 +751,7 @@
       box.innerHTML = `<p class="lvl-cta2-t">Peach State players like you</p>
         <p class="lvl-note-sm">Featured players in your position group and a similar class. See how they show their film and metrics to coaches.</p>
         <div class="lvl-like-grid">${list.map(p => `<a class="lvl-like" href="player/${encodeURIComponent(p.slug)}/">${p.coverImage ? `<img src="${esc(String(p.coverImage).replace(/(images\/players\/[\w-]+)\.jpg$/, "$1-640.jpg"))}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ""}<span><b>${esc(p.name)}</b><small>${esc([p.position, p.gradYear ? "Class of " + p.gradYear : "", p.school || p.team].filter(Boolean).join(" · "))}</small></span></a>`).join("")}</div>
-        <p class="lvl-note-sm"><a href="index.html#packages">Get a profile like this</a></p>`;
+        <p class="lvl-note-sm"><a href="/#packages">Get a profile like this</a></p>`;
       box.hidden = false;
     }));
   }

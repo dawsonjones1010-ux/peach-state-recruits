@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Peach State Recruits | Baseball Recruiting Features &amp; Tools</title>
-<meta name="description" content="Baseball recruiting features from $25, highlight videos and free tools to find your level, pick colleges and email coaches. For middle school, high school and travel players.">
-<meta property="og:title" content="Peach State Recruits | Baseball Recruiting Features &amp; Tools">
-<meta property="og:description" content="Baseball player features, coach-ready highlight videos and recruiting profiles for high school and travel ball players nationwide. 4M+ views, 11K+ followers.">
+<title>Peach State Recruits | Baseball Features &amp; Free Tools</title>
+<meta name="description" content="Baseball recruiting features from $25, coach-ready highlight videos, and free tools to find your level, pick colleges and email coaches.">
+<meta property="og:title" content="Peach State Recruits | Baseball Features &amp; Free Tools">
+<meta property="og:description" content="Baseball recruiting features from $25, coach-ready highlight videos, and free tools to find your level, pick colleges and email coaches.">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
 <link rel="icon" sizes="any" href="/favicon.ico">
@@ -20,12 +20,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://eqghenbqsbvifzkzkdwf.supabase.co" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=102">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap"><link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="styles.css?v=104">
+<!--hero-preload--><link rel="preload" as="image" href="images/players/liam-stewart-480.jpg" fetchpriority="high"><!--/hero-preload-->
+<script>try{var h=localStorage.getItem("psr_hero_bg"),b=document.querySelector('link[rel=preload][as=image]');if(h&&/^(images\/|https:\/\/)/.test(h)&&!(b&&b.getAttribute("href")===h)){var l=document.createElement("link");l.rel="preload";l.as="image";l.href=h;l.setAttribute("fetchpriority","high");document.head.appendChild(l);}}catch(e){}</script>
 <link rel="canonical" href="https://peachstaterecruits.com/">
 <meta property="og:url" content="https://peachstaterecruits.com/">
-<meta name="twitter:title" content="Peach State Recruits">
-<meta name="twitter:description" content="Player features, coach-ready highlight videos and recruiting profiles. Baseball first.">
+<meta name="twitter:title" content="Peach State Recruits | Baseball Features &amp; Free Tools">
+<meta name="twitter:description" content="Baseball recruiting features from $25, coach-ready highlight videos, and free tools to find your level, pick colleges and email coaches.">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Organization","name":"Peach State Recruits","alternateName":["PSR","Peach State Recruits Baseball"],"url":"https://peachstaterecruits.com/","logo":"https://peachstaterecruits.com/images/logo-160.png","description":"Peach State Recruits is a baseball recruiting media company for middle school, high school and travel players in every state. We feature player film on Instagram, build coach-ready highlight videos and recruiting profiles, and offer free tools to find your level, pick colleges and email coaches.","areaServed":{"@type":"Country","name":"United States"},"sameAs":["https://instagram.com/peachstaterecruits","https://instagram.com/peachstaterecruitsfb","https://instagram.com/peachstaterecruitshq"]}
 </script>
@@ -42,7 +44,7 @@
 
 <header class="nav">
   <div class="wrap">
-    <a class="logo" href="#top" id="logo" aria-label="Peach State Recruits, back to top"><img class="logo-mark" src="images/logo-160.png" alt="" width="44" height="44" decoding="async"><span class="logo-text"><b>Peach State</b> Recruits</span></a>
+    <a class="logo" href="#top" id="logo" aria-label="Peach State Recruits, back to top"><img class="logo-mark" src="images/logo-88.webp" alt="" width="44" height="44" decoding="async"><span class="logo-text"><b>Peach State</b> Recruits</span></a>
     <nav class="nav-links" aria-label="Main">
       <a href="players.html">Players</a>
       <a href="recruiting-roadmap.html">Start Here</a>
@@ -103,7 +105,7 @@
       </div>
       <p class="stats-cap" id="statsCap" hidden></p>
     </div>
-    <div class="hx-stage" id="stage" aria-label="Featured Peach State Recruits player covers"></div>
+    <div class="hx-stage" id="stage" role="region" aria-label="Featured Peach State Recruits player covers"></div>
   </div>
   <div class="wrap">
     <div class="handles" id="handles"><span>Posted as a collab on</span></div>
@@ -273,12 +275,12 @@
 <footer>
   <div class="wrap">
     <div>
-      <div class="logo" id="footLogo"><img class="logo-mark" src="images/logo-160.png" alt="" width="44" height="44" decoding="async"><span class="logo-text"><b>Peach State</b> Recruits</span></div>
+      <div class="logo" id="footLogo"><img class="logo-mark" src="images/logo-88.webp" alt="" width="44" height="44" decoding="async"><span class="logo-text"><b>Peach State</b> Recruits</span></div>
       <p>Player features, highlight videos and free recruiting tools.</p>
       <div id="footSocial" class="foot-social"></div>
     </div>
     <div>
-      <h5>Recruiting tools</h5>
+      <h2 class=ft-h>Recruiting tools</h2>
       <a href="recruiting-roadmap.html">Start Here</a>
       <a href="find-my-level.html">Find My Level</a>
       <a href="colleges.html">College Finder</a>
@@ -287,12 +289,12 @@
       <a href="my-recruiting.html">My Recruiting</a>
     </div>
     <div>
-      <h5>Explore</h5>
-      <a href="index.html#examples">Examples</a>
-      <a href="index.html#packages">Packages</a>
+      <h2 class=ft-h>Explore</h2>
+      <a href="/#examples">Examples</a>
+      <a href="/#packages">Packages</a>
       <a href="baseball-player-features.html">Player features</a>
       <a href="players.html">All players</a>
-      <a href="index.html#faq">FAQ</a>
+      <a href="/faq/">FAQ</a>
       <a href="how-to-get-my-son-seen-by-college-baseball-coaches.html">How to get your son seen</a>
       <a href="faq/">How a feature works</a>
       <a href="account.html" rel="nofollow">Featured player login</a>
@@ -310,8 +312,8 @@
   <a class="btn btn-peach btn-sm" href="#packages" tabindex="-1">See packages</a>
 </div>
 
-<script src="config.js?v=55"></script>
-<script src="shared.js?v=62"></script>
+<script src="config.js?v=56"></script>
+<script src="shared.js?v=63"></script>
 <script src="recruiting/return-panel.js?v=2"></script>
 <script>
 (async function () {
@@ -437,7 +439,7 @@
   else stage.setAttribute("aria-label", "Featured Peach State Recruits player covers");
   const potwSec = document.getElementById("potw");
   if (potwSec) { potwSec.hidden = true; potwSec.setAttribute("hidden", ""); }
-  if (SR[0]) document.getElementById("hxBg").style.backgroundImage = `url("${esc(PSR.cardPhotoUrl(SR[0]))}")`;
+  if (SR[0]) { const bg = PSR.cardPhotoUrl(SR[0]); document.getElementById("hxBg").style.backgroundImage = `url("${esc(bg)}")`; try { localStorage.setItem("psr_hero_bg", bg); } catch (_) {} }
   stage.innerHTML = SR.map((f, i) => {
     const potw = isHeroPotw(f);
     const badge = potw ? '<span class="hs-potw">Player of the Week</span>' : (i === 0 ? '<span class="hs-new">Latest feature</span>' : "");

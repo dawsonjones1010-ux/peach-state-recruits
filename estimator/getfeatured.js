@@ -22,7 +22,7 @@
       ${proof}</div>
       <div class="lvl-getfeat-btns">
         <a class="btn btn-peach btn-lg" href="https://ig.me/m/${esc(handle)}" target="_blank" rel="noopener" data-track="fml_getfeatured_dm">Get featured: DM @${esc(handle)}</a>
-        ${checkoutOn ? `<a class="btn btn-line" href="index.html#packages" data-track="fml_getfeatured_order">See packages</a>` : ""}
+        ${checkoutOn ? `<a class="btn btn-line" href="/#packages" data-track="fml_getfeatured_order">See packages</a>` : ""}
       </div>`;
     return el;
   }

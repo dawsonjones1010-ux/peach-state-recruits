@@ -92,6 +92,10 @@ page = f'''<!DOCTYPE html>
 <meta property="og:title" content="{TITLE}">
 <meta property="og:description" content="{html.escape(OG_DESC)}">
 <meta property="og:image" content="https://peachstaterecruits.com/images/share.jpg?v=4">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{TITLE}">
+<meta name="twitter:description" content="{html.escape(OG_DESC)}">
+<meta name="twitter:image" content="https://peachstaterecruits.com/images/share.jpg?v=4">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
 <link rel="icon" sizes="any" href="/favicon.ico">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
@@ -99,8 +103,8 @@ page = f'''<!DOCTYPE html>
 <meta name="theme-color" content="#070b14">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles.css?v=101">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap"><link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="/styles.css?v=104">
 <link rel="stylesheet" href="/recruiting/rec.css?v=52">
 <link rel="stylesheet" href="/faq/faq.css?v=2">
 {ld(faq_ld)}
@@ -125,8 +129,8 @@ page = f'''<!DOCTYPE html>
 </div>
 </main>
 {footer}
-<script src="/config.js?v=51"></script>
-<script src="/shared.js?v=61"></script>
+<script src="/config.js?v=56"></script>
+<script src="/shared.js?v=63"></script>
 <script>document.getElementById("copy").textContent = "\\u00a9 " + new Date().getFullYear() + " Peach State Recruits"; try {{ window.PSR.logoMark(window.PSR_CONFIG || {{}}); window.PSR.initNav(); window.PSR.applyCheckoutCopy(window.PSR_CONFIG || {{}}); }} catch (e) {{}}</script>
 </body>
 </html>

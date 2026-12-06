@@ -16,7 +16,7 @@ ASSET_V = {
 }
 # Per-page pins where a page intentionally loads a different build.
 PAGE_V = {"colleges.html": {"recruiting/logic.js": "46"}, "camps.html": {"recruiting/logic.js": "46"}, "privacy.html": {"recruiting/logic.js": "46"}, "terms.html": {"recruiting/logic.js": "46"},
-          "my-recruiting.html": {"recruiting/data.js": "51", "shared.js": "62", "recruiting/rec.css": "54"}, "admin-recruiting.html": {"recruiting/logic.js": "30"}}
+          "my-recruiting.html": {"recruiting/data.js": "51", "shared.js": "63", "recruiting/rec.css": "56"}, "admin-recruiting.html": {"recruiting/logic.js": "30"}}
 OUT = os.environ.get("REC_OUT", ROOT)  # REC_OUT=/tmp/x for a dry run
 BASE = "https://peachstaterecruits.com/"
 
@@ -42,6 +42,10 @@ def page(fname, title, desc, h1, lead, body, scripts, current, robots=False, sub
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:image" content="{BASE}images/share.jpg?v=3">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{title}">
+<meta name="twitter:description" content="{desc}">
+<meta name="twitter:image" content="{BASE}images/share.jpg?v=3">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
 <link rel="icon" sizes="any" href="/favicon.ico">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
@@ -49,7 +53,7 @@ def page(fname, title, desc, h1, lead, body, scripts, current, robots=False, sub
 <meta name="theme-color" content="#070b14">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap"><link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="styles.css?v={CSS_V}">
 <link rel="stylesheet" href="recruiting/rec.css?v={v("recruiting/rec.css")}">
 {extra_styles}
@@ -58,13 +62,13 @@ def page(fname, title, desc, h1, lead, body, scripts, current, robots=False, sub
 <a class="skip" href="#main">Skip to content</a>
 <header class="nav">
   <div class="wrap">
-    <a class="logo" href="index.html" id="logo" aria-label="Peach State Recruits home"><img class="logo-mark" src="images/logo-160.png" alt="" width="44" height="44" decoding="async"><span class="logo-text"><b>Peach State</b> Recruits</span></a>
+    <a class="logo" href="/" id="logo" aria-label="Peach State Recruits home"><img class="logo-mark" src="images/logo-88.webp" alt="" width="44" height="44" decoding="async"><span class="logo-text"><b>Peach State</b> Recruits</span></a>
     <nav class="nav-links" aria-label="Main">
       {nav}
     </nav>
     <div class="nav-right">
       <a class="nav-login" href="account.html" rel="nofollow">Log in</a>
-      <a class="btn btn-peach btn-sm" href="index.html#packages">Get featured</a>
+      <a class="btn btn-peach btn-sm" href="/#packages">Get featured</a>
       <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Menu"><span></span></button>
     </div>
   </div>
@@ -87,11 +91,11 @@ def page(fname, title, desc, h1, lead, body, scripts, current, robots=False, sub
 <footer>
   <div class="wrap">
     <div>
-      <div class="logo" id="footLogo"><img class="logo-mark" src="images/logo-160.png" alt="" width="44" height="44" decoding="async"><span class="logo-text"><b>Peach State</b> Recruits</span></div>
+      <div class="logo" id="footLogo"><img class="logo-mark" src="images/logo-88.webp" alt="" width="44" height="44" decoding="async"><span class="logo-text"><b>Peach State</b> Recruits</span></div>
       <p>Player features, highlight videos and free recruiting tools.</p>
     </div>
     <div>
-      <h5>Recruiting tools</h5>
+      <h2 class=ft-h>Recruiting tools</h2>
       <a href="recruiting-roadmap.html">Start Here</a>
       <a href="colleges.html">College Finder</a>
       <a href="camps.html">Camp Finder</a>
@@ -100,11 +104,11 @@ def page(fname, title, desc, h1, lead, body, scripts, current, robots=False, sub
       <a href="find-my-level.html">Find My Level</a>
     </div>
     <div>
-      <h5>Explore</h5>
-      <a href="index.html#examples">Examples</a>
-      <a href="index.html#packages">Packages</a>
+      <h2 class=ft-h>Explore</h2>
+      <a href="/#examples">Examples</a>
+      <a href="/#packages">Packages</a>
       <a href="players.html">All players</a>
-      <a href="index.html#faq">FAQ</a>
+      <a href="/faq/">FAQ</a>
       <a href="faq/">How a feature works</a>
     </div>
     <div class="legal">
@@ -199,7 +203,7 @@ TERMS_BODY = r'''  <article class="rc-panel legal-doc">
     <p>You keep ownership of your photos, videos, stats and other content. When you buy a feature or send us content, you give us permission to use it to make your post, video and player profile and to show them on our Instagram accounts and website. You can ask us to take your profile down at any time. Only send content you have the right to share.</p>
 
     <h2>Orders</h2>
-    <p>Prices and what each package includes are listed under <a class="rc-link" href="index.html#packages">Packages</a>. Orders are confirmed through Instagram messages. If something isn't right with your order, message us and we'll work with you to fix it.</p>
+    <p>Prices and what each package includes are listed under <a class="rc-link" href="/#packages">Packages</a>. Orders are confirmed through Instagram messages. If something isn't right with your order, message us and we'll work with you to fix it.</p>
 
     <h2>Please don't</h2>
     <ul>

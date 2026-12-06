@@ -1,41 +1,18 @@
+# Public pages are open to every crawler, including AI search and assistant crawlers.
+# The private pages below are also sign-in protected and marked noindex; these lines just keep crawlers off them.
 User-agent: *
-Allow: /
-Disallow: /admin.html
-Disallow: /coach-quote.html
-Disallow: /account.html
-Disallow: /admin-recruiting.html
-
-# AI search and assistant crawlers are welcome on public pages.
 User-agent: GPTBot
-Allow: /
-Disallow: /admin.html
-Disallow: /coach-quote.html
-Disallow: /account.html
-Disallow: /admin-recruiting.html
-
 User-agent: OAI-SearchBot
-Allow: /
-
 User-agent: ChatGPT-User
-Allow: /
-
 User-agent: PerplexityBot
-Allow: /
-
 User-agent: ClaudeBot
-Allow: /
-Disallow: /admin.html
-Disallow: /coach-quote.html
-Disallow: /account.html
-Disallow: /admin-recruiting.html
-
 User-agent: Claude-SearchBot
-Allow: /
-
 User-agent: Google-Extended
-Allow: /
-
 User-agent: Bingbot
 Allow: /
+Disallow: /admin.html
+Disallow: /admin-recruiting.html
+Disallow: /coach-quote.html
+Disallow: /account.html
 
 Sitemap: https://peachstaterecruits.com/sitemap.xml

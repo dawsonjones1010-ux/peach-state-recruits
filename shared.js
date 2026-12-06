@@ -174,8 +174,10 @@
     const eager = !!opts.eager;
     const v = photoVariants(src);
     const ph = `<span class="photo-frame-ph" aria-hidden="true">${esc(initials(name))}</span>`;
+    // Known size (opts.w/opts.h) reserves the box before the photo loads, so nothing below it jumps.
+    const dims = opts.w && opts.h ? ` width="${+opts.w}" height="${+opts.h}" data-ar style="--ar:${+opts.w}/${+opts.h}"` : "";
     const imgCore = (attrs) =>
-      `<img class="photo-frame-img" ${attrs} alt="${esc(name)} feature cover" decoding="async" onerror="window.PSR.photoFallback(this)">`;
+      `<img class="photo-frame-img" ${attrs}${dims} alt="${esc(name)} feature cover" decoding="async" onerror="window.PSR.photoFallback(this)">`;
     if (!v) {
       const safe = esc(src);
       const attrs = eager
@@ -579,13 +581,16 @@
   }
   const VIDEO_LABEL = { youtube: "YouTube", vimeo: "Vimeo", hudl: "Hudl", instagram: "Instagram", link: "Video link", file: "Uploaded clip" };
   // HTML for one video: embedded player for YouTube/Vimeo/uploads, a link card for everything else
-  function videoHtml(v, name) {
+  function videoHtml(v, name, poster) {
     const p = v.kind === "file" ? { kind: "file", url: v.url } : (parseVideo(v.url) || { kind: "link", url: v.url });
     const t = esc(v.title || `${name || "Player"} highlights`);
     if (p.kind === "youtube") return `<div class="video${/\/shorts\//.test(p.url) ? " is-portrait yt-short" : " is-landscape"}"><iframe src="https://www.youtube-nocookie.com/embed/${esc(p.id)}" title="${t}" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>`;
     if (p.kind === "vimeo") return `<div class="video is-landscape"><iframe src="https://player.vimeo.com/video/${esc(p.id)}" title="${t}" allow="fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>`;
     // Uploaded clips keep their own shape: portrait phone clips stay portrait, landscape spans the row.
-    if (p.kind === "file") return `<div class="video video-file is-portrait"><video src="${esc(p.url)}#t=0.1" controls playsinline preload="metadata" aria-label="${t}" onloadedmetadata="window.PSR.fitVideo(this)"></video></div>`;
+    // With a poster (the player's cover), nothing downloads until play is tapped. Without one, only a first frame.
+    if (p.kind === "file") return poster
+      ? `<div class="video video-file is-portrait"><video src="${esc(p.url)}" poster="${esc(poster)}" controls playsinline preload="none" aria-label="${t}" onloadedmetadata="window.PSR.fitVideo(this)"></video></div>`
+      : `<div class="video video-file is-portrait"><video src="${esc(p.url)}#t=0.1" controls playsinline preload="metadata" aria-label="${t}" onloadedmetadata="window.PSR.fitVideo(this)"></video></div>`;
     return `<a class="vlink" href="${esc(p.url)}" target="_blank" rel="noopener"><span class="vlink-ic">${ICON.play}</span><span><b>${esc(v.title || "Watch on " + VIDEO_LABEL[p.kind])}</b><small>${esc(VIDEO_LABEL[p.kind])} · ${esc(displayUrl(p.url)).slice(0, 48)}</small></span><span aria-hidden="true">↗</span></a>`;
   }
 

@@ -75,12 +75,12 @@ def page_text(kind, y, g, n):
                 f"{n} {cls} baseball players featured by Peach State Recruits. Open a profile for film, metrics and a coach-ready scouting report.")
     if kind == "combo":
         cls, lab = f"Class of {y}", GROUPS[g][0]
-        return (f"{cls} {lab} | Baseball Recruits | Peach State Recruits",
+        return (f"{cls} Baseball {lab} | Peach State Recruits",
                 f"{n} {cls} baseball {lab.lower()} featured by Peach State Recruits. Film, metrics and a scouting report for every player.",
                 f"{cls} {lab.lower()}", f"{cls} · {lab}",
                 f"{n} {cls} baseball {lab.lower()} featured by Peach State Recruits. Every profile has film, metrics and a scouting report.")
     lab = GROUPS[g][0]
-    return (f"Baseball {lab}: Featured Recruits | Peach State Recruits",
+    return (f"Featured Baseball {lab} | Peach State Recruits",
             f"{n} baseball {lab.lower()} featured by Peach State Recruits across every class. Film, metrics and a scouting report for each player.",
             f"Baseball {lab.lower()}", lab,
             f"{n} baseball {lab.lower()} featured by Peach State Recruits, from every class. Open a profile for film, metrics and a scouting report.")
@@ -97,10 +97,10 @@ def shell():
     head = re.search(r"<header class=\"nav\">.*?</header>", t, re.S).group(0).replace(' aria-current="page"', "")
     foot = re.search(r"<footer>.*?</footer>", t, re.S).group(0)
     # players.html omits Examples/Packages (already in its hero CTA). List pages still need those links.
-    if 'href="index.html#examples"' not in foot:
+    if 'href="/#examples"' not in foot:
         foot = foot.replace(
-            "<h5>Explore</h5>\n",
-            "<h5>Explore</h5>\n      <a href=\"index.html#examples\">Examples</a>\n      <a href=\"index.html#packages\">Packages</a>\n",
+            "<h2 class=ft-h>Explore</h2>\n",
+            "<h2 class=ft-h>Explore</h2>\n      <a href=\"/#examples\">Examples</a>\n      <a href=\"/#packages\">Packages</a>\n",
             1,
         )
     css = re.search(r'styles\.css\?v=(\d+)', t).group(1)
@@ -174,7 +174,7 @@ def render(path, kind, y, g, plist, pl, pages, shell_parts, lastmod):
 <meta name="theme-color" content="#070b14">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap"><link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="styles.css?v={css}">
 </head>
 <body>
@@ -199,7 +199,7 @@ def render(path, kind, y, g, plist, pl, pages, shell_parts, lastmod):
   <div class="wrap">
     <h2 id="closeTitle">Want a feature like these?</h2>
     <p class="lead">Packages start at $25. Message us on Instagram to order.</p>
-    <div class="hero-cta"><a class="btn btn-peach btn-lg" href="index.html#packages">See packages</a><a class="btn btn-line btn-lg" href="players.html">All players</a></div>
+    <div class="hero-cta"><a class="btn btn-peach btn-lg" href="/#packages">See packages</a><a class="btn btn-line btn-lg" href="players.html">All players</a></div>
   </div>
 </section>
 </main>
@@ -227,7 +227,7 @@ def render(path, kind, y, g, plist, pl, pages, shell_parts, lastmod):
 def render_hub(pl, pages, shell_parts):
     head, foot, css, sjs, cjs = shell_parts
     classes = [(y, len(pp)) for (path, k, y, g, pp) in pages if k == "class"]
-    title = "Baseball Players by Class and Position | Peach State Recruits"
+    title = "Players by Class and Position | Peach State Recruits"
     desc = f"Browse the {len(pl)} baseball players featured by Peach State Recruits by graduation class and position: pitchers, catchers, infielders and outfielders."
     url = f"{SITE}/players/"
     blocks = []
@@ -250,7 +250,7 @@ def render_hub(pl, pages, shell_parts):
     main = f'''<main id="main">
 <section class="players-page lp-page" aria-labelledby="lpTitle">
   <div class="wrap">
-    <nav class="lp-crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / <a href="players.html">Players</a> / <span>By class and position</span></nav>
+    <nav class="lp-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="players.html">Players</a> / <span>By class and position</span></nav>
     <div class="head">
       <span class="eyebrow">Browse players</span>
       <h1 id="lpTitle">Baseball players by class and position</h1>

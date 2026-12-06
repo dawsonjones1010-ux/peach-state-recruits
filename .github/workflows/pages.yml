@@ -31,6 +31,7 @@ jobs:
             styles.css config.js shared.js portal.js players.json robots.txt sitemap.xml
             favicon.png favicon-16.png favicon-48.png favicon-192.png favicon.ico
             653edef7d3e96b79e4b6551ac872d34c.txt"
+          node tools/hero_preload.js || true
           SITE_DIRS="images videos vendor data estimator recruiting player players upload faq teams lp preview find-my-level"
           mkdir -p _site
           for f in $SITE_FILES; do mkdir -p "_site/$(dirname "$f")"; cp "$f" "_site/$f"; done

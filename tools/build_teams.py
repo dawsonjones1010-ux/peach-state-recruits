@@ -58,7 +58,7 @@ PACKAGE_HTML = f'''<section class="tm-pkg" id="team-package" aria-labelledby="tm
       <h2 id="tmPkgTitle">Team or club package</h2>
       <p>Have several players on one team or club? Bulk team pricing is available. Every player gets featured individually, and the team gets its own page on our site that lists its featured players.</p>
       <p>To get pricing, DM <a class="link" href="{IG_DM}" target="_blank" rel="noopener">@peachstaterecruits</a> on Instagram with your team name, age group and how many players.</p>
-      <p class="tm-pkg-cta"><a class="btn btn-peach btn-lg" href="{IG_DM}" target="_blank" rel="noopener" data-track="package_click" data-track-detail="team">DM @peachstaterecruits</a><a class="btn btn-line btn-lg" href="index.html#packages">Single-player packages</a></p>
+      <p class="tm-pkg-cta"><a class="btn btn-peach btn-lg" href="{IG_DM}" target="_blank" rel="noopener" data-track="package_click" data-track-detail="team">DM @peachstaterecruits</a><a class="btn btn-line btn-lg" href="/#packages">Single-player packages</a></p>
     </section>'''
 
 
@@ -99,7 +99,7 @@ def page(path, title, desc, h1, eyebrow, intro, body, crumbs, ld_extra, parts):
 <meta name="theme-color" content="#070b14">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap"><link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="styles.css?v={css}">
 </head>
 <body>

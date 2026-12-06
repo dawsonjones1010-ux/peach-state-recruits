@@ -198,16 +198,17 @@ def size_text(p):
 def search_title(p):
     """'[Name], [Year] [POS], [School] | [one metric] | Peach State Recruits'. The metric is a real figure on file
     (fastball or exit velocity, see title_metric); players with none yet show height and weight instead.
-    Long titles are trimmed in this order: 'High School' -> 'HS', then the brand -> 'PSR'."""
+    Long titles drop detail in this order: 'High School' -> 'HS', size, metric, school. The brand always stays."""
     school = clean_school(p) or (p.get("team") or "") or (p.get("location") or "")
     metric = title_metric(p)
     size = size_text(p).replace(", ", " ")  # 6'4" 195 lb
     who = f"{p['name']}, " + " ".join(x for x in [str(p.get("gradYear") or ""), title_pos(p)] if x)
-    for sch, brand, mid in ((school, "Peach State Recruits", metric or size), (short_school(school), "Peach State Recruits", metric or size),
-                            (short_school(school), "PSR", metric or size), (short_school(school), "PSR", metric)):
+    # One brand pattern on every profile; keep titles near 60 characters by dropping detail, never the brand.
+    brand = "Peach State Recruits"
+    for sch, mid in ((school, metric or size), (short_school(school), metric or size), (short_school(school), metric), (short_school(school), ""), ("", "")):
         head = ", ".join(x for x in [who, sch] if x)
         t = " | ".join(x for x in [head, mid, brand] if x)
-        if len(t) <= 76:
+        if len(t) <= 60:
             return t
     return t
 
@@ -279,7 +280,7 @@ def static_profile(p, img):
                 dims = f' width="{im.size[0]}" height="{im.size[1]}"'
         except Exception:
             dims = ""
-    return (f'<div class="wrap pf-static"><nav class="pf-crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / '
+    return (f'<div class="wrap pf-static"><nav class="pf-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / '
             f'<a href="players.html">Players</a> / <span>{e(p["name"])}</span></nav>'
             + (f'<img src="{e(img)}" alt="{e(p["name"])} feature cover"{dims} loading="eager">' if img else "")
             + f'<h1>{e(p["name"])}</h1><p class="pf-static-facts">{e(" · ".join(["Baseball"] + facts))}</p>'
@@ -288,7 +289,7 @@ def static_profile(p, img):
             + metrics_html
             + (f'<h2>Coach summary</h2><dl>{"".join(coach_row(l) for l in coach)}</dl>' if coach else "")
             + (f'<h2>Feature write-up</h2>{"".join(f"<p>{e(x)}</p>" for x in paras)}' if paras else "")
-            + '<p><a href="players.html">See all featured players</a> · <a href="index.html#packages">Get featured</a></p></div>')
+            + '<p><a href="players.html">See all featured players</a> · <a href="/#packages">Get featured</a></p></div>')
 
 POS_NAMES = {"C": "Catcher", "SS": "Shortstop", "1B": "First Baseman", "2B": "Second Baseman", "3B": "Third Baseman",
              "OF": "Outfielder", "CF": "Center Fielder", "LF": "Left Fielder", "RF": "Right Fielder", "MIF": "Middle Infielder",

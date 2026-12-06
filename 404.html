@@ -1,6 +1,41 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Peach State Recruits</title>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Page not found | Peach State Recruits</title>
 <script>
+// A player published since the last build has no folder yet: send /player/<slug>/ on to the live profile.
 (function(){var m=location.pathname.match(/^(.*)\/player\/([^\/]+)\/?$/);
-if(m){location.replace(m[1]+"/player.html?slug="+encodeURIComponent(decodeURIComponent(m[2])));return;}
-var b=location.pathname.split("/")[1];location.replace(location.hostname.endsWith("github.io")&&b?"/"+b+"/":"/");})();
-</script><link rel="icon" type="image/png" sizes="32x32" href="/favicon.png"><link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png"><link rel="icon" sizes="any" href="/favicon.ico"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png"></head><body></body></html>
+if(m){location.replace(m[1]+"/player.html?slug="+encodeURIComponent(decodeURIComponent(m[2])));}})();
+</script>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon.png"><link rel="icon" sizes="any" href="/favicon.ico"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="stylesheet" href="/styles.css?v=104">
+<style>
+.nf{min-height:70vh;display:flex;align-items:center;padding:80px 0}
+.nf .wrap{max-width:640px}
+.nf h1{font-size:clamp(44px,9vw,72px);margin:14px 0 16px}
+.nf p{font-size:17px;line-height:1.55;color:var(--on-ink-2,rgba(255,255,255,.76))}
+.nf ul{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:10px}
+.nf li a{display:flex;justify-content:space-between;gap:12px;padding:14px 16px;border:1px solid rgba(255,255,255,.16);border-radius:12px;color:#fff;text-decoration:none;font-weight:700}
+.nf li a:hover,.nf li a:focus-visible{border-color:var(--peach,#ff8a4c)}
+.nf li small{font-weight:500;color:var(--on-ink-3,rgba(255,255,255,.6))}
+</style>
+</head>
+<body class="dark">
+<main class="nf" id="main">
+  <div class="wrap">
+    <a href="/" aria-label="Peach State Recruits home"><img src="/images/logo-88.webp" alt="" width="56" height="56"></a>
+    <h1>Page not found</h1>
+    <p>That link may be old or mistyped. Here's where most people are headed:</p>
+    <ul>
+      <li><a href="/">Home <small>Peach State Recruits</small></a></li>
+      <li><a href="/players.html">Featured players <small>Search every profile</small></a></li>
+      <li><a href="/find-my-level.html">Find My Level <small>See where your numbers fit</small></a></li>
+      <li><a href="/#packages">Get featured <small>Packages and prices</small></a></li>
+    </ul>
+  </div>
+</main>
+</body>
+</html>

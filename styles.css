@@ -2549,3 +2549,15 @@ p.hx-kick{margin:0}
   .hx .hx-lead{margin-top:0}
   .hx .hx-fml-free{margin:6px 0 10px}
 }
+
+/* Dec 6 audit: player cover gets its final size before the photo loads (no layout shift).
+   Same limits as the rules above: the sizes hint, the column width and each breakpoint's max height. */
+.pf-pfp{--pfmh:min(56vh,480px);--pfsz:520px}
+@media (max-width:760px){.pf-pfp{--pfmh:min(28vh,220px);--pfsz:calc(100vw - 40px)}}
+@media (min-width:761px){.pf-pfp{--pfmh:min(60vh,520px);--pfsz:520px}}
+@media screen{.pf-pfp .photo-frame-img[data-ar]{width:min(var(--pfsz),calc(100cqi - 6px),calc(var(--pfmh) * var(--ar)));height:auto;aspect-ratio:var(--ar)}}
+
+/* Dec 6 audit: footer column headings are h2 for heading order; keep the old small-caps look */
+footer h2.ft-h{margin:0 0 14px;font-family:var(--body);font-style:normal;font-weight:700;font-size:12.5px;line-height:1.3;letter-spacing:.14em;text-transform:uppercase;color:#fff}
+/* Dec 6 audit: metric badges sit on the dark profile background; #666 / #1a5fb4 were under 4.5:1 there */
+@media screen{.pf-mrow span,.pf-mbadge{color:#b9c2cf}.pf-mbadge-ok{color:#9cc6ff}}
