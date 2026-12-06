@@ -1,5 +1,68 @@
 [
   {
+    "slug": "judd-pearson",
+    "active": true,
+    "name": "Judd Pearson",
+    "sport": "Baseball",
+    "position": "C/1B",
+    "gradYear": 2029,
+    "school": "Daniel Boone High School",
+    "team": "Diamond Heels American",
+    "location": "Tennessee",
+    "coverImage": "images/players/judd-pearson.jpg",
+    "headline": "JUDD PEARSON IS A BIG-FRAME TENNESSEE CATCHER🧤📈",
+    "playerInstagram": [
+      "juddpearson2029"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "6'3\""
+      },
+      {
+        "label": "Weight",
+        "value": "192 lb"
+      },
+      {
+        "label": "Position",
+        "value": "C/1B"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Judd Pearson | C/1B | 2029 | 6’3 | 192 | Daniel Boone High School\n\n🔥 Judd Pearson is a 2029 catcher out of Tennessee with a big 6’3, 192-pound frame. The Diamond Heels American backstop hits and throws right-handed, also works at first base, and is an outstanding student with a 4.1 GPA.\n\n💥 At the plate, he has posted an 86 mph exit velocity. He controls the barrel through the middle of the field, with his best impact out front, and has the size to keep adding power.\n\n⚡️ Behind the plate, Pearson works through the ball on throws with a clean exchange. He has recorded a 2.06 pop time and a 73 mph catcher velocity, with arm strength that projects to increase as he adds size and strength. He was also selected to represent the Southeast.\n\nWith a physical build, a productive bat and tools that project, Pearson is a 2029 Tennessee name to know. 📈",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/judd-pearson/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/judd-pearson/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/judd-pearson/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2029 C/1B from Tennessee. Daniel Boone High School; Diamond Heels American. 6'3\", 192 lb.\nHitting: At the plate, he has posted an 86 mph exit velocity. He controls the barrel through the middle of the field, with his best impact out front, and has the size to keep adding power.\nDefense: Behind the plate, Pearson works through the ball on throws with a clean exchange. He has recorded a 2.06 pop time and a 73 mph catcher velocity, with arm strength that projects to increase as he adds size and strength. He was also selected to represent the Southeast.",
+    "featuredRank": null,
+    "featureDate": "2026-12-06"
+  },
+  {
     "slug": "liam-stewart",
     "active": true,
     "name": "Liam Stewart",
