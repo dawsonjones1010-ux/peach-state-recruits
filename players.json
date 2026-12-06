@@ -1,5 +1,68 @@
 [
   {
+    "slug": "romeo-briones",
+    "active": true,
+    "name": "Romeo Briones",
+    "sport": "Baseball",
+    "position": "1B/OF/LHP",
+    "gradYear": 2028,
+    "school": "Helix High School",
+    "team": "",
+    "location": "California",
+    "coverImage": "images/players/romeo-briones.jpg",
+    "headline": "ROMEO BRIONES IS A TWO-WAY CALIFORNIA FORCE💪📈",
+    "playerInstagram": [
+      "rome_zone21"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "6'1\""
+      },
+      {
+        "label": "Weight",
+        "value": "237 lb"
+      },
+      {
+        "label": "Position",
+        "value": "1B/OF/LHP"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Romeo Briones | 1B/OF/LHP | 2028 | 6’1 | 237 | Helix High School\n\n🔥 Romeo Briones is an uncommitted 2028 two-way left-hander out of California with a physical 6’1, 237-pound frame. The Helix High School product is in his second varsity season.\n\n💥 At the plate, the left-handed hitter posted a .543 on-base percentage in 2026, with 35 hits, 7 home runs and 29 RBI. He can drive the ball to all fields with authority and earned first-team all-conference honors.\n\n⚡️ On the mound, he works a four-pitch mix with a fastball up to 82 mph. He posted a 1.93 ERA in 2026, passed 100 career varsity strikeouts, and helped Helix win conference and section titles.\n\n🧤 At first base he shows soft hands and controlled actions, plus outfield value.\n\nBriones is a physical 2028 California two-way who has already produced. 📈",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/romeo-briones/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/romeo-briones/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/romeo-briones/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2028 1B/OF/LHP from California. Helix High School. 6'1\", 237 lb.\nHitting: At the plate, the left-handed hitter posted a .543 on-base percentage in 2026, with 35 hits, 7 home runs and 29 RBI. He can drive the ball to all fields with authority and earned first-team all-conference honors.\nPitching: On the mound, he works a four-pitch mix with a fastball up to 82 mph. He posted a 1.93 ERA in 2026, passed 100 career varsity strikeouts, and helped Helix win conference and section titles.\nDefense: At first base he shows soft hands and controlled actions, plus outfield value.",
+    "featuredRank": null,
+    "featureDate": "2026-12-06"
+  },
+  {
     "slug": "logan-winter",
     "active": true,
     "name": "Logan Winter",
