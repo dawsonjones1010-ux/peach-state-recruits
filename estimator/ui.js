@@ -1582,6 +1582,8 @@
       // Owner-aware save (recruiting/levelsync.js): signed in -> this account only; signed out -> this device only.
       if (!window.PSRLevelSync) localStorage.setItem(SUMMARY_KEY, JSON.stringify(Object.assign({}, summary, { owner: null })));
       state.saved = summary;
+      // For the Get Featured card (estimator/getfeatured.js): which package fits this result.
+      try { window.PSRFmlLast = summary; document.dispatchEvent(new CustomEvent("psr:fml-result", { detail: summary })); } catch (_) {}
       acctStatus = "saving";
       if (window.PSRLevelSync) window.PSRLevelSync.save(summary).then(ok => { acctStatus = ok ? "saved" : "signedout"; paintAcct(); }).catch(() => { acctStatus = "signedout"; paintAcct(); });
       else acctStatus = "signedout";
@@ -2401,6 +2403,11 @@
         const qs = new URLSearchParams(location.search), g = parseInt(qs.get("grad"), 10), ps = (qs.get("pos") || "").toUpperCase(), yr = new Date().getFullYear();
         if (g >= yr - 2 && g <= yr + 9) { state.input.gradYear = g; fromHome = true; }
         if (CFG.POSITIONS.some(x => x.code === ps)) { state.input.primary = ps; fromHome = true; }
+        // Homepage quick start also carries the one number they know: ?ev= (max exit velo) or ?fb= (top fastball velo).
+        const num = (k, lo, hi) => { const v = parseFloat(qs.get(k)); return v >= lo && v <= hi ? Math.round(v * 10) / 10 : null; };
+        const ev = num("ev", 40, 125), fb = num("fb", 40, 105);
+        if (ev != null) { state.input.metrics.maxEv = ev; state.raw.maxEv = String(ev); fromHome = true; }
+        if (fb != null) { state.input.metrics.maxFb = fb; state.raw.maxFb = String(fb); fromHome = true; }
       } catch (_) {}
     }
     render(NOV, state.step === 4 || fromHome || state.linkProblem);

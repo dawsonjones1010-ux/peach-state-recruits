@@ -109,6 +109,7 @@ def page(fname, title, desc, h1, lead, body, scripts, current, robots=False, sub
       <a href="/#packages">Packages</a>
       <a href="players.html">All players</a>
       <a href="/faq/">FAQ</a>
+      <a href="/about.html">About us</a>
       <a href="faq/">How a feature works</a>
     </div>
     <div class="legal">

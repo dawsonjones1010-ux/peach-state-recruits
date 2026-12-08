@@ -27,7 +27,7 @@ jobs:
       - name: Assemble public files only
         run: |
           set -euo pipefail
-          SITE_FILES="index.html version.json baseball-player-features.html how-to-get-my-son-seen-by-college-baseball-coaches.html order-details.html llms.txt players.html player.html find-my-level.html recruiting-roadmap.html email-coach.html colleges.html camps.html my-recruiting.html admin.html admin-recruiting.html account.html coach-quote.html 404.html privacy.html terms.html find-my-level/index.html
+          SITE_FILES="index.html about.html version.json baseball-player-features.html how-to-get-my-son-seen-by-college-baseball-coaches.html order-details.html llms.txt players.html player.html find-my-level.html recruiting-roadmap.html email-coach.html colleges.html camps.html my-recruiting.html admin.html admin-recruiting.html account.html coach-quote.html 404.html privacy.html terms.html find-my-level/index.html
             styles.css config.js shared.js portal.js players.json robots.txt sitemap.xml
             favicon.png favicon-16.png favicon-48.png favicon-192.png favicon.ico
             653edef7d3e96b79e4b6551ac872d34c.txt"

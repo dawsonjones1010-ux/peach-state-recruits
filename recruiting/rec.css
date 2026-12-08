@@ -321,3 +321,6 @@ dialog.rc-dialog::backdrop{background:rgba(7,11,20,.55)}
 .rc-hist-empty{margin:10px 0 0}
 .wp-start{display:flex;flex-direction:column;gap:3px;margin:0 0 12px;padding:12px 14px;border-radius:12px;background:rgba(255,138,76,.12);border:1px solid rgba(255,138,76,.4)}
 .wp-start span{font-size:14px;opacity:.85}
+.about-founder{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap;margin-bottom:8px}
+.about-founder img{width:180px;height:auto;border-radius:14px;object-fit:cover}
+.about-doc ol{padding-left:20px;line-height:1.6}
