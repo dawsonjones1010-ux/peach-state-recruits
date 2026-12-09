@@ -1,5 +1,68 @@
 [
   {
+    "slug": "manase-paulino",
+    "active": true,
+    "name": "Manase Paulino",
+    "sport": "Baseball",
+    "position": "1B",
+    "gradYear": 2028,
+    "school": "John F. Kennedy",
+    "team": "",
+    "location": "",
+    "coverImage": "images/players/manase-paulino.jpg",
+    "headline": "MANASE PAULINO BRINGS BIG SIZE TO FIRST BASE💪📏",
+    "playerInstagram": [
+      "boundless_mdot"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "6'4\""
+      },
+      {
+        "label": "Weight",
+        "value": "285 lb"
+      },
+      {
+        "label": "Position",
+        "value": "1B"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Manase Paulino | 1B | 2028 | 6’4 | 285 | John F. Kennedy\n\n💪📏 Manase Paulino is an uncommitted 2028 first baseman out of John F. Kennedy with a big 6’4, 285-pound frame. The John F. Kennedy product bats and throws right-handed, and at that size he brings a strong physical presence to the field.\n\n⚾️ At the plate, Paulino is a right-handed hitter with a big, physical build. That build gives him a solid base to keep adding strength and developing his game as he works toward playing college baseball.\n\n🧤 On defense, Paulino plays first base. His size fits the corner infield spot, and he can be a presence around the bag for his team, giving his infield a big target at first.\n\nWith a big frame, a right-handed bat and first-base value, Paulino is a 2028 prospect worth following as he keeps developing. 📈",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/manase-paulino/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/manase-paulino/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/manase-paulino/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2028 1B. John F. Kennedy. 6'4\", 285 lb.\nHitting: At the plate, Paulino is a right-handed hitter with a big, physical build. That build gives him a solid base to keep adding strength and developing his game as he works toward playing college baseball.",
+    "featuredRank": null,
+    "featureDate": "2026-12-09"
+  },
+  {
     "slug": "romeo-briones",
     "active": true,
     "name": "Romeo Briones",
