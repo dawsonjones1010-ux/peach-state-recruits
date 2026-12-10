@@ -24,7 +24,7 @@ const PT=d.playtime;const CL=['FR','SO','JR','SR'];const ptab=k=>{const t=CL.red
 const stack=k=>`<div class="stk">${ptab(k).map(([c,v],i)=>`<i class="c${i}" style="width:${v}%">${v>=9?v+'%':''}</i>`).join('')}</div>`;
 const head=from.HS*2<n?`Only ${from.HS} of ${n} came <em>straight from high school.</em>`:`${from.HS} of ${n} came <em>straight from high school.</em>`;
 const html=`<!doctype html><style>
-:root{--bg:${T.bg};--card:${T.card};--line:${T.line};--p:${T.primary};--p2:${T.primary2};--on:${T.onPrimary};--mu:${T.muted}}
+:root{--ta:${T.textAccent||T.primary};--bg:${T.bg};--card:${T.card};--line:${T.line};--p:${T.primary};--p2:${T.primary2};--on:${T.onPrimary};--mu:${T.muted}}
 *{box-sizing:border-box;margin:0}body{width:1080px;height:1350px;background:var(--bg);color:#f5f1ea;font-family:Inter,sans-serif;overflow:hidden}
 .s{position:relative;width:1080px;height:1350px;padding:40px 52px 0}
 .s:before{content:"";position:absolute;inset:0;background:radial-gradient(760px 420px at 100% -8%,color-mix(in srgb,var(--p) 24%,transparent),transparent 60%);pointer-events:none}
@@ -36,8 +36,8 @@ const html=`<!doctype html><style>
 .title{display:flex;align-items:center;gap:20px;margin-top:16px}.title img{width:96px;height:96px;object-fit:contain;flex:none}
 h1{font-family:"Inter Display",Inter;font-weight:800;font-size:68px;line-height:.95;letter-spacing:-.03em}
 .sub{font-size:21px;color:var(--mu);margin-top:8px;font-weight:600}
-.big{font-family:"Inter Display",Inter;font-weight:800;font-size:29px;line-height:1.12;letter-spacing:-.015em;margin-top:12px}.big em{font-style:normal;color:var(--p)}
-.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}.tile em{display:block;font-style:normal;font-size:12.5px;color:var(--mu);font-weight:600;margin-top:2px}.two2{display:grid;grid-template-columns:1.35fr 1fr;gap:12px}.two2 .card{margin-top:12px}.pt{display:grid;grid-template-columns:92px 1fr;align-items:center;gap:10px;margin-top:10px}.pt b{font-size:17px}.stk{display:flex;height:30px;border-radius:8px;overflow:hidden;background:var(--line)}.stk i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:14px;font-weight:800;color:var(--on)}.c0{background:var(--p)}.c1{background:color-mix(in srgb,var(--p) 65%,#fff)}.c2{background:#8a8f99}.c3{background:#5a5f69;color:#fff!important}.leg{display:flex;gap:14px;margin-top:8px;font-size:13px;font-weight:700;color:var(--mu)}.leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}.ptn{font-size:15px;color:#e6e8ec;margin-top:8px;line-height:1.35}.ptn b{color:var(--p)}
+.big{font-family:"Inter Display",Inter;font-weight:800;font-size:29px;line-height:1.12;letter-spacing:-.015em;margin-top:12px}.big em{font-style:normal;color:var(--ta)}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}.tile em{display:block;font-style:normal;font-size:12.5px;color:var(--mu);font-weight:600;margin-top:2px}.two2{display:grid;grid-template-columns:1.35fr 1fr;gap:12px}.two2 .card{margin-top:12px}.pt{display:grid;grid-template-columns:92px 1fr;align-items:center;gap:10px;margin-top:10px}.pt b{font-size:17px}.stk{display:flex;height:30px;border-radius:8px;overflow:hidden;background:var(--line)}.stk i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:14px;font-weight:800;color:var(--on)}.c0{background:var(--p)}.c1{background:color-mix(in srgb,var(--p) 65%,#fff)}.c2{background:#8a8f99}.c3{background:#5a5f69;color:#fff!important}.leg{display:flex;gap:14px;margin-top:8px;font-size:13px;font-weight:700;color:var(--mu)}.leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}.ptn{font-size:15px;color:#e6e8ec;margin-top:8px;line-height:1.35}.ptn b{color:var(--ta)}
 .tile{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--p);border-radius:16px;padding:12px 16px}
 .tile b{display:block;font-family:"Inter Display",Inter;font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.05}.tile span{font-size:14px;font-weight:800;letter-spacing:.06em;color:var(--p2)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 20px;margin-top:12px}
@@ -46,17 +46,17 @@ table{width:100%;border-collapse:collapse;margin-top:2px;font-size:18px}
 th{font-size:13px;color:var(--mu);font-weight:800;letter-spacing:.05em;text-align:center;padding:4px 0 6px}th:first-child{text-align:left}
 td{text-align:center;padding:3px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums;font-weight:600}
 td:first-child{text-align:left;font-weight:700}td.t{font-weight:800}td.z{color:rgba(255,255,255,.22)}
-th.sr{color:var(--p)}td.sr{color:var(--p);font-weight:800;background:color-mix(in srgb,var(--p) 13%,transparent)}
+th.sr{color:var(--ta)}td.sr{color:var(--ta);font-weight:800;background:color-mix(in srgb,var(--p) 13%,transparent)}
 td small{color:var(--mu);font-weight:600;font-size:15px;margin-left:4px}
 .two{display:grid;grid-template-columns:1.25fr 1fr;gap:12px}.two .card{margin-top:12px}
 .fb{margin-top:7px}.fb b{display:flex;justify-content:space-between;font-size:16px;font-weight:700}.fb b span:last-child{font-family:"Inter Display",Inter;font-size:19px;font-weight:800}
 .fb i{display:block;height:9px;border-radius:9px;background:var(--line);margin-top:5px;overflow:hidden}.fb i u{display:block;height:100%;background:var(--p)}
-.mean{margin-top:12px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto;justify-content:flex-end;max-width:420px}.chips span{background:var(--line);border-radius:999px;padding:6px 12px;font-size:16px;font-weight:700;white-space:nowrap}.chips b{color:var(--p)}
+.mean{margin-top:12px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto;justify-content:flex-end;max-width:420px}.chips span{background:var(--line);border-radius:999px;padding:6px 12px;font-size:16px;font-weight:700;white-space:nowrap}.chips b{color:var(--ta)}
 .m1{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 20px;display:flex;gap:14px;align-items:center}
-.m1{padding:10px 20px!important}.m1 .k{font-family:"Inter Display",Inter;font-size:52px;font-weight:800;color:var(--p);line-height:1}.m1 p{max-width:330px;font-size:17px;line-height:1.35;color:#e6e8ec;font-weight:600}
+.m1{padding:10px 20px!important}.m1 .k{font-family:"Inter Display",Inter;font-size:52px;font-weight:800;color:var(--ta);line-height:1}.m1 p{max-width:330px;font-size:17px;line-height:1.35;color:#e6e8ec;font-weight:600}
 .ask{background:var(--p);color:var(--on);border-radius:18px;padding:14px 20px}.ask .h{color:var(--on);opacity:.75}.ask p{font-family:"Inter Display",Inter;font-size:25px;font-weight:800;line-height:1.15;margin-top:4px}
 .bar{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--card);border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 52px}
-.bar .src{font-size:13.5px;color:var(--mu);line-height:1.45;max-width:560px}.bar .cta{text-align:right}.bar .cta b{display:block;font-size:24px;font-weight:800;color:var(--p)}.bar .cta span{display:block;font-size:15px;font-weight:700;margin-top:2px}
+.bar .src{font-size:13.5px;color:var(--mu);line-height:1.45;max-width:560px}.bar .cta{text-align:right}.bar .cta b{display:block;font-size:24px;font-weight:800;color:var(--ta)}.bar .cta span{display:block;font-size:15px;font-weight:700;margin-top:2px}
 </style><div class="s">
 <div class="row"><div class="b"><img src="${logo}"><div><strong>Peach State Recruits</strong><span>@peachstaterecruits</span></div></div><div class="tag">${cl} ROSTER BREAKDOWN</div></div>
 <div class="title">${slogo?`<img src="${slogo}">`:''}<div><h1>${d.school}</h1><div class="sub">${d.level}${d.conf?' · '+d.conf:''} · ${d.place} · ${d.season} season roster</div></div></div>
