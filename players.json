@@ -1,5 +1,68 @@
 [
   {
+    "slug": "frankie-fasone",
+    "active": true,
+    "name": "Frankie Fasone",
+    "sport": "Baseball",
+    "position": "CF/SS",
+    "gradYear": 2031,
+    "school": "",
+    "team": "Staten Island Warriors 14u",
+    "location": "",
+    "coverImage": "images/players/frankie-fasone.jpg",
+    "headline": "FRANKIE FASONE IS A MIDDLE-OF-THE-FIELD THREAT⚡🧤",
+    "playerInstagram": [
+      "frankie_fasone22"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "5'6\""
+      },
+      {
+        "label": "Weight",
+        "value": "130 lb"
+      },
+      {
+        "label": "Position",
+        "value": "CF/SS"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Frankie Fasone | CF/SS | 2031\n\n⚡️ Frankie Fasone is an exciting 2031 prospect out of New York who brings a dynamic mix of offensive upside, speed and value up the middle for the Staten Island Warriors 14u.\n\n💥 At the plate, Fasone is a dangerous right-handed bat who attacks the baseball and drives it with authority, with the juice to split gaps and turn singles into extra bases. Once he's on, his 18.4-second home-to-home speed puts constant pressure on a defense. As he adds strength, his bat has real upside.\n\n🧤 Defensively, Fasone covers ground in center and handles shortstop, with a 66 mph arm from the outfield and 60 mph across the infield.\n\nWith a lively bat, game-changing speed and a strong arm up the middle, Fasone is a 2031 New York prospect to keep on the radar. 📈",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/frankie-fasone/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/frankie-fasone/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/frankie-fasone/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2031 CF/SS. Staten Island Warriors 14u. 5'6\", 130 lb.\nHitting: At the plate, Fasone is a dangerous right-handed bat who attacks the baseball and drives it with authority, with the juice to split gaps and turn singles into extra bases. Once he's on, his 18.4-second home-to-home speed puts constant pressure on a defense. As he adds strength, his bat has real upside.\nDefense: Defensively, Fasone covers ground in center and handles shortstop, with a 66 mph arm from the outfield and 60 mph across the infield.",
+    "featuredRank": null,
+    "featureDate": "2026-12-10"
+  },
+  {
     "slug": "manase-paulino",
     "active": true,
     "name": "Manase Paulino",
