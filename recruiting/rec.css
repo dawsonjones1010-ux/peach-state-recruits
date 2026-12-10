@@ -338,3 +338,4 @@ dialog.rc-dialog::backdrop{background:rgba(7,11,20,.55)}
 .rc-ev-ask{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--paper-2)}
 .rc-ev-ask p{margin:4px 0 0}
 @media (max-width:420px){.rc-ev-list li{grid-template-columns:1fr;gap:4px}.rc-ev-k{justify-self:start}}
+.rc-bd img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}

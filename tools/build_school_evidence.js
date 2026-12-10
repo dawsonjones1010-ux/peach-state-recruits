@@ -12,7 +12,10 @@ for (const f of fs.readdirSync(dir).filter(f => f.endsWith(".txt")).sort()) {
   const src = E.parseSource(text);
   const checked = (/^#checked\s+(\S+)/m.exec(text) || [])[1] || null;
   if (!src.season || !/^https:\/\//.test(src.url) || src.players.length < 20) { console.error("skip " + f + " (missing season/url or under 20 players)"); continue; }
-  schools[f.replace(/\.txt$/, "")] = Object.assign(E.summarize(src), { checked });
+  const slug = f.replace(/\.txt$/, "");
+  const img = `images/roster-breakdowns/${slug}-${src.season}`;
+  const breakdown = fs.existsSync(path.join(__dirname, "..", img + ".webp")) ? img : null;
+  schools[slug] = Object.assign(E.summarize(src), { checked }, breakdown ? { breakdown } : {});
 }
 const out = { version: 1, note: "Counted from each school's official roster page. Departures are projections from class years.", schools };
 fs.writeFileSync(path.join(__dirname, "..", "data", "school-evidence-v1.json"), JSON.stringify(out));

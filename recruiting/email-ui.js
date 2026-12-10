@@ -168,7 +168,7 @@
    const edit=$('#ecEditSteps',root);if(edit)edit.onclick=()=>showStep(3);
   }
   sourceLinks();
-  if(EV)fetch('data/school-evidence-v1.json?v=1').then(r=>r.ok?r.json():null).then(d=>{if(d&&d.schools){evidence=d.schools;sourceLinks();}}).catch(()=>{});
+  if(EV)fetch('data/school-evidence-v1.json?v=2').then(r=>r.ok?r.json():null).then(d=>{if(d&&d.schools){evidence=d.schools;sourceLinks();}}).catch(()=>{});
   if(!standalone&&!draft)generate();
   else refresh();
   if(standalone)showStep(step);

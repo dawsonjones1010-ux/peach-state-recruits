@@ -502,7 +502,7 @@
     return `<p class="rc-small" style="margin:8px 0 0"><span class="rc-ev-tag">Roster checked</span> ${esc(txt)} <a class="rc-link" href="colleges.html#school=${encodeURIComponent(p.slug)}">Why this school</a></p>`;
   }
   function renderSaved() {
-    if (!S.evidence && !S.evLoading && window.PSREvidence) { S.evLoading = true; fetch("data/school-evidence-v1.json?v=1").then(r => r.ok ? r.json() : null).then(d => { S.evidence = (d && d.schools) || {}; if (document.querySelector("[data-saved]")) renderSaved(); }).catch(() => { S.evidence = {}; }); }
+    if (!S.evidence && !S.evLoading && window.PSREvidence) { S.evLoading = true; fetch("data/school-evidence-v1.json?v=2").then(r => r.ok ? r.json() : null).then(d => { S.evidence = (d && d.schools) || {}; if (document.querySelector("[data-saved]")) renderSaved(); }).catch(() => { S.evidence = {}; }); }
     const rows = S.saved.map(s => ({ s, p: S.byId.get(s.program_id) || { name: "(school removed)", level: "" }, st: L.schoolStatus(s.program_id, S.comms) }))
       .sort((a, b) => ["high", "medium", "low"].indexOf(a.s.interest) - ["high", "medium", "low"].indexOf(b.s.interest) || a.p.name.localeCompare(b.p.name));
     const lv = {}; rows.forEach(r => lv[r.p.level] = (lv[r.p.level] || 0) + 1);

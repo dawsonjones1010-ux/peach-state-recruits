@@ -223,6 +223,19 @@
     </section>`;
   }
 
+  // Full roster breakdown graphic (made with tools/roster-post), when one exists for this school.
+  function breakdownHtml(p) {
+    const rec = evidence[p.slug];
+    if (!rec || !rec.breakdown) return "";
+    const src = esc(rec.breakdown);
+    return `<section class="rc-panel rc-bd" id="breakdown">
+      <h3>${rec.season} roster breakdown</h3>
+      <p class="rc-small" style="margin:0 0 10px">Where the roster came from, size by position, class by position, whether freshmen play, and who is in their final season. From the official roster and stats.</p>
+      <a href="${src}.png" target="_blank" rel="noopener"><picture><source type="image/webp" srcset="${src}.webp"><img src="${src}.png" width="1080" height="1350" loading="lazy" decoding="async" alt="${esc(p.name)} ${rec.season} baseball roster breakdown: origins, size and class by position, freshman playing time and final-season players."></picture></a>
+      <div class="rc-row" style="margin-top:10px"><a class="rc-btn sm" href="${src}.png" download data-track="evidence_view" data-track-detail="breakdown:${esc(p.slug)}">Download image</a></div>
+    </section>`;
+  }
+
   function detailHtml(p) {
     const s = saved.get(p.id);
     // Only link an athletics site we've confirmed. No search-engine links anywhere: every link goes
@@ -256,6 +269,7 @@
             </dl>
           </section>
           ${evidenceHtml(p)}
+          ${breakdownHtml(p)}
           <section class="rc-panel">
             <h3>Academics and cost</h3>
             ${hasAcad ? `<dl class="rc-dl">${acad.filter(a => a[1] != null).map(a => `<dt>${esc(a[0])}</dt><dd>${esc(a[1])}</dd>`).join("")}</dl>
@@ -328,7 +342,7 @@
     U.navInit();
     readQuery();
     $("#demo").innerHTML = U.demoBanner(api);
-    fetch("data/school-evidence-v1.json?v=1").then(r => r.ok ? r.json() : null).then(d => { if (d && d.schools) { evidence = d.schools; if (programs.length) { renderAll(); route(); } } }).catch(() => {});
+    fetch("data/school-evidence-v1.json?v=2").then(r => r.ok ? r.json() : null).then(d => { if (d && d.schools) { evidence = d.schools; if (programs.length) { renderAll(); route(); } } }).catch(() => {});
     try { programs = await api.listPrograms(); } catch (e) { $("#results").innerHTML = `<div class="rc-empty">Couldn't load the directory. ${esc(e.message)}</div>`; return; }
     // Next camp per school, from Camp Finder. Loads after the list so it never slows the directory down.
     api.listCamps().then(cs => { nextCamp = L.nextCampByProgram(cs, L.todayET()); if (nextCamp.size) { renderList(); if (/^#school=/.test(location.hash)) route(); } }).catch(() => {});
