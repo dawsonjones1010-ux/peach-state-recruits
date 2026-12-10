@@ -1158,7 +1158,24 @@
     </aside>`;
   }
 
-  window.PSR = { track, pageKey, renderAccountNav, loadPlayerOfWeek, renderPlayerOfWeek, weekLabel, findPotwPlayer, isPotwPlayer, featuredForHome, esc, LOGO, logoMark, cover, coverOrImage, photoFrame, photoFallback, photoSrc, photoVariants, cardPhotoUrl, publicAssetUrl, hydratePhotos, preloadCardPhotos, initials, PHOTO_SIZES, IMAGE_ACCEPT, prepareImageFile, isHeicFile, isImageFile, payLink, checkoutEnabled, checkoutDmHref, checkoutCtaLabel, applyCheckoutCopy, basicFeatureProof, toast, loadPlayers, loadPlayersProgressive, countView, recordLinkOpen, recentFromPlayers, fromRow, hasDb, PLAYER_COLS, profileUrl, siteBase, shareProfileUrl, displayUrl,
+  
+  // Long static card lists (players/ list pages): show the first batch, then "Show more". Every card stays in
+  // the HTML for search engines; only the view is shortened.
+  function pageLongLists() {
+    document.querySelectorAll(".samples[data-more]").forEach(box => {
+      const per = +box.dataset.more || 24, cards = [...box.children].filter(c => c.matches("a.pc, .pc"));
+      if (cards.length <= per) return;
+      let shown = per;
+      const btnWrap = document.createElement("div"); btnWrap.className = "more-wrap"; btnWrap.style.cssText = "grid-column:1/-1;text-align:center";
+      const btn = document.createElement("button"); btn.type = "button"; btn.className = "btn btn-line"; btnWrap.appendChild(btn); box.appendChild(btnWrap);
+      const paint = () => { cards.forEach((c, i) => { c.hidden = i >= shown; }); btn.textContent = `Show more players (${Math.max(0, cards.length - shown)} left)`; btnWrap.hidden = shown >= cards.length; };
+      btn.onclick = () => { const at = shown; shown += per; paint(); if (cards[at]) cards[at].focus(); };
+      paint();
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", pageLongLists); else pageLongLists();
+
+window.PSR = { track, pageKey, renderAccountNav, loadPlayerOfWeek, renderPlayerOfWeek, weekLabel, findPotwPlayer, isPotwPlayer, featuredForHome, esc, LOGO, logoMark, cover, coverOrImage, photoFrame, photoFallback, photoSrc, photoVariants, cardPhotoUrl, publicAssetUrl, hydratePhotos, preloadCardPhotos, initials, PHOTO_SIZES, IMAGE_ACCEPT, prepareImageFile, isHeicFile, isImageFile, payLink, checkoutEnabled, checkoutDmHref, checkoutCtaLabel, applyCheckoutCopy, basicFeatureProof, toast, loadPlayers, loadPlayersProgressive, countView, recordLinkOpen, recentFromPlayers, fromRow, hasDb, PLAYER_COLS, profileUrl, siteBase, shareProfileUrl, displayUrl,
     ICON, initNav, reveal, fitVideo, playIg, igPermalink, copyText, shareLink, qrSvg, reducedMotion, parseVideo, videoHtml, VIDEO_LABEL };
   window.PSR.buyStep = { normHandle, igRefId };
 })();

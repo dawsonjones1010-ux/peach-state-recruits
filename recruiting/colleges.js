@@ -48,7 +48,7 @@
     const coverage = window.PSRRoadmap.coverage(programs);
     return `
       <form class="rc-panel rc-filters" id="filters" aria-label="Filters">
-        <label class="rc-field">Search<input class="rc-input" id="fQ" type="search" placeholder="School, city or conference" value="${esc(state.q)}"></label>
+        <label class="rc-field rc-search-keep">Search<input class="rc-input" id="fQ" type="search" placeholder="School, city or conference" value="${esc(state.q)}"></label>
         <fieldset class="rc-fs" style="margin-top:14px"><legend>Level</legend><div class="rc-checks">
           ${L.BANDS.map(b => `<label class="rc-check"><input type="checkbox" name="lvl" value="${b}"${state.bands.includes(b) ? " checked" : ""}>${esc(L.BAND_LABELS[b])} <span class="rc-small">(${programs.filter(p => L.bandOf(p) === b).length})</span></label>`).join("")}
           <small class="rc-small" style="grid-column:1/-1">D1 groups are based on each conference's typical strength in baseball. Every program is different.</small>
@@ -135,7 +135,7 @@
       const open = !f.classList.contains("collapsed");
       e.currentTarget.setAttribute("aria-expanded", String(open));
       // Phone: the panel sits above the results, so bring it into view and put focus on its first control.
-      if (open) { f.scrollIntoView({ behavior: "smooth", block: "start" }); const c = f.querySelector("input, select, button"); if (c) setTimeout(() => c.focus({ preventScroll: true }), 250); }
+      if (open) { f.scrollIntoView({ behavior: "smooth", block: "start" }); const c = f.querySelector(".rc-fs input, select") || f.querySelector("input, select, button"); if (c) setTimeout(() => c.focus({ preventScroll: true }), 250); }
     };
   }
 

@@ -2013,7 +2013,7 @@ footer .legal a:hover{text-decoration:underline}
 /* Metrics sections (Verified / Unverified) */
 .pf-metrics .pf-msec{padding:0;margin:0}
 .pf-metrics .pf-msec + .pf-msec{margin-top:14px}
-.pf-metrics h2{display:flex;align-items:center;gap:8px}
+.pf-metrics h2{display:flex;align-items:center;gap:8px;font-size:20px;letter-spacing:.1em}
 .pf-vcheck{flex:none;display:block}
 .pf-metrics .pf-keys.keys b{display:block}
 @media print{
@@ -2132,7 +2132,7 @@ p.hx-title{margin:20px 0 24px;font-family:var(--display);font-weight:400}
 .lvl-getfeat .feat-proof-link{color:var(--peach)}
 .lvl-getfeat .feat-proof-link:hover{color:#fff}
 @media (max-width:340px){.feat-proof{grid-template-columns:1fr;justify-items:start}.feat-proof-media{width:120px}}
-.rg-cal tr.rg-past td{color:var(--muted,#8a8f98);text-decoration:line-through;text-decoration-color:rgba(0,0,0,.25)}.rg-cal tr.rg-past td small{text-decoration:none;display:inline-block}.rg-cal-note{font-size:13px;color:var(--muted,#6b7280);margin:6px 0 0}
+.rg-cal tr.rg-past td{color:#5d6678;text-decoration:line-through;text-decoration-color:rgba(0,0,0,.25)}.rg-cal tr.rg-past td small{text-decoration:none;display:inline-block}.rg-cal-note{font-size:13px;color:#5d6678;margin:6px 0 0}
 .hx-routes .btn,.hx-routes .hx-secondary .btn{flex:none}
 /* Homepage routes: one primary (Find My Level), two smaller secondary routes */
 .hx-routes{flex-direction:column;align-items:flex-start;gap:12px}

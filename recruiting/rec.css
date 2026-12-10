@@ -79,7 +79,7 @@ fieldset.rc-fs legend{font-weight:700;font-size:14px;margin-bottom:6px;color:var
 .rc-pager{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:16px}
 .rc-empty{padding:28px;text-align:center;color:var(--text-3);background:var(--card);border:1px dashed var(--line);border-radius:12px}
 .rc-filters-toggle{display:none}
-@media (max-width:900px){.rc-filters-toggle{display:inline-flex}.rc-filters.collapsed{display:none}}
+@media (max-width:900px){.rc-filters-toggle{display:inline-flex}.rc-filters.collapsed{display:block;padding-bottom:12px}.rc-filters.collapsed>:not(.rc-search-keep){display:none}.rc-filters.collapsed:not(:has(.rc-search-keep)){display:none}}
 
 /* detail */
 .rc-dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 18px;margin:0;font-size:15px}

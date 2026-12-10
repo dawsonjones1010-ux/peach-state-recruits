@@ -46,3 +46,5 @@
 .ec-track-stat.is-open{color:#26533e}
 .ec-track-btns{display:flex;flex-wrap:wrap;gap:8px}
 .ec-track-msg:empty{display:none}
+.ec-err{margin:8px 0 12px;padding:10px 12px;border-radius:10px;background:#fdecea;color:#8a1c12;font-weight:600;font-size:14px}
+.ec-bad input,.ec-bad select{border-color:#c0392b!important;box-shadow:0 0 0 1px #c0392b}

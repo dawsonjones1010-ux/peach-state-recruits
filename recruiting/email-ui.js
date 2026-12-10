@@ -125,7 +125,21 @@
   }
   function generate(force=false){const c=context();if(!form.reportValidity())return false;const result=E.build(kind,c);generatedForSchool=c.program.name;$('#ecSubject',root).value=result.subject;$('#ecBody',root).value=result.body;manual=false;
    $('#ecSubjectOptions',root).innerHTML=E.subjectOptions(kind,c).map((s,i)=>`<button type="button" data-ec-subject="${i}" title="${esc(s)}">${i===0?'Simple':i===1?'With measurement':'Purpose first'}</button>`).join('');$$('[data-ec-subject]',root).forEach(b=>b.onclick=()=>{$('#ecSubject',root).value=E.subjectOptions(kind,context())[+b.dataset.ecSubject];manual=true;refresh();});refresh();status('Draft built. Edit it and read it aloud before sending.');return true;}
-  $('#ecGenerate',root).onclick=async()=>{if(window.PSR&&window.PSR.track)window.PSR.track('email_drafted',kind);if(manual&&!await U.confirmDialog('Replace your edited subject and message with a fresh draft?',{confirmLabel:'Replace draft'}))return;if(generate(true)&&standalone)showStep('out');};
+  // A coach email needs who it's from: name, grad year and position. Say exactly what's missing, next to the field.
+  function requireYou(){
+   const need=[['first_name','your first name'],['last_name','your last name'],['grad_year','your graduation year'],['primary_position','your position']];
+   const yr=+value('grad_year');
+   const miss=need.filter(([k])=>!value(k)||(k==='grad_year'&&(yr<2024||yr>2045)));
+   need.forEach(([k])=>{const el=field(k);if(!el)return;const bad=miss.some(m=>m[0]===k);el.setAttribute('aria-invalid',bad?'true':'false');const lab=el.closest('label');if(lab)lab.classList.toggle('ec-bad',bad);});
+   let box=$('#ecYouErr',root);
+   if(!miss.length){if(box)box.remove();return true;}
+   if(!box){box=document.createElement('p');box.id='ecYouErr';box.className='ec-err';box.setAttribute('role','alert');const sec=$('[data-ec-step="2"]',root);if(sec)sec.insertBefore(box,sec.children[1]||null);}
+   box.textContent='Add '+miss.map(m=>m[1]).join(', ').replace(/, ([^,]*)$/,' and $1')+' so the coach knows who is writing.';
+   if(standalone&&step!==2)showStep(2);
+   const first=field(miss[0][0]);if(first)first.focus();
+   return false;
+  }
+  $('#ecGenerate',root).onclick=async()=>{if(!requireYou())return;if(window.PSR&&window.PSR.track)window.PSR.track('email_drafted',kind);if(manual&&!await U.confirmDialog('Replace your edited subject and message with a fresh draft?',{confirmLabel:'Replace draft'}))return;if(generate(true)&&standalone)showStep('out');};
   field('school').onchange=()=>{const typed=value('school');selected=programs.find(p=>sLabel(p)===typed)||programs.filter(p=>p.name===typed).length===1&&programs.find(p=>p.name===typed)||null;const s=saved.find(s=>s.program_id===selected?.id)||{};field('to').value=s.coach_email||'';field('coach').value=s.coach_name||'';details.questionnaire=false;field('questionnaire').checked=false;field('reason').value='';field('researchUrl').value='';sourceLinks();refresh();if(manual||$('#ecBody',root).value)status('School changed. Review the recipient and rebuild or edit the message for this school.');};
   form.oninput=()=>{refresh();if($('#ecBody',root).value)status('Details changed. Your edited message is preserved; rebuild when ready.');};form.onchange=()=>refresh();form.onsubmit=e=>e.preventDefault();
   $('#ecBody',root).oninput=$('#ecSubject',root).oninput=()=>{manual=true;refresh();};
@@ -145,7 +159,7 @@
    $('#ecClear',root).onclick=()=>{try{localStorage.removeItem(LOCAL_KEY);status('Saved device draft removed. The open editor is still available.');}catch(_){status('Browser storage is unavailable.');}};
   }
   if(standalone){
-   $('#ecNext',root).onclick=()=>{if(step===1)showStep(2);else if(step===2)showStep(3);};
+   $('#ecNext',root).onclick=()=>{if(step===1)showStep(2);else if(step===2){if(requireYou())showStep(3);}};
    $('#ecBack',root).onclick=()=>{if(step===2)showStep(1);else if(step===3)showStep(2);};
    const edit=$('#ecEditSteps',root);if(edit)edit.onclick=()=>showStep(3);
   }

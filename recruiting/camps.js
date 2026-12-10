@@ -24,7 +24,7 @@
     const now = new Date(), cy = now.getMonth() >= 7 ? now.getFullYear() + 1 : now.getFullYear();
     $("#side").innerHTML = `
       <form class="rc-panel rc-filters" id="filters">
-        <label class="rc-field">Search<input class="rc-input" type="search" id="q" placeholder="School, camp or city" value="${esc(f.q)}"></label>
+        <label class="rc-field rc-search-keep">Search<input class="rc-input" type="search" id="q" placeholder="School, camp or city" value="${esc(f.q)}"></label>
         <label class="rc-field" style="margin-top:12px">State<select class="rc-select" id="st">${U.stateOptions(f.states[0])}</select></label>
         <fieldset class="rc-fs" style="margin-top:12px"><legend>Host level</legend><div class="rc-checks">${L.BANDS.map(b => `<label class="rc-check"><input type="checkbox" name="lvl" value="${b}"${f.bands.includes(b) ? " checked" : ""}>${esc(L.BAND_LABELS[b])}</label>`).join("")}</div></fieldset>
         <label class="rc-field">Your grad year<select class="rc-select" id="gy"><option value="">Any</option>${Array.from({ length: 8 }, (_, i) => cy + i).concat(f.gradYear && (+f.gradYear < cy || +f.gradYear > cy + 7) ? [+f.gradYear] : []).map(y => `<option${String(y) === f.gradYear ? " selected" : ""}>${y}</option>`).join("")}</select><small>Hides camps that list other grad years</small></label>
@@ -57,10 +57,10 @@
       </div>
       <dl class="rc-dl" style="margin-top:12px;font-size:14px">
         <dt>Dates</dt><dd>${esc(L.fmtDate(c.start_date, { weekday: "short", month: "short", day: "numeric", year: "numeric" }))}${c.end_date && c.end_date !== c.start_date ? ` to ${esc(L.fmtDate(c.end_date, { weekday: "short", month: "short", day: "numeric" }))}` : ""}${c.time_note ? ` · ${esc(c.time_note)}` : ""}</dd>
-        <dt>Price</dt><dd>${c.price_cents != null ? esc(L.money(c.price_cents / 100)) : "Not listed"}${c.price_note && !L.sameAsPrice(c.price_note, c.price_cents) ? `<br><span class="rc-small">${esc(c.price_note)}</span>` : ""}</dd>
-        <dt>Who</dt><dd>${c.grad_years && c.grad_years.length ? `Grad years ${esc(c.grad_years.join(", "))}` : ""}${c.eligibility_note ? esc(c.eligibility_note) : (c.grad_years && c.grad_years.length ? "" : "Not listed")}</dd>
+        ${c.price_cents != null || c.price_note ? `<dt>Price</dt><dd>${c.price_cents != null ? esc(L.money(c.price_cents / 100)) : ""}${c.price_note && !L.sameAsPrice(c.price_note, c.price_cents) ? `${c.price_cents != null ? "<br>" : ""}<span class="rc-small">${esc(c.price_note)}</span>` : ""}</dd>` : ""}
+        ${(c.grad_years && c.grad_years.length) || c.eligibility_note ? `<dt>Who</dt><dd>${c.grad_years && c.grad_years.length ? `Grad years ${esc(c.grad_years.join(", "))}` : ""}${c.grad_years && c.grad_years.length && c.eligibility_note ? " · " : ""}${c.eligibility_note ? esc(c.eligibility_note) : ""}</dd>` : ""}
         ${c.positions ? `<dt>Positions</dt><dd>${esc(c.positions)}</dd>` : ""}
-        <dt>Coaches</dt><dd>${c.confirmed_coaches ? esc(c.confirmed_coaches) : "Not named on the event page"}</dd>
+        ${c.confirmed_coaches ? `<dt>Coaches</dt><dd>${esc(c.confirmed_coaches)}</dd>` : ""}
         <dt>Source</dt><dd>${L.campSource(c) === "directory"
           ? `Found in a public camp directory (<a class="rc-link" href="${esc(U.safeUrl(c.source_url))}" target="_blank" rel="noopener">${esc(U.host(c.source_url))}</a>), listed ${esc(L.fmtDate(c.last_checked))}. Confirm date, eligibility and price on the event page before registering.`
           : `${L.campSource(c) === "organizer_confirmed" ? "Confirmed by the organizer" : "Checked on the event page"} ${esc(L.fmtDate(c.last_checked))} · <a class="rc-link" href="${esc(U.safeUrl(c.source_url))}" target="_blank" rel="noopener">${esc(U.host(c.source_url))}</a>`}${stale ? ' <span class="rc-badge warn">May be out of date</span>' : ""}</dd>
@@ -73,18 +73,22 @@
       </div>
     </article>`;
   }
+  // Phones: a first batch, then "Show more" (143 camps at once is a very long page). Filters reset the batch.
+  const PAGE = 20; let shown = PAGE, lastKey = "";
   function render() {
+    const key = JSON.stringify(f); if (key !== lastKey) { shown = PAGE; lastKey = key; }
     const res = L.filterCamps(camps, { q: f.q, states: f.states, bands: f.bands, gradYear: f.gradYear, maxPrice: f.maxPrice ? Number(f.maxPrice) : null, from: f.from, to: f.to }, L.todayET());
     $("#results").innerHTML = `<div class="rc-results-head"><p style="margin:0"><b>${res.length}</b> upcoming camp${res.length === 1 ? "" : "s"}</p>
       <div class="rc-row"><button class="rc-btn sm rc-filters-toggle" id="tf" type="button" aria-controls="filters" aria-expanded="${String(!$("#filters").classList.contains("collapsed"))}">Filters</button>${res.length ? `<button class="rc-btn sm" id="icsAll">Add these to calendar</button>` : ""}${user ? `<a class="rc-btn sm" href="my-recruiting.html#camps">My camps (${saved.size})</a>` : ""}</div></div>
       ${f.bands.length ? `<p class="rc-note">Showing camps hosted by ${esc(f.bands.map(x => L.BAND_LABELS[x]).join(" and "))} programs. Most camps are open to any player, so it's worth checking other levels too. <button class="rc-btn sm" id="allLv" type="button">Show every level</button></p>` : ""}
-      <div class="rc-list">${res.map(card).join("") || `<div class="rc-empty">No upcoming camps match these filters. <button class="rc-btn sm" id="clearCampF" type="button">Clear filters</button><br>Many schools also post winter and summer camps on their own athletics site, so check the camps page of the schools on your list.</div>`}</div>`;
+      <div class="rc-list">${res.slice(0, shown).map(card).join("")}${res.length > shown ? `<button class="rc-btn rc-more" id="campMore" type="button">Show ${Math.min(PAGE, res.length - shown)} more camps (${res.length - shown} left)</button>` : ""}${res.length ? "" : `<div class="rc-empty">No upcoming camps match these filters. <button class="rc-btn sm" id="clearCampF" type="button">Clear filters</button><br>Many schools also post winter and summer camps on their own athletics site, so check the camps page of the schools on your list.</div>`}</div>`;
     $("#tf").onclick = e => {
       const f = $("#filters"); f.classList.toggle("collapsed");
       const open = !f.classList.contains("collapsed");
       e.currentTarget.setAttribute("aria-expanded", String(open));
-      if (open) { f.scrollIntoView({ behavior: "smooth", block: "start" }); const c = f.querySelector("input, select, button"); if (c) setTimeout(() => c.focus({ preventScroll: true }), 250); }
+      if (open) { f.scrollIntoView({ behavior: "smooth", block: "start" }); const c = f.querySelector(".rc-fs input, select") || f.querySelector("input, select, button"); if (c) setTimeout(() => c.focus({ preventScroll: true }), 250); }
     };
+    if ($("#campMore")) $("#campMore").onclick = () => { const at = shown; shown += PAGE; render(); const cards = $$(".rc-list > article", $("#results")); if (cards[at]) { const h = cards[at].querySelector("h3"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: false }); } } };
     if ($("#allLv")) $("#allLv").onclick = () => { f.bands = []; $$("input[name=lvl]").forEach(c => c.checked = false); render(); };
     if ($("#clearCampF")) $("#clearCampF").onclick = () => { Object.assign(f, { q: "", states: [], bands: [], gradYear: "", maxPrice: "", from: "", to: "" }); filters(); render(); };
     if ($("#icsAll")) $("#icsAll").onclick = () => U.download("camps.ics", L.buildICS(res), "text/calendar");

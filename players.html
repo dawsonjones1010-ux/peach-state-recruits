@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://eqghenbqsbvifzkzkdwf.supabase.co" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap"><link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="styles.css?v=105">
+<link rel="stylesheet" href="styles.css?v=106">
 <link rel="canonical" href="https://peachstaterecruits.com/players.html">
 <meta property="og:url" content="https://peachstaterecruits.com/players.html">
 <meta name="twitter:title" content="Peach State Recruits">
@@ -182,7 +182,7 @@
   </div>
 </footer>
 <script src="config.js?v=56"></script>
-<script src="shared.js?v=63"></script>
+<script src="shared.js?v=64"></script>
 <script>
 (async function () {
   const C = window.PSR_CONFIG, PSR = window.PSR, { esc, photoFrame, loadPlayersProgressive, profileUrl, ICON } = PSR;
@@ -228,13 +228,18 @@
     sel.insertAdjacentHTML("beforeend", values.map((v) => `<option value="${esc(v)}">${esc(labelFn(v))}</option>`).join(""));
     if ([...sel.options].some((o) => o.value === keep)) sel.value = keep;
   }
-  function filter() {
+  // 24 at a time, then "Show more"; any filter change starts over. Search still covers every player.
+  const PAGE = 24; let shown = PAGE, lastKey = "";
+  function filter(more) {
     const q = qEl.value.trim().toLowerCase(), y = yEl.value, pos = pEl.value;
+    const key = [q, y, pos].join("|"); if (more !== true && key !== lastKey) shown = PAGE; lastKey = key;
     const list = players.filter(p => (!y || String(p.gradYear) === y) && (!pos || posTokens(p).includes(pos)) &&
       (!q || [p.name, p.school, p.team, p.position, p.location].filter(Boolean).join(" ").toLowerCase().includes(q)));
-    document.getElementById("samples").innerHTML = list.length ? list.map((p, i) => card(p, i)).join("") : `<div class="empty" style="grid-column:1/-1">No players match those filters. <button type="button" class="link" id="clearF" style="background:none;border:0;cursor:pointer">Clear filters</button></div>`;
+    document.getElementById("samples").innerHTML = list.length ? list.slice(0, shown).map((p, i) => card(p, i)).join("") + (list.length > shown ? `<div class="more-wrap" style="grid-column:1/-1;text-align:center"><button type="button" class="btn btn-line" id="morePlayers">Show more players (${list.length - shown} left)</button></div>` : "") : `<div class="empty" style="grid-column:1/-1">No players match those filters. <button type="button" class="link" id="clearF" style="background:none;border:0;cursor:pointer">Clear filters</button></div>`;
     document.getElementById("count").textContent = `${list.length} ${list.length === 1 ? "player" : "players"}${y ? ", Class of " + y : ""}${pos ? ", " + pos : ""}`;
     const c = document.getElementById("clearF"); if (c) c.onclick = () => { qEl.value = ""; yEl.value = ""; pEl.value = ""; filter(); };
+    const m = document.getElementById("morePlayers");
+    if (m) m.onclick = () => { const at = shown; shown += PAGE; filter(true); const cards = document.querySelectorAll("#samples > a, #samples > .card, #samples > article"); const t = cards[at]; if (t) t.focus(); };
     PSR.reveal(document.getElementById("samples"));
   }
   function render(list) {
@@ -247,7 +252,7 @@
     fillSelect(yEl, years, (y) => "Class of " + y);
     filter();
   }
-  qEl.addEventListener("input", filter); yEl.addEventListener("change", filter); pEl.addEventListener("change", filter);
+  qEl.addEventListener("input", () => filter()); yEl.addEventListener("change", () => filter()); pEl.addEventListener("change", () => filter());
   potwReady.then((w) => { currentPotw = w || null; if (players.length) render(players); }).catch(() => {});
   await loadPlayersProgressive(render);
 

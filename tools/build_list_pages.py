@@ -189,7 +189,7 @@ def render(path, kind, y, g, plist, pl, pages, shell_parts, lastmod):
       <h1 id="lpTitle">{e(h1)}</h1>
       <p class="lead">{e(intro)}</p>
     </div>
-    <div class="samples">{cards}
+    <div class="samples" data-more="24">{cards}
     </div>
     {sec_html}
     <p class="lp-note">Find My Level is free: <a class="link" href="find-my-level.html">see where your own metrics fit, from D1 to JUCO</a>.</p>
