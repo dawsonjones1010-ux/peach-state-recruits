@@ -60,7 +60,8 @@
     });
     const head = src.coaches.find(c => /head (baseball )?coach|^head coach/i.test(c.title) && !/associate head|assistant|jv/i.test(c.title)) || null;
     const rc = src.coaches.find(c => /recruit/i.test(c.title)) || null;
-    return { season: src.season, url: src.url, players: src.players.length, groups, headCoach: head, recruitingCoach: rc };
+    const finalNow = src.players.filter(p => classNum(p.cls) >= 4).length;
+    return { season: src.season, url: src.url, players: src.players.length, finalNow, groups, headCoach: head, recruitingCoach: rc };
   }
 
   // Player position code (P, C, 1B, SS, LF, OF, IF...) -> group key

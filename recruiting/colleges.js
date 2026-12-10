@@ -113,6 +113,18 @@
     return `<a class="rc-nextcamp" href="camps.html?q=${encodeURIComponent(p.name)}">Next camp ${esc(when)}</a>`;
   }
 
+  // Roster numbers on the list card for schools with a roster check (personal when class + position are set).
+  function cardRoster(p) {
+    const rec = evidence[p.slug];
+    if (!rec || !EV) return "";
+    const me = readMe();
+    const o = EV.outlook(rec, me.grad, me.pos === "INF" ? "SS" : me.pos);
+    let bits;
+    if (o.status === "ok") bits = [`<b>${o.onRoster}</b> ${esc(o.groupLabel.toLowerCase())}`, `<b>${o.leaving}</b> finish before your first spring`];
+    else bits = [`<b>${rec.players}</b> players`, rec.finalNow != null ? `<b>${rec.finalNow}</b> in final season` : "", `<b>${rec.groups.P.total}</b> pitchers`].filter(Boolean);
+    return `<div class="rc-card-roster"><span class="rc-card-roster-h">${rec.season} roster</span>${bits.map(x => `<span>${x}</span>`).join("")}<a class="rc-link" href="#school=${encodeURIComponent(p.slug)}">${rec.breakdown ? "See breakdown" : "Roster check"}</a></div>`;
+  }
+
   function cardHtml(p) {
     const s = saved.get(p.id);
     return `<article class="rc-card">
@@ -120,6 +132,7 @@
         <h3><a href="#school=${encodeURIComponent(p.slug)}">${esc(p.name)}</a></h3>
         <div class="rc-meta">${U.levelBadge(p.level === "NCAA D1" ? L.BAND_LABELS[L.bandOf(p)] : p.level)}${p.conference ? `<span>${esc(p.conference)}</span>` : ""}<span>${esc([p.city, p.state].filter(Boolean).join(", "))}</span>${U.statusBadge(p)}${evidence[p.slug] ? `<span class="rc-ev-tag">Roster checked</span>` : ""}</div>
         ${cardStats(p)}
+        ${cardRoster(p)}
         ${nextCampHtml(p)}
       </div>
       <div class="rc-actions">
@@ -342,7 +355,7 @@
     U.navInit();
     readQuery();
     $("#demo").innerHTML = U.demoBanner(api);
-    fetch("data/school-evidence-v1.json?v=6").then(r => r.ok ? r.json() : null).then(d => { if (d && d.schools) { evidence = d.schools; if (programs.length) { renderAll(); route(); } } }).catch(() => {});
+    fetch("data/school-evidence-v1.json?v=7").then(r => r.ok ? r.json() : null).then(d => { if (d && d.schools) { evidence = d.schools; if (programs.length) { renderAll(); route(); } } }).catch(() => {});
     try { programs = await api.listPrograms(); } catch (e) { $("#results").innerHTML = `<div class="rc-empty">Couldn't load the directory. ${esc(e.message)}</div>`; return; }
     // Next camp per school, from Camp Finder. Loads after the list so it never slows the directory down.
     api.listCamps().then(cs => { nextCamp = L.nextCampByProgram(cs, L.todayET()); if (nextCamp.size) { renderList(); if (/^#school=/.test(location.hash)) route(); } }).catch(() => {});
