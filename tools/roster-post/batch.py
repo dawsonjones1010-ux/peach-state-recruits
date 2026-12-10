@@ -56,6 +56,12 @@ def roster(path):
     h = open(path, encoding='utf-8', errors='ignore').read()
     m = re.search(r'(20\d\d)(?:-\d\d)?\s+Baseball Roster', h)
     season = int(m.group(1)) if m else None
+    if not season:
+        m = re.search(r'Baseball(?: Roster)?\s+(20\d\d)-(\d\d)\b', h) or re.search(r'Baseball(?: Roster)?\s+(20\d\d)\b', h)
+        if m: season = int(m.group(1)) + (1 if m.lastindex == 2 else 0)
+    if 'class_level' in h and 'player_position' in h:
+        w = runpy('wmt_roster.py', path)
+        return season or w.get('season'), w['players'], h
     if '__NUXT_DATA__' in h:
         pl = runpy('sidearm_roster.py', path)
     else:
@@ -69,7 +75,14 @@ def stats(path):
 def coaches(h):
     T = lambda s: re.sub(r'\s+', ' ', H.unescape(re.sub(r'<[^>]+>', ' ', s or ''))).strip()
     out = []
-    if '__NUXT_DATA__' in h:
+    if 'class_level' in h and 'player_position' in h:
+        arr = json.loads(re.search(r'<script[^>]*id="__NUXT_DATA__"[^>]*>(.*?)</script>', h, re.S).group(1))
+        R = lambda i: arr[i] if isinstance(i, int) and i >= 0 else i
+        for v in arr:
+            if isinstance(v, dict) and 'full_name' in v and 'position' in v and 'staff_member_id' in v:
+                n, t = R(v['full_name']), R(v['position'])
+                if isinstance(t, str) and (n, t) not in out: out.append((n, t))
+    elif '__NUXT_DATA__' in h:
         arr = json.loads(re.search(r'<script[^>]*id="__NUXT_DATA__"[^>]*>(.*?)</script>', h, re.S).group(1))
         g = lambda v, k: arr[v[k]] if isinstance(v.get(k), int) and v[k] >= 0 else (v.get(k) if not isinstance(v.get(k), int) else None)
         for v in arr:
@@ -145,10 +158,14 @@ def one(p):
     if len(now) < 20: rep['notes'].append(f'only {len(now)} players parsed'); return rep
     if season < 2027: rep['status'] = 'waiting'; rep['notes'].append(f'2027 roster not posted yet (latest {season})'); return rep
     prev = season - 1
-    curl(f'{host}/sports/baseball/roster/{prev}', d + '/rprev.html'); curl(f'{host}/sports/baseball/stats/{prev}', d + '/stats.html')
+    wmt = 'class_level' in hnow and 'player_position' in hnow
+    if wmt:
+        curl(f'{host}/sports/baseball/roster/season/{prev - 1}-{str(prev)[2:]}', d + '/rprev.html'); open(d + '/stats.html', 'w').write('')
+    else:
+        curl(f'{host}/sports/baseball/roster/{prev}', d + '/rprev.html'); curl(f'{host}/sports/baseball/stats/{prev}', d + '/stats.html')
     try: _, last, _ = roster(d + '/rprev.html'); last = fixcls(last)
     except Exception as e: last = []; rep['notes'].append('prev roster parse: ' + str(e)[:80])
-    try: st = stats(d + '/stats.html')
+    try: st = {} if wmt else stats(d + '/stats.html')
     except Exception as e: st = {}; rep['notes'].append('stats parse: ' + str(e)[:80])
     logo = d + '/logo.png'
     if curl(host + '/images/logos/site/site.png', d + '/logo.img') == '200':
@@ -157,6 +174,13 @@ def one(p):
             Image.open(d + '/logo.img').convert('RGBA').save(logo)
         except Exception: logo = ''
     else: logo = ''
+    if not logo:
+        m = re.search(r'<link rel="apple-touch-icon"[^>]*href="([^"]+)"', hnow)
+        if m and curl(H.unescape(m.group(1)) if m.group(1).startswith('http') else host + m.group(1), d + '/logo.img') == '200':
+            try:
+                from PIL import Image
+                Image.open(d + '/logo.img').convert('RGBA').save(d + '/logo.png'); logo = d + '/logo.png'
+            except Exception: logo = ''
     th = theme(palette(logo) if logo else None)
     co = coaches(hnow)
     json.dump(now, open(d + '/now.json', 'w')); json.dump(last, open(d + '/last.json', 'w')); json.dump(st, open(d + '/stats.json', 'w'))

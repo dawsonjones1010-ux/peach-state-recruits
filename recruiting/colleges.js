@@ -231,8 +231,8 @@
     return `<section class="rc-panel rc-bd" id="breakdown">
       <h3>${rec.season} roster breakdown</h3>
       <p class="rc-small" style="margin:0 0 10px">Where the roster came from, size by position, class by position, whether freshmen play, and who is in their final season. From the official roster and stats.</p>
-      <a href="${src}.png" target="_blank" rel="noopener"><picture><source type="image/webp" srcset="${src}.webp"><img src="${src}.png" width="1080" height="1350" loading="lazy" decoding="async" alt="${esc(p.name)} ${rec.season} baseball roster breakdown: origins, size and class by position, freshman playing time and final-season players."></picture></a>
-      <div class="rc-row" style="margin-top:10px"><a class="rc-btn sm" href="${src}.png" download data-track="evidence_view" data-track-detail="breakdown:${esc(p.slug)}">Download image</a></div>
+      <a href="${src}.jpg" target="_blank" rel="noopener"><picture><source type="image/webp" srcset="${src}.webp"><img src="${src}.jpg" width="1080" height="1350" loading="lazy" decoding="async" alt="${esc(p.name)} ${rec.season} baseball roster breakdown: origins, size and class by position, freshman playing time and final-season players."></picture></a>
+      <div class="rc-row" style="margin-top:10px"><a class="rc-btn sm" href="${src}.jpg" download data-track="evidence_view" data-track-detail="breakdown:${esc(p.slug)}">Download image</a></div>
     </section>`;
   }
 
@@ -342,7 +342,7 @@
     U.navInit();
     readQuery();
     $("#demo").innerHTML = U.demoBanner(api);
-    fetch("data/school-evidence-v1.json?v=4").then(r => r.ok ? r.json() : null).then(d => { if (d && d.schools) { evidence = d.schools; if (programs.length) { renderAll(); route(); } } }).catch(() => {});
+    fetch("data/school-evidence-v1.json?v=5").then(r => r.ok ? r.json() : null).then(d => { if (d && d.schools) { evidence = d.schools; if (programs.length) { renderAll(); route(); } } }).catch(() => {});
     try { programs = await api.listPrograms(); } catch (e) { $("#results").innerHTML = `<div class="rc-empty">Couldn't load the directory. ${esc(e.message)}</div>`; return; }
     // Next camp per school, from Camp Finder. Loads after the list so it never slows the directory down.
     api.listCamps().then(cs => { nextCamp = L.nextCampByProgram(cs, L.todayET()); if (nextCamp.size) { renderList(); if (/^#school=/.test(location.hash)) route(); } }).catch(() => {});

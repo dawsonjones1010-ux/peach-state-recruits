@@ -18,7 +18,7 @@ const rng=(a,k,f)=>{const v=a.map(r=>r[k]).filter(x=>x!=null);return v.length?`$
 const used=G.filter(([g])=>tab[g].T);const sr=used.filter(([g])=>tab[g].SR);const srT=sr.reduce((a,[g])=>a+tab[g].SR,0);
 const top=[...sr].sort((a,b)=>tab[b[0]].SR-tab[a[0]].SR)[0];const cl=d.season;
 const P=rows.filter(r=>r.g==='P');const lhp=P.filter(r=>/^LHP/.test(r.pos)).length;
-const ST={GA:'Georgia',FL:'Florida',AL:'Alabama',SC:'South Carolina',NC:'North Carolina',TN:'Tennessee',TX:'Texas',CA:'California'};
+const ST={"AL": "Alabama", "AK": "Alaska", "AZ": "Arizona", "AR": "Arkansas", "CA": "California", "CO": "Colorado", "CT": "Connecticut", "DE": "Delaware", "FL": "Florida", "GA": "Georgia", "HI": "Hawaii", "ID": "Idaho", "IL": "Illinois", "IN": "Indiana", "IA": "Iowa", "KS": "Kansas", "KY": "Kentucky", "LA": "Louisiana", "ME": "Maine", "MD": "Maryland", "MA": "Massachusetts", "MI": "Michigan", "MN": "Minnesota", "MS": "Mississippi", "MO": "Missouri", "MT": "Montana", "NE": "Nebraska", "NV": "Nevada", "NH": "New Hampshire", "NJ": "New Jersey", "NM": "New Mexico", "NY": "New York", "NC": "North Carolina", "ND": "North Dakota", "OH": "Ohio", "OK": "Oklahoma", "OR": "Oregon", "PA": "Pennsylvania", "RI": "Rhode Island", "SC": "South Carolina", "SD": "South Dakota", "TN": "Tennessee", "TX": "Texas", "UT": "Utah", "VT": "Vermont", "VA": "Virginia", "WA": "Washington", "WV": "West Virginia", "WI": "Wisconsin", "WY": "Wyoming", "DC": "D.C.", "PR": "Puerto Rico", "ON": "Ontario", "BC": "British Columbia", "?": "Unlisted"};
 const states=Object.entries(d.states||{}).sort((a,b)=>b[1]-a[1]);const home=d.homeState||(states[0]||[])[0];const homeN=(d.states||{})[home]||0;
 const PT=d.playtime;const CL=['FR','SO','JR','SR'];const ptab=k=>{const t=CL.reduce((a,c)=>a+(PT[k][c]||0),0);return CL.map(c=>[c,Math.round((PT[k][c]||0)/t*100)])};
 const stack=k=>`<div class="stk">${ptab(k).map(([c,v],i)=>`<i class="c${i}" style="width:${v}%">${v>=9?v+'%':''}</i>`).join('')}</div>`;
@@ -77,5 +77,6 @@ ${PT?`<div class="two2"><div class="card"><div class="h">DO FRESHMEN PLAY? <smal
 <div class="bar"><div class="src">Source: official ${d.source.split("/")[0]} roster (checked ${d.checked})${PT?" and "+PT.season+" stats":""}. Redshirts counted in their class.${d.limit?" *Limit applies to D1 schools in the House settlement; some carry exempt players.":""}</div><div class="cta"><b>peachstaterecruits.com</b><span>Free roster check · more schools</span></div></div>
 </div>`;
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1080,height:1350}});await p.setContent(html);await p.waitForTimeout(200);
+await p.evaluate(()=>{const s=document.querySelector('.s.nopt');const g=()=>document.querySelector('.bar').getBoundingClientRect().top-document.querySelector('.mean').getBoundingClientRect().bottom;if(s&&g()<4)s.classList.remove('nopt');});
 const over=await p.evaluate(()=>{const m=document.querySelector('.mean').getBoundingClientRect().bottom,bar=document.querySelector('.bar').getBoundingClientRect().top;return Math.round(bar-m)});console.log('gap above footer:',over);
 await p.screenshot({path:out});await b.close();})();

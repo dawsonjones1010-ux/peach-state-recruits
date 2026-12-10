@@ -15,9 +15,18 @@ HSRE=re.compile(r'\b(HS|H\.S\.|High School|Academy|School|Prep|Christian|Catholi
 JNAMES=[l.strip() for l in open(__import__('os').path.join(__import__('os').path.dirname(__file__),'juco_names.txt')) if l.strip()]
 JRE=re.compile(r'\b('+'|'.join(re.escape(n) if not n in ('CC','JC') else n for n in JNAMES)+r')\b',re.I)
 def origin(p):
-    pv=(p.get('prev') or '').strip()
-    if not pv or HSRE.search(pv): return 'HS'
-    return 'JUCO' if JRE.search(pv) else '4YR'
+    pv=(p.get('prev') or '').strip(); hs=(p.get('hs') or '').strip()
+    cands=[]
+    for t in (pv,hs):
+        if not t: continue
+        pr=re.findall(r'\(([^()]+)\)',t)
+        if pr: cands.append(pr[-1].strip())
+        if '/' in t: cands.append(t.split('/')[-1].strip())
+    if pv and not HSRE.search(pv) and not re.search(r'\(|/',pv): cands.append(pv)
+    cands=[c for c in cands if c and not HSRE.search(c) and not re.fullmatch(r'[A-Z]{2}|[A-Z][a-z]{1,4}\.',c)]
+    if not cands: return 'HS'
+    c=cands[-1]
+    return 'JUCO' if JRE.search(c) else '4YR'
 rows=[];review=[]
 for p in now:
     o=origin(p);rows.append([p['pos'] or '',p['cls'] or '',f"{p['ft']}-{p['in']}" if p['ft'] else '',str(p['wt'] or ''),o])

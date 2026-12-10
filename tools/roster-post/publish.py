@@ -9,5 +9,5 @@ for slug in sys.argv[1].split(','):
     shutil.copy(d+'/evidence.txt', f'{REPO}/data/school-evidence/{slug}.txt')
     im=Image.open(d+'/post.png').convert('RGB')
     im.save(f'{REPO}/images/roster-breakdowns/{slug}-{season}.webp','WEBP',quality=86,method=6)
-    im.save(f'{REPO}/images/roster-breakdowns/{slug}-{season}.png',optimize=True)
+    im.save(f'{REPO}/images/roster-breakdowns/{slug}-{season}.jpg','JPEG',quality=86,optimize=True,progressive=True)
     print('published',slug,season)

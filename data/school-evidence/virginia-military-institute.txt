@@ -1,0 +1,27 @@
+#season 2027
+#checked 2026-12-10
+#url https://vmikeydets.com/sports/baseball/roster
+#coaches Sam Roberts|Head Coach;Alex Burbidge|Assistant Coach;Noah Cornwell|Assistant Coach;Gehrig Anglin|Assistant Coach/Recruiting Coordinator
+IF Jr.
+IF Sr.
+IF So.
+IF So.
+OF So.
+UT So.
+IF/C Jr.
+IF Jr.
+RHP Sr.
+LHP So.
+RHP Jr.
+C/DH Sr.
+RHP Sr.
+OF Jr.
+OF So.
+C So.
+RHP/IF So.
+LHP Jr.
+RHP Jr.
+LHP So.
+LHP So.
+LHP Sr.
+IF Jr.

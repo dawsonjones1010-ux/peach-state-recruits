@@ -1,0 +1,24 @@
+#season 2027
+#checked 2026-12-10
+#url https://radfordathletics.com/sports/baseball/roster
+#coaches Alex Guerra|Head Baseball Coach;Seth Lancaster|Assistant Baseball Coach & Recruiting Coordinator;Jason Foster|Assistant Baseball Coach & Pitching Coach;Nate Stocum|Assistant Baseball Coach;Jennifer Cole-Norton|Baseball Strength & Conditioning Coach
+MIF R-Sr.
+RHP R-So.
+MIF Jr.
+MIF R-Jr.
+UTL Sr.
+RHP R-So.
+RHP Jr.
+INF Jr.
+RHP So.
+RHP Sr.
+INF/RHP Sr.
+C Sr.
+OF Jr.
+LHP Sr.
+LHP/1B Sr.
+C R-Jr.
+UTL So.
+RHP Sr.
+RHP Jr.
+LHP Sr.
