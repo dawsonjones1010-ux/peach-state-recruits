@@ -47,9 +47,9 @@ td small{color:var(--mu);font-weight:600;font-size:15px;margin-left:4px}
 .two{display:grid;grid-template-columns:1.25fr 1fr;gap:12px}.two .card{margin-top:12px}
 .fb{margin-top:16px}.fb b{display:flex;justify-content:space-between;font-size:18px;font-weight:700}.fb b span:last-child{font-family:"Inter Display",Inter;font-size:24px;font-weight:800}
 .fb i{display:block;height:9px;border-radius:9px;background:var(--line);margin-top:5px;overflow:hidden}.fb i u{display:block;height:100%;background:var(--p)}
-.mean{display:grid;grid-template-columns:.85fr 1.15fr;gap:12px;margin-top:14px}
+.mean{margin-top:14px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto;justify-content:flex-end;max-width:420px}.chips span{background:var(--line);border-radius:999px;padding:6px 12px;font-size:16px;font-weight:700;white-space:nowrap}.chips b{color:var(--p)}
 .m1{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 20px;display:flex;gap:14px;align-items:center}
-.m1 .k{font-family:"Inter Display",Inter;font-size:62px;font-weight:800;color:var(--p);line-height:1}.m1 p{font-size:17px;line-height:1.35;color:#e6e8ec;font-weight:600}
+.m1 .k{font-family:"Inter Display",Inter;font-size:62px;font-weight:800;color:var(--p);line-height:1}.m1 p{max-width:330px;font-size:17px;line-height:1.35;color:#e6e8ec;font-weight:600}
 .ask{background:var(--p);color:var(--on);border-radius:18px;padding:14px 20px}.ask .h{color:var(--on);opacity:.75}.ask p{font-family:"Inter Display",Inter;font-size:25px;font-weight:800;line-height:1.15;margin-top:4px}
 .bar{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--card);border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 52px}
 .bar .src{font-size:13.5px;color:var(--mu);line-height:1.45;max-width:560px}.bar .cta{text-align:right}.bar .cta b{display:block;font-size:24px;font-weight:800;color:var(--p)}.bar .cta span{display:block;font-size:15px;font-weight:700;margin-top:2px}
@@ -64,8 +64,7 @@ td small{color:var(--mu);font-weight:600;font-size:15px;margin-left:4px}
 <table><tr><th></th>${C.map(c=>`<th class="${c==='SR'?'sr':''}">${c}</th>`).join('')}<th>TOT</th></tr>${used.map(([g,l])=>`<tr><td>${g==='UT'?'UT':g}</td>${C.map(c=>`<td class="${c==='SR'?'sr':tab[g][c]?'':'z'}">${tab[g][c]}</td>`).join('')}<td class="t">${tab[g].T}</td></tr>`).join('')}<tr><td>All</td>${C.map(c=>`<td class="${c==='SR'?'sr':''}">${used.reduce((a,[g])=>a+tab[g][c],0)}</td>`).join('')}<td class="t">${n}</td></tr></table></div>
 <div class="card"><div class="h">WHERE THEY CAME FROM</div>${[['High school','HS'],['4-year transfer','4YR'],['Junior college','JUCO']].map(([l,k])=>`<div class="fb"><b><span>${l}</span><span>${pct(k)}%</span></b><i><u style="width:${pct(k)}%"></u></i></div>`).join('')}
 <p style="font-size:14px;color:var(--mu);margin-top:10px;line-height:1.4">${from.HS} high school · ${from['4YR']} four-year · ${from.JUCO} JUCO</p></div></div>
-<div class="mean"><div class="m1"><div class="k">${srT}</div><p><b style="color:var(--p2)">CLASS OF ${cl}:</b> seniors and grads in their final season, ${tab[top[0]].SR} of them ${top[1].toLowerCase()}. Projected.</p></div>
-<div class="ask"><div class="h">ASK THE COACH</div><p>"How many ${top[1].toLowerCase()} are you adding in the ${cl} class?"</p></div></div>
+<div class="mean"><div class="m1"><div class="k">${srT}</div><p><b style="color:var(--p2)">CLASS OF ${cl}:</b> ${srT} seniors and grads are in their final season, ${tab[top[0]].SR} of them ${top[1].toLowerCase()}. Projected.</p><div class="chips">${sr.map(([g,l])=>`<span><b>${tab[g].SR}</b> ${tab[g].SR===1?({P:"Pitcher",C:"Catcher",IF:"Infielder",OF:"Outfielder",UT:"Utility"})[g]:l}</span>`).join('')}</div></div></div>
 <div class="bar"><div class="src">Source: official roster, ${d.source} · checked ${d.checked}. Redshirts counted in their class. Transfers, the portal and the draft change these numbers.</div><div class="cta"><b>peachstaterecruits.com</b><span>Free roster check · more schools</span></div></div>
 </div>`;
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1080,height:1350}});await p.setContent(html);await p.waitForTimeout(200);
