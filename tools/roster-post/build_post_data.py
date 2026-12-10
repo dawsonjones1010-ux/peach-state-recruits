@@ -12,7 +12,8 @@ def state(ht):
     k=t.lower().replace(' ','')
     return AP.get(k, AP.get(k.rstrip('.'), t))
 HSRE=re.compile(r'\b(HS|H\.S\.|High School|Academy|School|Prep|Christian|Catholic|Episcopal|Day)\b',re.I)
-JRE=re.compile(r'\b(CC|C\.C\.|Community College|Junior College|JC|Technical|Tech College|State College|Highlands College|Weatherford College|Walters State|Chipola|Wallace|Calhoun|Darlington Tech|Polk State|Santa Fe|Daytona State|Pensacola State|Gordon State|South Georgia State|East Georgia State|Florida SouthWestern|Iowa Western|McLennan|Navarro|Temple College|San Jacinto|Grayson|Seminole State|Northwest Florida|Chattahoochee Valley|Motlow|Columbia State|Cleveland State|Roane State|Jackson State|Dyersburg|Southern Union|Snead|Shelton State|Enterprise State|Lawson State|Bishop State|Coastal Alabama|Spartanburg Methodist|Patrick (&|and) Henry)\b',re.I)
+JNAMES=[l.strip() for l in open(__import__('os').path.join(__import__('os').path.dirname(__file__),'juco_names.txt')) if l.strip()]
+JRE=re.compile(r'\b('+'|'.join(re.escape(n) if not n in ('CC','JC') else n for n in JNAMES)+r')\b',re.I)
 def origin(p):
     pv=(p.get('prev') or '').strip()
     if not pv or HSRE.search(pv): return 'HS'

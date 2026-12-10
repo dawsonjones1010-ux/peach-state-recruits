@@ -342,7 +342,7 @@
     U.navInit();
     readQuery();
     $("#demo").innerHTML = U.demoBanner(api);
-    fetch("data/school-evidence-v1.json?v=2").then(r => r.ok ? r.json() : null).then(d => { if (d && d.schools) { evidence = d.schools; if (programs.length) { renderAll(); route(); } } }).catch(() => {});
+    fetch("data/school-evidence-v1.json?v=3").then(r => r.ok ? r.json() : null).then(d => { if (d && d.schools) { evidence = d.schools; if (programs.length) { renderAll(); route(); } } }).catch(() => {});
     try { programs = await api.listPrograms(); } catch (e) { $("#results").innerHTML = `<div class="rc-empty">Couldn't load the directory. ${esc(e.message)}</div>`; return; }
     // Next camp per school, from Camp Finder. Loads after the list so it never slows the directory down.
     api.listCamps().then(cs => { nextCamp = L.nextCampByProgram(cs, L.todayET()); if (nextCamp.size) { renderList(); if (/^#school=/.test(location.hash)) route(); } }).catch(() => {});
