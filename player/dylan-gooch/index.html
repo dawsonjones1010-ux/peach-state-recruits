@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <base href="../../">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Dylan Gooch, 2029 RHP/1B | Peach State Recruits</title>
-<meta name="description" content="Dylan Gooch is a Class of 2029 RHP/1B baseball player at Northview High School in Duluth, Georgia. 6&#x27;2&quot;, 170 lb. Film, metrics and scouting report.">
+<title>Dylan Gooch Baseball, 2029 RHP/1B | Peach State Recruits</title>
+<meta name="description" content="Watch Dylan Gooch&#x27;s highlight film: Class of 2029 RHP/1B at Northview High School (Duluth, Georgia). 6&#x27;2&quot;, 170 lb. Full scouting report and metrics.">
 <link rel="canonical" href="https://peachstaterecruits.com/player/dylan-gooch/">
-<meta property="og:title" content="Dylan Gooch, 2029 RHP/1B | Peach State Recruits">
-<meta property="og:description" content="Dylan Gooch is a Class of 2029 RHP/1B baseball player at Northview High School in Duluth, Georgia. 6&#x27;2&quot;, 170 lb. Film, metrics and scouting report.">
+<meta property="og:title" content="Dylan Gooch Baseball, 2029 RHP/1B | Peach State Recruits">
+<meta property="og:description" content="Watch Dylan Gooch&#x27;s highlight film: Class of 2029 RHP/1B at Northview High School (Duluth, Georgia). 6&#x27;2&quot;, 170 lb. Full scouting report and metrics.">
 <meta property="og:url" content="https://peachstaterecruits.com/player/dylan-gooch/">
 <meta property="og:site_name" content="Peach State Recruits">
 <meta property="og:image" content="https://peachstaterecruits.com/images/og/dylan-gooch.jpg">
@@ -16,8 +16,8 @@
 <meta property="og:image:alt" content="Dylan Gooch feature cover">
 <meta property="og:type" content="profile">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Dylan Gooch, 2029 RHP/1B | Peach State Recruits">
-<meta name="twitter:description" content="Dylan Gooch is a Class of 2029 RHP/1B baseball player at Northview High School in Duluth, Georgia. 6&#x27;2&quot;, 170 lb. Film, metrics and scouting report.">
+<meta name="twitter:title" content="Dylan Gooch Baseball, 2029 RHP/1B | Peach State Recruits">
+<meta name="twitter:description" content="Watch Dylan Gooch&#x27;s highlight film: Class of 2029 RHP/1B at Northview High School (Duluth, Georgia). 6&#x27;2&quot;, 170 lb. Full scouting report and metrics.">
 <meta name="twitter:image" content="https://peachstaterecruits.com/images/og/dylan-gooch.jpg">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ProfilePage", "url": "https://peachstaterecruits.com/player/dylan-gooch/", "mainEntity": {"@type": "Person", "name": "Dylan Gooch", "url": "https://peachstaterecruits.com/player/dylan-gooch/", "image": "https://peachstaterecruits.com/images/og/dylan-gooch.jpg", "affiliation": {"@type": "EducationalOrganization", "name": "Northview High School"}, "homeLocation": {"@type": "Place", "name": "Duluth, Georgia"}, "description": "Baseball, RHP/1B, Class of 2029"}, "dateModified": "2026-11-30T18:03:41-05:00"}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://peachstaterecruits.com/"}, {"@type": "ListItem", "position": 2, "name": "Players", "item": "https://peachstaterecruits.com/players.html"}, {"@type": "ListItem", "position": 3, "name": "Dylan Gooch", "item": "https://peachstaterecruits.com/player/dylan-gooch/"}]}</script>
@@ -211,7 +211,7 @@
       // Same rule as tools/build_stubs.py search_title: brand always, drop detail to stay near 60 characters.
       const who = [p.name + ",", p.gradYear, pos2].filter(Boolean).join(" ").replace(/,$/, "");
       const shortSch = String(school || "").replace(/\bHigh School\b/, "HS");
-      const ttl = [[school, metric], [shortSch, metric], [shortSch, ""], ["", ""]].map(([sc, mid]) => [who + (sc ? ", " + sc : ""), mid, "Peach State Recruits"].filter(Boolean).join(" | ")).find(t => t.length <= 60) || who + " | Peach State Recruits";
+      const ttl = (document.querySelector('meta[name="psr-fixed-title"]') || {}).content || [[school, metric], [shortSch, metric], [shortSch, ""], ["", ""]].map(([sc, mid]) => [who + (sc ? ", " + sc : ""), mid, "Peach State Recruits"].filter(Boolean).join(" | ")).find(t => t.length <= 60) || who + " | Peach State Recruits";
       const dsc = `${p.name} is a ${[p.gradYear ? "Class of " + p.gradYear : "", pos2].filter(Boolean).join(" ")} baseball player${school ? " at " + school : ""}${p.location ? " in " + p.location : ""}.${metric ? " " + metric.replace("mph FB", "mph fastball") + "." : ""} Film, metrics and scouting report on Peach State Recruits.`;
       document.title = ttl;
       const setMeta = (sel, attr, key, val) => { let m = document.querySelector(sel); if (!m) { m = document.createElement("meta"); m.setAttribute(attr, key); document.head.appendChild(m); } m.setAttribute("content", val); };

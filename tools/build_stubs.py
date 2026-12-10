@@ -203,39 +203,35 @@ TITLE_OVERRIDES = {
 }
 
 def search_title(p):
-    """'[Name], [Year] [POS], [School] | [one metric] | Peach State Recruits'. The metric is a real figure on file
-    (fastball or exit velocity, see title_metric); players with none yet show height and weight instead.
-    Long titles drop detail in this order: 'High School' -> 'HS', size, metric, school. The brand always stays."""
-    school = clean_school(p) or (p.get("team") or "") or (p.get("location") or "")
-    metric = title_metric(p)
-    size = size_text(p).replace(", ", " ")  # 6'4" 195 lb
-    who = f"{p['name']}, " + " ".join(x for x in [str(p.get("gradYear") or ""), title_pos(p)] if x)
-    # One brand pattern on every profile; keep titles near 60 characters by dropping detail, never the brand.
+    """Owner-approved pattern (Dec 10, 2026): '[Name] Baseball, [Year] [POS] | Peach State Recruits'. Matches how
+    people search a player ("name baseball"). Drops position, then year, if over 60 characters; the brand always stays."""
     brand = "Peach State Recruits"
-    for sch, mid in ((school, metric or size), (short_school(school), metric or size), (short_school(school), metric), (short_school(school), ""), ("", "")):
-        head = ", ".join(x for x in [who, sch] if x)
-        t = " | ".join(x for x in [head, mid, brand] if x)
-        if len(t) <= 60:
-            return t
-    return t
+    yr = str(p.get("gradYear") or "")
+    for pos in (title_pos(p), title_pos(p, 1), ""):
+        for y in (yr, ""):
+            mid = " ".join(x for x in [y, pos] if x)
+            t = f"{p['name']} Baseball" + (f", {mid}" if mid else "") + f" | {brand}"
+            if len(t) <= 60:
+                return t
+    return f"{p['name']} Baseball | {brand}"
 
 def search_description(p):
-    """Plain, factual search snippet (no emoji or hype): who, what, where, the metric and size on file."""
+    """Search snippet that gives a reason to click: the film, then the facts on file (metric, size, school)."""
     pos = re.sub(r"\s*/\s*", "/", (p.get("position") or "").strip())
     cls = f"Class of {p['gradYear']}" if p.get("gradYear") else ""
     school = clean_school(p) or (p.get("team") or "")
     metric = title_metric(p)
     size = size_text(p)
     who = " ".join(x for x in [cls, pos] if x)
-    where = " ".join(x for x in [f"at {school}" if school else "", f"in {p['location']}" if p.get("location") else ""] if x)
-    s1 = " ".join(x for x in [p["name"], f"is a {who} baseball player" if who else "plays baseball", where] if x) + "."
-    bits = [x for x in [metric, size] if x]
-    s2 = (" " + ", ".join(bits).replace(" mph FB", " mph fastball").replace(" 60-yard", " 60-yard dash") + ".") if bits else ""
-    for tail in (" Film, metrics and scouting report on Peach State Recruits.", " Film, metrics and scouting report.", " Film and scouting report.", ""):
-        cand = s1 + s2 + tail
-        if len(cand) <= 158:
-            return cand
-    return cand[:155].rsplit(" ", 1)[0] + "…"
+    lead = f"Watch {p['name']}'s highlight film" + (f": {who}" if who else "")
+    facts = ", ".join(x for x in [metric.replace(" mph FB", " mph fastball").replace(" 60-yard", " 60-yard dash") if metric else "", size] if x)
+    where = (f" at {school}" + (f" ({p['location']})" if p.get("location") else "")) if school else (f" from {p['location']}" if p.get("location") else "")
+    for tail in (" Full scouting report and metrics.", " Scouting report.", ""):
+        for wh in (where, ""):
+            cand = lead + wh + "." + (f" {facts}." if facts else "") + tail
+            if len(cand) <= 158:
+                return cand
+    return (lead + ".")[:155]
 
 def person_jsonld(p, url, img):
     """schema.org ProfilePage about the player, so search engines read the profile as a person."""
