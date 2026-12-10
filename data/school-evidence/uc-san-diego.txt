@@ -35,7 +35,7 @@ RHP/1B Fr.
 1B Jr.
 OF So.
 OF/1B Fr.
-OF/1B,LHP Fr.
+OF/1B/LHP Fr.
 LHP Jr.
 LHP/OF Fr.
 INF Fr.

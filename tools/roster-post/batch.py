@@ -54,8 +54,12 @@ def runpy(script, *a):
 
 def roster(path):
     h = open(path, encoding='utf-8', errors='ignore').read()
-    m = re.search(r'(20\d\d)(?:-\d\d)?\s+Baseball Roster', h)
-    season = int(m.group(1)) if m else None
+    t = (re.search(r'<title>(.*?)</title>', h, re.S) or re.search(r'', '')).group(1) if re.search(r'<title>', h) else ''
+    m = re.search(r'Fall\s+(20\d\d)|(20\d\d)\s+Fall', t)
+    season = int(m.group(1) or m.group(2)) + 1 if m else None
+    if not season:
+        m = re.search(r'(20\d\d)(?:-\d\d)?\s+Baseball(?: Roster)?', h)
+        season = int(m.group(1)) if m else None
     if not season:
         m = re.search(r'Baseball(?: Roster)?\s+(20\d\d)-(\d\d)\b', h) or re.search(r'Baseball(?: Roster)?\s+(20\d\d)\b', h)
         if m: season = int(m.group(1)) + (1 if m.lastindex == 2 else 0)
@@ -133,13 +137,25 @@ def theme(primary):
 YR = {'1ST': 'Fr.', '2ND': 'So.', '3RD': 'Jr.', '4TH': 'Sr.', '5TH': 'Gr.', '6TH': 'Gr.', 'FRESHMAN': 'Fr.', 'SOPHOMORE': 'So.', 'JUNIOR': 'Jr.', 'SENIOR': 'Sr.', 'GRADUATE': 'Gr.', 'GRAD': 'Gr.', 'GRADUATE STUDENT': 'Gr.'}
 def ncls(c):
     c = (c or '').strip(); u = c.upper().replace('.', '')
+    if 'FIFTH' in u or 'SIXTH' in u: return 'Gr.'
+    if 'FIRST-YEAR' in u or 'FIRST YEAR' in u: return 'Fr.'
+    for k, v in (('SENIOR', 'Sr.'), ('JUNIOR', 'Jr.'), ('SOPHOMORE', 'So.'), ('FRESHMAN', 'Fr.')):
+        if k in u and '-' in u: return v
     rs = u.startswith(('R-', 'RS', 'R ', 'REDSHIRT')) and not u.startswith('RS ') is False
     u2 = re.sub(r'^(REDSHIRT|R-|RS-?|R)\s*', '', u).strip()
     m = re.match(r'(1ST|2ND|3RD|4TH|5TH|6TH)', u2)
     if m: return YR[m.group(1)]
     return YR.get(u2, c)
+def npos1(t):
+    u = t.strip().upper()
+    if 'PITCH' in u: return 'LHP' if 'LEFT' in u else 'RHP' if 'RIGHT' in u else 'P'
+    for k, v in (('CATCH', 'C'), ('OUTFIELD', 'OF'), ('INFIELD', 'INF'), ('UTILITY', 'UTL'), ('FIRST BASE', '1B'), ('SECOND BASE', '2B'), ('THIRD BASE', '3B'), ('SHORTSTOP', 'SS'), ('DESIGNATED', 'DH')):
+        if k in u: return v
+    return t.strip()
+def npos(p):
+    return '/'.join(npos1(t) for t in re.split(r'\s*/\s*|\s*,\s*', p or '') if t.strip())
 def fixcls(pl):
-    for x in pl: x['cls'] = ncls(x.get('cls'))
+    for x in pl: x['cls'] = ncls(x.get('cls')); x['pos'] = npos(x.get('pos'))
     return pl
 
 def one(p):

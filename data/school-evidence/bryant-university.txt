@@ -42,5 +42,5 @@ RHP Gr.
 RHP/C Sr.
 LHP Sr.
 OF Jr.
-,C So.
+C So.
 INF So.

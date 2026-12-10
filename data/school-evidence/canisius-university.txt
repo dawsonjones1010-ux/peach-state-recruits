@@ -8,7 +8,7 @@ OF Sr.
 OF Jr.
 OF R-Jr.
 C So.
-Catcher Jr.
+C Jr.
 INF/OF Sr.
 INF Fr.
 RHP Sr.
