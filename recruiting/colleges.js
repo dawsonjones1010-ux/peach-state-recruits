@@ -5,8 +5,24 @@
   const api = window.PSRData.init();
   U.updateStamp(api, document.getElementById("lastUpdate"), "schools");
   const PAGE = 25;
-  let programs = [], user = null, saved = new Map(), page = 1, nextCamp = new Map();
-  const state = { q: "", bands: [], states: [], conference: "", verifiedOnly: false, maxNetPrice: "", hasAcademics: false, sort: "name", fromFml: false };
+  let programs = [], user = null, saved = new Map(), page = 1, nextCamp = new Map(), evidence = {};
+  const EV = window.PSREvidence;
+  // The player's class and position, for the roster check. This device only.
+  const ME_KEY = "psr_me_v1";
+  function readMe() {
+    try { const m = JSON.parse(localStorage.getItem(ME_KEY) || "null"); if (m && (m.grad || m.pos)) return m; } catch (_) {}
+    try {
+      const v = JSON.parse(localStorage.getItem("psr_level_summary_v1") || "null");
+      if (v && v.v === 1) {
+        const t = String(v.position || "").toLowerCase();
+        const pos = /pitch/.test(t) ? "P" : /catch/.test(t) ? "C" : /outfield|^of|center|left|right field/.test(t) ? "OF" : /infield|short|base|^if|^ss|^1b|^2b|^3b/.test(t) ? "INF" : "";
+        return { grad: v.gradYear || "", pos };
+      }
+    } catch (_) {}
+    return { grad: "", pos: "" };
+  }
+  function saveMe(m) { try { localStorage.setItem(ME_KEY, JSON.stringify(m)); } catch (_) {} }
+  const state = { evOnly: false, q: "", bands: [], states: [], conference: "", verifiedOnly: false, maxNetPrice: "", hasAcademics: false, sort: "name", fromFml: false };
 
   function readQuery() {
     const p = new URLSearchParams(location.search);
@@ -15,6 +31,7 @@
     else if (p.get("levels")) state.bands = L.bandsFromLevels(p.get("levels").split(","));
     if (p.get("state")) state.states = [p.get("state")];
     if (p.get("verified") === "1") state.verifiedOnly = true;
+    if (p.get("roster") === "1") state.evOnly = true;
     state.maxNetPrice = p.get("budget") || "";
     state.hasAcademics = p.get("academics") === "1";
     state.conference = p.get("conference") || "";
@@ -31,6 +48,7 @@
     if (state.bands.length) p.set("bands", state.bands.join(","));
     if (state.states.length) p.set("state", state.states[0]);
     if (state.verifiedOnly) p.set("verified", "1");
+    if (state.evOnly) p.set("roster", "1");
     if (state.fromFml) p.set("from", "fml");
     if (new URLSearchParams(location.search).get("demo") === "1") p.set("demo", "1");
     const qs = p.toString();
@@ -58,6 +76,7 @@
         <label class="rc-field" style="margin-top:12px">Max average net price ($/year)<input class="rc-input" type="number" id="fBudget" min="0" value="${esc(state.maxNetPrice)}"${!coverage.cost && state.maxNetPrice === '' ? ' disabled' : ''}><small>${coverage.cost ? 'Only includes schools with sourced cost data.' : 'No source-labeled average net prices loaded yet.'} Average net price is not your financial aid offer.</small></label>
         <label class="rc-check" style="margin-top:12px"><input type="checkbox" id="fAcad"${state.hasAcademics ? " checked" : ""}>Only schools with loaded academic or cost data</label>
         <p class="rc-small">${coverage.academics.toLocaleString()} schools currently have source-labeled academic or cost data. <a class="rc-link" href="recruiting-roadmap.html#cost">Compare your own college costs</a>.</p>
+        ${Object.keys(evidence).length ? `<label class="rc-check rc-ev-filter" style="margin-top:12px"><input type="checkbox" id="fEv"${state.evOnly ? " checked" : ""}>Only schools with a roster check <span class="rc-small">(${Object.keys(evidence).length})</span></label>` : ""}
         <label class="rc-check" style="margin-top:12px"><input type="checkbox" id="fVer"${state.verifiedOnly ? " checked" : ""}>Only schools with an official athletics site</label>
         <label class="rc-field" style="margin-top:12px">Sort<select class="rc-select" id="fSort">
           <option value="name"${state.sort === "name" ? " selected" : ""}>Name</option>
@@ -68,7 +87,7 @@
       </form>
       <div class="rc-panel">
         <h3>About this directory</h3>
-        <p class="rc-small" style="margin:0">Schools come from public listings of college baseball programs. An "Official site" badge means the listing links to the school's official athletics website. Academic and cost figures come from the U.S. Department of Education College Scorecard and show their reporting year. Blank means not loaded yet. We never list coach contacts, roster openings, scholarships or admission chances.</p>
+        <p class="rc-small" style="margin:0">Schools come from public listings of college baseball programs. An "Official site" badge means the listing links to the school's official athletics website. Academic and cost figures come from the U.S. Department of Education College Scorecard and show their reporting year. Blank means not loaded yet. For a growing set of schools we count the official roster at each position, with the date we checked. We never claim a roster opening, scholarship or admission chance.</p>
       </div>`;
   }
 
@@ -99,7 +118,7 @@
     return `<article class="rc-card">
       <div>
         <h3><a href="#school=${encodeURIComponent(p.slug)}">${esc(p.name)}</a></h3>
-        <div class="rc-meta">${U.levelBadge(p.level === "NCAA D1" ? L.BAND_LABELS[L.bandOf(p)] : p.level)}${p.conference ? `<span>${esc(p.conference)}</span>` : ""}<span>${esc([p.city, p.state].filter(Boolean).join(", "))}</span>${U.statusBadge(p)}</div>
+        <div class="rc-meta">${U.levelBadge(p.level === "NCAA D1" ? L.BAND_LABELS[L.bandOf(p)] : p.level)}${p.conference ? `<span>${esc(p.conference)}</span>` : ""}<span>${esc([p.city, p.state].filter(Boolean).join(", "))}</span>${U.statusBadge(p)}${evidence[p.slug] ? `<span class="rc-ev-tag">Roster checked</span>` : ""}</div>
         ${cardStats(p)}
         ${nextCampHtml(p)}
       </div>
@@ -113,7 +132,8 @@
 
   function renderList() {
     const res = L.filterPrograms(programs, Object.assign({}, state, { verifiedOnly: false }))
-      .filter(p => !state.verifiedOnly || U.safeUrl(p.athletics_url));
+      .filter(p => !state.verifiedOnly || U.safeUrl(p.athletics_url))
+      .filter(p => !state.evOnly || evidence[p.slug]);
     const pages = Math.max(1, Math.ceil(res.length / PAGE));
     page = Math.min(page, pages);
     const slice = res.slice((page - 1) * PAGE, page * PAGE);
@@ -150,8 +170,9 @@
     $("#fBudget").oninput = e => { state.maxNetPrice = e.target.value; upd(); };
     $("#fAcad").onchange = e => { state.hasAcademics = e.target.checked; upd(); };
     $("#fVer").onchange = e => { state.verifiedOnly = e.target.checked; upd(); };
+    if ($("#fEv")) $("#fEv").onchange = e => { state.evOnly = e.target.checked; upd(); };
     $("#fSort").onchange = e => { state.sort = e.target.value; upd(); };
-    $("#fClear").onclick = () => { Object.assign(state, { q: "", bands: [], states: [], conference: "", verifiedOnly: false, maxNetPrice: "", hasAcademics: false, sort: "name", fromFml: false }); renderAll(); };
+    $("#fClear").onclick = () => { Object.assign(state, { evOnly: false, q: "", bands: [], states: [], conference: "", verifiedOnly: false, maxNetPrice: "", hasAcademics: false, sort: "name", fromFml: false }); renderAll(); };
     f.addEventListener("submit", e => e.preventDefault());
   }
 
@@ -164,6 +185,43 @@
   function money(v) { return v == null ? null : L.money(v); }
   function pct(v) { return v == null ? null : Math.round(v * 100) + "%"; }
   function range(a, b) { return a == null && b == null ? null : `${a ?? "?"}–${b ?? "?"}`; }
+
+  // "Why this school, why now?" Official roster counts, projected departures and what's unknown, kept apart.
+  function evidenceHtml(p) {
+    const rec = evidence[p.slug];
+    if (!rec || !EV) return "";
+    const me = readMe();
+    const years = []; for (let y = 2026; y <= 2031; y++) years.push(y);
+    const o = EV.outlook(rec, me.grad, me.pos === "INF" ? "SS" : me.pos === "OF" ? "OF" : me.pos);
+    const c = EV.contactLine(o);
+    const checked = rec.checked ? L.fmtDate(rec.checked) : "";
+    const pick = `<div class="rc-ev-me"><label class="rc-field">Your class<select class="rc-select" id="evGrad"><option value="">Choose</option>${years.map(y => `<option${String(me.grad) === String(y) ? " selected" : ""}>${y}</option>`).join("")}</select></label>
+      <label class="rc-field">Your position<select class="rc-select" id="evPos"><option value="">Choose</option>${[["P", "Pitcher"], ["C", "Catcher"], ["INF", "Infielder"], ["OF", "Outfielder"]].map(([v, l]) => `<option value="${v}"${me.pos === v ? " selected" : ""}>${l}</option>`).join("")}</select></label></div>`;
+    let rows = "";
+    if (o.status === "ok" || o.status === "roster_current") {
+      rows += `<li><span class="rc-ev-k rc-ev-official">Official</span><span><b>${o.onRoster} ${esc(o.groupLabel.toLowerCase())}</b> on the ${o.season} roster${o.lhp ? ` (${o.lhp} left-handed)` : ""}.</span></li>`;
+      if (o.status === "ok") rows += `<li><span class="rc-ev-k rc-ev-proj">Projected</span><span><b>${o.leaving} of them</b> ${o.yearsOut === 1 ? (o.leaving === 1 ? "is in his final season" : "are in their final season") : (o.leaving === 1 ? "is set to finish" : "are set to finish")} before your first spring (${o.firstSeason}), going by class year. Transfers, redshirts and the draft change this.</span></li>`;
+      else rows += `<li><span class="rc-ev-k rc-ev-proj">Projected</span><span>This roster is already your first season. Ask the coach where your class stands.</span></li>`;
+    } else if (o.status === "too_early") {
+      rows += `<li><span class="rc-ev-k rc-ev-official">Official</span><span>The ${rec.season} roster is posted, but you arrive ${o.firstSeason - rec.season} seasons later. Too early to read anything from it.</span></li>`;
+    } else {
+      rows += `<li><span class="rc-ev-k rc-ev-official">Official</span><span>Pick your class and position to count the players at your spot on the ${rec.season} roster.</span></li>`;
+    }
+    rows += `<li><span class="rc-ev-k rc-ev-unknown">Unknown</span><span>Who has already committed in your class, transfers in or out, and how many ${o.one ? esc(o.one) + "s" : "players"} they plan to add. Only the staff knows. Ask.</span></li>`;
+    const ask = o.status === "ok" ? `How many ${esc(o.one)}s are you looking to add in the ${me.grad} class?` : "Where does my class stand in your recruiting right now?";
+    return `<section class="rc-panel rc-ev" id="why">
+      <h3>Why this school, why now?</h3>
+      ${pick}
+      <ul class="rc-ev-list">${rows}</ul>
+      <div class="rc-ev-ask"><b>Question to ask the coach</b><p>${ask}</p></div>
+      ${c ? `<p class="rc-small" style="margin:10px 0 0">Recruiting contact on the roster page: <b>${esc(c.name)}</b>, ${esc(c.title)}.</p>` : ""}
+      <p class="rc-small" style="margin:6px 0 0">Source: <a class="rc-link" href="${esc(rec.url)}" target="_blank" rel="noopener">official ${rec.season} roster</a>${checked ? `, checked ${esc(checked)}` : ""}. Counts players listed at more than one position in each.</p>
+      <div class="rc-row" style="margin-top:12px">
+        <button class="rc-btn ${saved.get(p.id) ? "dark" : "primary"} sm" data-save="${esc(p.id)}" aria-pressed="${saved.get(p.id) ? "true" : "false"}">${saved.get(p.id) ? "Saved" : "Save school"}</button>
+        <a class="rc-btn sm" href="${emailHref(p)}${emailHref(p).includes("?") ? "&" : "?"}fact=1" data-track="evidence_email_click" data-track-detail="${esc(p.slug)}">Email with this fact</a>
+      </div>
+    </section>`;
+  }
 
   function detailHtml(p) {
     const s = saved.get(p.id);
@@ -197,6 +255,7 @@
               <dt>Last checked</dt><dd>${p.last_checked ? esc(L.fmtDate(p.last_checked)) : "Official links not checked yet"}</dd>
             </dl>
           </section>
+          ${evidenceHtml(p)}
           <section class="rc-panel">
             <h3>Academics and cost</h3>
             ${hasAcad ? `<dl class="rc-dl">${acad.filter(a => a[1] != null).map(a => `<dt>${esc(a[0])}</dt><dd>${esc(a[1])}</dd>`).join("")}</dl>
@@ -237,7 +296,10 @@
       else { det.innerHTML = detailHtml(p); document.title = `${p.name} Baseball | College Finder | Peach State Recruits`; }
       main.classList.add("rc-hide"); det.classList.remove("rc-hide");
       const b = $("#back"); if (b) b.onclick = e => { e.preventDefault(); location.hash = ""; };
-      window.scrollTo(0, 0);
+      const onMe = () => { const m = { grad: ($("#evGrad") || {}).value || "", pos: ($("#evPos") || {}).value || "" }; saveMe(m); if (window.PSR && PSR.track) PSR.track("evidence_me_set", p.slug + ":" + m.grad + ":" + m.pos); const y = window.scrollY; route(); window.scrollTo(0, y); };
+      if ($("#evGrad")) { $("#evGrad").onchange = onMe; $("#evPos").onchange = onMe; }
+      if (p && evidence[p.slug] && route._seen !== p.slug) { route._seen = p.slug; if (window.PSR && PSR.track) PSR.track("evidence_view", p.slug); }
+      if (!route._keep) window.scrollTo(0, 0);
     } else {
       det.classList.add("rc-hide"); main.classList.remove("rc-hide");
       document.title = "College Finder: Baseball Programs | Peach State Recruits";
@@ -266,6 +328,7 @@
     U.navInit();
     readQuery();
     $("#demo").innerHTML = U.demoBanner(api);
+    fetch("data/school-evidence-v1.json?v=1").then(r => r.ok ? r.json() : null).then(d => { if (d && d.schools) { evidence = d.schools; if (programs.length) { renderAll(); route(); } } }).catch(() => {});
     try { programs = await api.listPrograms(); } catch (e) { $("#results").innerHTML = `<div class="rc-empty">Couldn't load the directory. ${esc(e.message)}</div>`; return; }
     // Next camp per school, from Camp Finder. Loads after the list so it never slows the directory down.
     api.listCamps().then(cs => { nextCamp = L.nextCampByProgram(cs, L.todayET()); if (nextCamp.size) { renderList(); if (/^#school=/.test(location.hash)) route(); } }).catch(() => {});

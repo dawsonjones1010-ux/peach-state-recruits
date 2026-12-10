@@ -491,7 +491,18 @@
     if ((S.drafts || []).some(d => d.program_id === s.program_id && d.status !== "sent")) return "drafted";
     return "researching";
   }
+  // One line per saved school that has a roster check (see recruiting/evidence.js).
+  function evLine(p) {
+    const EV = window.PSREvidence, rec = S.evidence && p.slug && S.evidence[p.slug];
+    if (!EV || !rec) return "";
+    const pr = S.profile || {}, o = EV.outlook(rec, pr.grad_year, pr.primary_position);
+    const txt = o.status === "ok" ? `${o.onRoster} ${o.groupLabel.toLowerCase()} on the ${o.season} roster. ${o.leaving} projected to finish before your first spring.`
+      : o.status === "need_input" ? `Add your class and position to your profile to count your spot on the ${rec.season} roster.`
+      : o.status === "too_early" ? `${rec.season} roster posted. Too early to read for your class.` : `${o.onRoster} ${o.groupLabel.toLowerCase()} on the ${o.season} roster.`;
+    return `<p class="rc-small" style="margin:8px 0 0"><span class="rc-ev-tag">Roster checked</span> ${esc(txt)} <a class="rc-link" href="colleges.html#school=${encodeURIComponent(p.slug)}">Why this school</a></p>`;
+  }
   function renderSaved() {
+    if (!S.evidence && !S.evLoading && window.PSREvidence) { S.evLoading = true; fetch("data/school-evidence-v1.json?v=1").then(r => r.ok ? r.json() : null).then(d => { S.evidence = (d && d.schools) || {}; if (document.querySelector("[data-saved]")) renderSaved(); }).catch(() => { S.evidence = {}; }); }
     const rows = S.saved.map(s => ({ s, p: S.byId.get(s.program_id) || { name: "(school removed)", level: "" }, st: L.schoolStatus(s.program_id, S.comms) }))
       .sort((a, b) => ["high", "medium", "low"].indexOf(a.s.interest) - ["high", "medium", "low"].indexOf(b.s.interest) || a.p.name.localeCompare(b.p.name));
     const lv = {}; rows.forEach(r => lv[r.p.level] = (lv[r.p.level] || 0) + 1);
@@ -507,7 +518,7 @@
         <article class="rc-panel" data-saved="${esc(s.id)}">
           <div class="rc-spread"><div><h3 style="margin:0 0 4px;font-family:var(--body);font-weight:800;font-size:18px;text-transform:none;letter-spacing:0;line-height:1.3"><a href="colleges.html#school=${encodeURIComponent(p.slug || "")}">${esc(p.name)}</a></h3>
             <div class="rc-meta" style="margin:0"><span class="rc-out rc-out-${out}">${esc(OUT[out])}</span>${p.level ? U.levelBadge(p.level) : ""}<span>${esc([p.city, p.state].filter(Boolean).join(", "))}</span>
-            <span>${st.sent} sent · ${st.received} received${st.lastOn ? ` · last ${esc(L.fmtDate(st.lastOn))}` : ""}</span>${st.nextFollowUpOn ? `<span${st.nextFollowUpOn <= L.toISO(today()) ? ' class="rc-badge peach"' : ""}>Next follow-up ${esc(L.fmtDate(st.nextFollowUpOn))}${st.nextFollowUpOn <= L.toISO(today()) ? " · due" : ""}</span>` : (st.sent ? "<span>No follow-up date</span>" : "")}${st.awaitingReply ? '<span class="rc-badge peach">Coach replied</span>' : ""}</div></div>
+            <span>${st.sent} sent · ${st.received} received${st.lastOn ? ` · last ${esc(L.fmtDate(st.lastOn))}` : ""}</span>${st.nextFollowUpOn ? `<span${st.nextFollowUpOn <= L.toISO(today()) ? ' class="rc-badge peach"' : ""}>Next follow-up ${esc(L.fmtDate(st.nextFollowUpOn))}${st.nextFollowUpOn <= L.toISO(today()) ? " · due" : ""}</span>` : (st.sent ? "<span>No follow-up date</span>" : "")}${st.awaitingReply ? '<span class="rc-badge peach">Coach replied</span>' : ""}</div>${evLine(p)}</div>
             <div class="rc-row"><a class="rc-btn sm primary" href="#emails?program=${esc(s.program_id)}&kind=${st.sent ? "update" : "introduction"}">Draft email</a><a class="rc-btn sm" href="#tracker?program=${esc(s.program_id)}">Log message</a></div></div>
           <div class="rc-grid3" style="margin-top:12px">
             <label class="rc-field">Interest<select class="rc-select" data-f="interest">${["high", "medium", "low"].map(x => `<option value="${x}"${x === s.interest ? " selected" : ""}>${x[0].toUpperCase() + x.slice(1).replace(/_/g, " ")}</option>`).join("")}</select></label>

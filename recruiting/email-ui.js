@@ -20,6 +20,9 @@
   const options=Object.entries(E.KINDS).map(([k,v])=>`<option value="${k}" ${kind===k?'selected':''}>${v}</option>`).join('');
   const sLabel=p=>p.name+' · '+p.level+(p.state?' · '+p.state:'');
   let step=draft?'out':1;
+  // Roster fact (official roster count at the player's position), only for schools with a roster check.
+  const EV=window.PSREvidence;let evidence={},wantFact=params.get('fact')==='1'||!!(prior.details&&prior.details.rosterFact);
+  const evRec=()=>selected&&evidence[selected.slug]||null;
   const moreMenu=opts.api
     ? `<details class="ec-more"><summary>More</summary><button type="button" class="ec-button" id="ecSave">Save to my drafts</button><button type="button" class="ec-button" id="ecSent">I already sent it: log in tracker</button><button type="button" class="ec-button" id="ecEml">Download draft (.eml)</button></details>`
     : `<details class="ec-more"><summary>More</summary><button type="button" class="ec-button" id="ecSaveLocal">Save draft on this device</button><button type="button" class="ec-button" id="ecRestore">Restore device draft</button><button type="button" class="ec-button" id="ecClear">Clear device draft</button><button type="button" class="ec-button" id="ecEml">Download draft (.eml)</button><p class="ec-help">Device drafts are optional and readable by anyone using this browser. For account-based drafts and reminders, use <a href="my-recruiting.html#emails">My Recruiting</a>.</p></details>`;
@@ -109,12 +112,13 @@
    profile.grad_year=value('grad_year')?Number(value('grad_year')):null;profile.gpa=value('gpa')?Number(value('gpa')):null;
    for(const k of ['height_in','weight_lb','sat','act'])profile[k]=value(k)?Number(value(k)):null;
    $$('[name^="m_"]',form).forEach(el=>{const k=el.name.slice(2);if(el.value==='')delete profile.metrics[k];else profile.metrics[k]=Number(el.value);});
-   measurement.date=value('measurement_date');for(const k of ['reason','update','schedule','travelTeam','measureSource','hsCoach','clubCoach','gpaScale','eventMode','researchUrl'])details[k]=value(k);
+   measurement.date=value('measurement_date');{const r=evRec();details.rosterFact=wantFact&&r&&EV?EV.emailFact(EV.outlook(r,profile.grad_year,profile.primary_position)):'';}for(const k of ['reason','update','schedule','travelTeam','measureSource','hsCoach','clubCoach','gpaScale','eventMode','researchUrl'])details[k]=value(k);
    details.questionnaire=field('questionnaire').checked;details.videoChecked=field('videoChecked').checked;kind=value('kind');
    return {profile,program:selected||{name:value('school')},details,measurement,coachName:value('coach'),kind,event:{title:value('eventTitle'),start_date:value('eventDate'),city:value('eventWhere')},lastSentOn:(opts.comms||[]).filter(c=>c.program_id===selected?.id&&c.direction==='sent').sort((a,b)=>b.occurred_on.localeCompare(a.occurred_on))[0]?.occurred_on,generatedForSchool,otherPrograms:saved.map(s=>programs.find(p=>p.id===s.program_id)).filter(Boolean)};
   };
   const current=()=>({subject:$('#ecSubject',root).value,body:$('#ecBody',root).value,to:value('to')});
-  function sourceLinks(){const links=selected?[['Official baseball staff',selected.staff_url||selected.athletics_url],['Recruiting questionnaire',selected.questionnaire_url],['Official roster',selected.roster_url]]:[];$('#ecOfficial',root).innerHTML=links.filter(([,u])=>E.url(u)).map(([label,u])=>`<a href="${esc(E.url(u))}" target="_blank" rel="noopener">${label}</a>`).join('')||'<p class="ec-help">Find the recruiting coordinator or appropriate coach on the official athletics staff page. Enter the address yourself; no contacts are guessed.</p>';}
+  function sourceLinks(){const links=selected?[['Official baseball staff',selected.staff_url||selected.athletics_url],['Recruiting questionnaire',selected.questionnaire_url],['Official roster',selected.roster_url]]:[];$('#ecOfficial',root).innerHTML=links.filter(([,u])=>E.url(u)).map(([label,u])=>`<a href="${esc(E.url(u))}" target="_blank" rel="noopener">${label}</a>`).join('')||'<p class="ec-help">Find the recruiting coordinator or appropriate coach on the official athletics staff page. Enter the address yourself; no contacts are guessed.</p>';
+   const r=evRec();if(r&&EV){$('#ecOfficial',root).insertAdjacentHTML('beforeend',`<div class="ec-fact"><label><input type="checkbox" id="ecFact" ${wantFact?'checked':''}> Add one fact from their official ${r.season} roster</label><small>Counts players at your position on the roster page. It never claims an opening.</small></div>`);$('#ecFact',root).onchange=e=>{wantFact=e.target.checked;};}}
   function refresh(){const c=context(),d=current(),r=E.inspect(d,c);$('#ecWordCount',root).textContent=r.words+' words';$('#ecSubjectCount',root).textContent=r.subjectCharacters+' subject characters';$('#ecEdited',root).textContent=manual?'Your edited draft':'Template draft';$('#ecEventFields',root).hidden=kind!=='event_invite';{const u=$('#ecUpdateField',root);if(u)u.hidden=kind==='introduction'||kind==='event_invite';}
    const comm=E.communication(selected?.level,profile.grad_year),commEl=$('#ecCommunication',root);commEl.textContent=comm.text;commEl.classList.toggle('is-shutdown',comm.calendar?.type==='shutdown');
    if(comm.calendar?.source){const a=document.createElement('a');a.href=comm.calendar.source;a.textContent=' Official NCAA calendar';a.target='_blank';a.rel='noopener';commEl.appendChild(a);}
@@ -123,7 +127,7 @@
    $('#ecReview',root).innerHTML=`<div class="ec-review"><h4>${r.blocking.length?'Before you send':(missing.length?'A few optional items left':'Core details are present')}</h4>${missing.length?`<p>${missing.length} item${missing.length===1?'':'s'} still missing · no reply prediction</p>${list}`:'<p>Core details are present · no reply prediction</p>'}${r.warnings.length?`<details><summary>${r.warnings.length} editing / context notes</summary><ul>${r.warnings.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:''}</div>`;
    return {c,d,r};
   }
-  function generate(force=false){const c=context();if(!form.reportValidity())return false;const result=E.build(kind,c);generatedForSchool=c.program.name;$('#ecSubject',root).value=result.subject;$('#ecBody',root).value=result.body;manual=false;
+  function generate(force=false){const c=context();if(!form.reportValidity())return false;const result=E.build(kind,c);if(c.details.rosterFact&&window.PSR&&window.PSR.track)window.PSR.track('email_fact_added',selected&&selected.slug||'');generatedForSchool=c.program.name;$('#ecSubject',root).value=result.subject;$('#ecBody',root).value=result.body;manual=false;
    $('#ecSubjectOptions',root).innerHTML=E.subjectOptions(kind,c).map((s,i)=>`<button type="button" data-ec-subject="${i}" title="${esc(s)}">${i===0?'Simple':i===1?'With measurement':'Purpose first'}</button>`).join('');$$('[data-ec-subject]',root).forEach(b=>b.onclick=()=>{$('#ecSubject',root).value=E.subjectOptions(kind,context())[+b.dataset.ecSubject];manual=true;refresh();});refresh();status('Draft built. Edit it and read it aloud before sending.');return true;}
   // A coach email needs who it's from: name, grad year and position. Say exactly what's missing, next to the field.
   function requireYou(){
@@ -164,6 +168,7 @@
    const edit=$('#ecEditSteps',root);if(edit)edit.onclick=()=>showStep(3);
   }
   sourceLinks();
+  if(EV)fetch('data/school-evidence-v1.json?v=1').then(r=>r.ok?r.json():null).then(d=>{if(d&&d.schools){evidence=d.schools;sourceLinks();}}).catch(()=>{});
   if(!standalone&&!draft)generate();
   else refresh();
   if(standalone)showStep(step);
