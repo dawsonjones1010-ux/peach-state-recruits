@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <base href="../../">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Teagan Leach, 2027 1B/LHP | Peach State Recruits</title>
+<title>Teagan Leach Baseball, 2027 1B/LHP | Peach State Recruits</title>
+<meta name="psr-fixed-title" content="Teagan Leach Baseball, 2027 1B/LHP | Peach State Recruits">
 <meta name="description" content="Teagan Leach is a Class of 2027 1B/LHP baseball player at PDG Academy. 6&#x27;3&quot;, 220 lb. Film, metrics and scouting report on Peach State Recruits.">
 <link rel="canonical" href="https://peachstaterecruits.com/player/teagan-leach/">
-<meta property="og:title" content="Teagan Leach, 2027 1B/LHP | Peach State Recruits">
+<meta property="og:title" content="Teagan Leach Baseball, 2027 1B/LHP | Peach State Recruits">
 <meta property="og:description" content="Teagan Leach is a Class of 2027 1B/LHP baseball player at PDG Academy. 6&#x27;3&quot;, 220 lb. Film, metrics and scouting report on Peach State Recruits.">
 <meta property="og:url" content="https://peachstaterecruits.com/player/teagan-leach/">
 <meta property="og:site_name" content="Peach State Recruits">
@@ -16,7 +17,7 @@
 <meta property="og:image:alt" content="Teagan Leach feature cover">
 <meta property="og:type" content="profile">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Teagan Leach, 2027 1B/LHP | Peach State Recruits">
+<meta name="twitter:title" content="Teagan Leach Baseball, 2027 1B/LHP | Peach State Recruits">
 <meta name="twitter:description" content="Teagan Leach is a Class of 2027 1B/LHP baseball player at PDG Academy. 6&#x27;3&quot;, 220 lb. Film, metrics and scouting report on Peach State Recruits.">
 <meta name="twitter:image" content="https://peachstaterecruits.com/images/og/teagan-leach.jpg">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ProfilePage", "url": "https://peachstaterecruits.com/player/teagan-leach/", "mainEntity": {"@type": "Person", "name": "Teagan Leach", "url": "https://peachstaterecruits.com/player/teagan-leach/", "image": "https://peachstaterecruits.com/images/og/teagan-leach.jpg", "affiliation": {"@type": "EducationalOrganization", "name": "PDG Academy"}, "description": "Baseball, 1B/LHP, Class of 2027"}, "dateModified": "2026-11-28T20:54:17-05:00"}</script>
@@ -211,7 +212,7 @@
       // Same rule as tools/build_stubs.py search_title: brand always, drop detail to stay near 60 characters.
       const who = [p.name + ",", p.gradYear, pos2].filter(Boolean).join(" ").replace(/,$/, "");
       const shortSch = String(school || "").replace(/\bHigh School\b/, "HS");
-      const ttl = [[school, metric], [shortSch, metric], [shortSch, ""], ["", ""]].map(([sc, mid]) => [who + (sc ? ", " + sc : ""), mid, "Peach State Recruits"].filter(Boolean).join(" | ")).find(t => t.length <= 60) || who + " | Peach State Recruits";
+      const ttl = (document.querySelector('meta[name="psr-fixed-title"]') || {}).content || [[school, metric], [shortSch, metric], [shortSch, ""], ["", ""]].map(([sc, mid]) => [who + (sc ? ", " + sc : ""), mid, "Peach State Recruits"].filter(Boolean).join(" | ")).find(t => t.length <= 60) || who + " | Peach State Recruits";
       const dsc = `${p.name} is a ${[p.gradYear ? "Class of " + p.gradYear : "", pos2].filter(Boolean).join(" ")} baseball player${school ? " at " + school : ""}${p.location ? " in " + p.location : ""}.${metric ? " " + metric.replace("mph FB", "mph fastball") + "." : ""} Film, metrics and scouting report on Peach State Recruits.`;
       document.title = ttl;
       const setMeta = (sel, attr, key, val) => { let m = document.querySelector(sel); if (!m) { m = document.createElement("meta"); m.setAttribute(attr, key); document.head.appendChild(m); } m.setAttribute("content", val); };

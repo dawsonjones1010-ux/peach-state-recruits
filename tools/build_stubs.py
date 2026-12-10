@@ -195,6 +195,13 @@ def size_text(p):
         w += " lb"
     return ", ".join(x for x in [h, w] if x)
 
+# Owner-approved search titles that replace the generated one (Dec 10, 2026). The page keeps them after JS loads
+# via <meta name="psr-fixed-title">.
+TITLE_OVERRIDES = {
+    "teagan-leach": "Teagan Leach Baseball, 2027 1B/LHP | Peach State Recruits",
+    "romeo-briones": "Romeo Briones Baseball, 2028 1B/OF | Peach State Recruits",
+}
+
 def search_title(p):
     """'[Name], [Year] [POS], [School] | [one metric] | Peach State Recruits'. The metric is a real figure on file
     (fastball or exit velocity, see title_metric); players with none yet show height and weight instead.
@@ -370,7 +377,7 @@ def main():
         keep.add(slug)
         cls = f"Class of {p['gradYear']}" if p.get("gradYear") else ""
         bits = [x for x in ["Baseball", p.get("position"), cls] if x]
-        title = search_title(p)
+        title = TITLE_OVERRIDES.get(slug) or search_title(p)
         sdesc = search_description(p)
         where = p.get("school") or p.get("team") or p.get("location") or ""
         hl = (p.get("headline") or "").strip()
@@ -389,7 +396,8 @@ def main():
             img = c if c.startswith("http") else (f"{SITE}/{c}" if c else f"{SITE}/images/share.jpg?v=3"); iw = ih = None
         url = f"{SITE}/player/{slug}/"
         e = lambda t: html.escape(str(t), quote=True)
-        meta = f'''<title>{e(title)}</title>
+        fixed = f'\n<meta name="psr-fixed-title" content="{e(title)}">' if slug in TITLE_OVERRIDES else ""
+        meta = f'''<title>{e(title)}</title>{fixed}
 <meta name="description" content="{e(sdesc)}">
 <link rel="canonical" href="{e(url)}">
 <meta property="og:title" content="{e(title)}">
