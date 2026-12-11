@@ -62,3 +62,6 @@ jobs:
         run: sleep 20
       - id: deployment
         uses: actions/deploy-pages@v5
+        with:
+          # The site is ~570 MB (mostly player videos); GitHub sometimes needs more than the default 10 minutes.
+          timeout: 1800000
