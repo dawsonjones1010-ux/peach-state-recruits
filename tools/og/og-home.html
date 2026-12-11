@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<!-- Source for images/og-home.jpg (1200x630 link preview). Render: node tools/og/render-og.js -->
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800&family=Barlow:wght@500;600;700&family=Kaushan+Script&display=block">
+<style>
+:root{--night:#0c162c;--navy:#14213d;--line:rgba(255,255,255,.14);--white:#f6f7f9;--muted:#aab3c3;--peach:#f2803f;--display:"Barlow Condensed",sans-serif;--body:"Barlow",sans-serif}
+*{box-sizing:border-box;margin:0}
+html,body{width:1200px;height:630px;overflow:hidden}
+body{background:var(--night);color:var(--white);font-family:var(--body);position:relative}
+/* infield arc: a quiet nod to a diamond, not decoration for its own sake */
+.field{position:absolute;inset:0;background:
+  radial-gradient(circle at 1010px 900px, transparent 0 520px, rgba(255,255,255,.05) 521px 523px, transparent 524px),
+  linear-gradient(180deg,var(--navy) 0%,var(--night) 100%)}
+.copy{position:absolute;left:64px;top:52px;width:600px}
+.brand{display:flex;align-items:center;gap:14px}
+.brand img{width:64px;height:64px;border-radius:50%}
+.brand span{font-family:"Kaushan Script",cursive;font-size:32px;color:var(--white)}
+h1{margin-top:40px;font-family:var(--display);font-weight:800;font-style:italic;text-transform:uppercase;font-size:104px;line-height:.86;letter-spacing:.005em}
+.price{display:inline-flex;align-items:baseline;gap:10px;background:var(--peach);color:var(--night);border-radius:12px;padding:12px 24px 14px}
+.price b{font-family:var(--display);font-weight:800;font-style:italic;text-transform:uppercase;font-size:34px;line-height:1}
+.price span{font-weight:700;font-size:24px}
+.foot{position:absolute;left:64px;bottom:48px;display:flex;align-items:center;gap:36px}
+.stats{display:flex}
+.stats div{padding:0 22px;border-left:1px solid var(--line)}
+.stats div:first-child{padding-left:0;border-left:0}
+.stats b{display:block;font-family:var(--display);font-weight:800;font-style:italic;font-size:38px;line-height:1}
+.stats span{display:block;margin-top:2px;font-size:17px;font-weight:600;color:var(--muted)}
+.deck{position:absolute;right:0;top:0;width:560px;height:630px}
+.card{position:absolute;width:232px;aspect-ratio:2/3;border-radius:14px;overflow:hidden;border:5px solid #fff;box-shadow:0 30px 50px -18px rgba(0,0,0,.7)}
+.card img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.c1{left:24px;top:150px;transform:rotate(-9deg)}
+.c2{left:148px;top:58px;transform:rotate(-1deg);z-index:2;width:252px}
+.c3{left:282px;top:150px;transform:rotate(8deg);z-index:1}
+</style></head><body>
+<div class="field"></div>
+<div class="copy">
+  <div class="brand"><img src="../../images/logo-160.png" alt=""><span>Peach State Recruits</span></div>
+  <h1>Get seen by college coaches</h1>
+</div>
+<div class="foot">
+  <div class="price"><b>Features</b><span>from $25</span></div>
+  <div class="stats">
+  <div><b>4M+</b><span>views</span></div>
+  <div><b>11K+</b><span>followers</span></div>
+  <div><b>450+</b><span>players featured</span></div>
+  </div>
+</div>
+<div class="deck">
+  <div class="card c1"><img src="../../images/players/frankie-fasone-640.jpg" alt=""></div>
+  <div class="card c3"><img src="../../images/players/connor-smith-640.jpg" alt=""></div>
+  <div class="card c2"><img src="../../images/players/judd-pearson-640.jpg" alt=""></div>
+</div>
+</body></html>
