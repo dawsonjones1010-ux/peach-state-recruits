@@ -623,11 +623,11 @@ html.buy-step-open{overflow:hidden}
 .flow li { position: relative; display: flex; flex-direction: column; padding: 36px var(--space-lg) 0 0; }
 .flow li::before { content: ""; position: absolute; top: 4px; left: 0; width: 16px; height: 16px; background: var(--color-card); border: 2px solid var(--color-navy); transform: rotate(45deg); z-index: 1; }
 .flow li:last-child::before { background: var(--color-navy); }
-.flow li:not(:last-child) { background: linear-gradient(to right, var(--path) 0 6px, transparent 6px 12px) repeat-x 0 11px / 12px 2px; }
+.flow li:not(:last-child) { background: repeating-linear-gradient(to right, var(--path) 0 6px, transparent 6px 12px) no-repeat 20px 11px / calc(100% - 20px) 2px; }
 @media (max-width: 56rem) {
   .flow { grid-template-columns: minmax(0, 1fr); }
   .flow li { padding: 0 0 var(--space-xl) 40px; }
   .flow li:last-child { padding-bottom: 0; }
   .flow li::before { top: 4px; left: 0; }
-  .flow li:not(:last-child) { background: linear-gradient(to bottom, var(--path) 0 6px, transparent 6px 12px) repeat-y 7px 12px / 2px 12px; }
+  .flow li:not(:last-child) { background: repeating-linear-gradient(to bottom, var(--path) 0 6px, transparent 6px 12px) no-repeat 7px 22px / 2px calc(100% - 22px); }
 }
