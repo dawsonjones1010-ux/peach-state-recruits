@@ -614,3 +614,20 @@ html.buy-step-open{overflow:hidden}
 #packages.cream { background: var(--color-paper); border-top: 1px solid var(--color-rule); }
 .plan { border-color: var(--color-rule); }
 #faq { border-top: 1px solid var(--color-rule); }
+
+/* ---------- Order steps: one connected base path ----------
+ * Each step draws its own stretch of path from its marker to the next one, so the
+ * markers and the line stay together. Four across from 56rem up; one column below. */
+.flow { --path: #9aa4b5; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; padding: 0; }
+.flow::before { content: none; }
+.flow li { position: relative; display: flex; flex-direction: column; padding: 36px var(--space-lg) 0 0; }
+.flow li::before { content: ""; position: absolute; top: 4px; left: 0; width: 16px; height: 16px; background: var(--color-card); border: 2px solid var(--color-navy); transform: rotate(45deg); z-index: 1; }
+.flow li:last-child::before { background: var(--color-navy); }
+.flow li:not(:last-child) { background: linear-gradient(to right, var(--path) 0 6px, transparent 6px 12px) repeat-x 0 11px / 12px 2px; }
+@media (max-width: 56rem) {
+  .flow { grid-template-columns: minmax(0, 1fr); }
+  .flow li { padding: 0 0 var(--space-xl) 40px; }
+  .flow li:last-child { padding-bottom: 0; }
+  .flow li::before { top: 4px; left: 0; }
+  .flow li:not(:last-child) { background: linear-gradient(to bottom, var(--path) 0 6px, transparent 6px 12px) repeat-y 7px 12px / 2px 12px; }
+}
