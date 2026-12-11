@@ -844,7 +844,7 @@
     path = path.replace(/^(\/player\/[^/]+)(\/index\.html|\/)?$/, "$1/");
     return path === "/" ? "/index.html" : path;
   }
-  const ACTIONS = ["fml_result", "fml_share", "fml_offer_click", "college_email_click", "email_handoff", "email_drafted", "email_opened", "package_click", "camp_click", "fml_unlock_click", "fml_getfeatured_dm", "fml_getfeatured_order", "home_route", "mr_next_click", "fml_share_open", "fml_share_done", "home_fml_start", "fml_list_click", "fml_link_copy", "fml_link_open", "profile_fml_click", "return_panel_click", "return_banner_click", "fml_start", "fml_step", "signup_start", "signup_success", "pkg_section_view", "fml_save_prompt", "fml_save_click", "weekly_plan_view", "weekly_plan_item_done", "weekly_plan_item_click", "account_dm_click", "fml_journey_click", "fml_retest_reminder", "evidence_view", "evidence_me_set", "evidence_email_click", "email_fact_added"];
+  const ACTIONS = ["fml_result", "fml_share", "fml_offer_click", "college_email_click", "email_handoff", "email_drafted", "email_opened", "package_click", "camp_click", "fml_unlock_click", "fml_getfeatured_dm", "fml_getfeatured_order", "home_route", "mr_next_click", "fml_share_open", "fml_share_done", "home_fml_start", "fml_list_click", "fml_link_copy", "fml_link_open", "profile_fml_click", "return_panel_click", "return_banner_click", "fml_start", "fml_step", "signup_start", "signup_success", "pkg_section_view", "fml_save_prompt", "fml_save_click", "weekly_plan_view", "weekly_plan_item_done", "weekly_plan_item_click", "account_dm_click", "fml_journey_click", "fml_retest_reminder", "evidence_view", "evidence_me_set", "evidence_email_click", "email_fact_added", "getbar_click"];
   // Counts a key action (finished result, drafted email, package click). Same rules as page views:
   // no player data, no personal info; detail is a short code such as a level band or package id.
   function registerOwnerVisitor() {
@@ -1174,6 +1174,59 @@
     });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", pageLongLists); else pageLongLists();
+
+  // Phone "Get featured" bar: a buy button fixed to the bottom of every page for phone visitors, so the packages
+  // are one tap away from anywhere. Not added where it would get in the way: the home page (it has its own bar),
+  // account, admin, order and upload pages, and player profiles (they have their own bottom actions). It steps
+  // aside while packages, the footer or a menu is on screen, and while someone is typing.
+  function getBar() {
+    try {
+      if (document.getElementById("buybar") || document.getElementById("psrGetbar")) return;
+      const path = pagePath();
+      if (/^\/(index\.html)?$|^\/(account|admin|admin-recruiting|order-details|coach-quote)\.html$|^\/(upload|preview)\//.test(path)) return;
+      const pk = (C().packages || []).map(p => +p.price).filter(n => n > 0);
+      const from = pk.length ? Math.min(...pk) : 25;
+      const price = "$" + (Number.isInteger(from) ? from : from.toFixed(2));
+      const css = document.createElement("style");
+      css.textContent = `.psr-getbar{display:none}
+@media (max-width:640px){
+.psr-getbar{display:block;position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #d8dee7;box-shadow:0 -12px 24px -16px rgba(18,22,32,.45);transform:translateY(110%);transition:transform .22s cubic-bezier(.16,1,.3,1)}
+.psr-getbar.is-on{transform:none}
+.psr-getbar a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:4px;background:#f2803f;color:#14213d;text-decoration:none;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-style:italic;font-weight:800;font-size:22px;line-height:1;text-transform:uppercase}
+.psr-getbar a:hover{background:#f69660}
+.psr-getbar a:focus-visible{outline:3px solid #1f5fd1;outline-offset:3px}
+.psr-getbar a span{font-family:"Barlow",ui-sans-serif,system-ui,sans-serif;font-style:normal;font-weight:600;font-size:16px;text-transform:none;opacity:.85}
+html.has-getbar body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+}
+@media (prefers-reduced-motion:reduce){.psr-getbar{transition:none}}`;
+      document.head.appendChild(css);
+      const bar = document.createElement("div");
+      bar.className = "psr-getbar"; bar.id = "psrGetbar";
+      bar.innerHTML = `<a href="/#packages" data-track="getbar_click" data-track-detail="${esc(pageKey())}">Get featured <span>from ${esc(price)}</span></a>`;
+      document.body.appendChild(bar);
+      document.documentElement.classList.add("has-getbar");
+      const link = bar.querySelector("a");
+      const inView = new Set();
+      let typing = false;
+      const menuOpen = () => !!document.querySelector(".mobile-menu.open, .menu[data-open], html.buy-step-open");
+      const paint = () => {
+        const on = !inView.size && !typing && !menuOpen() && !document.querySelector(".p-sticky");
+        bar.classList.toggle("is-on", on);
+        bar.setAttribute("aria-hidden", String(!on));
+        link.tabIndex = on ? 0 : -1;
+      };
+      if ("IntersectionObserver" in window) {
+        const io = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? inView.add(e.target) : inView.delete(e.target)); paint(); });
+        document.querySelectorAll("#packages, [data-pkg-section], .plans, footer, .footer").forEach(el => io.observe(el));
+      }
+      const field = el => el && el.matches && el.matches("input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]), textarea, select, [contenteditable]");
+      document.addEventListener("focusin", e => { if (field(e.target)) { typing = true; paint(); } });
+      document.addEventListener("focusout", () => { setTimeout(() => { typing = field(document.activeElement); paint(); }, 0); });
+      new MutationObserver(paint).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ["class", "data-open"], childList: true });
+      paint();
+    } catch (e) {}
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", getBar, { once: true }); else getBar();
 
 window.PSR = { track, pageKey, renderAccountNav, loadPlayerOfWeek, renderPlayerOfWeek, weekLabel, findPotwPlayer, isPotwPlayer, featuredForHome, esc, LOGO, logoMark, cover, coverOrImage, photoFrame, photoFallback, photoSrc, photoVariants, cardPhotoUrl, publicAssetUrl, hydratePhotos, preloadCardPhotos, initials, PHOTO_SIZES, IMAGE_ACCEPT, prepareImageFile, isHeicFile, isImageFile, payLink, checkoutEnabled, checkoutDmHref, checkoutCtaLabel, applyCheckoutCopy, basicFeatureProof, toast, loadPlayers, loadPlayersProgressive, countView, recordLinkOpen, recentFromPlayers, fromRow, hasDb, PLAYER_COLS, profileUrl, siteBase, shareProfileUrl, displayUrl,
     ICON, initNav, reveal, fitVideo, playIg, igPermalink, copyText, shareLink, qrSvg, reducedMotion, parseVideo, videoHtml, VIDEO_LABEL };
