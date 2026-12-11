@@ -31,7 +31,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap"><link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="styles.css?v=106">
+<link rel="stylesheet" href="styles.css?v=107">
 </head>
 <body>
 <a class="skip" href="#app">Skip to profile</a>
@@ -52,24 +52,11 @@
       <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Menu"><span></span></button>
     </div>
   </div>
-  <nav class="mobile-menu" id="mobileMenu" aria-label="Mobile">
-    <p class="mm-label" id="mmTools">Recruiting tools</p>
-    <ul class="mm-list" aria-labelledby="mmTools">
-      <li><a href="recruiting-roadmap.html">Start Here</a></li>
-      <li><a href="find-my-level.html">Find My Level</a></li>
-      <li><a href="colleges.html">College Finder</a></li>
-      <li><a href="camps.html">Camp Finder</a></li>
-      <li><a href="email-coach.html">Email Coach</a></li>
-      <li><a href="my-recruiting.html">My Recruiting</a></li>
-    </ul>
-    <p class="mm-label" id="mmPsr">Peach State</p>
-    <ul class="mm-list" aria-labelledby="mmPsr">
-      <li><a href="/#examples">Featured Examples</a></li>
-      <li><a href="players.html">All Players</a></li>
-      <li><a href="/#packages">Packages &amp; Prices</a></li>
-      <li><a href="/faq/">FAQ</a></li>
-    </ul>
-    <a class="btn btn-peach btn-block" href="/#packages">Get featured</a>
+  <nav class="mobile-menu mm-compact" id="mobileMenu" aria-label="Mobile">
+    <ul class="mm-main"><li><a href="players.html">Players</a></li><li><a href="/#packages">Packages</a></li><li><a href="find-my-level.html">Find my level</a></li><li><a href="/faq/">FAQ</a></li><li><a href="about.html">About</a></li></ul>
+    <p class="mm-label">Free tools</p>
+    <ul class="mm-tools"><li><a href="recruiting-roadmap.html">Start here</a></li><li><a href="colleges.html">College finder</a></li><li><a href="camps.html">Camp finder</a></li><li><a href="email-coach.html">Email coach</a></li><li><a href="my-recruiting.html">My recruiting</a></li></ul>
+    <div class="mm-foot"><a class="btn btn-peach btn-block" href="/#packages">Get featured <span class="mm-price">from $25</span></a><a class="mm-login" href="account.html" rel="nofollow">Player log in</a></div>
   </nav>
 </header>
 <main id="app" tabindex="-1"><div class="wrap pf-static"><nav class="pf-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="players.html">Players</a> / <span>Liam Stewart</span></nav><img src="images/players/liam-stewart-480.jpg" alt="Liam Stewart feature cover" width="480" height="691" loading="eager"><h1>Liam Stewart</h1><p class="pf-static-facts">Baseball · RHP/1B · Class of 2030 · The Bennett School · LoudBoyz · Texas</p><p class="pf-static-size">6&#x27;3&quot;, 239 lb</p><p class="pf-static-hl">LIAM STEWART IS A PHYSICAL TEXAS RIGHTY</p><h2>Coach summary</h2><dl><dt>Profile</dt><dd>2030 RHP/1B from Texas. The Bennett School; LoudBoyz. 6&#x27;3&quot;, 239 lb.</dd><dt>Pitching</dt><dd>On the mound, Stewart has posted a 1.67 ERA and throws a fastball, curveball and changeup. His size and strength give him real presence on the mound, with room to keep building.</dd><dt>Hitting</dt><dd>At the plate, he has hit .365 with a .545 on-base percentage. He is a strong kid with very projectable power, showing good strength off the barrel and bat speed, plus deep fly balls in the gaps.</dd><dt>Defense</dt><dd>Defensively, he offers a big target at first base and has shown arm strength from the position.</dd></dl><h2>Feature write-up</h2><p>Liam Stewart is a 2030 right-hander out of Texas with a physical 6’3, 239-pound frame. The LoudBoyz two-way player impacts both sides of the ball.</p><p>On the mound, Stewart has posted a 1.67 ERA and throws a fastball, curveball and changeup. His size and strength give him real presence on the mound, with room to keep building.</p><p>At the plate, he has hit .365 with a .545 on-base percentage. He is a strong kid with very projectable power, showing good strength off the barrel and bat speed, plus deep fly balls in the gaps.</p><p>Defensively, he offers a big target at first base and has shown arm strength from the position.</p><p>With a physical build, a three-pitch mix and power that projects, Stewart is a 2030 Texas prospect to follow.</p><p><a href="players.html">See all featured players</a> · <a href="/#packages">Get featured</a></p></div></main>
@@ -113,7 +100,7 @@
 </dialog>
 
 <script src="config.js?v=56"></script>
-<script src="shared.js?v=66"></script>
+<script src="shared.js?v=67"></script>
 <script>
 (async function () {
   const C = window.PSR_CONFIG, PSR = window.PSR, { esc, coverOrImage, photoFrame, photoSrc, toast, ICON } = PSR;

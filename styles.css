@@ -2579,3 +2579,20 @@ footer h2.ft-h{margin:0 0 14px;font-family:var(--body);font-style:normal;font-we
 #faq{padding-top:32px}
 @media (min-width:900px){.wrap p.lead,.faq details p,.home-tools p,.work-sec p.lead,.founder-bio{max-width:65ch}}
 footer .ft-legal a,footer a[href*="privacy"],footer a[href*="terms"]{display:inline-block;padding:12px 4px;min-height:44px;box-sizing:border-box}
+
+/* v107: compact phone menu (#mobileMenu.mm-compact), same layout as the homepage menu.
+   Five main links, the free tools in two columns, then Get featured and Log in. Fits one phone screen. */
+@media (max-width:960px){
+  .mobile-menu.mm-compact{padding:6px 20px 18px;max-height:calc(100dvh - var(--nav-h));overflow-y:auto;overscroll-behavior:contain}
+  .mm-compact ul{list-style:none;margin:0;padding:0}
+  .mm-compact li{margin:0;padding:0}
+  .mm-compact .mm-main a{font-size:24px;line-height:1.1;padding:10px 2px}
+  .mm-compact .mm-label{margin:14px 0 2px;font-size:14px;font-weight:600;letter-spacing:normal;text-transform:none;color:var(--on-ink-3)}
+  .mm-compact .mm-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}
+  .mobile-menu.mm-compact .mm-tools a{font-family:var(--body);font-size:16px;font-weight:600;line-height:1.4;letter-spacing:normal;text-transform:none;padding:7px 2px;border-bottom:0;color:var(--on-ink-2)}
+  .mm-compact .mm-foot{display:grid;gap:6px;margin-top:14px;padding-top:16px;border-top:1px solid var(--ink-line)}
+  .mobile-menu.mm-compact .mm-foot .btn{margin-top:0}
+  .mm-compact .mm-price{font-weight:600;opacity:.75}
+  .mobile-menu.mm-compact .mm-login{font-family:var(--body);font-size:16px;font-weight:600;letter-spacing:normal;text-transform:none;text-align:center;padding:8px 2px;border-bottom:0;color:var(--on-ink-2)}
+  .mobile-menu.mm-compact a:focus-visible{outline:2px solid var(--peach);outline-offset:2px}
+}

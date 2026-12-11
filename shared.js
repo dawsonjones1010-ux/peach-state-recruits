@@ -667,7 +667,14 @@
       else { a.href = base + "/account.html"; a.textContent = "Log in"; a.removeAttribute("aria-label"); }
     }
     const menu = document.getElementById("mobileMenu");
-    if (menu) {
+    const login = menu && menu.querySelector(".mm-login");
+    if (login) {
+      // Compact menu: one quiet text link at the bottom, no account card.
+      login.href = email ? href : base + "/account.html";
+      login.textContent = email ? "My account" : "Player log in";
+      if (email) { login.removeAttribute("rel"); login.setAttribute("aria-label", `My account, signed in as ${email}`); }
+      else { login.rel = "nofollow"; login.removeAttribute("aria-label"); }
+    } else if (menu) {
       let m = menu.querySelector(".mm-acct");
       if (!m) { m = document.createElement("a"); m.className = "mm-acct"; menu.insertBefore(m, menu.firstChild); }
       m.href = email ? href : base + "/account.html";

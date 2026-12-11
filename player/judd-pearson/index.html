@@ -31,7 +31,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap"><link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="styles.css?v=106">
+<link rel="stylesheet" href="styles.css?v=107">
 </head>
 <body>
 <a class="skip" href="#app">Skip to profile</a>
@@ -52,24 +52,11 @@
       <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Menu"><span></span></button>
     </div>
   </div>
-  <nav class="mobile-menu" id="mobileMenu" aria-label="Mobile">
-    <p class="mm-label" id="mmTools">Recruiting tools</p>
-    <ul class="mm-list" aria-labelledby="mmTools">
-      <li><a href="recruiting-roadmap.html">Start Here</a></li>
-      <li><a href="find-my-level.html">Find My Level</a></li>
-      <li><a href="colleges.html">College Finder</a></li>
-      <li><a href="camps.html">Camp Finder</a></li>
-      <li><a href="email-coach.html">Email Coach</a></li>
-      <li><a href="my-recruiting.html">My Recruiting</a></li>
-    </ul>
-    <p class="mm-label" id="mmPsr">Peach State</p>
-    <ul class="mm-list" aria-labelledby="mmPsr">
-      <li><a href="/#examples">Featured Examples</a></li>
-      <li><a href="players.html">All Players</a></li>
-      <li><a href="/#packages">Packages &amp; Prices</a></li>
-      <li><a href="/faq/">FAQ</a></li>
-    </ul>
-    <a class="btn btn-peach btn-block" href="/#packages">Get featured</a>
+  <nav class="mobile-menu mm-compact" id="mobileMenu" aria-label="Mobile">
+    <ul class="mm-main"><li><a href="players.html">Players</a></li><li><a href="/#packages">Packages</a></li><li><a href="find-my-level.html">Find my level</a></li><li><a href="/faq/">FAQ</a></li><li><a href="about.html">About</a></li></ul>
+    <p class="mm-label">Free tools</p>
+    <ul class="mm-tools"><li><a href="recruiting-roadmap.html">Start here</a></li><li><a href="colleges.html">College finder</a></li><li><a href="camps.html">Camp finder</a></li><li><a href="email-coach.html">Email coach</a></li><li><a href="my-recruiting.html">My recruiting</a></li></ul>
+    <div class="mm-foot"><a class="btn btn-peach btn-block" href="/#packages">Get featured <span class="mm-price">from $25</span></a><a class="mm-login" href="account.html" rel="nofollow">Player log in</a></div>
   </nav>
 </header>
 <main id="app" tabindex="-1"><div class="wrap pf-static"><nav class="pf-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="players.html">Players</a> / <span>Judd Pearson</span></nav><img src="images/players/judd-pearson-480.jpg" alt="Judd Pearson feature cover" width="480" height="681" loading="eager"><h1>Judd Pearson</h1><p class="pf-static-facts">Baseball · C/1B · Class of 2029 · Daniel Boone High School · Diamond Heels American · Tennessee</p><p class="pf-static-size">6&#x27;3&quot;, 192 lb</p><p class="pf-static-hl">JUDD PEARSON IS A BIG-FRAME TENNESSEE CATCHER</p><h2>Coach summary</h2><dl><dt>Profile</dt><dd>2029 C/1B from Tennessee. Daniel Boone High School; Diamond Heels American. 6&#x27;3&quot;, 192 lb.</dd><dt>Hitting</dt><dd>At the plate, he has posted an 86 mph exit velocity. He controls the barrel through the middle of the field, with his best impact out front, and has the size to keep adding power.</dd><dt>Defense</dt><dd>Behind the plate, Pearson works through the ball on throws with a clean exchange. He has recorded a 2.06 pop time and a 73 mph catcher velocity, with arm strength that projects to increase as he adds size and strength. He was also selected to represent the Southeast.</dd></dl><h2>Feature write-up</h2><p>Judd Pearson is a 2029 catcher out of Tennessee with a big 6’3, 192-pound frame. The Diamond Heels American backstop hits and throws right-handed, also works at first base, and is an outstanding student with a 4.1 GPA.</p><p>At the plate, he has posted an 86 mph exit velocity. He controls the barrel through the middle of the field, with his best impact out front, and has the size to keep adding power.</p><p>Behind the plate, Pearson works through the ball on throws with a clean exchange. He has recorded a 2.06 pop time and a 73 mph catcher velocity, with arm strength that projects to increase as he adds size and strength. He was also selected to represent the Southeast.</p><p>With a physical build, a productive bat and tools that project, Pearson is a 2029 Tennessee name to know.</p><p><a href="players.html">See all featured players</a> · <a href="/#packages">Get featured</a></p></div></main>
@@ -113,7 +100,7 @@
 </dialog>
 
 <script src="config.js?v=56"></script>
-<script src="shared.js?v=66"></script>
+<script src="shared.js?v=67"></script>
 <script>
 (async function () {
   const C = window.PSR_CONFIG, PSR = window.PSR, { esc, coverOrImage, photoFrame, photoSrc, toast, ICON } = PSR;

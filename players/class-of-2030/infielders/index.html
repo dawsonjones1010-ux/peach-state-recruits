@@ -28,7 +28,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap"><link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="styles.css?v=106">
+<link rel="stylesheet" href="styles.css?v=107">
 </head>
 <body>
 <a class="skip" href="/players/class-of-2030/infielders/#main">Skip to content</a>
@@ -49,24 +49,11 @@
       <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Menu"><span></span></button>
     </div>
   </div>
-  <nav class="mobile-menu" id="mobileMenu" aria-label="Mobile">
-    <p class="mm-label" id="mmTools">Recruiting tools</p>
-    <ul class="mm-list" aria-labelledby="mmTools">
-      <li><a href="recruiting-roadmap.html">Start Here</a></li>
-      <li><a href="find-my-level.html">Find My Level</a></li>
-      <li><a href="colleges.html">College Finder</a></li>
-      <li><a href="camps.html">Camp Finder</a></li>
-      <li><a href="email-coach.html">Email Coach</a></li>
-      <li><a href="my-recruiting.html">My Recruiting</a></li>
-    </ul>
-    <p class="mm-label" id="mmPsr">Peach State</p>
-    <ul class="mm-list" aria-labelledby="mmPsr">
-      <li><a href="/#examples">Featured Examples</a></li>
-      <li><a href="players.html">All Players</a></li>
-      <li><a href="/#packages">Packages &amp; Prices</a></li>
-      <li><a href="/faq/">FAQ</a></li>
-    </ul>
-    <a class="btn btn-peach btn-block" href="/#packages">Get featured</a>
+  <nav class="mobile-menu mm-compact" id="mobileMenu" aria-label="Mobile">
+    <ul class="mm-main"><li><a href="players.html">Players</a></li><li><a href="/#packages">Packages</a></li><li><a href="find-my-level.html">Find my level</a></li><li><a href="/faq/">FAQ</a></li><li><a href="about.html">About</a></li></ul>
+    <p class="mm-label">Free tools</p>
+    <ul class="mm-tools"><li><a href="recruiting-roadmap.html">Start here</a></li><li><a href="colleges.html">College finder</a></li><li><a href="camps.html">Camp finder</a></li><li><a href="email-coach.html">Email coach</a></li><li><a href="my-recruiting.html">My recruiting</a></li></ul>
+    <div class="mm-foot"><a class="btn btn-peach btn-block" href="/#packages">Get featured <span class="mm-price">from $25</span></a><a class="mm-login" href="account.html" rel="nofollow">Player log in</a></div>
   </nav>
 </header>
 <main id="main">
@@ -137,7 +124,7 @@
   </div>
 </footer>
 <script src="config.js?v=56"></script>
-<script src="shared.js?v=66"></script>
+<script src="shared.js?v=67"></script>
 <script>
 (function () {
   const C = window.PSR_CONFIG, PSR = window.PSR, { esc } = PSR;
