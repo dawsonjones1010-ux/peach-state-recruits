@@ -1,0 +1,39 @@
+{
+  "short": "LSU",
+  "conf": "SEC",
+  "season": 2027,
+  "players": 39,
+  "freshmen": 15,
+  "statsSeason": 2026,
+  "record": "30-28",
+  "frAB": 21,
+  "frIP": 13,
+  "fsAB": 49,
+  "fsIP": 60,
+  "source": "lsusports.net",
+  "graphic": "../../roster-post/daily/louisiana-state-university.png",
+  "theme": {
+    "bg": "#0f0d12",
+    "card": "#1b181f",
+    "line": "#2e2737",
+    "primary": "#451c7d",
+    "accent": "#8f77b1"
+  },
+  "clips": [
+    {
+      "file": "clips/clip_1.mp4",
+      "start": 0,
+      "label": "Omar Serna Jr. \u00b7 C \u00b7 Freshman"
+    },
+    {
+      "file": "clips/clip_2.mp4",
+      "start": 0,
+      "label": "Mason Braun \u00b7 1B/DH \u00b7 Freshman"
+    },
+    {
+      "file": "clips/clip_3.mp4",
+      "start": 0,
+      "label": "Reagan Ricken \u00b7 RHP \u00b7 Freshman"
+    }
+  ]
+}
