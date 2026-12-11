@@ -35,6 +35,8 @@ BLOCK = re.compile(r'[ \t]*<nav class="mobile-menu" id="mobileMenu"[^>]*>.*?</na
 
 def apply(path):
     s = open(path, encoding="utf-8").read()
+    if os.path.basename(path) == "index.html" and not BLOCK.search(s):
+        return  # current homepage has its own phone menu (#menu)
     assert len(BLOCK.findall(s)) == 1, path
     s2 = BLOCK.sub(lambda m: mobile_menu(os.path.basename(path) in HOME_PAGES), s)
     open(path, "w", encoding="utf-8").write(s2)

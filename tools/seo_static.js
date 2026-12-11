@@ -46,16 +46,40 @@ const offers = {
 
 // index.html
 let idx = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-idx = between(idx, '<div class="pricing" id="pricing">', "</div>\n    <p class=\"pay-note\"", cards);
-const faqSec = idx.slice(idx.indexOf('<section id="faq"'), idx.indexOf("</section>", idx.indexOf('<section id="faq"')));
-const qa = [...faqSec.matchAll(/<details><summary>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/g)].map(m => ({
-  "@type": "Question", name: strip(m[1]), acceptedAnswer: { "@type": "Answer", text: strip(m[2]) } }));
+let qa;
+if (idx.includes("<!--seo:plans-->")) {
+  // Current homepage (Dec 11, 2026 design): plan cards are plain HTML between markers, FAQ is a grid of h3 + p.
+  const tick = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>';
+  const best = p => { const r = (C.compare || []).find(x => x.label === "Best for"); return r && r[p.id] ? r[p.id] : ""; };
+  const short = p => p.name.split(" ")[0];
+  const plans = C.packages.map(p => {
+    const paid = checkoutOn && C.paymentLinks && C.paymentLinks[p.id];
+    const href = paid ? C.paymentLinks[p.id] : dmHref;
+    const lines = [p.clips, ...p.features].map(f => `<li>${tick}<span>${esc(f)}</span></li>`).join("");
+    return `<article class="plan${p.highlight ? " plan--lead" : ""}" id="plan-${esc(p.id)}" aria-labelledby="plan-${esc(p.id)}-t">
+  <div class="plan-head"><h3 id="plan-${esc(p.id)}-t">${esc(p.name)}</h3>${p.highlight ? '<span class="plan-flag">Most complete</span>' : ""}</div>
+${best(p) ? `  <p class="plan-best">Best for: ${esc(best(p))}</p>\n` : ""}  <p class="plan-price">$${p.price}<small>${esc(p.unit)}</small></p>
+  <p class="plan-tagline">${esc(p.tagline)}</p>
+  <ul>${lines}</ul>
+  <a class="btn ${p.highlight ? "btn--primary" : "btn--secondary"}" href="${esc(href)}" data-pkg="${esc(p.id)}" rel="noopener"${paid ? "" : ' target="_blank"'}>${paid ? "Order " + esc(short(p)) : esc(dmLabel)}</a>
+</article>`;
+  }).join("");
+  idx = between(idx, "<!--seo:plans-->", "<!--/seo:plans-->", plans);
+  const faqSec = idx.slice(idx.indexOf('<section class="section" id="faq"'), idx.indexOf("</section>", idx.indexOf('id="faq"')));
+  qa = [...faqSec.matchAll(/<div><h3>([\s\S]*?)<\/h3><p>([\s\S]*?)<\/p><\/div>/g)].map(m => ({
+    "@type": "Question", name: strip(m[1]), acceptedAnswer: { "@type": "Answer", text: strip(m[2]) } }));
+} else {
+  idx = between(idx, '<div class="pricing" id="pricing">', "</div>\n    <p class=\"pay-note\"", cards);
+  const faqSec = idx.slice(idx.indexOf('<section id="faq"'), idx.indexOf("</section>", idx.indexOf('<section id="faq"')));
+  qa = [...faqSec.matchAll(/<details><summary>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/g)].map(m => ({
+    "@type": "Question", name: strip(m[1]), acceptedAnswer: { "@type": "Answer", text: strip(m[2]) } }));
+}
 if (!qa.length) throw new Error("no FAQ found");
 const faq = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: qa };
 idx = idx.includes("<!--seo-static-->") ? between(idx, "<!--seo-static-->", "<!--/seo-static-->", "\n" + ld(offers) + "\n" + ld(faq) + "\n")
   : idx.replace("</head>", "<!--seo-static-->\n" + ld(offers) + "\n" + ld(faq) + "\n<!--/seo-static-->\n</head>");
-if (!idx.includes("Free, no card needed")) throw new Error("index.html is missing the hero line 'Free, no card needed' under Find My Level");
-if (!idx.includes("Featured for colleges.") && !idx.includes("Featured for<br>colleges.")) throw new Error("index.html is missing the hero headline 'Your film. Featured for colleges.'");
+if (!idx.includes("Find your level")) throw new Error("index.html is missing the free Find your level section");
+if (!idx.includes('id="packages"')) throw new Error("index.html is missing #packages");
 fs.writeFileSync(path.join(ROOT, "index.html"), idx);
 
 

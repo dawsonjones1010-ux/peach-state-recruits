@@ -162,7 +162,7 @@ async function submitDialog(page, formId, fill) {
     await shot(m, "mobile-" + p.split(".")[0]);
   }
   await go(m, "index.html");
-  const links = await m.$$eval("#mobileMenu a", as => as.map(a => a.getAttribute("href")));
+  const links = await m.$$eval("#mobileMenu a, #menu a", as => as.map(a => a.getAttribute("href")));
   ok(["colleges.html", "camps.html", "my-recruiting.html"].every(h => links.includes(h)), "home page mobile menu links the new tools");
 
   ok(errors.length === 0, `no page errors (${errors.slice(0, 3).join(" | ")})`);

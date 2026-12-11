@@ -189,7 +189,13 @@ def build_players(players):
         ex = (ex + extras)[:3]
     if len(ex) < 3:
         ex += [p for p in pl if p not in ex][:3 - len(ex)]
-    write_block("index.html", "examples", "".join(example_card(p, i) for i, p in enumerate(ex)) + "\n")
+    home = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+    if "<!--seo:examples-->" in home:  # older homepage layout only
+        write_block("index.html", "examples", "".join(example_card(p, i) for i, p in enumerate(ex)) + "\n")
+    # Current homepage: "All N profiles" counts.
+    n = re.sub(r"(<span data-player-count>)\d+(</span>)", lambda m: f"{m.group(1)}{len(pl)}{m.group(2)}", home)
+    if n != home and "<!--seo:examples-->" not in home:
+        open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8").write(n)
     return len(pl)
 
 
