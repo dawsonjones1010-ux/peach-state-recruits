@@ -631,3 +631,18 @@ html.buy-step-open{overflow:hidden}
   .flow li::before { top: 4px; left: 0; }
   .flow li:not(:last-child) { background: repeating-linear-gradient(to bottom, var(--path) 0 6px, transparent 6px 12px) no-repeat 7px 22px / 2px calc(100% - 22px); }
 }
+
+/* ---------- Mobile menu: fits one phone screen ----------
+ * Five main links, the free tools as a small two-column list, then the buy button and log in. */
+@media (max-width: 74.9375rem) {
+  .menu[data-open] { max-height: calc(100dvh - var(--nav-h)); overflow-y: auto; overscroll-behavior: contain; padding-top: var(--space-xs); padding-bottom: calc(var(--space-lg) + env(safe-area-inset-bottom)); }
+  .menu ul { list-style: none; margin: 0; padding: 0; }
+  .menu .menu-main a { font-size: 1.5rem; line-height: 1.1; padding: 10px 0; }
+  .menu-label { margin: var(--space-md) 0 var(--space-2xs); font-size: 0.875rem; font-weight: 600; color: var(--color-muted); }
+  .menu .menu-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-md); }
+  .menu .menu-tools a { font-family: var(--font-body); font-style: normal; font-weight: 600; text-transform: none; font-size: 1rem; line-height: 1.4; padding: 7px 0; border-bottom: 0; color: var(--color-ink-2); }
+  .menu-foot { display: grid; gap: var(--space-xs); margin-top: var(--space-md); padding-top: var(--space-md); border-top: 1px solid var(--color-rule); }
+  .menu .menu-foot a { border-bottom: 0; }
+  .menu .menu-foot .btn { display: flex; font-size: 1.375rem; padding: 0 var(--space-lg); color: var(--color-navy); }
+  .menu .menu-foot .menu-login { font-family: var(--font-body); font-style: normal; font-weight: 600; text-transform: none; font-size: 1rem; text-align: center; padding: 8px 0; color: var(--color-ink-2); }
+}

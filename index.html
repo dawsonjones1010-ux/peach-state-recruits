@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800&family=Barlow:wght@400;500;600&family=Kaushan+Script&display=swap">
-<link rel="stylesheet" href="home.css?v=3">
+<link rel="stylesheet" href="home.css?v=4">
 <link rel="canonical" href="https://peachstaterecruits.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Peach State Recruits">
@@ -41,7 +41,12 @@
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14"/></svg></button>
     </div>
   </div>
-  <nav class="menu" id="menu" aria-label="Mobile"><a href="players.html">Players</a><a href="#packages">Packages</a><a href="recruiting-roadmap.html">Start here</a><a href="find-my-level.html">Find my level</a><a href="colleges.html">College finder</a><a href="camps.html">Camp finder</a><a href="email-coach.html">Email coach</a><a href="my-recruiting.html">My recruiting</a><a href="faq/">FAQ</a><a href="about.html">About</a><a href="account.html" rel="nofollow">Player log in</a></nav>
+  <nav class="menu" id="menu" aria-label="Mobile">
+    <ul class="menu-main"><li><a href="players.html">Players</a></li><li><a href="#packages">Packages</a></li><li><a href="find-my-level.html">Find my level</a></li><li><a href="faq/">FAQ</a></li><li><a href="about.html">About</a></li></ul>
+    <p class="menu-label">Free tools</p>
+    <ul class="menu-tools"><li><a href="recruiting-roadmap.html">Start here</a></li><li><a href="colleges.html">College finder</a></li><li><a href="camps.html">Camp finder</a></li><li><a href="email-coach.html">Email coach</a></li><li><a href="my-recruiting.html">My recruiting</a></li></ul>
+    <div class="menu-foot"><a class="btn btn--primary" href="#packages">Get featured <span class="btn-price">from $25</span></a><a class="menu-login" href="account.html" rel="nofollow">Player log in</a></div>
+  </nav>
 </header>
 <main id="main">
 
@@ -257,6 +262,7 @@ f.addEventListener('submit',ev=>{let bad=false;f.querySelectorAll('select').forE
 {const b=document.querySelector('.menu-btn'),m=document.getElementById('menu');
 b.addEventListener('click',()=>{const o=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',String(o));o?m.setAttribute('data-open',''):m.removeAttribute('data-open');});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&m.hasAttribute('data-open')){m.removeAttribute('data-open');b.setAttribute('aria-expanded','false');b.focus();}});
+m.addEventListener('click',ev=>{if(ev.target.closest('a')){m.removeAttribute('data-open');b.setAttribute('aria-expanded','false');}});
 document.querySelectorAll('img').forEach(i=>i.addEventListener('error',()=>i.remove(),{once:true}));}
 </script>
 <script src="config.js?v=56"></script>
