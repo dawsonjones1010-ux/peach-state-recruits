@@ -1,0 +1,37 @@
+# Daily roster graphics (graphic + caption only, NOT published to the site).
+# Each day: make the first school below whose 2027 roster is posted. Move it to DONE when sent.
+# SEC first, then ACC.
+## TODO
+university-of-florida
+university-of-tennessee
+university-of-texas-at-austin
+auburn-university
+university-of-mississippi
+mississippi-state-university
+university-of-south-carolina
+university-of-kentucky
+university-of-oklahoma
+university-of-missouri
+university-of-arkansas
+university-of-alabama
+texas-a-and-m-university
+vanderbilt-university
+clemson-university
+florida-state-university
+university-of-miami
+university-of-north-carolina-at-chapel-hill
+wake-forest-university
+university-of-virginia
+virginia-tech
+duke-university
+stanford-university
+university-of-louisville
+north-carolina-state-university
+university-of-notre-dame
+boston-college
+university-of-pittsburgh
+university-of-california-berkeley
+## DONE
+university-of-georgia
+louisiana-state-university
+georgia-institute-of-technology
