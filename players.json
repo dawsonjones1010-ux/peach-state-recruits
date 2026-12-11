@@ -1,5 +1,66 @@
 [
   {
+    "slug": "beau-bryan",
+    "active": true,
+    "name": "Beau Bryan",
+    "sport": "Baseball",
+    "position": "SS/1B",
+    "gradYear": 2029,
+    "school": "Johnson County High School",
+    "team": "Game on American 16u",
+    "location": "",
+    "coverImage": "images/players/beau-bryan.jpg",
+    "headline": "BEAU BRYAN IS A LINE-TO-LINE THREAT📈",
+    "playerInstagram": [],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "5'11\""
+      },
+      {
+        "label": "Weight",
+        "value": "165 lb"
+      },
+      {
+        "label": "Position",
+        "value": "SS/1B"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Beau Bryan | SS/1B | 2029 | 5’11 | 165 | Johnson County High School\n\n🔥 Beau Bryan is an uncommitted 2029 shortstop and first baseman out of Georgia who brings a dangerous right-handed bat and a strong arm to the infield. The Johnson County High School product plays for Game on American 16u.\n\n💣 At the plate, Bryan is a hitter who can drive the ball from line to line, using an all-fields approach to spray hard contact across the diamond. His 74.8 mph bat speed and 314-foot max distance show real gap power, and with more strength to come, his bat has plenty of upside.\n\n🧤 In the field, Bryan pairs fluid footwork with a 78 mph infield arm that stays firm, on a line and on target. He gives his team dependable defense at shortstop and first base.\n\nWith a line-to-line bat, gap power and a strong infield arm, Bryan is a 2029 Georgia prospect to watch. 📈",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/beau-bryan/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/beau-bryan/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/beau-bryan/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2029 SS/1B. Johnson County High School; Game on American 16u. 5'11\", 165 lb.\nHitting: At the plate, Bryan is a hitter who can drive the ball from line to line, using an all-fields approach to spray hard contact across the diamond. His 74.8 mph bat speed and 314-foot max distance show real gap power, and with more strength to come, his bat has plenty of upside.\nDefense: In the field, Bryan pairs fluid footwork with a 78 mph infield arm that stays firm, on a line and on target. He gives his team dependable defense at shortstop and first base.",
+    "featuredRank": null,
+    "featureDate": "2026-12-10"
+  },
+  {
     "slug": "frankie-fasone",
     "active": true,
     "name": "Frankie Fasone",
