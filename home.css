@@ -509,14 +509,14 @@ html.buy-step-open{overflow:hidden}
 .players { gap: clamp(40px, 3.5vw, 56px) clamp(var(--space-lg), 2.4vw, 36px); }
 
 /* Find your level: peach band */
-.peach { background: var(--color-peach); color: var(--color-navy); }
-.peach h2 { color: var(--color-night); }
-.peach .tools-lead, .peach .qs-note, .peach .field label { color: var(--color-navy); }
-.peach .input, .peach .select { border-color: transparent; background-color: var(--color-card); }
-.peach .btn--primary { background: var(--color-night); color: var(--color-on-navy); }
-.peach .btn--primary:hover { background: var(--color-navy-2); }
-.peach .field[data-error] .select { border-color: var(--color-night); }
-.peach :focus-visible { outline-color: var(--color-night); }
+.band-light { background: var(--color-peach); color: var(--color-navy); }
+.band-light h2 { color: var(--color-night); }
+.band-light .tools-lead , .band-light .qs-note , .band-light .field label { color: var(--color-navy); }
+.band-light .input , .band-light .select { border-color: transparent; background-color: var(--color-card); }
+.band-light .btn--primary { background: var(--color-night); color: var(--color-on-navy); }
+.band-light .btn--primary:hover { background: var(--color-navy-2); }
+.band-light .field[data-error] .select { border-color: var(--color-night); }
+.band-light :focus-visible { outline-color: var(--color-night); }
 
 /* Packages: the base path, plans as clean cards */
 .flow { position: relative; counter-reset: none; margin-bottom: clamp(var(--space-xl), 4vw, var(--space-2xl)); padding-top: 34px; }
@@ -582,3 +582,35 @@ html.buy-step-open{overflow:hidden}
   .flow li::before { top: 4px; left: -36px; }
   .buybar { background: var(--color-card); }
 }
+
+/* ================= Calmer palette: navy and white carry the page, peach is only the buy button ================= */
+.link { color: var(--color-navy); }
+.link:hover { color: var(--color-ink-2); }
+.hero .link, .navy .link { color: var(--color-on-navy); }
+.hero .link:hover, .navy .link:hover { color: var(--color-on-navy-2); }
+.linescore td { color: var(--color-on-navy); }
+.card-back-head .statline { color: var(--color-on-navy-2); }
+.excerpt { border-left-color: var(--color-navy); }
+.parts-row .parts li { border-top-color: var(--color-navy); }
+.flow li::after { color: var(--color-muted); }
+.flow li:last-child::before { background: var(--color-navy); border-color: var(--color-navy); }
+.plan-best, .plan--lead .plan-best { color: var(--color-muted); }
+.plan--lead .plan-best { color: var(--color-on-navy-2); }
+.plan li svg { color: var(--color-navy); }
+.plan--lead li svg { color: var(--color-on-navy-2); }
+.plan-flag { color: var(--color-on-navy); }
+.tool-list--q small { color: var(--color-muted); }
+.tool-list--row a:hover b { color: var(--color-ink-2); }
+.player:hover h3 { color: var(--color-ink-2); }
+/* Find your level: light band, navy button */
+.band-light { background: var(--color-cream); color: var(--color-ink-2); }
+.band-light h2 { color: var(--color-ink); }
+.band-light .tools-lead , .band-light .qs-note , .band-light .field label { color: var(--color-ink-2); }
+.band-light .input , .band-light .select { border-color: var(--color-rule); }
+.band-light .btn--primary { background: var(--color-navy); color: var(--color-on-navy); }
+.band-light .btn--primary:hover { background: var(--color-navy-2); }
+.band-light :focus-visible { outline-color: var(--color-focus); }
+/* Packages sit on white so the light band above stays the only grey */
+#packages.cream { background: var(--color-paper); border-top: 1px solid var(--color-rule); }
+.plan { border-color: var(--color-rule); }
+#faq { border-top: 1px solid var(--color-rule); }
