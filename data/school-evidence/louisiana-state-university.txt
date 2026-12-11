@@ -1,5 +1,5 @@
 #season 2027
-#checked 2026-12-11
+#checked 2026-12-10
 #url https://lsusports.net/sports/baseball/roster
 #coaches Jay Johnson|Head Coach;Nate Yeskie|Pitching Coach;Josh Jordan|Assistant Coach / Recruiting Coordinator;Josh Simpson|Assistant Coach;Justin Bridgman|Assistant Coach;Chris Martin|Head Strength & Conditioning Coach;Ezra Samperi|Assistant Strength & Conditioning Coach;Tyler Schiefelbein|Creative Design Coordinator
 C Jr.
@@ -7,7 +7,7 @@ INF Sr.
 RHP Jr.
 RHP R-Jr.
 INF Jr.
-C/UTL Sr.
+C/UTL Gr.
 1B/OF So.
 RHP Jr.
 OF So.
@@ -22,7 +22,7 @@ RHP So.
 OF Fr.
 INF/OF Fr.
 INF Jr.
-INF Sr.
+INF Gr.
 RHP So.
 RHP Fr.
 1B/OF Fr.
