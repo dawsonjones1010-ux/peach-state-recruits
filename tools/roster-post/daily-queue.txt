@@ -2,7 +2,6 @@
 # Each day: make the first school below whose 2027 roster is posted. Move it to DONE when sent.
 # SEC first, then ACC.
 ## TODO
-university-of-florida
 university-of-tennessee
 university-of-texas-at-austin
 auburn-university
@@ -35,3 +34,4 @@ university-of-california-berkeley
 university-of-georgia
 louisiana-state-university
 georgia-institute-of-technology
+university-of-florida
