@@ -1,5 +1,68 @@
 [
   {
+    "slug": "cross-rodriguez",
+    "active": true,
+    "name": "Cross Rodriguez",
+    "sport": "Baseball",
+    "position": "RHP",
+    "gradYear": 2027,
+    "school": "Panther Creek High School",
+    "team": "Dulin Dodgers",
+    "location": "",
+    "coverImage": "images/players/cross-rodriguez.jpg",
+    "headline": "CROSS RODRIGUEZ IS A STRIKEOUT ARTIST🔥📈",
+    "playerInstagram": [
+      "cross_r23"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "6'0\""
+      },
+      {
+        "label": "Weight",
+        "value": "195 lb"
+      },
+      {
+        "label": "Position",
+        "value": "RHP"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Cross Rodriguez | RHP | 2027 | 6’0 | 195 | Panther Creek High School\n\n🔥 Cross Rodriguez is a Howard College commit and a 2027 right-handed strikeout pitcher out of Texas who brings a confident presence to the mound. The Panther Creek High School product competes for the Dulin Dodgers and attacks hitters with conviction.\n\n⚾ On the mound, Rodriguez works with a three-pitch mix, using his fastball, a slurvy breaking ball and a changeup to keep hitters guessing and off balance. He has the stuff to pile up strikeouts and finishes hitters with his secondary pitches.\n\n🧤 Rodriguez competes through the end of every at-bat, stays composed on the mound and gives his team a steady presence when the game is on the line.\n\nWith a strikeout arsenal, a three-pitch mix and a Howard College commitment, Rodriguez is a 2027 Texas arm to watch. 📈",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/cross-rodriguez/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/cross-rodriguez/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/cross-rodriguez/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2027 RHP. Panther Creek High School; Dulin Dodgers. 6'0\", 195 lb.\nPitching: On the mound, Rodriguez works with a three-pitch mix, using his fastball, a slurvy breaking ball and a changeup to keep hitters guessing and off balance. He has the stuff to pile up strikeouts and finishes hitters with his secondary pitches.",
+    "featuredRank": null,
+    "featureDate": "2026-12-12"
+  },
+  {
     "slug": "beau-bryan",
     "active": true,
     "name": "Beau Bryan",
