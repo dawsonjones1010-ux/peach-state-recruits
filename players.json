@@ -1,5 +1,131 @@
 [
   {
+    "slug": "lionel-forero",
+    "active": true,
+    "name": "Lionel Forero",
+    "sport": "Baseball",
+    "position": "RHP",
+    "gradYear": 2029,
+    "school": "St. John's Preparatory",
+    "team": "",
+    "location": "NY",
+    "coverImage": "images/players/lionel-forero.jpg",
+    "headline": "LIONEL FORERO IS AN ELITE ARM📈",
+    "playerInstagram": [
+      "forero_rocher13"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "5'10\""
+      },
+      {
+        "label": "Weight",
+        "value": "190 lb"
+      },
+      {
+        "label": "Position",
+        "value": "RHP"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Lionel Forero | RHP | 2029 | 5'10 | 190 | St. John's Preparatory\n\nLionel Forero is a 2029 right-hander with real arm talent and plenty of room to grow. 🔥 He pairs a low 80s fastball that shows arm-side run with low to mid 70s offspeed, including a sweeping slider and a fading changeup. He locates the fastball well and gets outs with it, and that speed gap and three-pitch mix keep hitters guessing.\n\nA PG National All-State selection and a name on Perfect Game's High Follow list, Lionel has a lean, athletic frame and the velocity should keep trending up. ⚾ He is a young arm to track closely as he moves toward the next level.",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/lionel-forero/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/lionel-forero/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/lionel-forero/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2029 RHP from NY. St. John's Preparatory. 5'10\", 190 lb.",
+    "featuredRank": null,
+    "featureDate": "2026-12-13"
+  },
+  {
+    "slug": "michael-zaros",
+    "active": true,
+    "name": "Michael Zaros",
+    "sport": "Baseball",
+    "position": "SS/2B/RHP",
+    "gradYear": 2029,
+    "school": "Mandarin High School",
+    "team": "",
+    "location": "FL",
+    "coverImage": "images/players/michael-zaros.jpg",
+    "headline": "MICHAEL ZAROS IS A TWO WAY STAR📈",
+    "playerInstagram": [
+      "mikey_zaros34"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "5'11\""
+      },
+      {
+        "label": "Weight",
+        "value": "165 lb"
+      },
+      {
+        "label": "Position",
+        "value": "SS/2B/RHP"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Michael Zaros | SS/2B/RHP | 2029 | 5'11 | 165 | Mandarin High School\n\nMichael Zaros is a 2029 middle infielder with a dangerous right-handed bat and plenty of upside at the plate. 🔥 He brings gap-to-gap impact and drives the ball with authority, and his power should keep growing as he fills out his 5'11, 165-pound frame. He is a bat that can swing momentum in a hurry.\n\nOn the mound, the right-hander competes with confidence and brings a strong arm to the rubber. ⚾ His velocity has climbed steadily over the years, and he has shown he can miss bats and work deep into games, adding real two-way value.\n\nDefensively, Zaros is a reliable presence up the middle at shortstop and second base, with quick feet, soft hands, and the instincts to handle plays on the move. He gives his team a steady, dependable glove on the infield dirt.",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/michael-zaros/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/michael-zaros/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/michael-zaros/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2029 SS/2B/RHP from FL. Mandarin High School. 5'11\", 165 lb.\nPitching: On the mound, the right-hander competes with confidence and brings a strong arm to the rubber. His velocity has climbed steadily over the years, and he has shown he can miss bats and work deep into games, adding real two-way value.\nDefense: Defensively, Zaros is a reliable presence up the middle at shortstop and second base, with quick feet, soft hands, and the instincts to handle plays on the move. He gives his team a steady, dependable glove on the infield dirt.",
+    "featuredRank": null,
+    "featureDate": "2026-12-13"
+  },
+  {
     "slug": "jahaziel-caba",
     "active": true,
     "name": "Jahaziel Caba",
