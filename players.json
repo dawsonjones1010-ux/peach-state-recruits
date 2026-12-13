@@ -1,5 +1,68 @@
 [
   {
+    "slug": "jahaziel-caba",
+    "active": true,
+    "name": "Jahaziel Caba",
+    "sport": "Baseball",
+    "position": "3B/RHP",
+    "gradYear": 2029,
+    "school": "St. Benedict's Prep",
+    "team": "Canes Tri-State",
+    "location": "",
+    "coverImage": "images/players/jahaziel-caba.jpg",
+    "headline": "JAHAZIEL CABA BRINGS A PHYSICAL TWO WAY GAME💪📈",
+    "playerInstagram": [
+      "jahazielcaba_25"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "5'9\""
+      },
+      {
+        "label": "Weight",
+        "value": "175 lb"
+      },
+      {
+        "label": "Position",
+        "value": "3B/RHP"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Jahaziel Caba | 3B/RHP | 2029 | 5’9 | 175 | St. Benedict's Prep\n\n🔥 Jahaziel Caba is an uncommitted 2029 two-way prospect out of New York who brings a physical, aggressive game to both sides of the ball. The St. Benedict's Prep product competes for Canes Tri-State.\n\n💥 At the plate, Caba is a dangerous right-handed hitter with natural loft in his swing. He attacks with an aggressive approach, drives the ball hard and has plenty of upside as he keeps developing.\n\n⚾ On the mound, the physical right-hander brings quick arm speed from an over-the-top slot and a four-pitch mix built around a heavy changeup and two distinct breaking balls.\n\n🧤 At third base, Caba uses a strong arm to make firm throws across the diamond.\n\nWith a physical bat, a deep pitching mix and a strong arm, Caba is a 2029 New York prospect to watch. 📈",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/jahaziel-caba/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/jahaziel-caba/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/jahaziel-caba/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2029 3B/RHP. St. Benedict's Prep; Canes Tri-State. 5'9\", 175 lb.\nHitting: At the plate, Caba is a dangerous right-handed hitter with natural loft in his swing. He attacks with an aggressive approach, drives the ball hard and has plenty of upside as he keeps developing.\nPitching: On the mound, the physical right-hander brings quick arm speed from an over-the-top slot and a four-pitch mix built around a heavy changeup and two distinct breaking balls.\nDefense: At third base, Caba uses a strong arm to make firm throws across the diamond.",
+    "featuredRank": null,
+    "featureDate": "2026-12-12"
+  },
+  {
     "slug": "cross-rodriguez",
     "active": true,
     "name": "Cross Rodriguez",
