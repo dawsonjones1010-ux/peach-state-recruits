@@ -1,5 +1,68 @@
 [
   {
+    "slug": "peike-franco-diaz",
+    "active": true,
+    "name": "Peike Franco Diaz",
+    "sport": "Baseball",
+    "position": "OF",
+    "gradYear": 2028,
+    "school": "Fannie Lou Hamer Freedom High School",
+    "team": "Bandits",
+    "location": "NY",
+    "coverImage": "images/players/peike-franco-diaz.jpg",
+    "headline": "PEIKE FRANCO DIAZ HAS HUGE POP📈",
+    "playerInstagram": [
+      "p28.baseball2"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "6'0\""
+      },
+      {
+        "label": "Weight",
+        "value": "190 lb"
+      },
+      {
+        "label": "Position",
+        "value": "OF"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Peike Franco Diaz | OF | 2028 | 6'0 | 190 | Fannie Lou Hamer Freedom High School\n\nPeike Franco Diaz is a 2028 outfielder with a dangerous right-handed bat. 🔥 His 89 mph max exit velocity shows real impact on contact, and an 85 mph average exit velocity means he hits the ball hard consistently, turning line drives and gap shots into trouble for outfield defenses. A .400 batting average reflects a hitter who finds the barrel often and is a tough out every trip to the plate.\n\nHis 6.9-second 60-yard dash is strong speed for a 6'0, 190-pound frame, the burst to stretch hits into extra bases and track down balls in the gaps. ⚾ That speed plays in the outfield too, giving his team real range and the ability to cover ground in the gaps. He is a promising prospect with plenty of room to grow.",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/peike-franco-diaz/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/peike-franco-diaz/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/peike-franco-diaz/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2028 OF from NY. Fannie Lou Hamer Freedom High School; Bandits. 6'0\", 190 lb.\nDefense: His 6.9-second 60-yard dash is strong speed for a 6'0, 190-pound frame, the burst to stretch hits into extra bases and track down balls in the gaps. That speed plays in the outfield too, giving his team real range and the ability to cover ground in the gaps. He is a promising prospect with plenty of room to grow.",
+    "featuredRank": null,
+    "featureDate": "2026-12-13"
+  },
+  {
     "slug": "jackson-banks",
     "active": true,
     "name": "Jackson Banks",
