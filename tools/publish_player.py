@@ -37,7 +37,7 @@ ALIASES = {
     "coach_report": "coachReport", "coachreport": "coachReport",
     "feature_date": "featureDate", "featuredate": "featureDate",
 }
-REQUIRED = ("name", "gradYear", "position", "height", "weight", "headline", "package", "report")
+REQUIRED = ("name", "gradYear", "position", "headline", "package", "report")
 
 # ffmpeg preset used by bin/add-player.sh (kept here as documentation + defaults)
 FFMPEG_CRF = "23"
@@ -333,8 +333,8 @@ def build_entry(slug: str, src: dict | None = None, site: str = SITE) -> dict:
         "headline": str(meta["headline"]).strip(),
         "playerInstagram": list(meta.get("playerInstagram") or []),
         "measurables": [
-            {"label": "Height", "value": height},
-            {"label": "Weight", "value": weight},
+            *([{"label": "Height", "value": height}] if height else []),
+            *([{"label": "Weight", "value": weight}] if weight else []),
             {"label": "Position", "value": position},
         ],
         "video": {"youtube": "", "file": ""},

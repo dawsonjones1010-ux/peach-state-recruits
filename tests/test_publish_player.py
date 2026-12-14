@@ -108,6 +108,20 @@ class GateTests(unittest.TestCase):
         problems = pp.validate_slugs(["Colin Lopez"], self.tmp)
         self.assertTrue(any("slug must be" in p for p in problems), problems)
 
+    def test_height_and_weight_are_optional(self):
+        _write_input(self.tmp, "no-size", _meta(height="", weight="", location="", team=""), clips=1)
+        self.assertEqual(pp.validate_slugs(["no-size"], self.tmp), [])
+        e = pp.build_entry("no-size", pp.load_input("no-size", self.tmp))
+        labels = [m["label"] for m in e["measurables"]]
+        self.assertNotIn("Height", labels)
+        self.assertNotIn("Weight", labels)
+        self.assertNotIn("undefined", e["coachReport"])
+        self.assertNotIn("| |", e["coachReport"])
+        sql = pp.emit_sql([e])
+        self.assertIn("height = $psr$$psr$", sql)
+        self.assertIn("weight = $psr$$psr$", sql)
+        self.assertNotIn("undefined", sql)
+
     def test_normalizes_height_weight_package(self):
         _write_input(self.tmp, "norm-player", _meta(height="5’6", weight="150lbs", package="BASIC"), clips=1)
         src = pp.load_input("norm-player", self.tmp)
