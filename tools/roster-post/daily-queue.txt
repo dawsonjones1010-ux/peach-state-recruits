@@ -4,7 +4,6 @@
 ## TODO
 auburn-university
 university-of-mississippi
-mississippi-state-university
 university-of-south-carolina
 university-of-kentucky
 university-of-oklahoma
@@ -35,3 +34,4 @@ georgia-institute-of-technology
 university-of-florida
 university-of-tennessee
 university-of-texas-at-austin
+mississippi-state-university
