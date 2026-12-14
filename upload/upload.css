@@ -57,3 +57,6 @@ body:has(main.up-page) footer{padding-top:40px}
 .up-page .up-slot.bad .up-drop-s{color:#b42318;font-weight:700}
 .up-page .up-slot .up-drop-s{overflow-wrap:anywhere}
 .up-page .up-slot .up-rm[hidden]{display:none}
+.up-page .up-slot[hidden]{display:none}
+.up-page .up-add{min-height:52px}
+.up-page .up-add[hidden]{display:none}

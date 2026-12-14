@@ -1,4 +1,4 @@
-/* Buyer upload page (/upload/): for buyers who paid in Instagram DMs. No account, no payment.
+/* Buyer upload pages (/upload/ and /upload/pro/): for buyers who paid in Instagram DMs. No account, no payment.
    Reuses the order form's backend exactly: files go to the private "order-uploads" bucket under intake/<uuid>/
    and one row goes to public.order_intake (insert-only for visitors; only the owner can read), so the same owner
    alert and the same downstream hand-off apply. Rows are tagged source = 'dm_upload'.
@@ -13,9 +13,10 @@
   const sb = window.supabase && C.supabaseUrl && key ? (window.PSR_SB || (window.PSR_SB = window.supabase.createClient(C.supabaseUrl, key))) : null;
   const say = (t, err) => { status.textContent = t; status.classList.toggle("err", !!err); };
   const mb = b => b < 1048576 ? Math.max(1, Math.round(b / 1024)) + " KB" : (b / 1048576).toFixed(b < 10485760 ? 1 : 0) + " MB";
+  // The form says its package and clip limits (Basic page: 3 and 3; Pro page: pro, 8 and 1).
   const pkgParam = (new URLSearchParams(location.search).get("pkg") || "").toLowerCase();
-  const PKG = ["basic", "pro", "elite"].includes(pkgParam) ? pkgParam : "other";
-  const MAX_SLOTS = 3, MIN_CLIPS = 3;
+  const PKG = form.dataset.pkg || (["basic", "pro", "elite"].includes(pkgParam) ? pkgParam : "other");
+  const MAX_SLOTS = Number(form.dataset.maxClips) || 3, MIN_CLIPS = Number(form.dataset.minClips) || MAX_SLOTS;
   const photoIn = $("upPhoto");
   const isVideo = f => !f.type || /^video\//.test(f.type) || /\.(mp4|mov|m4v|webm)$/i.test(f.name);
   const isImage = f => !f.type || /^image\/(jpeg|png|heic|heif|webp)$/.test(f.type) || /\.(jpe?g|png|heic|heif|webp)$/i.test(f.name);
@@ -36,8 +37,17 @@
     return status === 413 || /payload too large|entitytoolarge|maximum size exceeded|exceeded the maximum allowed size/.test(m);
   };
   // Three separate slots (Clip 1, 2, 3), one video each: many phones only hand back one file from a multi-pick.
-  const slots = [1, 2, 3].map(n => ({ n, file: null, bad: false, input: $(`upClip${n}`), box: $(`upSlot${n}`), t: $(`upClip${n}T`), s: $(`upClip${n}S`), rm: $(`upClip${n}Rm`) }));
-  const countEl = $("upClipCount"), linksEl = $("upLinks");
+  // Pages with more than three (Pro) start with three showing and an "Add another clip" button for the rest.
+  const slots = Array.from(form.querySelectorAll(".up-slot")).slice(0, MAX_SLOTS).map((box, i) => ({
+    n: i + 1, file: null, bad: false, box, input: box.querySelector("input[type=file]"),
+    t: box.querySelector(".up-drop-t"), s: box.querySelector(".up-drop-s"), rm: box.querySelector(".up-rm") }));
+  const countEl = $("upClipCount"), linksEl = $("upLinks"), addBtn = $("upAddClip");
+  const showNext = () => {
+    const next = slots.find(x => x.box.hidden);
+    if (next) { next.box.hidden = false; next.input.focus(); }
+    if (addBtn) addBtn.hidden = !slots.some(x => x.box.hidden);
+  };
+  if (addBtn) { addBtn.addEventListener("click", showNext); addBtn.hidden = !slots.some(x => x.box.hidden); }
   const chosenSlots = () => slots.filter(x => x.file);
   const tooBig = x => x.file && (x.file.size > MAX_CLIP || x.bad);
   const anyBig = () => slots.some(tooBig);
@@ -50,7 +60,7 @@
       x.rm.hidden = !f; x.rm.setAttribute("aria-label", `Remove clip ${x.n}`);
     });
     const n = chosenSlots().length;
-    countEl.textContent = n ? `${n} of ${MAX_SLOTS} clips added.` : "No clips chosen yet.";
+    countEl.textContent = n ? (MIN_CLIPS < MAX_SLOTS ? `${n} clip${n === 1 ? "" : "s"} added (up to ${MAX_SLOTS}).` : `${n} of ${MAX_SLOTS} clips added.`) : "No clips chosen yet.";
   };
   slots.forEach(x => {
     x.input.addEventListener("change", () => {
@@ -90,7 +100,8 @@
     if (!isImage(photo)) return say("The photo must be a JPG, PNG, HEIC or WebP image.", true);
     if (photo.size > MAX_PHOTO) return say("The photo is over 15 MB. Pick a smaller one.", true);
     if (clips.length < MIN_CLIPS && !links) {
-      const empty = slots.find(x => !x.file); if (empty) empty.box.scrollIntoView({ block: "center", behavior: "smooth" });
+      const empty = slots.find(x => !x.file && !x.box.hidden); if (empty) empty.box.scrollIntoView({ block: "center", behavior: "smooth" });
+      if (MIN_CLIPS < MAX_SLOTS) return say("Add at least one clip, or paste a link in the backup box.", true);
       return say(clips.length ? `Add Clip ${empty.n}, or paste a link to it in the backup box.` : "Add your three clips, one in each slot.", true);
     }
     const badType = picked.find(x => !isVideo(x.file));
@@ -127,7 +138,7 @@
       for (let i = 0; i < picked.length; i++) {
         const x = picked[i], f = x.file;
         const path = `${folder}/${x.n}-${safeName(f.name, "clip", 80)}`;
-        try { await send(path, f, `Clip ${x.n} of ${MAX_SLOTS}`); } catch (e) {
+        try { await send(path, f, `Clip ${i + 1} of ${picked.length}`); } catch (e) {
           if (isSizeErr(e.status, e.message)) {
             x.bad = true; renderClips();
             const err = new Error(SIZE_MSG);
