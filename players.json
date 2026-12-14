@@ -1,5 +1,60 @@
 [
   {
+    "slug": "jackson-banks",
+    "active": true,
+    "name": "Jackson Banks",
+    "sport": "Baseball",
+    "position": "CF/2B/C",
+    "gradYear": 2032,
+    "school": "Calvert Middle School",
+    "team": "",
+    "location": "",
+    "coverImage": "images/players/jackson-banks.jpg",
+    "headline": "JACKSON BANKS IS THE FUTURE📈",
+    "playerInstagram": [
+      "jackson.b.12"
+    ],
+    "measurables": [
+      {
+        "label": "Position",
+        "value": "CF/2B/C"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Jackson Banks | CF/2B/C | 2032 | Calvert Middle School\n\nJackson Banks is a 2032 hitter with a dangerous bat and a big future ahead of him. 🔥 He drives the ball with authority and brings gap-to-gap impact, and his offensive ceiling keeps rising as he develops. He is the kind of hitter who can change an inning with one swing, and his upside at the plate makes him a name to watch for years to come.\n\nDefensively, Banks brings rare versatility, lining up in center field, at second base, and behind the plate. ⚾ He covers ground in the outfield, stays steady turning plays up the middle on the infield, and handles the demanding job of catching with focus and poise. That range across three spots gives his team a dependable, flexible defender wherever he is needed.",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/jackson-banks/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/jackson-banks/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/jackson-banks/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2032 CF/2B/C. Calvert Middle School.\nDefense: Defensively, Banks brings rare versatility, lining up in center field, at second base, and behind the plate. He covers ground in the outfield, stays steady turning plays up the middle on the infield, and handles the demanding job of catching with focus and poise. That range across three spots gives his team a dependable, flexible defender wherever he is needed.",
+    "featuredRank": null,
+    "featureDate": "2026-12-13"
+  },
+  {
     "slug": "lionel-forero",
     "active": true,
     "name": "Lionel Forero",
