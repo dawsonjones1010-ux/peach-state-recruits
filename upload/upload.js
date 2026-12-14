@@ -2,7 +2,7 @@
    Reuses the order form's backend exactly: files go to the private "order-uploads" bucket under intake/<uuid>/
    and one row goes to public.order_intake (insert-only for visitors; only the owner can read), so the same owner
    alert and the same downstream hand-off apply. Rows are tagged source = 'dm_upload'.
-   Collects only: photo, 3 clips, player name, position, class (grad year), school, Instagram @, and optional additional information. */
+   Collects only: photo, 3 clips (one slot each) plus optional backup clip links, player name, position, class (grad year), school, Instagram @, and optional additional information. */
 (function () {
   "use strict";
   const C = window.PSR_CONFIG || {}, form = document.getElementById("upForm");
@@ -16,8 +16,7 @@
   const pkgParam = (new URLSearchParams(location.search).get("pkg") || "").toLowerCase();
   const PKG = ["basic", "pro", "elite"].includes(pkgParam) ? pkgParam : "other";
   const MAX_SLOTS = 3, MIN_CLIPS = 3;
-  const photoIn = $("upPhoto"), clipsIn = $("upClips");
-  let chosen = []; // clips picked so far, in the order picked (File objects); the picker can be used more than once
+  const photoIn = $("upPhoto");
   const isVideo = f => !f.type || /^video\//.test(f.type) || /\.(mp4|mov|m4v|webm)$/i.test(f.name);
   const isImage = f => !f.type || /^image\/(jpeg|png|heic|heif|webp)$/.test(f.type) || /\.(jpe?g|png|heic|heif|webp)$/i.test(f.name);
 
@@ -36,42 +35,33 @@
     const m = String(msg || "").toLowerCase();
     return status === 413 || /payload too large|entitytoolarge|maximum size exceeded|exceeded the maximum allowed size/.test(m);
   };
-  const badIdx = new Set(); // indexes of clips the server said were too big
-  const countEl = $("upClipCount"), listEl = $("upClipList"), clipsBtnT = $("upClipsBtnT");
-  const anyBig = () => chosen.some(f => f.size > MAX_CLIP);
+  // Three separate slots (Clip 1, 2, 3), one video each: many phones only hand back one file from a multi-pick.
+  const slots = [1, 2, 3].map(n => ({ n, file: null, bad: false, input: $(`upClip${n}`), box: $(`upSlot${n}`), t: $(`upClip${n}T`), s: $(`upClip${n}S`), rm: $(`upClip${n}Rm`) }));
+  const countEl = $("upClipCount"), linksEl = $("upLinks");
+  const chosenSlots = () => slots.filter(x => x.file);
+  const tooBig = x => x.file && (x.file.size > MAX_CLIP || x.bad);
+  const anyBig = () => slots.some(tooBig);
   const renderClips = () => {
-    listEl.textContent = "";
-    chosen.forEach((f, i) => {
-      const tooBig = f.size > MAX_CLIP || badIdx.has(i);
-      const li = document.createElement("li"); li.className = "up-file" + (tooBig ? " bad" : "");
-      const t = document.createElement("span"); t.className = "up-file-t";
-      t.textContent = tooBig ? `${f.name} · ${mb(f.size)} · ${SIZE_MSG}` : `${f.name} · ${mb(f.size)}`;
-      const rm = document.createElement("button"); rm.type = "button"; rm.className = "up-rm"; rm.textContent = "Remove";
-      rm.setAttribute("aria-label", `Remove ${f.name}`);
-      rm.addEventListener("click", () => { chosen.splice(i, 1); badIdx.clear(); renderClips(); if (!anyBig()) say(""); clipsIn.focus(); });
-      li.append(t, rm); listEl.appendChild(li);
+    slots.forEach(x => {
+      const f = x.file, big = tooBig(x);
+      x.box.classList.toggle("has-file", !!f); x.box.classList.toggle("bad", !!big);
+      x.t.textContent = f ? `Clip ${x.n}: ${f.name}` : `Clip ${x.n}`;
+      x.s.textContent = !f ? "Tap to pick a video" : big ? `${mb(f.size)} · ${SIZE_MSG}` : `${mb(f.size)} · tap to change`;
+      x.rm.hidden = !f; x.rm.setAttribute("aria-label", `Remove clip ${x.n}`);
     });
-    const n = chosen.length;
-    countEl.textContent = n ? `${n} of ${MAX_SLOTS} clip${MAX_SLOTS === 1 ? "" : "s"} chosen.` : "No clips chosen yet.";
-    clipsBtnT.textContent = n >= MAX_SLOTS ? "Replace clips" : n ? "Add more clips" : `Choose up to ${MAX_SLOTS} clips`;
+    const n = chosenSlots().length;
+    countEl.textContent = n ? `${n} of ${MAX_SLOTS} clips added.` : "No clips chosen yet.";
   };
-  clipsIn.addEventListener("change", () => {
-    const picked = Array.from(clipsIn.files || []);
-    clipsIn.value = ""; // so the same file can be picked again after removing it
-    if (!picked.length) return;
-    badIdx.clear();
-    // choosing a full set again starts over; otherwise new picks are added to the ones already chosen
-    if (chosen.length >= MAX_SLOTS) chosen = [];
-    let skipped = 0;
-    for (const f of picked) {
-      if (chosen.some(c => c.name === f.name && c.size === f.size && c.lastModified === f.lastModified)) continue;
-      if (chosen.length >= MAX_SLOTS) { skipped++; continue; }
-      chosen.push(f);
-    }
-    renderClips();
-    if (anyBig()) say(SIZE_MSG, true);
-    else if (skipped) say(`You can send up to ${MAX_SLOTS} clips. We kept the first ${MAX_SLOTS} you picked.`, true);
-    else say("");
+  slots.forEach(x => {
+    x.input.addEventListener("change", () => {
+      const f = x.input.files && x.input.files[0];
+      x.input.value = ""; // so the same file can be picked again after removing it
+      if (!f) return;
+      x.file = f; x.bad = false;
+      renderClips();
+      if (anyBig()) say(SIZE_MSG, true); else say("");
+    });
+    x.rm.addEventListener("click", () => { x.file = null; x.bad = false; renderClips(); if (!anyBig()) say(""); x.input.focus(); });
   });
   renderClips();
 
@@ -94,17 +84,20 @@
   form.addEventListener("submit", async e => {
     e.preventDefault();
     if (!form.reportValidity()) return;
-    const photo = photoIn.files && photoIn.files[0], clips = chosen.slice();
+    const photo = photoIn.files && photoIn.files[0], picked = chosenSlots(), clips = picked.map(x => x.file);
+    const links = (linksEl ? linksEl.value : "").trim().slice(0, 2000);
     if (!photo) return say("Add a photo of the player.", true);
     if (!isImage(photo)) return say("The photo must be a JPG, PNG, HEIC or WebP image.", true);
     if (photo.size > MAX_PHOTO) return say("The photo is over 15 MB. Pick a smaller one.", true);
-    if (clips.length < MIN_CLIPS) return say("Add all three clips.", true);
-    const badType = clips.findIndex(c => !isVideo(c));
-    if (badType >= 0) return say(`Clip ${badType + 1} isn't a video. Pick a video from your camera roll.`, true);
-    const big = clips.findIndex(c => c.size > MAX_CLIP);
-    if (big >= 0) {
-      renderClips();
-      const badEl = listEl.querySelector(".up-file.bad"); if (badEl) badEl.scrollIntoView({ block: "center", behavior: "smooth" });
+    if (clips.length < MIN_CLIPS && !links) {
+      const empty = slots.find(x => !x.file); if (empty) empty.box.scrollIntoView({ block: "center", behavior: "smooth" });
+      return say(clips.length ? `Add Clip ${empty.n}, or paste a link to it in the backup box.` : "Add your three clips, one in each slot.", true);
+    }
+    const badType = picked.find(x => !isVideo(x.file));
+    if (badType) return say(`Clip ${badType.n} isn't a video. Pick a video from your camera roll.`, true);
+    const big = picked.find(x => x.file.size > MAX_CLIP);
+    if (big) {
+      renderClips(); big.box.scrollIntoView({ block: "center", behavior: "smooth" });
       return say(SIZE_MSG, true);
     }
     if (!sb) return say("The page couldn't connect. DM @peachstaterecruits on Instagram instead.", true);
@@ -131,17 +124,17 @@
       pmeta.textContent = `Photo · starting, ${mb(total)} in all`;
       try { await send(cpath, photo, "Photo"); } catch (e) { throw new Error(`Couldn't upload the photo: ${e.message}`); }
       coverFile = { path: cpath, name: photo.name, size: photo.size, type: photo.type };
-      for (let i = 0; i < clips.length; i++) {
-        const f = clips[i];
-        const path = `${folder}/${i + 1}-${safeName(f.name, "clip", 80)}`;
-        try { await send(path, f, `Clip ${i + 1} of 3`); } catch (e) {
+      for (let i = 0; i < picked.length; i++) {
+        const x = picked[i], f = x.file;
+        const path = `${folder}/${x.n}-${safeName(f.name, "clip", 80)}`;
+        try { await send(path, f, `Clip ${x.n} of ${MAX_SLOTS}`); } catch (e) {
           if (isSizeErr(e.status, e.message)) {
-            badIdx.add(i); renderClips();
+            x.bad = true; renderClips();
             const err = new Error(SIZE_MSG);
             err.size = true;
             throw err;
           }
-          throw new Error(`Couldn't upload clip ${i + 1}: ${e.message}`);
+          throw new Error(`Couldn't upload clip ${x.n}: ${e.message}`);
         }
         uploaded.push({ path, name: f.name, size: f.size, type: f.type });
       }
@@ -151,7 +144,8 @@
         buyer_name: v("player_name"),          // required by the table; reuses the player's name, no extra contact is collected
         player_name: v("player_name"), grad_year: year, position: v("position"), school: v("school"),
         player_instagram: ig, cover_file: coverFile, files: uploaded,
-        additional_info: v("additional_info").slice(0, 2000) || null
+        additional_info: v("additional_info").slice(0, 2000) || null,
+        clip_links: links || null
       };
       const { error } = await sb.from("order_intake").insert(row);
       if (error) throw new Error(error.message);
@@ -163,8 +157,8 @@
       btn.disabled = false;
       if (err && err.size) {
         say(SIZE_MSG, true);
-        const bad = listEl.querySelector(".up-file.bad");
-        if (bad) bad.scrollIntoView({ block: "center", behavior: "smooth" });
+        const bad = slots.find(x => x.bad);
+        if (bad) bad.box.scrollIntoView({ block: "center", behavior: "smooth" });
       } else {
         const inIg = window.PSR_UPLOAD && window.PSR_UPLOAD.inInstagram && window.PSR_UPLOAD.inInstagram();
         const tip = inIg

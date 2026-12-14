@@ -17,7 +17,7 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap"><link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="/styles.css?v=107">
 <link rel="stylesheet" href="/recruiting/rec.css?v=61">
-<link rel="stylesheet" href="/upload/upload.css?v=8">
+<link rel="stylesheet" href="/upload/upload.css?v=9">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -52,11 +52,26 @@
       <div class="od-cover" id="upPhotoBox" hidden><img id="upPhotoImg" alt="Your photo preview" width="96" height="128"><span id="upPhotoName"></span></div>
     </fieldset>
     <fieldset><legend>3. Clips</legend>
-      <p class="od-hint">Pick three clips from your camera roll, all at once or one at a time. Choose the original videos, not ones saved from a message or app, so the quality stays full. Each clip up to 50 MB.</p>
-      <input type="file" class="up-hide" id="upClips" name="clips" multiple accept="video/mp4,video/quicktime,video/x-m4v,video/webm" aria-describedby="upClipCount">
-      <label class="up-drop" for="upClips" id="upClipsDrop"><span class="up-drop-ic" aria-hidden="true">+</span><span class="up-drop-t" id="upClipsBtnT">Choose up to 3 clips</span><span class="up-drop-s">Tap to pick from your camera roll</span></label>
+      <p class="od-hint">Add your three best clips, one in each slot. Choose the original videos, not ones saved from a message or app, so the quality stays full. Each clip up to 50 MB.</p>
+      <div class="up-slots">
+        <div class="up-slot" id="upSlot1">
+          <input type="file" class="up-hide" id="upClip1" accept="video/mp4,video/quicktime,video/x-m4v,video/webm" aria-describedby="upClipCount">
+          <label class="up-drop" for="upClip1"><span class="up-drop-ic" aria-hidden="true">1</span><span class="up-drop-t" id="upClip1T">Clip 1</span><span class="up-drop-s" id="upClip1S">Tap to pick a video</span></label>
+          <button type="button" class="up-rm" id="upClip1Rm" hidden>Remove</button>
+        </div>
+        <div class="up-slot" id="upSlot2">
+          <input type="file" class="up-hide" id="upClip2" accept="video/mp4,video/quicktime,video/x-m4v,video/webm" aria-describedby="upClipCount">
+          <label class="up-drop" for="upClip2"><span class="up-drop-ic" aria-hidden="true">2</span><span class="up-drop-t" id="upClip2T">Clip 2</span><span class="up-drop-s" id="upClip2S">Tap to pick a video</span></label>
+          <button type="button" class="up-rm" id="upClip2Rm" hidden>Remove</button>
+        </div>
+        <div class="up-slot" id="upSlot3">
+          <input type="file" class="up-hide" id="upClip3" accept="video/mp4,video/quicktime,video/x-m4v,video/webm" aria-describedby="upClipCount">
+          <label class="up-drop" for="upClip3"><span class="up-drop-ic" aria-hidden="true">3</span><span class="up-drop-t" id="upClip3T">Clip 3</span><span class="up-drop-s" id="upClip3S">Tap to pick a video</span></label>
+          <button type="button" class="up-rm" id="upClip3Rm" hidden>Remove</button>
+        </div>
+      </div>
       <p class="up-count" id="upClipCount" aria-live="polite">No clips chosen yet.</p>
-      <ul class="up-list" id="upClipList"></ul>
+      <label>Clip links (backup)<textarea name="clip_links" id="upLinks" rows="2" maxlength="2000" placeholder="Paste a Google Drive, YouTube, Hudl or Instagram link" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><span class="od-hint">Only if a clip won't upload. Paste a link to it here instead.</span></label>
       <p class="up-wifi">Use Wi-Fi if you can, and keep this page open until the bar finishes.</p>
       <p class="up-wifi up-ig-hint" id="upIgHint" hidden>You're in the Instagram browser. Large clips upload more reliably in Safari — tap ••• and Open in Safari, then send them from there.</p>
     </fieldset>
@@ -88,7 +103,7 @@
 <script src="/config.js?v=56"></script>
 <script src="/shared.js?v=67"></script>
 <script src="/upload/send.js?v=1"></script>
-<script src="/upload/upload.js?v=7"></script>
+<script src="/upload/upload.js?v=8"></script>
 <script>document.getElementById("copy").textContent = "\u00a9 " + new Date().getFullYear() + " Peach State Recruits";</script>
 </body>
 </html>

@@ -46,3 +46,14 @@ body:has(main.up-page) footer{padding-top:40px}
 
 .up-page .up-ig-hint{color:var(--ink);font-weight:700}
 .up-page .up-ig-hint[hidden]{display:none}
+
+/* Three clip slots (Clip 1, 2, 3): one video each, because many phones only return one file from a multi-pick. */
+.up-page .up-slots{display:grid;gap:10px}
+.up-page .up-slot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.up-page .up-slot .up-drop{grid-column:1/-1;min-width:0}
+.up-page .up-slot.has-file .up-drop{grid-column:1;border-style:solid;border-color:var(--ink)}
+.up-page .up-slot.has-file .up-drop-ic{background:var(--peach);color:#1a0b02}
+.up-page .up-slot.bad .up-drop{border-color:#b42318}
+.up-page .up-slot.bad .up-drop-s{color:#b42318;font-weight:700}
+.up-page .up-slot .up-drop-s{overflow-wrap:anywhere}
+.up-page .up-slot .up-rm[hidden]{display:none}
