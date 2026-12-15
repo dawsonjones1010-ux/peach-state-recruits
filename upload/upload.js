@@ -1,8 +1,8 @@
 /* Buyer upload pages (/upload/ and /upload/pro/): for buyers who paid in Instagram DMs. No account, no payment.
-   Reuses the order form's backend exactly: files go to the private "order-uploads" bucket under intake/<uuid>/
-   and one row goes to public.order_intake (insert-only for visitors; only the owner can read), so the same owner
-   alert and the same downstream hand-off apply. Rows are tagged source = 'dm_upload'.
-   Collects only: photo, 3 clips (one slot each) plus optional backup clip links, player name, position, class (grad year), school, Instagram @, and optional additional information. */
+   Files go to the private "order-uploads" bucket under intake/<row id>/. The player's details are written to
+   public.order_intake before the files finish, so a stopped upload is still listed and still notifies once.
+   Later files update that same row. Visitors cannot read the row. Rows are tagged source = 'dm_upload'.
+   Collects only: photo, clips (one slot each) plus optional backup clip links, player name, position, class (grad year), school, Instagram @, and optional additional information. */
 (function () {
   "use strict";
   const C = window.PSR_CONFIG || {}, form = document.getElementById("upForm");
@@ -89,7 +89,15 @@
   const igHint = $("upIgHint");
   if (igHint && window.PSR_UPLOAD && window.PSR_UPLOAD.inInstagram && window.PSR_UPLOAD.inInstagram()) igHint.hidden = false;
 
-  const safeName = (n, fallback, len) => String(n || "").toLowerCase().replace(/[^a-z0-9.]+/g, "-").replace(/^-+|-+$/g, "").slice(-len) || fallback;
+  const sessionKey = "psr-intake-dm-" + PKG, draftKey = "psr-draft-dm-" + PKG;
+  const draft = window.PSR_INTAKE && window.sessionStorage
+    ? window.PSR_INTAKE.bindDraft(form, window.sessionStorage, draftKey) : null;
+  if (draft) draft.restore();
+  let active = null;
+  window.addEventListener("pagehide", () => {
+    if (!active || active.done) return;
+    window.PSR_INTAKE.keepalivePartial({ sbUrl: sbUrl, apiKey: key, id: active.id, token: active.token });
+  });
 
   form.addEventListener("submit", async e => {
     e.preventDefault();
@@ -118,64 +126,67 @@
     const ig = v("player_instagram").replace(/^@+/, "").replace(/\s+/g, "");
     if (!/^[A-Za-z0-9._]{1,30}$/.test(ig)) return say("Enter the Instagram handle with letters, numbers, periods or underscores, like @name.", true);
 
+    if (!window.PSR_INTAKE) return say("The page couldn't load the uploader. Refresh and try again.", true);
     const btn = $("upSubmit"); btn.disabled = true;
-    const folder = "intake/" + (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2));
-    const uploaded = []; let coverFile = null;
     const total = photo.size + clips.reduce((a, c) => a + c.size, 0); let done = 0;
+    if (draft) draft.save();
     window.addEventListener("beforeunload", guard);
     try {
-      let token = key;
-      try { const ss = await sb.auth.getSession(); if (ss && ss.data && ss.data.session) token = ss.data.session.access_token; } catch (_) {}
+      let authToken = key;
+      try { const ss = await sb.auth.getSession(); if (ss && ss.data && ss.data.session) authToken = ss.data.session.access_token; } catch (_) {}
       say(""); prog.hidden = false; setBar(0);
-      const send = (path, f, label) => putFile(path, f, token, got => {
-        const all = done + got; setBar(total ? all / total * 100 : 0);
-        pmeta.textContent = `${label} · ${mb(all)} of ${mb(total)}`;
-      }).then(() => { done += f.size; setBar(total ? done / total * 100 : 100); });
-      const cpath = `${folder}/cover-${safeName(photo.name, "photo", 60)}`;
-      pmeta.textContent = `Photo · starting, ${mb(total)} in all`;
-      try { await send(cpath, photo, "Photo"); } catch (e) { throw new Error(`Couldn't upload the photo: ${e.message}`); }
-      coverFile = { path: cpath, name: photo.name, size: photo.size, type: photo.type };
-      for (let i = 0; i < picked.length; i++) {
-        const x = picked[i], f = x.file;
-        const path = `${folder}/${x.n}-${safeName(f.name, "clip", 80)}`;
-        try { await send(path, f, `Clip ${i + 1} of ${picked.length}`); } catch (e) {
-          if (isSizeErr(e.status, e.message)) {
-            x.bad = true; renderClips();
+      pmeta.textContent = `Saving your details… ${mb(total)} to send`;
+      const labelFor = item => item.kind === "cover" ? "Photo" : `Clip ${item.n}`;
+      await window.PSR_INTAKE.submitIntake({
+        sb, storage: window.sessionStorage, sessionKey,
+        row: {
+          source: "dm_upload", package: PKG,
+          buyer_name: v("player_name"),          // required by the table; reuses the player's name, no extra contact is collected
+          player_name: v("player_name"), grad_year: year, position: v("position"), school: v("school"),
+          player_instagram: ig,
+          additional_info: v("additional_info").slice(0, 2000) || null,
+          clip_links: links || null
+        },
+        coverFile: photo,
+        clips: picked.map(x => ({ file: x.file, n: x.n })),
+        onReady: sub => { active = sub; },
+        onStart: item => { pmeta.textContent = `${labelFor(item)} · ${mb(done)} of ${mb(total)}`; },
+        onSkip: item => { done += item.file.size; setBar(total ? done / total * 100 : 100); pmeta.textContent = `${labelFor(item)} · ${mb(done)} of ${mb(total)}`; },
+        putFile: (path, file) => putFile(path, file, authToken, got => {
+          const all = done + got; setBar(total ? all / total * 100 : 0);
+          pmeta.textContent = `${path.indexOf("/cover-") !== -1 ? "Photo" : "Clip"} · ${mb(all)} of ${mb(total)}`;
+        }).then(() => { done += file.size; setBar(total ? done / total * 100 : 100); }, e => {
+          if (isSizeErr(e && e.status, e && e.message)) {
             const err = new Error(SIZE_MSG);
-            err.size = true;
+            err.size = true; err.status = e.status;
             throw err;
           }
-          throw new Error(`Couldn't upload clip ${x.n}: ${e.message}`);
-        }
-        uploaded.push({ path, name: f.name, size: f.size, type: f.type });
-      }
-      setBar(100); pmeta.textContent = "Upload finished. Saving your details…";
-      const row = {
-        source: "dm_upload", package: PKG,
-        buyer_name: v("player_name"),          // required by the table; reuses the player's name, no extra contact is collected
-        player_name: v("player_name"), grad_year: year, position: v("position"), school: v("school"),
-        player_instagram: ig, cover_file: coverFile, files: uploaded,
-        additional_info: v("additional_info").slice(0, 2000) || null,
-        clip_links: links || null
-      };
-      const { error } = await sb.from("order_intake").insert(row);
-      if (error) throw new Error(error.message);
+          throw e;
+        })
+      });
+      if (active) active.done = true;
+      setBar(100); pmeta.textContent = "Upload finished.";
       window.removeEventListener("beforeunload", guard); prog.hidden = true;
       form.hidden = true; $("upDone").hidden = false; $("upLead").hidden = true; $("upDone").focus();
+      window.PSR_INTAKE.clearSaved(window.sessionStorage, sessionKey, draftKey);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err) {
       window.removeEventListener("beforeunload", guard); prog.hidden = true; setBar(0); pmeta.textContent = "";
       btn.disabled = false;
       if (err && err.size) {
+        const slot = slots.find(x => x.n === err.clipNumber);
+        if (slot) { slot.bad = true; renderClips(); slot.box.scrollIntoView({ block: "center", behavior: "smooth" }); }
         say(SIZE_MSG, true);
-        const bad = slots.find(x => x.bad);
-        if (bad) bad.box.scrollIntoView({ block: "center", behavior: "smooth" });
       } else {
         const inIg = window.PSR_UPLOAD && window.PSR_UPLOAD.inInstagram && window.PSR_UPLOAD.inInstagram();
+        const saved = active ? " Your details are saved." : "";
         const tip = inIg
-          ? " Try again, or open this page in Safari (tap ••• then Open in Safari). If it still fails, DM @peachstaterecruits."
-          : " Try again, or DM @peachstaterecruits on Instagram.";
-        say(`${err.message || "Something went wrong."}${tip}`, true);
+          ? `${saved} Try again, or open this page in Safari (tap ••• then Open in Safari). If it still fails, DM @peachstaterecruits.`
+          : `${saved} Try the upload again, or DM @peachstaterecruits on Instagram.`;
+        let msg = err && err.message || "Something went wrong.";
+        if (err && err.step === "cover" && !/photo/i.test(msg)) msg = `Couldn't upload the photo: ${msg}`;
+        if (err && err.step === "clip" && !/clip/i.test(msg)) msg = `Couldn't upload clip ${err.clipNumber}: ${msg}`;
+        say(`${msg}${tip}`, true);
       }
     }
   });
