@@ -1,0 +1,293 @@
+// Upload submit order: details are saved before files, a stopped upload keeps the row,
+// and a retry reuses that row instead of opening another folder.
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const crypto = require("node:crypto");
+const flow = require("../upload/intake-flow.js");
+
+const PATH_RE = /^(cover-[a-z0-9][a-z0-9.-]{0,80}|[1-9][0-9]{0,1}-[a-z0-9][a-z0-9.-]{0,120})$/;
+
+function memStorage(initial) {
+  const data = Object.assign({}, initial);
+  return {
+    getItem: k => (Object.prototype.hasOwnProperty.call(data, k) ? data[k] : null),
+    setItem: (k, v) => { data[k] = String(v); },
+    removeItem: k => { delete data[k]; }
+  };
+}
+
+function fakeSb() {
+  const calls = [];
+  return {
+    calls,
+    from() {
+      return {
+        insert: async (row, options) => {
+          calls.push({ op: "insert", row, options });
+          return { error: null };
+        }
+      };
+    },
+    rpc: async (name, args) => {
+      calls.push({ op: "rpc", name, args });
+      return { error: null };
+    }
+  };
+}
+
+function file(name, size) {
+  return { name, size, type: name.endsWith(".png") ? "image/png" : "video/quicktime" };
+}
+
+const row = {
+  source: "dm_upload",
+  package: "basic",
+  buyer_name: "Avery Cole",
+  player_name: "Avery Cole",
+  grad_year: 2028,
+  position: "SS",
+  school: "Lassiter",
+  player_instagram: "averycole",
+  additional_info: "Throws right. Extra info the parent typed.",
+  clip_links: null
+};
+
+test("sha256 matches node and is not the token", async () => {
+  const token = "ab".repeat(32);
+  const want = crypto.createHash("sha256").update(token).digest("hex");
+  assert.equal(await flow.sha256Hex(token), want);
+  assert.notEqual(want, token);
+});
+
+test("paths stay inside intake/<id> and match the database rule", () => {
+  const id = flow.createIdentity();
+  assert.equal(id.prefix, "intake/" + id.id);
+  assert.equal(id.token.length, 64);
+  const cover = flow.coverPath(id.prefix, file("IMG_3786.PNG", 10));
+  const clip = flow.clipPath(id.prefix, 1, file("My Clip (2).MOV", 10));
+  const nasty = flow.clipPath(id.prefix, 2, file("....", 10));
+  for (const p of [cover, clip, nasty]) {
+    assert.equal(p.indexOf(id.prefix + "/"), 0);
+    assert.match(p.slice(id.prefix.length + 1), PATH_RE);
+    assert.equal(p.includes(".."), false);
+  }
+  assert.equal(clip.endsWith("/1-my-clip-2-.mov") || clip.endsWith("/1-my-clip-2.mov"), true);
+  assert.match(nasty, /\/2-clip$/);
+});
+
+test("a finished upload inserts details before any file, then marks complete once", async () => {
+  const sb = fakeSb();
+  const storage = memStorage();
+  const puts = [];
+  const result = await flow.submitIntake({
+    sb, storage, sessionKey: "send",
+    row,
+    coverFile: file("cover.png", 100),
+    clips: [file("one.mov", 200), file("two.mov", 300), file("three.mov", 400)].map((f, i) => ({ file: f, n: i + 1 })),
+    putFile: async (p, f) => { puts.push({ path: p, name: f.name, at: sb.calls.length }); }
+  });
+  const insert = sb.calls[0];
+  assert.equal(insert.op, "insert");
+  assert.equal(insert.options.returning, "minimal");
+  assert.equal(insert.row.player_name, "Avery Cole");
+  assert.equal(insert.row.additional_info, row.additional_info);
+  assert.equal(insert.row.buyer_email, undefined);
+  assert.deepEqual(insert.row.files, []);
+  assert.equal(insert.row.cover_file, null);
+  assert.equal(insert.row.upload_state, "uploading");
+  assert.equal(insert.row.storage_prefix, "intake/" + insert.row.id);
+  assert.equal(insert.row.upload_token_hash.length, 64);
+  const saved = JSON.parse(storage.getItem("send"));
+  assert.equal(saved.id, result.id);
+  assert.equal(await flow.sha256Hex(saved.token), insert.row.upload_token_hash);
+  assert.notEqual(saved.token, insert.row.upload_token_hash);
+  assert.equal(puts[0].at, 1, "first file starts only after the insert");
+  assert.equal(puts.length, 4);
+  const states = sb.calls.filter(c => c.op === "rpc").map(c => c.args.p_upload_state);
+  assert.equal(states.filter(s => s === "complete").length, 1);
+  assert.equal(states.at(-1), "complete");
+  const last = sb.calls.at(-1).args;
+  assert.equal(last.p_files.length, 3);
+  assert.equal(last.p_cover_file.path.startsWith(insert.row.storage_prefix + "/cover-"), true);
+  assert.equal(sb.calls.filter(c => c.op === "insert").length, 1);
+  assert.equal(JSON.parse(storage.getItem("send")).id, result.id);
+});
+
+test("a stopped upload still has the saved details and the files that arrived", async () => {
+  const sb = fakeSb();
+  const storage = memStorage();
+  const puts = [];
+  await assert.rejects(() => flow.submitIntake({
+    sb, storage, sessionKey: "send",
+    row,
+    coverFile: file("cover.png", 100),
+    clips: [file("one.mov", 200), file("two.mov", 300), file("three.mov", 400)].map((f, i) => ({ file: f, n: i + 1 })),
+    putFile: async (p, f) => {
+      puts.push(f.name);
+      if (f.name === "two.mov") throw new Error("the connection dropped");
+    }
+  }), /connection dropped/);
+  assert.deepEqual(puts, ["cover.png", "one.mov", "two.mov"]);
+  assert.equal(sb.calls.filter(c => c.op === "insert").length, 1);
+  const rpcs = sb.calls.filter(c => c.op === "rpc");
+  assert.equal(rpcs.at(-1).args.p_upload_state, "partial");
+  assert.equal(rpcs.at(-1).args.p_files.length, 1);
+  assert.equal(rpcs.at(-1).args.p_files[0].name, "one.mov");
+  assert.equal(rpcs.at(-1).args.p_cover_file.name, "cover.png");
+  const saved = JSON.parse(storage.getItem("send"));
+  assert.equal(saved.prefix, "intake/" + saved.id);
+  assert.equal(saved.token.length, 64);
+  assert.ok(saved.done.length >= 1);
+});
+
+test("a retry reuses the row and folder and treats an already-stored file as success", async () => {
+  const sb = fakeSb();
+  const firstPrefix = "intake/00000000-0000-4000-8000-000000000001";
+  const storage = memStorage({
+    send: JSON.stringify({
+      id: "00000000-0000-4000-8000-000000000001",
+      token: "cd".repeat(32),
+      prefix: firstPrefix,
+      done: [firstPrefix + "/cover-cover.png"]
+    })
+  });
+  const puts = [];
+  await flow.submitIntake({
+    sb, storage, sessionKey: "send",
+    row: Object.assign({}, row, { additional_info: "Updated extra info" }),
+    coverFile: file("cover.png", 100),
+    clips: [{ file: file("one.mov", 200), n: 1 }],
+    putFile: async (p, f) => {
+      puts.push(f.name);
+      if (f.name === "one.mov") {
+        const err = new Error("The resource already exists");
+        err.status = 409;
+        throw err;
+      }
+    }
+  });
+  assert.deepEqual(puts, ["one.mov"], "the cover already in this folder is not sent again");
+  assert.equal(sb.calls.filter(c => c.op === "insert").length, 0);
+  assert.equal(sb.calls[0].op, "rpc");
+  assert.equal(sb.calls[0].args.p_id, "00000000-0000-4000-8000-000000000001");
+  assert.equal(sb.calls[0].args.p_details.additional_info, "Updated extra info");
+  assert.equal(sb.calls.at(-1).args.p_upload_state, "complete");
+  assert.equal(sb.calls.at(-1).args.p_files[0].path.startsWith(firstPrefix + "/"), true);
+});
+
+test("a stale session starts one new row instead of failing closed", async () => {
+  const sb = fakeSb();
+  let n = 0;
+  sb.rpc = async (name, args) => {
+    n += 1;
+    sb.calls.push({ op: "rpc", name, args });
+    if (n === 1) return { error: { message: "not allowed", code: "42501" } };
+    return { error: null };
+  };
+  const storage = memStorage({
+    send: JSON.stringify({
+      id: "00000000-0000-4000-8000-000000000009",
+      token: "ef".repeat(32),
+      prefix: "intake/00000000-0000-4000-8000-000000000009",
+      done: []
+    })
+  });
+  await flow.submitIntake({
+    sb, storage, sessionKey: "send", row,
+    coverFile: file("cover.png", 10),
+    clips: [],
+    putFile: async () => {}
+  });
+  const inserts = sb.calls.filter(c => c.op === "insert");
+  assert.equal(inserts.length, 1);
+  assert.notEqual(inserts[0].row.id, "00000000-0000-4000-8000-000000000009");
+});
+
+test("a network error while resuming does not open a second folder", async () => {
+  const sb = fakeSb();
+  sb.rpc = async () => ({ error: { message: "Failed to fetch" } });
+  const storage = memStorage({
+    send: JSON.stringify({
+      id: "00000000-0000-4000-8000-000000000004",
+      token: "11".repeat(32),
+      prefix: "intake/00000000-0000-4000-8000-000000000004",
+      done: []
+    })
+  });
+  await assert.rejects(() => flow.submitIntake({
+    sb, storage, sessionKey: "send", row,
+    coverFile: file("cover.png", 10), clips: [], putFile: async () => {}
+  }), /Failed to fetch/);
+  assert.equal(sb.calls.filter(c => c.op === "insert").length, 0);
+  assert.equal(JSON.parse(storage.getItem("send")).id, "00000000-0000-4000-8000-000000000004");
+});
+
+test("typed fields survive a reload and file inputs are not stored", () => {
+  const fields = [
+    { name: "player_name", type: "text", value: "Avery Cole" },
+    { name: "buyer_email", type: "email", value: "parent@example.com" },
+    { name: "location", type: "text", value: "Marietta, GA" },
+    { name: "parent_ok", type: "checkbox", checked: true },
+    { name: "photo", type: "file", value: "secret.png" }
+  ];
+  const saved = flow.collectDraft(fields);
+  assert.equal(saved.player_name, "Avery Cole");
+  assert.equal(saved.buyer_email, "parent@example.com");
+  assert.equal(saved.location, "Marietta, GA");
+  assert.equal(saved.parent_ok, true);
+  assert.equal(saved.photo, undefined);
+  const blank = fields.map(f => Object.assign({}, f, { value: "", checked: false }));
+  flow.applyDraft(blank, saved);
+  assert.equal(blank[0].value, "Avery Cole");
+  assert.equal(blank[1].value, "parent@example.com");
+  assert.equal(blank[3].checked, true);
+  assert.equal(blank[4].value, "");
+  const storage = memStorage();
+  const form = {
+    querySelectorAll: () => blank,
+    addEventListener() {}
+  };
+  const draft = flow.bindDraft(form, storage, "draft");
+  draft.save();
+  blank[0].value = "";
+  draft.restore();
+  assert.equal(blank[0].value, "Avery Cole");
+});
+
+test("closing the tab marks the open upload partial and does not send the form text", () => {
+  const calls = [];
+  flow.keepalivePartial({
+    sbUrl: "https://example.test",
+    apiKey: "public-anon-key",
+    id: "00000000-0000-4000-8000-000000000001",
+    token: "ab".repeat(32),
+    fetchImpl: (url, init) => { calls.push({ url, init }); return Promise.resolve(); }
+  });
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, "https://example.test/rest/v1/rpc/save_order_intake_upload");
+  assert.equal(calls[0].init.keepalive, true);
+  const body = JSON.parse(calls[0].init.body);
+  assert.deepEqual(Object.keys(body).sort(), ["p_id", "p_token", "p_upload_state"]);
+  assert.equal(body.p_upload_state, "partial");
+  assert.equal(JSON.stringify(body).includes("parent@"), false);
+  assert.equal(JSON.stringify(body).includes("@"), false);
+});
+
+test("both upload pages use the shared flow and do not insert after the files", () => {
+  const root = path.join(__dirname, "..");
+  for (const rel of ["upload/upload.js", "recruiting/order-details.js"]) {
+    const src = fs.readFileSync(path.join(root, rel), "utf8");
+    assert.equal(src.includes('from("order_intake")'), false, rel);
+    assert.equal(src.includes("submitIntake"), true, rel);
+  }
+  for (const rel of ["upload/index.html", "upload/pro/index.html", "order-details.html"]) {
+    const html = fs.readFileSync(path.join(root, rel), "utf8");
+    assert.match(html, /intake-flow\.js/);
+  }
+  const admin = fs.readFileSync(path.join(root, "admin.html"), "utf8");
+  assert.match(admin, /Upload incomplete/);
+  assert.match(admin, /Additional information/);
+  assert.equal(admin.includes("upload_token_hash"), false);
+});

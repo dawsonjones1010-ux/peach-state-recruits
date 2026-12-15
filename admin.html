@@ -574,12 +574,15 @@
     list.innerHTML = data.map(r => `<article class="intake ${r.status === "done" ? "is-done" : ""}">
       <div class="row-between"><h3>${e(r.player_name)} <span class="muted small">${e(r.package)} · ${new Date(r.created_at).toLocaleString()}</span></h3>
       <select class="mini-select" data-intake="${e(r.id)}" aria-label="Status for ${e(r.player_name)}">${["new", "in_progress", "done"].map(s => `<option value="${s}"${r.status === s ? " selected" : ""}>${s === "in_progress" ? "In progress" : s === "new" ? "New" : "Done"}</option>`).join("")}</select></div>
-      <dl class="intake-dl">${row("Buyer", r.buyer_name)}${row("Email", r.buyer_email)}${row("Phone", r.buyer_phone)}${row("Class", r.grad_year)}${row("Position", r.position)}${row("School", r.school)}${row("Team", r.team)}${row("From", r.location)}${row("Size", [r.height, r.weight].filter(Boolean).join(", "))}${row("Player IG", r.player_instagram)}${row("Parent approved public page", r.parent_ok ? "Yes" : "No")}</dl>
+      <dl class="intake-dl">${row("Buyer", r.buyer_name)}${row("Email", r.buyer_email)}${row("Phone", r.buyer_phone)}${row("Class", r.grad_year)}${row("Position", r.position)}${row("School", r.school)}${row("Team", r.team)}${row("From", r.location)}${row("Size", [r.height, r.weight].filter(Boolean).join(", "))}${row("Player IG", r.player_instagram)}${row("Came from", r.source === "dm_upload" ? "DM upload page" : "Order form")}${row("Parent approved public page", r.parent_ok ? "Yes" : "No")}</dl>
+      ${r.upload_state === "partial" ? `<p><b>Upload incomplete.</b> The details are saved. The files listed here are the ones that arrived.${r.storage_prefix ? ` Storage folder: ${e(r.storage_prefix)}.` : ""}</p>` : ""}
+      ${r.upload_state === "uploading" ? `<p><b>Upload still in progress.</b> The details are saved. More files may still arrive.${r.storage_prefix ? ` Storage folder: ${e(r.storage_prefix)}.` : ""}</p>` : ""}
       ${coverHtml(r)}
       ${metricsHtml(r) || (r.stats ? `<p><b>Metrics &amp; accomplishments</b><br>${e(r.stats).replace(/\n/g, "<br>")}</p>` : "")}
       ${r.clip_links ? `<p><b>Clip links</b><br>${links(r.clip_links)}</p>` : ""}
       ${(r.files || []).length ? `<p><b>Uploaded files</b><br>${r.files.map(f => signed[f.path] ? `<a href="${signed[f.path]}" target="_blank" rel="noopener">${e(f.name || f.path)}</a>` : e(f.name || f.path)).join("<br>")}</p>` : ""}
       ${r.notes ? `<p><b>Notes</b><br>${e(r.notes).replace(/\n/g, "<br>")}</p>` : ""}
+      ${r.additional_info ? `<p><b>Additional information</b><br>${e(r.additional_info).replace(/\n/g, "<br>")}</p>` : ""}
     </article>`).join("");
     list.querySelectorAll("[data-intake]").forEach(sel => sel.onchange = async () => {
       const { error } = await sb.from("order_intake").update({ status: sel.value }).eq("id", sel.dataset.intake);

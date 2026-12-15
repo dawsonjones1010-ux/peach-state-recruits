@@ -1,6 +1,7 @@
 /* After-payment order form: the buyer lands here from the Stripe payment link (?pkg=basic|pro|elite)
-   and sends the player's info, clip links and uploads. Files go to the private "order-uploads" bucket;
-   the details go to public.order_intake (insert-only for visitors; only the owner can read).
+   and sends the player's info, clip links and uploads. Files go to the private "order-uploads" bucket.
+   The details are written to public.order_intake before the files finish, so a stopped upload is still
+   listed and still notifies once. Later files update that same row. Visitors cannot read the row.
    v2: one required cover photo (order_intake.cover_file) and structured, optional metrics (order_intake.metrics).
    The stats text column is still written as a readable summary of the same metrics. */
 (function () {
@@ -110,6 +111,33 @@
   }
   filesIn.addEventListener("change", picked);
 
+  const sessionKey = "psr-intake-order", draftKey = "psr-draft-order";
+  const draft = window.PSR_INTAKE && window.sessionStorage ? window.PSR_INTAKE.bindDraft(form, window.sessionStorage, draftKey, {
+    read() {
+      const metrics = {};
+      if (!metricsBox) return { metrics: metrics };
+      metricsBox.querySelectorAll("[data-metric]").forEach(i => { if (i.value.trim()) metrics[i.dataset.metric] = i.value.trim().slice(0, 40); });
+      return { metrics: metrics };
+    },
+    write(data) {
+      const metrics = data && data.metrics;
+      if (!metrics || typeof metrics !== "object" || !metricsBox) return;
+      metricsBox.querySelectorAll("[data-metric]").forEach(i => {
+        const v = metrics[i.dataset.metric];
+        if (typeof v === "string" || typeof v === "number") i.value = String(v);
+      });
+      metricCounts();
+    }
+  }) : null;
+  if (draft) draft.restore();
+  if (["basic", "pro", "elite"].includes(pkg)) $("odPkg").value = pkg;
+  let active = null;
+  const sbUrl = String(C.supabaseUrl || "").replace(/\/+$/, "");
+  window.addEventListener("pagehide", () => {
+    if (!active || active.done) return;
+    window.PSR_INTAKE.keepalivePartial({ sbUrl: sbUrl, apiKey: key, id: active.id, token: active.token });
+  });
+
   form.addEventListener("submit", async e => {
     e.preventDefault();
     openBad();
@@ -125,43 +153,53 @@
     if (big.length) return say(`${big.length} file${big.length > 1 ? "s are" : " is"} over 50 MB. Remove ${big.length > 1 ? "them" : "it"} and paste a Google Drive or YouTube link instead.`, true);
     const fd = new FormData(form), v = k => String(fd.get(k) || "").trim();
     if (!files.length && !v("clip_links")) return say("Add at least one clip: upload a file or paste a link.", true);
+    if (!window.PSR_INTAKE) return say("The form couldn't connect. DM @peachstaterecruits on Instagram with your details instead.", true);
     const btn = $("odSubmit"); btn.disabled = true;
-    const folder = "intake/" + (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2));
-    const uploaded = []; let coverFile = null;
+    if (draft) draft.save();
+    const mt = readMetrics(v("other_metrics"));
+    const row = {
+      package: v("package") || "other", buyer_name: v("buyer_name"), buyer_email: v("buyer_email").toLowerCase(),
+      buyer_phone: v("buyer_phone") || null, player_name: v("player_name"), grad_year: Number(v("grad_year")) || null,
+      position: v("position") || null, school: v("school") || null, team: v("team") || null, location: v("location") || null,
+      height: v("height") || null, weight: v("weight") || null, player_instagram: v("player_instagram").replace(/^@/, "") || null,
+      stats: mt.stats, metrics: mt.metrics, clip_links: v("clip_links") || null, notes: v("notes") || null,
+      parent_ok: !!fd.get("parent_ok"), source: "order_form"
+    };
     try {
-      say("Uploading your cover photo… Keep this page open.");
-      const csafe = cover.name.toLowerCase().replace(/[^a-z0-9.]+/g, "-").replace(/^-+|-+$/g, "").slice(-60) || "photo";
-      const cpath = `${folder}/cover-${csafe}`;
-      const cr = await sb.storage.from("order-uploads").upload(cpath, cover, { upsert: false, contentType: cover.type || undefined });
-      if (cr.error) throw new Error(`Couldn't upload the cover photo: ${cr.error.message}`);
-      coverFile = { path: cpath, name: cover.name, size: cover.size, type: cover.type };
-      for (let i = 0; i < files.length; i++) {
-        const f = files[i];
-        say(`Uploading ${i + 1} of ${files.length}: ${f.name}… Keep this page open.`);
-        const safe = f.name.toLowerCase().replace(/[^a-z0-9.]+/g, "-").replace(/^-+|-+$/g, "").slice(-80) || "file";
-        const path = `${folder}/${i + 1}-${safe}`;
-        const { error } = await sb.storage.from("order-uploads").upload(path, f, { upsert: false, contentType: f.type || undefined });
-        if (error) throw new Error(`Couldn't upload ${f.name}: ${error.message}`);
-        uploaded.push({ path, name: f.name, size: f.size, type: f.type });
-      }
-      say("Sending your details…");
-      const mt = readMetrics(v("other_metrics"));
-      const row = {
-        package: v("package") || "other", buyer_name: v("buyer_name"), buyer_email: v("buyer_email").toLowerCase(),
-        buyer_phone: v("buyer_phone") || null, player_name: v("player_name"), grad_year: Number(v("grad_year")) || null,
-        position: v("position") || null, school: v("school") || null, team: v("team") || null, location: v("location") || null,
-        height: v("height") || null, weight: v("weight") || null, player_instagram: v("player_instagram").replace(/^@/, "") || null,
-        stats: mt.stats, metrics: mt.metrics, cover_file: coverFile, clip_links: v("clip_links") || null, notes: v("notes") || null,
-        files: uploaded, parent_ok: !!fd.get("parent_ok")
-      };
-      const { error } = await sb.from("order_intake").insert(row);
-      if (error) throw new Error(error.message);
+      say("Saving your details… Keep this page open.");
+      await window.PSR_INTAKE.submitIntake({
+        sb, storage: window.sessionStorage, sessionKey, row,
+        coverFile: cover,
+        clips: files.map((f, i) => ({ file: f, n: i + 1 })),
+        onReady: sub => { active = sub; },
+        onStart: item => {
+          say(item.kind === "cover"
+            ? "Uploading your cover photo… Keep this page open."
+            : `Uploading ${item.n} of ${files.length}: ${item.file.name}… Keep this page open.`);
+        },
+        putFile: async (path, file) => {
+          const { error } = await sb.storage.from("order-uploads").upload(path, file, { upsert: false, contentType: file.type || undefined });
+          if (error) {
+            const err = new Error(error.message || "upload failed");
+            err.status = Number(error.statusCode || error.status) || 0;
+            if (itemStep(path) === "cover") err.step = "cover";
+            throw err;
+          }
+        }
+      });
+      if (active) active.done = true;
       try { window.PSR && window.PSR.track && window.PSR.track("order_details_sent", row.package); } catch (_) {}
       form.hidden = true; $("odDone").hidden = false; $("odDone").focus();
+      window.PSR_INTAKE.clearSaved(window.sessionStorage, sessionKey, draftKey);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err) {
       btn.disabled = false;
-      say(`${err.message || "Something went wrong."} Try again, or DM @peachstaterecruits on Instagram.`, true);
+      let msg = err && err.message || "Something went wrong.";
+      if (err && err.step === "cover" && !/cover photo/i.test(msg)) msg = `Couldn't upload the cover photo: ${msg}`;
+      if (err && err.step === "clip" && !/Couldn't upload/i.test(msg)) msg = `Couldn't upload clip ${err.clipNumber}: ${msg}`;
+      const saved = active ? " Your details are saved." : "";
+      say(`${msg}${saved} Try again, or DM @peachstaterecruits on Instagram.`, true);
     }
   });
+  function itemStep(path) { return String(path || "").indexOf("/cover-") !== -1 ? "cover" : "clip"; }
 })();
