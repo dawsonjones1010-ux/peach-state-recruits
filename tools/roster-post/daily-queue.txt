@@ -2,7 +2,6 @@
 # Each day: make the first school below whose 2027 roster is posted. Move it to DONE when sent.
 # SEC first, then ACC.
 ## TODO
-auburn-university
 university-of-mississippi
 university-of-south-carolina
 university-of-kentucky
@@ -35,3 +34,4 @@ university-of-florida
 university-of-tennessee
 university-of-texas-at-austin
 mississippi-state-university
+auburn-university
