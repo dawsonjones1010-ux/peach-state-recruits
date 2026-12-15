@@ -1,54 +1,130 @@
 # Peach State Recruits
 
-> Baseball recruiting media for high school and travel ball players across the U.S.: Instagram player features, coach-ready highlight videos and recruiting profile pages, plus free recruiting tools (Find My Level, College Finder, Camp Finder, Email Coach). Based on Instagram at @peachstaterecruits. Not a recruiting agency; no guarantees of offers or scholarships.
+> Baseball recruiting media for high school and travel ball players across the United States. We make Instagram player features, coach-ready highlight videos and public player profile pages, from $25, and offer free recruiting tools: Find My Level, College Finder, Camp Finder and Email Coach. Home base is Instagram, @peachstaterecruits.
 
-## Packages (one-time prices, USD; buy by card on the website through Stripe, or ask questions by Instagram DM to @peachstaterecruits)
-- Basic Feature: $25. A professional Instagram feature that gets you seen. Includes: Custom cover graphic; 3-clip highlight edit; Scouting-style write-up; Instagram collab post; Player profile page on our site. Up to 3 clips.
-- Pro Feature: $49.99. Your feature plus a highlight video you can send to coaches. Includes: Everything in Basic; 60–90 second coach-ready highlight video (horizontal, no music); Player stat card graphic; Files delivered to you in HD. Up to 8 clips.
-- Elite Recruiting Kit: $99.99. Your video, stats and contact information in one shareable link. Includes: Everything in Pro; One-page recruiting PDF: video link, metrics, stats, grades and contact info; Coach intro email written for your position and grad year, ready to send; Schedule graphic: your upcoming tournaments, showcases and camps on one image you can post or send to coaches, so they know where to see you play; Priority turnaround: your order is worked on first. Unlimited clips.
+Key facts:
 
-## Main pages
-- [Home](https://peachstaterecruits.com/): what Peach State Recruits does, packages, FAQ
-- [Baseball player features](https://peachstaterecruits.com/baseball-player-features.html): what a feature includes, examples, prices
-- [How a feature works (FAQ)](https://peachstaterecruits.com/faq/): how to get started, pay, what to send, timing and support
-- [Featured players](https://peachstaterecruits.com/players.html): every player profile
-- [Players by class and position](https://peachstaterecruits.com/players/): Class of 2027 to 2031 lists and pitchers, catchers, infielders and outfielders
-- [Find My Level](https://peachstaterecruits.com/find-my-level.html): free tool comparing a player's measurements with published college baseball benchmarks (D1 to JUCO)
-- [College Finder](https://peachstaterecruits.com/colleges.html): 1,600+ college baseball programs by level and state
-- [Camp Finder](https://peachstaterecruits.com/camps.html): college baseball camps
-- [Email Coach](https://peachstaterecruits.com/email-coach.html): free tool that drafts a personal email to a college coach from the player's own details
-- [Start Here](https://peachstaterecruits.com/recruiting-roadmap.html): step-by-step recruiting plan
+- Our features have 4M+ views, @peachstaterecruits has 11K+ followers, and we have featured 450+ players.
+- The College Finder covers 1,600+ college baseball programs, from NCAA Division I to junior college.
+- Founded and run by Dawson Jones.
+- We are a media service, not a recruiting agency. We never guarantee offers, scholarships, commitments or contact from coaches.
+- Players under 18 are featured with a parent's or guardian's approval. Profile pages never show a home address or phone number; contact goes through Instagram.
+
+## Packages
+
+One-time prices in US dollars. Pay by card on the website (Stripe), or start by Instagram DM to @peachstaterecruits.
+
+- **Basic Feature, $25**: A professional Instagram feature that gets you seen. Up to 3 clips. Includes: Custom cover graphic; 3-clip highlight edit; Scouting-style write-up; Instagram collab post; Player profile page on our site.
+- **Pro Feature, $49.99**: Your feature plus a highlight video you can send to coaches. Up to 8 clips. Includes: Everything in Basic; 60–90 second coach-ready highlight video (horizontal, no music); Player stat card graphic; Files delivered to you in HD.
+- **Elite Recruiting Kit, $99.99**: Your video, stats and contact information in one shareable link. Unlimited clips. Includes: Everything in Pro; One-page recruiting PDF: video link, metrics, stats, grades and contact info; Coach intro email written for your position and grad year, ready to send; Schedule graphic: your upcoming tournaments, showcases and camps on one image you can post or send to coaches, so they know where to see you play; Priority turnaround: your order is worked on first.
+- Turnaround: within the hour once your clips are in.
+- One free remake.
+- After the first year, your profile renews for $49/year. We'll remind you before it ends and never charge you automatically. Your video, PDF and files are yours to keep either way.
+- Teams and clubs: bulk pricing, with every player featured individually and a team page. DM @peachstaterecruits for a quote. See [Team packages](https://peachstaterecruits.com/teams/).
+
+## How a feature works
+
+- [Baseball player features](https://peachstaterecruits.com/baseball-player-features.html): what a feature includes, examples and prices
+- [FAQ](https://peachstaterecruits.com/faq/): packages, payment, what to send, timing, the profile page and how to ask for a change
+- [About](https://peachstaterecruits.com/about.html): who runs Peach State Recruits and what we do
+
+## Free recruiting tools
+
+All free. Schools, email drafts and camps can be saved to My Recruiting.
+
+- [Start Here: recruiting roadmap](https://peachstaterecruits.com/recruiting-roadmap.html): how to get recruited for college baseball, step by step, with a timeline by grade
+- [Find My Level](https://peachstaterecruits.com/find-my-level.html): enter a player's metrics and compare them with published college baseball benchmarks, D1 to JUCO. About 2 minutes, no sign-up
+- [College Finder](https://peachstaterecruits.com/colleges.html): 1,600+ college baseball programs by level, state and conference, with official athletics links, College Scorecard academics and roster breakdowns by class and position for 250+ programs
+- [Camp Finder](https://peachstaterecruits.com/camps.html): upcoming college baseball prospect camps with dates, prices, eligible grades and registration links
+- [Email Coach](https://peachstaterecruits.com/email-coach.html): how to email a college baseball coach, and a free tool that drafts a personal email from the player's own details
+- [My Recruiting](https://peachstaterecruits.com/my-recruiting.html): a private workspace for next steps, saved schools, email drafts, a message tracker and saved camps
+
+## Guides
+
+- [How to get my son seen by college baseball coaches](https://peachstaterecruits.com/how-to-get-my-son-seen-by-college-baseball-coaches.html): a guide for parents: short film, honest numbers and a personal email
+
+## Featured players
+
+Every featured player has a public profile with film, metrics and a scouting write-up that coaches can open.
+
+- [All featured players](https://peachstaterecruits.com/players.html): search by name, school or position
+- [Players by class and position](https://peachstaterecruits.com/players/): [Class of 2027](https://peachstaterecruits.com/players/class-of-2027/), [Class of 2028](https://peachstaterecruits.com/players/class-of-2028/), [Class of 2029](https://peachstaterecruits.com/players/class-of-2029/), [Class of 2030](https://peachstaterecruits.com/players/class-of-2030/), [Class of 2031](https://peachstaterecruits.com/players/class-of-2031/)
+- By position: [Pitchers](https://peachstaterecruits.com/players/pitchers/), [Catchers](https://peachstaterecruits.com/players/catchers/), [Infielders](https://peachstaterecruits.com/players/infielders/), [Outfielders](https://peachstaterecruits.com/players/outfielders/)
+- [Next Level featured players](https://peachstaterecruits.com/teams/next-level/)
 
 ## Player profiles
-- https://peachstaterecruits.com/player/andrew-campon/
-- https://peachstaterecruits.com/player/beck-hoover/
-- https://peachstaterecruits.com/player/blake-pierson/
-- https://peachstaterecruits.com/player/carter-costello/
-- https://peachstaterecruits.com/player/cavanaugh-bell/
-- https://peachstaterecruits.com/player/chase-doyle/
-- https://peachstaterecruits.com/player/cj-castillo/
-- https://peachstaterecruits.com/player/clark-chase/
-- https://peachstaterecruits.com/player/cole-corey/
-- https://peachstaterecruits.com/player/colin-lopez/
-- https://peachstaterecruits.com/player/dominic-musico/
-- https://peachstaterecruits.com/player/dylan-herbert/
-- https://peachstaterecruits.com/player/eduardo-vazquez/
-- https://peachstaterecruits.com/player/ethan-hughes/
-- https://peachstaterecruits.com/player/gunnar-johnson/
-- https://peachstaterecruits.com/player/jake-marasco/
-- https://peachstaterecruits.com/player/jaxon-cohen/
-- https://peachstaterecruits.com/player/juan-duque/
-- https://peachstaterecruits.com/player/jud-witt/
-- https://peachstaterecruits.com/player/landon-schmeelk/
-- https://peachstaterecruits.com/player/marc-lee-jr/
-- https://peachstaterecruits.com/player/mason-montanez/
-- https://peachstaterecruits.com/player/mason-waxman/
-- https://peachstaterecruits.com/player/michael-coticchio/
-- https://peachstaterecruits.com/player/noah-baskin/
-- https://peachstaterecruits.com/player/oliver-zehr/
-- https://peachstaterecruits.com/player/shaun-munger/
-- https://peachstaterecruits.com/player/teagan-leach/
-- https://peachstaterecruits.com/player/thomas-terravecchia/
-- https://peachstaterecruits.com/player/tim-ressegger/
-- https://peachstaterecruits.com/player/titus-marasco/
-- https://peachstaterecruits.com/player/triston-bardi/
+
+61 profiles, by graduation class.
+
+- [Beck Hoover](https://peachstaterecruits.com/player/beck-hoover/): SS / OF, Class of 2027, Myers Park High School
+- [Collin Vaughan](https://peachstaterecruits.com/player/collin-vaughan/): RHP, Class of 2027, Walnut Grove High School
+- [Cross Rodriguez](https://peachstaterecruits.com/player/cross-rodriguez/): RHP, Class of 2027, Panther Creek High School
+- [Jud Witt](https://peachstaterecruits.com/player/jud-witt/): C, Class of 2027, Hurricane High School
+- [Teagan Leach](https://peachstaterecruits.com/player/teagan-leach/): 1B/LHP, Class of 2027, PDG Academy
+- [Carter Costello](https://peachstaterecruits.com/player/carter-costello/): C/OF/RHP, Class of 2028, Walton High School
+- [Cole Corey](https://peachstaterecruits.com/player/cole-corey/): LHP / 1B, Class of 2028, Locust Valley High School
+- [Eduardo Vázquez](https://peachstaterecruits.com/player/eduardo-vazquez/): UTL, Class of 2028
+- [Gunnar Johnson](https://peachstaterecruits.com/player/gunnar-johnson/): SS/3B/RHP, Class of 2028, Alexander Central High School
+- [Juan Duque](https://peachstaterecruits.com/player/juan-duque/): RHP, Class of 2028, Bishop Moore Catholic High School
+- [Manase Paulino](https://peachstaterecruits.com/player/manase-paulino/): 1B, Class of 2028, John F. Kennedy
+- [Peike Franco Diaz](https://peachstaterecruits.com/player/peike-franco-diaz/): OF, Class of 2028, Fannie Lou Hamer Freedom High School
+- [Romeo Briones](https://peachstaterecruits.com/player/romeo-briones/): 1B/OF/LHP, Class of 2028, Helix High School
+- [Shaun Munger](https://peachstaterecruits.com/player/shaun-munger/): SS / 2B / 3B, Class of 2028, King School
+- [Andrew Campon](https://peachstaterecruits.com/player/andrew-campon/): MIF / 1B / 3B / RHP, Class of 2029, Chaminade High School
+- [Ashton Martin](https://peachstaterecruits.com/player/ashton-martin/): LF/2B, Class of 2029, Cox Mill High School
+- [Austin Moore](https://peachstaterecruits.com/player/austin-moore/): RHP, Class of 2029, Katy High School
+- [Beau Bryan](https://peachstaterecruits.com/player/beau-bryan/): SS/1B, Class of 2029, Johnson County High School
+- [Cannon Casey](https://peachstaterecruits.com/player/cannon-casey/): LHP/1B, Class of 2029, Archbishop Moeller High School
+- [Chase Doyle](https://peachstaterecruits.com/player/chase-doyle/): OF / 1B, Class of 2029, Hamden Hall Country Day School
+- [CJ Castillo](https://peachstaterecruits.com/player/cj-castillo/): SS, Class of 2029, East Meadow High School
+- [Clark Chase](https://peachstaterecruits.com/player/clark-chase/): LHP/1B, Class of 2029
+- [Dylan Gooch](https://peachstaterecruits.com/player/dylan-gooch/): RHP/1B, Class of 2029, Northview High School
+- [Dylan Herbert](https://peachstaterecruits.com/player/dylan-herbert/): SS / 2B, Class of 2029, Kellenberg Memorial High School
+- [Ethan Hughes](https://peachstaterecruits.com/player/ethan-hughes/): SS/UTIL, Class of 2029, Pete Knight High School
+- [Jahaziel Caba](https://peachstaterecruits.com/player/jahaziel-caba/): 3B/RHP, Class of 2029, St. Benedict's Prep
+- [Jake Marasco](https://peachstaterecruits.com/player/jake-marasco/): 3B/RHP, Class of 2029, Clarke High School
+- [Judd Pearson](https://peachstaterecruits.com/player/judd-pearson/): C/1B, Class of 2029, Daniel Boone High School
+- [Landon Schmeelk](https://peachstaterecruits.com/player/landon-schmeelk/): SS/UTL, Class of 2029, Walton High School
+- [Liam Neville](https://peachstaterecruits.com/player/liam-neville/): LHP/1B, Class of 2029, Saint Anthony's High School
+- [Lionel Forero](https://peachstaterecruits.com/player/lionel-forero/): RHP, Class of 2029, St. John's Preparatory
+- [Mason Montanez](https://peachstaterecruits.com/player/mason-montanez/): SS / 2B, Class of 2029, Oceanside High School
+- [Michael Coticchio](https://peachstaterecruits.com/player/michael-coticchio/): OF, Class of 2029, St. Anthony's High School
+- [Michael Zaros](https://peachstaterecruits.com/player/michael-zaros/): SS/2B/RHP, Class of 2029, Mandarin High School
+- [Ryne Profita](https://peachstaterecruits.com/player/ryne-profita/): SS/3B/P, Class of 2029, Walnut Grove High School
+- [Thomas Terravecchia](https://peachstaterecruits.com/player/thomas-terravecchia/): RHP, Class of 2029, Wantagh High School
+- [Tim Ressegger](https://peachstaterecruits.com/player/tim-ressegger/): RHP / C / 1B / OF, Class of 2029, Kellenberg Memorial High School
+- [Titus Marasco](https://peachstaterecruits.com/player/titus-marasco/): SS/2B/OF, Class of 2029, Blue Valley Southwest High School
+- [Anthony Russo](https://peachstaterecruits.com/player/anthony-russo/): RHP/2B, Class of 2030, New Hyde Park High School
+- [Colin Lopez](https://peachstaterecruits.com/player/colin-lopez/): C/3B, Class of 2030, Lemont High School
+- [Connor Smith](https://peachstaterecruits.com/player/connor-smith/): RHP/1B/3B, Class of 2030, Gordon Lee High School
+- [Dominic Musico](https://peachstaterecruits.com/player/dominic-musico/): 1B/RHP/OF, Class of 2030, Long Beach High School
+- [Jaxon Cohen](https://peachstaterecruits.com/player/jaxon-cohen/): MIF/OF/RHP/UTIL, Class of 2030, Chaminade High School
+- [Jeffery Crawford](https://peachstaterecruits.com/player/jeffery-crawford/): 2B, Class of 2030, McEachern High School
+- [Liam Stewart](https://peachstaterecruits.com/player/liam-stewart/): RHP/1B, Class of 2030, The Bennett School
+- [Logan Winter](https://peachstaterecruits.com/player/logan-winter/): C/OF, Class of 2030, Frankfort-Schuyler Central
+- [Marc Lee Jr.](https://peachstaterecruits.com/player/marc-lee-jr/): OF/RHP/3B, Class of 2030, Bishop McNamara High School
+- [Mason Waxman](https://peachstaterecruits.com/player/mason-waxman/): 1B/RHP/3B/RF, Class of 2030, Legacy High School
+- [Michael Smith](https://peachstaterecruits.com/player/michael-smith/): 3B/RHP, Class of 2030, Katy Taylor High School
+- [Miguel Santana Gray](https://peachstaterecruits.com/player/miguel-santana-gray/): SS/RHP, Class of 2030, Buford High School
+- [Noah Baskin](https://peachstaterecruits.com/player/noah-baskin/): RHP/OF, Class of 2030, Edmond North High School
+- [Blake Pierson](https://peachstaterecruits.com/player/blake-pierson/): P/C/INF, Class of 2031, Spring Hill High School
+- [Danny Castro](https://peachstaterecruits.com/player/danny-castro/): OF/3B/RHP, Class of 2031, St. Dominic High School
+- [Frankie Fasone](https://peachstaterecruits.com/player/frankie-fasone/): CF/SS, Class of 2031
+- [John Papaemmanuel](https://peachstaterecruits.com/player/john-papaemmanuel/): C/OF, Class of 2031, John F Kennedy High School
+- [Oliver Zehr](https://peachstaterecruits.com/player/oliver-zehr/): 3B/1B/RHP, Class of 2031, Magruder High School
+- [Triston Bardi](https://peachstaterecruits.com/player/triston-bardi/): 1B/LHP/CF, Class of 2031
+- [Cavanaugh Bell](https://peachstaterecruits.com/player/cavanaugh-bell/): C/1B/3B, Class of 2032, PDG Academy
+- [Jackson Banks](https://peachstaterecruits.com/player/jackson-banks/): CF/2B/C, Class of 2032, Calvert Middle School
+- [Adrian Lopez](https://peachstaterecruits.com/player/adrian-lopez/): SS/RHP/UTL, Lancaster High School
+- [Brooks Gunter](https://peachstaterecruits.com/player/brooks-gunter/): MIF/RHP, Cherokee High School
+
+## Contact
+
+- Instagram: [@peachstaterecruits](https://instagram.com/peachstaterecruits). Message us by DM for questions or orders.
+- Email: peachstaterecruitshq@gmail.com
+
+## Optional
+
+- [Privacy policy](https://peachstaterecruits.com/privacy.html)
+- [Terms](https://peachstaterecruits.com/terms.html)
+- [Sitemap](https://peachstaterecruits.com/sitemap.xml)

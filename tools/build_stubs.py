@@ -438,6 +438,8 @@ def main():
             os.remove(os.path.join("images/og", f))
     import build_seo_static
     build_seo_static.build([p for p in players if p["slug"] in keep] + [{"slug": d} for d in sorted(os.listdir("player")) if d not in keep and os.path.isdir(f"player/{d}")] if not AUTHORITATIVE else [p for p in players if p["slug"] in keep])
+    import build_llms  # llms.txt lists the same players, so it is rebuilt with them
+    build_llms.build([p for p in players if p["slug"] in keep])
     print(f"built {len(keep)} player pages:", ", ".join(sorted(keep)))
 
 def _configure_from_argv(argv=None):
