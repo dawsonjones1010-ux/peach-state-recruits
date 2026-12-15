@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds images/share.jpg, the site-wide 1200x630 link preview.
 
-All important content (logo, headline, 11K+ followers) sits in a centered
+All important content (logo, headline, 12K+ followers) sits in a centered
 630x630 safe zone so Instagram's square center-crop keeps it intact. The
 left and right wings are decorative only: dimmed, blurred feature covers.
 The image is meant to read well both as a 1.91:1 card (Facebook, X, iMessage)
@@ -215,7 +215,7 @@ def build(slugs):
     y += 30 + 28
 
     # Stats pill — only established figures already used on the site
-    pill_text = "4M+ VIEWS  |  11K+ FOLLOWERS"
+    pill_text = "4M+ VIEWS  |  12K+ FOLLOWERS"
     pf = B(26)
     tw = pf.getlength(pill_text)
     pad_x, pad_y = 28, 14

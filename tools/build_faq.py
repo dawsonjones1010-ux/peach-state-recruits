@@ -91,11 +91,11 @@ page = f'''<!DOCTYPE html>
 <meta property="og:type" content="website">
 <meta property="og:title" content="{TITLE}">
 <meta property="og:description" content="{html.escape(OG_DESC)}">
-<meta property="og:image" content="https://peachstaterecruits.com/images/share.jpg?v=4">
+<meta property="og:image" content="https://peachstaterecruits.com/images/share.jpg?v=11">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{TITLE}">
 <meta name="twitter:description" content="{html.escape(OG_DESC)}">
-<meta name="twitter:image" content="https://peachstaterecruits.com/images/share.jpg?v=4">
+<meta name="twitter:image" content="https://peachstaterecruits.com/images/share.jpg?v=11">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
 <link rel="icon" sizes="any" href="/favicon.ico">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">

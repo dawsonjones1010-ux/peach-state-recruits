@@ -2416,7 +2416,7 @@ html.buy-step-open{overflow:hidden}
 .pc-stats:empty{display:flex;align-items:center}
 .pc-stats:empty::before{content:"View profile";font-weight:700;font-size:14px;color:var(--text-2)}
 
-/* ===== Homepage hero tightness, Dec 4 2026 (Dawson: too heavy on iPhone) ===== */
+/* ===== Homepage hero tightness, Dec 4 2026 (too heavy on iPhone) ===== */
 /* Official SEO H1 stays in the DOM via .sr-only (clipped, not display:none). Visible eyebrow is a short one-liner. */
 p.hx-kick{margin:0}
 .hx-lead{margin:0}

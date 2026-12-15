@@ -41,11 +41,11 @@ def page(fname, title, desc, h1, lead, body, scripts, current, robots=False, sub
 {'<meta name="robots" content="noindex,nofollow">' if robots else f'<link rel="canonical" href="{BASE}{fname}">'}
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
-<meta property="og:image" content="{BASE}images/share.jpg?v=3">
+<meta property="og:image" content="{BASE}images/share.jpg?v=11">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{desc}">
-<meta name="twitter:image" content="{BASE}images/share.jpg?v=3">
+<meta name="twitter:image" content="{BASE}images/share.jpg?v=11">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
 <link rel="icon" sizes="any" href="/favicon.ico">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">

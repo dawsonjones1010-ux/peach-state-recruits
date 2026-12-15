@@ -78,9 +78,8 @@ def build(players=None):
              "and offer free recruiting tools: Find My Level, College Finder, Camp Finder and Email Coach. "
              "Home base is Instagram, @peachstaterecruits.\n")
     L.append("Key facts:\n")
-    L.append("- Our features have 4M+ views, @peachstaterecruits has 11K+ followers, and we have featured 450+ players.")
+    L.append("- Our features have 4M+ views, @peachstaterecruits has 12K+ followers, and we have featured 450+ players.")
     L.append("- The College Finder covers 1,600+ college baseball programs, from NCAA Division I to junior college.")
-    L.append("- Founded and run by Dawson Jones.")
     L.append("- We are a media service, not a recruiting agency. We never guarantee offers, scholarships, commitments or contact from coaches.")
     L.append("- Players under 18 are featured with a parent's or guardian's approval. Profile pages never show a home address or phone number; contact goes through Instagram.")
     L.append("")
@@ -98,7 +97,7 @@ def build(players=None):
     L.append("## How a feature works\n")
     L.append(f"- [Baseball player features]({SITE}/baseball-player-features.html): what a feature includes, examples and prices")
     L.append(f"- [FAQ]({SITE}/faq/): packages, payment, what to send, timing, the profile page and how to ask for a change")
-    L.append(f"- [About]({SITE}/about.html): who runs Peach State Recruits and what we do")
+    L.append(f"- [About]({SITE}/about.html): what Peach State Recruits does and how a feature is made")
     L.append("")
 
     L.append("## Free recruiting tools\n")

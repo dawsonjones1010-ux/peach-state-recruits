@@ -4,9 +4,8 @@
 
 Key facts:
 
-- Our features have 4M+ views, @peachstaterecruits has 11K+ followers, and we have featured 450+ players.
+- Our features have 4M+ views, @peachstaterecruits has 12K+ followers, and we have featured 450+ players.
 - The College Finder covers 1,600+ college baseball programs, from NCAA Division I to junior college.
-- Founded and run by Dawson Jones.
 - We are a media service, not a recruiting agency. We never guarantee offers, scholarships, commitments or contact from coaches.
 - Players under 18 are featured with a parent's or guardian's approval. Profile pages never show a home address or phone number; contact goes through Instagram.
 
@@ -26,7 +25,7 @@ One-time prices in US dollars. Pay by card on the website (Stripe), or start by 
 
 - [Baseball player features](https://peachstaterecruits.com/baseball-player-features.html): what a feature includes, examples and prices
 - [FAQ](https://peachstaterecruits.com/faq/): packages, payment, what to send, timing, the profile page and how to ask for a change
-- [About](https://peachstaterecruits.com/about.html): who runs Peach State Recruits and what we do
+- [About](https://peachstaterecruits.com/about.html): what Peach State Recruits does and how a feature is made
 
 ## Free recruiting tools
 

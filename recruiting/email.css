@@ -7,7 +7,7 @@
 .ec-communication.is-shutdown{border-left:4px solid #a8410c;background:#fff0e5}.ec-communication a{font-weight:700;text-underline-offset:3px}
 .ec-details{margin:10px 0 14px}
 
-/* Condensed 3-step Email Coach (phone review; not live until Dawson approves) */
+/* Condensed 3-step Email Coach (phone review; not live until approved) */
 .ec-is-wizard .ec-layout{display:block;max-width:720px}
 .ec-is-wizard [data-ec-step][hidden],.ec-is-wizard .ec-context[hidden]{display:none!important}
 .ec-progress{margin:0 0 18px}

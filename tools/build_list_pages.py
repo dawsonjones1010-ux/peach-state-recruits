@@ -158,12 +158,12 @@ def render(path, kind, y, g, plist, pl, pages, shell_parts, lastmod):
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{e(url)}">
 <meta property="og:site_name" content="Peach State Recruits">
-<meta property="og:image" content="{SITE}/images/share.jpg?v=4">
+<meta property="og:image" content="{SITE}/images/share.jpg?v=11">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{e(title)}">
 <meta name="twitter:description" content="{e(desc)}">
-<meta name="twitter:image" content="{SITE}/images/share.jpg?v=4">
+<meta name="twitter:image" content="{SITE}/images/share.jpg?v=11">
 {js(ld)}
 {js(bc)}
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">

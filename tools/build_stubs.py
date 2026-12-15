@@ -389,7 +389,7 @@ def main():
             img = f"{SITE}/images/og/{slug}.jpg"; iw, ih = 1200, 630
         else:
             c = p.get("cover") or ""
-            img = c if c.startswith("http") else (f"{SITE}/{c}" if c else f"{SITE}/images/share.jpg?v=3"); iw = ih = None
+            img = c if c.startswith("http") else (f"{SITE}/{c}" if c else f"{SITE}/images/share.jpg?v=11"); iw = ih = None
         url = f"{SITE}/player/{slug}/"
         e = lambda t: html.escape(str(t), quote=True)
         fixed = f'\n<meta name="psr-fixed-title" content="{e(title)}">' if slug in TITLE_OVERRIDES else ""
