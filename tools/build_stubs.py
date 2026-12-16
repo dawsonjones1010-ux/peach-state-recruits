@@ -71,7 +71,7 @@ def db_rows():
                                  headers={"apikey": key, "Authorization": f"Bearer {key}"})
     return json.load(urllib.request.urlopen(req, timeout=20))
 
-def load_players():
+def _load_players():
     global AUTHORITATIVE
     rows_file = os.environ.get("PSR_ROWS_FILE")  # a saved copy of the players table (same fields as the REST API)
     if rows_file:
@@ -129,16 +129,37 @@ def load_players():
     return out
 
 def with_json_extras(players):
-    """Fields only players.json carries (hosted clips, nickname), added to database rows by slug."""
+    """Fields only players.json carries (hosted clips), added to database rows by slug."""
     try:
         js = {p.get("slug"): p for p in json.load(open("players.json", encoding="utf-8"))}
     except Exception:
         return players
     for p in players:
         j = js.get(p["slug"]) or {}
-        for k in ("videos", "nickname"):
+        for k in ("videos",):
             if j.get(k) and not p.get(k):
                 p[k] = j[k]
+    return players
+
+NICKNAMES_FILE = "data/player-nicknames.json"
+
+def nicknames():
+    """slug -> nickname. This file is the one place nicknames live: no database export or players.json rewrite
+    touches it, so a nickname survives every rebuild. tools/publish_player.py adds to it from the intake."""
+    try:
+        d = json.load(open(NICKNAMES_FILE, encoding="utf-8"))
+        return {str(k): str(v).strip().strip('"') for k, v in d.items() if str(v or "").strip()}
+    except FileNotFoundError:
+        return {}
+
+def load_players():
+    """Every build path (live database, saved snapshot, players.json) ends here, so the nickname is applied to
+    all of them. An older nickname left in players.json is still used when the file has none for that slug."""
+    nick = nicknames()
+    players = _load_players()
+    for p in players:
+        if p["slug"] in nick:
+            p["nickname"] = nick[p["slug"]]
     return players
 
 def clean(t):  # drop emoji for image text

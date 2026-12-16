@@ -386,11 +386,15 @@
   const PLAYER_COLS = "id,slug,name,sport,position,grad_year,school,team,location,height,weight,measurables,stats,academics,links,report,cover_url,video_url,video_poster,post_url,ig_media_id,ig_account,views,views_as_of,published,show_on_home,posted_at,created_at,updated_at,sample,sample_note,headline,player_instagram,coach_report,featured_rank,feature_date";
   const PLAYER_LIST_SELECT = PLAYER_COLS + ",player_videos(id,kind,url,title,created_at)";
 
-  async function fetchPlayersDb() {
+  // Example (sample) profiles are left out of every public list and search. Only the example's own profile
+  // page asks for it, by slug (opts.includeSlug), so that page still renders with its "sample profile" bar.
+  async function fetchPlayersDb(opts) {
     if (!hasDb()) return null;
     try {
       const h = { headers: { apikey: C().supabaseAnonKey, Authorization: `Bearer ${C().supabaseAnonKey}` } };
-      const u = `${C().supabaseUrl}/rest/v1/players?published=eq.true&order=posted_at.desc.nullslast&select=`;
+      const slug = opts && opts.includeSlug && /^[\w-]+$/.test(opts.includeSlug) ? opts.includeSlug : "";
+      const noSample = slug ? `or=(sample.is.null,sample.is.false,slug.eq.${slug})` : "or=(sample.is.null,sample.is.false)";
+      const u = `${C().supabaseUrl}/rest/v1/players?published=eq.true&${noSample}&order=posted_at.desc.nullslast&select=`;
       let r = await fetch(u + encodeURIComponent(PLAYER_LIST_SELECT), h);
       if (!r.ok) r = await fetch(u + PLAYER_COLS, h);
       if (r.ok) {
@@ -401,8 +405,8 @@
     return null;
   }
 
-  async function loadPlayers() {
-    const db = await fetchPlayersDb();
+  async function loadPlayers(opts) {
+    const db = await fetchPlayersDb(opts);
     if (db && db.length) return db;
     return fetchPlayersJson();
   }

@@ -2,11 +2,12 @@
 """Structured data (schema.org JSON-LD) for the list pages, built from what each page already shows.
 
   camps.html     one Event per upcoming camp in the seo:camps list          (<!--seo:ld-camps-->)
-  colleges.html  an ItemList of every program in the seo:colleges block      (<!--seo:ld-colleges-->)
   players.html   an ItemList of every player profile (from build_seo_static)  (<!--seo:ld-players-->)
 
 The JSON-LD sits just before </body>. Reading it from the built HTML keeps it identical to the visible list,
 and tools/prune_expired.py calls camps() again after dropping ended camps, so no past camp stays in the data.
+colleges.html deliberately has no ItemList: its 1,642 entries all point to other sites (not eligible for list
+results), repeat the links already on the page and nearly doubled the page's download (32 KB to 60 KB gzipped).
 Run on its own:  python3 tools/build_jsonld.py [ROOT]
 """
 import datetime as dt, html, json, os, re, sys
@@ -96,29 +97,6 @@ def camps(root=ROOT):
     return len(evs)
 
 
-# ---------------------------------------------------------------- colleges
-def colleges(root=ROOT):
-    path = os.path.join(root, "colleges.html")
-    if not os.path.isfile(path):
-        return 0
-    b = block(open(path, encoding="utf-8").read(), "colleges")
-    items = []
-    for li in re.findall(r"<li>(.*?)</li>", b, re.S):
-        a = re.match(r'\s*<a href="([^"]+)"[^>]*>(.*?)</a>', li, re.S)
-        name = text(a.group(2)) if a else text(re.sub(r"<small>.*?</small>", "", li, flags=re.S))
-        if not name:
-            continue
-        item = {"@type": "ListItem", "position": len(items) + 1, "name": name}
-        if a:
-            item["url"] = html.unescape(a.group(1))
-        items.append(item)
-    if items:
-        put(path, "ld-colleges", "\n" + script({"@context": "https://schema.org", "@type": "ItemList",
-                                                 "name": "College baseball programs by state", "numberOfItems": len(items),
-                                                 "itemListElement": items}) + "\n")
-    return len(items)
-
-
 # ---------------------------------------------------------------- players
 def players(pl, root=ROOT):
     """pl: the players shown on players.html, in page order."""
@@ -132,4 +110,4 @@ def players(pl, root=ROOT):
 
 if __name__ == "__main__":
     root = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else ROOT
-    print(f"json-ld: {camps(root)} camp events, {colleges(root)} programs")
+    print(f"json-ld: {camps(root)} camp events")

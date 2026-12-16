@@ -323,7 +323,6 @@ def build_entry(slug: str, src: dict | None = None, site: str = SITE) -> dict:
         "slug": slug,
         "active": True,
         "name": str(meta["name"]).strip(),
-        **({"nickname": str(meta["nickname"]).strip().strip('"')} if str(meta.get("nickname") or "").strip() else {}),
         "sport": "Baseball",
         "position": position,
         "gradYear": meta["gradYear"],
@@ -356,9 +355,26 @@ def build_entry(slug: str, src: dict | None = None, site: str = SITE) -> dict:
 
 
 PRESERVE_ON_UPDATE = (
-    "nickname", "postUrl", "featuredRank", "highlights", "links", "academics", "stats",
+    "postUrl", "featuredRank", "highlights", "links", "academics", "stats",
     "account", "showOnHome", "active", "video",
 )
+
+
+def save_nicknames(slugs: list[str], in_root: Path | None = None, path: Path | None = None) -> dict:
+    """Add each intake's optional nickname to data/player-nicknames.json (the only place nicknames are kept,
+    so a players.json rewrite or database export can't drop them). Never removes an existing nickname."""
+    path = path or (repo_root() / "data" / "player-nicknames.json")
+    data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    changed = False
+    for slug in slugs:
+        nick = str((load_input(slug, in_root)["meta"].get("nickname") or "")).strip().strip('"')
+        if nick and data.get(slug) != nick:
+            data[slug] = nick
+            changed = True
+    if changed:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(dict(sorted(data.items())), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return data
 
 
 def upsert_players_json(entries: list[dict], path: Path | None = None) -> list[dict]:
@@ -377,7 +393,7 @@ def upsert_players_json(entries: list[dict], path: Path | None = None) -> list[d
             for k in PRESERVE_ON_UPDATE:
                 if k in old and (not kept.get(k) and old.get(k) not in (None, "", [], {})):
                     # Do not clobber a real Instagram post or featured rank with a blank default
-                    if k in ("nickname", "postUrl", "featuredRank", "highlights", "links", "academics", "stats") and old.get(k):
+                    if k in ("postUrl", "featuredRank", "highlights", "links", "academics", "stats") and old.get(k):
                         kept[k] = old[k]
                     elif k in ("showOnHome", "active") and "showOnHome" not in e:
                         kept[k] = old[k]
@@ -717,6 +733,7 @@ def cmd_upsert_json(args) -> int:
     dest = Path(args.players_json)
     entries = [build_entry(s, load_input(s, in_root)) for s in args.slugs]
     players = upsert_players_json(entries, dest)
+    save_nicknames(args.slugs, in_root, dest.parent / "data" / "player-nicknames.json")
     print(f"players.json: {len(players)} players; front: {', '.join(p['slug'] for p in players[:5])}")
     leads = share_slugs(players, args.slugs)
     print("SHARE_SLUGS=" + " ".join(leads))

@@ -101,7 +101,7 @@
 </dialog>
 
 <script src="config.js?v=56"></script>
-<script src="shared.js?v=67"></script>
+<script src="shared.js?v=68"></script>
 <script>
 (async function () {
   const C = window.PSR_CONFIG, PSR = window.PSR, { esc, coverOrImage, photoFrame, photoSrc, toast, ICON } = PSR;
@@ -135,7 +135,7 @@
   } catch (e) {}
   let players = [];
   let currentPotw = null;
-  players = await PSR.loadPlayers();
+  players = await PSR.loadPlayers({ includeSlug: currentSlug() });
   // Metrics (with their verified flag) come from a public, read-only database function that never returns proof photos or notes.
   const metricsBySlug = {};
   async function loadMetrics(slug) {

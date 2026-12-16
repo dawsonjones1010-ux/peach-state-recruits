@@ -42,6 +42,7 @@ players-in/colin-lopez/
 
 Aliases accepted: `title` / `headline`, `writeup` / `report`, `positions` / `position`, `travelTeam` / `team`, `cityState` / `location`, `igHandle` / `playerInstagram`.
 
+- **nickname** (optional, e.g. `"Cav"`) goes into the search title (`Cavanaugh "Cav" Bell, 2032 C/1B, PDG Academy | Peach State Recruits`) and the profile's structured data. It is saved to `data/player-nicknames.json`, not `players.json` or the database, so no export or rewrite of `players.json` can drop it. To change or remove one, edit that file and rebuild.
 - **package** controls the clip cap only and is not shown on the site: Basic = 3, Pro = 8, Elite = unlimited, Free = 3. The emitted SQL also writes it to the private `player_packages` table (never to `players.json` or the public players table). The database enforces the cap on the player's own login; the owner dashboard's Package selector changes it later. Players can edit their own profile fields through their login (see `supabase/migrations/20261128_player_self_edit.sql`) but never the write-up, headline, feature link, package, slug or admin flags.
 - **report** is the approved write-up. The pipeline does not edit it (a trailing `#peachstaterecruits` is stripped).
 - **coachReport** is optional. If omitted, a one-line Profile entry is built from the structured fields only (name, year, position, school, team, location, height, weight). No scouting language is invented.

@@ -290,8 +290,8 @@ def build(players, verbose=True):
         msg.append(f"{build_camps({p['id']: p for p in programs})} camps on camps.html")
     except Exception as ex:  # leave the old blocks as they were
         msg.append(f"camps/colleges unchanged ({ex})")
-    import build_jsonld  # structured data read back from the camps and colleges blocks, whichever is on the page
-    msg.append(f"json-ld: {build_jsonld.camps(ROOT)} camp events, {build_jsonld.colleges(ROOT)} programs")
+    import build_jsonld  # camp Event data read back from the camps block on the page
+    msg.append(f"json-ld: {build_jsonld.camps(ROOT)} camp events")
     if verbose:
         print(", ".join(msg))
 

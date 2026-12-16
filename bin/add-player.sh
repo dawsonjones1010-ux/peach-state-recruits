@@ -103,6 +103,7 @@ do_commit_push() {
   [[ $DRY -eq 1 ]] && { log "dry-run: skip commit and push"; return 0; }
   local paths=() slug
   paths+=(players.json sitemap.xml images/share.jpg)
+  [[ -f data/player-nicknames.json ]] && paths+=(data/player-nicknames.json)
   for slug in "${SLUGS[@]}"; do
     paths+=(
       "images/players/${slug}.jpg"
