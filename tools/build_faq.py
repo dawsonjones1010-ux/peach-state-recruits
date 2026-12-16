@@ -42,7 +42,7 @@ QA = [
  ("What if I need a change or have a problem?",
   f'Message <a href="{IG}" target="_blank" rel="noopener">@peachstaterecruits</a> on Instagram. Every package includes one free remake: if something is not right, tell us what to change and we will remake it at no charge. If something is still not right with your order, we will work with you to fix it. You can also ask us to take your profile down at any time.'),
  ("Is Peach State Recruits real?",
-  'Yes. Every player we have featured has a public profile page on this site, and you can <a href="/players.html">browse all featured players</a>. Our features post on the @peachstaterecruits Instagram account, and our Instagram totals show 4M+ views on our features as of November 2026.'),
+  'Yes. Every player we have featured has a public profile page on this site, and you can <a href="/players.html">browse all featured players</a>. Our features post on the @peachstaterecruits Instagram account, and our Instagram totals show 5M+ views on our features as of December 2026.'),
  ("Do you guarantee offers or scholarships?",
   'No. We make your game easy for coaches to see. Your play and your outreach do the rest.'),
 ]
@@ -91,11 +91,11 @@ page = f'''<!DOCTYPE html>
 <meta property="og:type" content="website">
 <meta property="og:title" content="{TITLE}">
 <meta property="og:description" content="{html.escape(OG_DESC)}">
-<meta property="og:image" content="https://peachstaterecruits.com/images/share.jpg?v=11">
+<meta property="og:image" content="https://peachstaterecruits.com/images/share.jpg?v=12">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{TITLE}">
 <meta name="twitter:description" content="{html.escape(OG_DESC)}">
-<meta name="twitter:image" content="https://peachstaterecruits.com/images/share.jpg?v=11">
+<meta name="twitter:image" content="https://peachstaterecruits.com/images/share.jpg?v=12">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
 <link rel="icon" sizes="any" href="/favicon.ico">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">

@@ -32,7 +32,7 @@ window.PSR_CONFIG = {
   // postUrl: paste the link to the exact Instagram post (Share > Copy link). profile: the player's profile slug, if they have one.
   recentFeatures: [],
 
-  // Optional one-line explanation shown under the "4M+ views" stats (e.g. what accounts/period it covers).
+  // Optional one-line explanation shown under the "5M+ views" stats (e.g. what accounts/period it covers).
   // Leave empty to hide it.
   statsCaption: "Instagram totals for @peachstaterecruits.",
 

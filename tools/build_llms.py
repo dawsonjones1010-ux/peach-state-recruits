@@ -78,7 +78,7 @@ def build(players=None):
              "and offer free recruiting tools: Find My Level, College Finder, Camp Finder and Email Coach. "
              "Home base is Instagram, @peachstaterecruits.\n")
     L.append("Key facts:\n")
-    L.append("- Our features have 4M+ views, @peachstaterecruits has 12K+ followers, and we have featured 450+ players.")
+    L.append("- Our features have 5M+ views, @peachstaterecruits has 12K+ followers, and we have featured 500+ players.")
     L.append("- The College Finder covers 1,600+ college baseball programs, from NCAA Division I to junior college.")
     L.append("- We are a media service, not a recruiting agency. We never guarantee offers, scholarships, commitments or contact from coaches.")
     L.append("- Players under 18 are featured with a parent's or guardian's approval. Profile pages never show a home address or phone number; contact goes through Instagram.")

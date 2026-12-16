@@ -83,12 +83,12 @@ def page(path, title, desc, h1, eyebrow, intro, body, crumbs, ld_extra, parts):
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{e(url)}">
 <meta property="og:site_name" content="Peach State Recruits">
-<meta property="og:image" content="{SITE}/images/share.jpg?v=11">
+<meta property="og:image" content="{SITE}/images/share.jpg?v=12">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{e(title)}">
 <meta name="twitter:description" content="{e(desc)}">
-<meta name="twitter:image" content="{SITE}/images/share.jpg?v=11">
+<meta name="twitter:image" content="{SITE}/images/share.jpg?v=12">
 {js(ld_extra)}
 {js(bc)}
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">

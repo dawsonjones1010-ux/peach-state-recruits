@@ -215,7 +215,7 @@ def build(slugs):
     y += 30 + 28
 
     # Stats pill — only established figures already used on the site
-    pill_text = "4M+ VIEWS  |  12K+ FOLLOWERS"
+    pill_text = "5M+ VIEWS  |  12K+ FOLLOWERS"
     pf = B(26)
     tw = pf.getlength(pill_text)
     pad_x, pad_y = 28, 14
