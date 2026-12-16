@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
 <meta name="theme-color" content="#0a1120">
 <meta property="og:title" content="Earn $5 for every friend who gets featured">
-<meta property="og:description" content="Get your Peach State Recruits referral link and share it with teammates.">
+<meta property="og:description" content="Anyone can earn. Get your Peach State Recruits referral link and share it with teammates.">
 <meta property="og:image" content="https://peachstaterecruits.com/images/share.jpg?v=12">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -67,7 +67,7 @@ footer a{color:var(--on-2)}
 </header>
 <main class="in">
   <h1>Earn $5 for every friend who gets featured</h1>
-  <p class="lede">Got featured? Send your link to teammates. When a friend pays for a feature through it, you get $5.</p>
+  <p class="lede">Anyone can earn. You don't need to be featured. Send your link to teammates, and when a friend pays for a feature through it, you get $5.</p>
 
   <form class="card" id="mkForm" novalidate>
     <label for="h">Your Instagram handle</label>
@@ -101,7 +101,7 @@ footer a{color:var(--on-2)}
       <li>You're paid once their feature is delivered.</li>
       <li>No limit on how many friends you refer.</li>
       <li>You can't refer yourself.</li>
-      <li>To get paid, DM <a href="https://ig.me/m/peachstaterecruits" target="_blank" rel="noopener">@peachstaterecruits</a> your Venmo or Cash App.</li>
+      <li>Before your first payout, <a href="/my-recruiting.html#create">make a free account</a>. Then DM <a href="https://ig.me/m/peachstaterecruits" target="_blank" rel="noopener">@peachstaterecruits</a> from the same Instagram as your link, with your Venmo or Cash App.</li>
     </ul>
     <p class="small">Your friend pays the normal price. No offers or scholarships promised.</p>
   </section>
@@ -150,7 +150,8 @@ try { pre = new URLSearchParams(location.search).get("h"); } catch (e) {}
 const fromUrl = pre && B.normHandle(pre);
 if (fromUrl && fromUrl.ok) { $("h").value = fromUrl.handle; show(fromUrl.handle, "prefill"); }
 else {
-  let saved = ""; try { saved = localStorage.getItem(KEY) || ""; } catch (e) {}
+  /* Else the handle used here before, or the one they typed at checkout on this device. */
+  let saved = ""; try { saved = localStorage.getItem(KEY) || localStorage.getItem("psr_buy_ig") || ""; } catch (e) {}
   const s = saved && B.normHandle(saved);
   if (s && s.ok) { $("h").value = s.handle; show(s.handle, null); }
   else if (pre) $("h").value = pre;
