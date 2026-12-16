@@ -12,10 +12,32 @@ export function normalizeInstagram(raw: unknown): string | null {
 export function encodeIgRef(handle: string): string {
   return "ig_" + String(handle).toLowerCase().replace(/\./g, "-");
 }
+// A referral rides in the same field: ig_<buyer>--ref-<referrer> (shared.js clientRefId). Encoded handles never contain
+// "--" (a handle can't have ".."), so the buyer is everything before the first "--ref-".
+function splitClientRef(ref: unknown): { buyer: string | null; referrer: string | null } {
+  if (typeof ref !== "string") return { buyer: null, referrer: null };
+  const none = { buyer: null, referrer: null };
+  const t = ref.trim();
+  if (!/^ig_/i.test(t)) return none;
+  const i = t.indexOf("--ref-");
+  const buyerPart = i < 0 ? t.slice(3) : t.slice(3, i);
+  const refPart = i < 0 ? null : t.slice(i + 6);
+  const dec = (x: string) => /^[a-z0-9_-]{1,30}$/i.test(x) ? normalizeInstagram(x.replace(/-/g, ".")) : null;
+  const buyer = dec(buyerPart);
+  if (!buyer) return none;
+  if (refPart === null) return { buyer, referrer: null };
+  // A tail that is not a clean single handle makes the whole value suspect: ignore it entirely.
+  if (/--/.test(refPart) || /-$/.test(refPart) || /--|-$/.test(buyerPart)) return none;
+  const referrer = dec(refPart);
+  return referrer ? { buyer, referrer } : none;
+}
 export function instagramFromClientRef(ref: unknown): string | null {
-  if (typeof ref !== "string") return null;
-  const m = /^ig_([a-z0-9_-]{1,30})$/i.exec(ref.trim());
-  return m ? normalizeInstagram(m[1].replace(/-/g, ".")) : null;
+  return splitClientRef(ref).buyer;
+}
+// Normalized referrer handle, or null (none, malformed, or the buyer referring themselves).
+export function referrerFromClientRef(ref: unknown): string | null {
+  const { buyer, referrer } = splitClientRef(ref);
+  return referrer && referrer !== buyer ? referrer : null;
 }
 
 // Handle for a Checkout Session: client_reference_id from the site's pre-checkout step first, then the legacy required

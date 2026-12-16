@@ -40,3 +40,22 @@ test("falls back to the custom field when client_reference_id is missing or not 
   assert.equal(instagramFromClientRef("ig_"), null);
   assert.equal(instagramFromClientRef(7), null);
 });
+
+import { referrerFromClientRef } from "../supabase/functions/stripe-payment-alert/instagram.ts";
+test("referral tail: buyer before --ref-, referrer after, dots round-trip", () => {
+  assert.equal(instagramFromClientRef("ig_x"), "x");
+  assert.equal(referrerFromClientRef("ig_x"), null);
+  assert.equal(instagramFromClientRef("ig_a-b--ref-c-d"), "a.b");
+  assert.equal(referrerFromClientRef("ig_a-b--ref-c-d"), "c.d");
+  assert.equal(instagramFromSession({ client_reference_id: "ig_jake-m_11--ref-peach_fam" }), "jake.m_11");
+  assert.equal(referrerFromClientRef("ig_jake-m_11--ref-peach_fam"), "peach_fam");
+});
+test("self-referral gives no referrer", () => {
+  assert.equal(referrerFromClientRef("ig_a-b--ref-a-b"), null);
+  assert.equal(instagramFromClientRef("ig_a-b--ref-a-b"), "a.b");
+});
+test("garbage referral tails are rejected, never throw", () => {
+  for (const v of ["ig_a--ref-", "ig_a--ref-b c", "ig_a--ref-b--ref-c", "ig_a--x-b", "ref-b", "", null, 42, "ig_a--ref-" + "b".repeat(31)])
+    assert.equal(referrerFromClientRef(v), null);
+  assert.equal(instagramFromClientRef("ig_a--ref-b--ref-c"), null);
+});

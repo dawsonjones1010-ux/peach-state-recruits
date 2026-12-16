@@ -82,7 +82,7 @@
     </div>
 
     <nav class="dash-tabs" aria-label="Dashboard sections">
-      <a href="#overview" class="on">Overview</a><a href="#orders">Orders</a><a href="#playersSec">Players</a><a href="#instagram">Instagram</a><a href="#levelReviews">Level reviews</a><a href="#metricsReview" id="mrNav">Metrics</a><a href="#coachQuotes" id="cqNav">Coach quotes</a><a href="#buyClickers">Buy clickers</a><a href="#freeAccounts">Free accounts</a><a href="#visitors">Visitors</a>
+      <a href="#overview" class="on">Overview</a><a href="#orders">Orders</a><a href="#playersSec">Players</a><a href="#instagram">Instagram</a><a href="#levelReviews">Level reviews</a><a href="#metricsReview" id="mrNav">Metrics</a><a href="#coachQuotes" id="cqNav">Coach quotes</a><a href="#buyClickers">Buy clickers</a><a href="#referrals">Referrals</a><a href="#freeAccounts">Free accounts</a><a href="#visitors">Visitors</a>
     </nav>
 
     <!-- Overview -->
@@ -249,6 +249,22 @@
       </tr></thead><tbody id="bcBody"></tbody></table></div>
       <p class="form-msg" id="bcMsg" hidden></p>
     </div>
+    <div id="referrals" class="panel-box dash-sec">
+      <div class="row-between">
+        <h2>Referrals to pay <span class="muted small" id="rfCount"></span></h2>
+        <div class="portal-actions"><button class="btn btn-line btn-sm" id="rfRefresh" type="button">Refresh</button></div>
+      </div>
+      <p class="muted small">A past buyer's link is peachstaterecruits.com/?ref=their_handle. When someone they sent pays on the site, a row shows up here as Pending. Approve it once the feature is delivered, or Void it if the order was refunded. Pay each referrer by Venmo or Cash App, then tap Mark paid. Nothing pays out automatically. Times are Eastern.</p>
+      <div class="fa-scroll"><table class="fa-table"><thead><tr><th scope="col">Referrer</th><th scope="col">Approved</th><th scope="col">Owed</th><th scope="col"></th></tr></thead><tbody id="rfOwed"></tbody></table></div>
+      <h3 class="small">All referrals</h3>
+      <div class="fa-scroll"><table class="fa-table"><thead><tr><th scope="col">Time (ET)</th><th scope="col">Referrer</th><th scope="col">Buyer</th><th scope="col">Where</th><th scope="col">Status</th><th scope="col"></th></tr></thead><tbody id="rfBody"></tbody></table></div>
+      <form id="rfDmForm" class="portal-actions" style="margin-top:12px;flex-wrap:wrap">
+        <label class="small">Add a referral by hand (DM sale, or a site sale missing here): referred by @<input id="rfDmRef" class="mini-select" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" required aria-label="Referrer Instagram handle"></label>
+        <label class="small">buyer @<input id="rfDmBuyer" class="mini-select" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" aria-label="Buyer Instagram handle"></label>
+        <button class="btn btn-line btn-sm" type="submit">Add</button>
+      </form>
+      <p class="form-msg" id="rfMsg" hidden></p>
+    </div>
     <div id="freeAccounts" class="panel-box dash-sec">
       <div class="row-between">
         <h2>Free accounts <span class="muted small" id="faCount"></span></h2>
@@ -411,7 +427,7 @@
 <div class="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js?v=56"></script>
-<script src="shared.js?v=69"></script>
+<script src="shared.js?v=70"></script>
 <script src="portal.js?v=28"></script>
 <script>
 (async function () {
@@ -501,7 +517,7 @@
     loadVisitors();
     renderOverview();
     loadAccounts();
-    loadFreeAccounts(); loadFeatureUsage(); loadMetricsReview(); loadCoachQuotes(); loadBuyClickers(); loadJourney();
+    loadFreeAccounts(); loadFeatureUsage(); loadMetricsReview(); loadCoachQuotes(); loadBuyClickers(); loadReferrals(); loadJourney();
   }
 
   // ---------- Player of the Week ----------
@@ -815,6 +831,47 @@
         <td data-l="Page">${esc(r.page || "")}</td></tr>`;
     }).join("") : `<tr><td colspan="5" class="muted">No clicks in this period yet.</td></tr>`;
   }
+  // ---------- Referrals (admin-only RPCs: admin_referrals, admin_referral_set_status, admin_referrals_mark_paid, admin_referral_add_dm) ----------
+  const rfStatus = { pending: "Pending", approved: "Approved", paid: "Paid", void: "Void" };
+  const rfIg = (h) => h ? `<a class="link" href="https://www.instagram.com/${encodeURIComponent(h)}/" target="_blank" rel="noopener"><b>@${esc(h)}</b></a>` : '<span class="muted">Unknown</span>';
+  const rfMoney = (c) => "$" + (Number(c || 0) / 100).toFixed(Number(c || 0) % 100 ? 2 : 0);
+  async function loadReferrals() {
+    const { data, error } = await sb.rpc("admin_referrals");
+    if (error || !data) { P.msg($("rfMsg"), "Couldn't load referrals: " + (error ? error.message : "no data"), "err"); return; }
+    const owed = data.owed || [], rows = data.rows || [];
+    const total = owed.reduce((a, o) => a + Number(o.total_cents || 0), 0);
+    $("rfCount").textContent = owed.length ? `${rfMoney(total)} owed` : "";
+    $("rfOwed").innerHTML = owed.length ? owed.map(o => `<tr><td data-l="Referrer">${rfIg(o.referrer)}</td><td data-l="Approved">${esc(o.count)}</td><td data-l="Owed"><b>${esc(rfMoney(o.total_cents))}</b></td>
+      <td><button class="btn btn-line btn-sm" type="button" data-rf-paid="${esc(o.referrer)}">Mark paid</button></td></tr>`).join("")
+      : `<tr><td colspan="4" class="muted">Nobody to pay right now.</td></tr>`;
+    $("rfBody").innerHTML = rows.length ? rows.map(r => {
+      const acts = r.status === "pending" ? `<button class="btn btn-line btn-sm" type="button" data-rf-id="${r.id}" data-rf-set="approved">Approve</button> <button class="btn btn-line btn-sm" type="button" data-rf-id="${r.id}" data-rf-set="void">Void</button>`
+        : r.status === "approved" ? `<button class="btn btn-line btn-sm" type="button" data-rf-id="${r.id}" data-rf-set="void">Void</button>`
+        : r.status === "void" ? `<button class="btn btn-line btn-sm" type="button" data-rf-id="${r.id}" data-rf-set="pending">Undo</button>` : "";
+      return `<tr><td data-l="Time (ET)">${esc(faET(r.created_at))}</td><td data-l="Referrer">${rfIg(r.referrer_handle)}</td><td data-l="Buyer">${rfIg(r.buyer_handle)}</td>
+        <td data-l="Where">${r.channel === "dm" ? "DM" : "Site"}</td><td data-l="Status">${esc(rfStatus[r.status] || r.status)}${r.paid_at ? `<br><small class="muted">${esc(faET(r.paid_at))}</small>` : ""}</td><td>${acts}</td></tr>`;
+    }).join("") : `<tr><td colspan="6" class="muted">No referrals yet.</td></tr>`;
+  }
+  $("rfRefresh").addEventListener("click", loadReferrals);
+  $("referrals").addEventListener("click", async (e) => {
+    const b = e.target.closest && e.target.closest("button[data-rf-set], button[data-rf-paid]");
+    if (!b) return;
+    b.disabled = true;
+    const res = b.dataset.rfPaid
+      ? await sb.rpc("admin_referrals_mark_paid", { p_referrer: b.dataset.rfPaid })
+      : await sb.rpc("admin_referral_set_status", { p_id: Number(b.dataset.rfId), p_status: b.dataset.rfSet });
+    if (res.error) { P.msg($("rfMsg"), "Couldn't save: " + res.error.message, "err"); b.disabled = false; return; }
+    P.msg($("rfMsg"), b.dataset.rfPaid ? `Marked @${b.dataset.rfPaid} paid.` : "Saved.", "ok");
+    loadReferrals();
+  });
+  $("rfDmForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const { error } = await sb.rpc("admin_referral_add_dm", { p_referrer: $("rfDmRef").value, p_buyer: $("rfDmBuyer").value });
+    if (error) { P.msg($("rfMsg"), "Couldn't add: " + error.message, "err"); return; }
+    $("rfDmRef").value = ""; $("rfDmBuyer").value = "";
+    P.msg($("rfMsg"), "DM referral added as Pending.", "ok");
+    loadReferrals();
+  });
   $("bcDays").addEventListener("change", loadBuyClickers);
   $("bcRefresh").addEventListener("click", loadBuyClickers);
   $("bcCsv").addEventListener("click", () => {

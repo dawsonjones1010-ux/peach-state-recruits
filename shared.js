@@ -855,7 +855,7 @@
     path = path.replace(/^(\/player\/[^/]+)(\/index\.html|\/)?$/, "$1/");
     return path === "/" ? "/index.html" : path;
   }
-  const ACTIONS = ["fml_result", "fml_share", "fml_offer_click", "college_email_click", "email_handoff", "email_drafted", "email_opened", "package_click", "camp_click", "fml_unlock_click", "fml_getfeatured_dm", "fml_getfeatured_order", "home_route", "mr_next_click", "fml_share_open", "fml_share_done", "home_fml_start", "fml_list_click", "fml_link_copy", "fml_link_open", "profile_fml_click", "return_panel_click", "return_banner_click", "fml_start", "fml_step", "signup_start", "signup_success", "pkg_section_view", "fml_save_prompt", "fml_save_click", "weekly_plan_view", "weekly_plan_item_done", "weekly_plan_item_click", "account_dm_click", "fml_journey_click", "fml_retest_reminder", "evidence_view", "evidence_me_set", "evidence_email_click", "email_fact_added", "getbar_click", "bio_click"];
+  const ACTIONS = ["fml_result", "fml_share", "fml_offer_click", "college_email_click", "email_handoff", "email_drafted", "email_opened", "package_click", "camp_click", "fml_unlock_click", "fml_getfeatured_dm", "fml_getfeatured_order", "home_route", "mr_next_click", "fml_share_open", "fml_share_done", "home_fml_start", "fml_list_click", "fml_link_copy", "fml_link_open", "profile_fml_click", "return_panel_click", "return_banner_click", "fml_start", "fml_step", "signup_start", "signup_success", "pkg_section_view", "fml_save_prompt", "fml_save_click", "weekly_plan_view", "weekly_plan_item_done", "weekly_plan_item_click", "account_dm_click", "fml_journey_click", "fml_retest_reminder", "evidence_view", "evidence_me_set", "evidence_email_click", "email_fact_added", "getbar_click", "bio_click", "ref_land"];
   // Counts a key action (finished result, drafted email, package click). Same rules as page views:
   // no player data, no personal info; detail is a short code such as a level band or package id.
   function registerOwnerVisitor() {
@@ -961,6 +961,30 @@
   // Stripe keeps only letters, digits, '-' and '_' in client_reference_id, so '.' travels as '-' (handles never contain '-').
   // The payment-alert function reverses this (supabase/functions/stripe-payment-alert/instagram.ts).
   function igRefId(h) { return "ig_" + String(h).toLowerCase().replace(/\./g, "-"); }
+  // ---- Referrals: https://peachstaterecruits.com/?ref=<past buyer's Instagram handle> ----
+  // The referrer is remembered on this device for 30 days (newest link wins) and rides along to Stripe in the same
+  // client_reference_id as the buyer: ig_<buyer>--ref-<referrer>. Encoded handles never contain "--" (no ".." in a
+  // handle), so the payment-alert function can split it safely. The buyer pays the normal price; nothing changes in Stripe.
+  const REF_KEY = "psr_ref", REF_DAYS = 30;
+  function captureRef() {
+    try {
+      const raw = new URLSearchParams(window.location.search).get("ref");
+      if (!raw) return;
+      const r = normHandle(raw);
+      if (!r.ok) return;
+      localStorage.setItem(REF_KEY, JSON.stringify({ handle: r.handle, at: Date.now() }));
+      track("ref_land", r.handle);
+    } catch (e) {}
+  }
+  function currentRef(buyer) {
+    try {
+      const v = JSON.parse(localStorage.getItem(REF_KEY) || "null");
+      if (!v || !v.handle || !normHandle(v.handle).ok) return null;
+      if (!(Date.now() - Number(v.at) <= REF_DAYS * 864e5)) { localStorage.removeItem(REF_KEY); return null; }
+      return v.handle === buyer ? null : v.handle;
+    } catch (e) { return null; }
+  }
+  function clientRefId(buyer, ref) { return ref ? igRefId(buyer) + "--ref-" + igRefId(ref).slice(3) : igRefId(buyer); }
   function pkgFromLink(href) {
     try {
       const L = C().paymentLinks || {}, base = String(href).split("?")[0];
@@ -978,7 +1002,7 @@
     const w = Math.min(window.screen ? screen.width : 1200, window.innerWidth || 1200);
     return w < 600 ? "phone" : w < 1024 ? "tablet" : "desktop";
   }
-  function saveBuyClick(pkg, handle) {
+  function saveBuyClick(pkg, handle, ref) {
     try {
       if (isAutomated() || ownerFlag() || !hasDb()) return;
       const loc = window.location;
@@ -986,7 +1010,7 @@
       fetch(`${C().supabaseUrl}/rest/v1/buy_clicks`, {
         method: "POST", keepalive: true,
         headers: { apikey: C().supabaseAnonKey, Authorization: `Bearer ${loginToken() || C().supabaseAnonKey}`, "Content-Type": "application/json", Prefer: "return=minimal" },
-        body: JSON.stringify({ visitor_id: visitorId(), package: pkg, page: pagePath().slice(0, 120), ig_handle: handle, device: deviceKind(), ua: shortUa() })
+        body: JSON.stringify({ visitor_id: visitorId(), package: pkg, page: pagePath().slice(0, 120), ig_handle: handle, ref_handle: ref || null, device: deviceKind(), ua: shortUa() })
       }).catch(() => {});
     } catch (e) {}
   }
@@ -1069,10 +1093,11 @@
     setBuyErr("");
     inp.value = r.handle;
     try { localStorage.setItem("psr_buy_ig", r.handle); } catch (e) {}
-    saveBuyClick(buyCtx.id, r.handle);
+    const ref = currentRef(r.handle);
+    saveBuyClick(buyCtx.id, r.handle, ref);
     // Same payment link, same tab behavior as the button had, with the handle riding along.
     let url = buyCtx.a.href;
-    try { const u = new URL(url); u.searchParams.set("client_reference_id", igRefId(r.handle)); url = u.toString(); } catch (e) {}
+    try { const u = new URL(url); u.searchParams.set("client_reference_id", clientRefId(r.handle, ref)); url = u.toString(); } catch (e) {}
     const go = el.querySelector(".buy-step-go"); go.disabled = true; go.textContent = "Opening secure checkout...";
     const nav = document.createElement("a");
     nav.href = url; nav.dataset.psrGo = "1";
@@ -1241,5 +1266,6 @@ html.has-getbar body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 
 window.PSR = { track, pageKey, renderAccountNav, loadPlayerOfWeek, renderPlayerOfWeek, weekLabel, findPotwPlayer, isPotwPlayer, featuredForHome, esc, LOGO, logoMark, cover, coverOrImage, photoFrame, photoFallback, photoSrc, photoVariants, cardPhotoUrl, publicAssetUrl, hydratePhotos, preloadCardPhotos, initials, PHOTO_SIZES, IMAGE_ACCEPT, prepareImageFile, isHeicFile, isImageFile, payLink, checkoutEnabled, checkoutDmHref, checkoutCtaLabel, applyCheckoutCopy, basicFeatureProof, toast, loadPlayers, loadPlayersProgressive, countView, recordLinkOpen, recentFromPlayers, fromRow, hasDb, PLAYER_COLS, profileUrl, siteBase, shareProfileUrl, displayUrl,
     ICON, initNav, reveal, fitVideo, playIg, igPermalink, copyText, shareLink, qrSvg, reducedMotion, parseVideo, videoHtml, VIDEO_LABEL };
-  window.PSR.buyStep = { normHandle, igRefId };
+  window.PSR.buyStep = { normHandle, igRefId, clientRefId, currentRef };
+  captureRef();
 })();

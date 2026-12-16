@@ -3,7 +3,7 @@
 // Auth = Stripe signature (STRIPE_WEBHOOK_SECRET env, or private_settings 'stripe_webhook_secret'); deploy with verify_jwt=false.
 // The push contains only the package and amount: no names, emails or card details.
 // ntfy topic: NTFY_TOPIC env, or private_settings 'ntfy_topic' (the same one the order-form alert uses).
-import { instagramFromSession } from "./instagram.ts";
+import { instagramFromSession, referrerFromClientRef } from "./instagram.ts";
 const SB = Deno.env.get("SUPABASE_URL")!;
 const KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const admin = { apikey: KEY, Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" };
@@ -66,13 +66,27 @@ Deno.serve(async (req) => {
   });
   if (dedupe.status === 409) return text(200, "duplicate");
 
+  // Referral ($5 to the family that sent this buyer; Dawson pays it by hand from the owner page). Never blocks the alert.
+  const referrer = referrerFromClientRef(s.client_reference_id);
+  let refNote = "";
+  if (referrer && referrer !== handle && !test) {
+    try {
+      const r = await fetch(`${SB}/rest/v1/referrals?on_conflict=stripe_session_id`, {
+        method: "POST", headers: { ...admin, Prefer: "return=minimal,resolution=ignore-duplicates" },
+        body: JSON.stringify({ referrer_handle: referrer, buyer_handle: handle, channel: "site", stripe_session_id: s.id || null }),
+      });
+      if (!r.ok) console.error("referral insert failed", r.status, await r.text().catch(() => ""));
+      refNote = ` Referred by @${referrer}.`;
+    } catch (e) { console.error("referral insert error", e); }
+  }
+
   const topic = Deno.env.get("NTFY_TOPIC") || (await setting("ntfy_topic"));
   if (!topic) {
     await fetch(`${SB}/rest/v1/stripe_alert_events?event_id=eq.${encodeURIComponent(event.id)}`, { method: "DELETE", headers: admin });
     return text(503, "ntfy topic not set");
   }
 
-  const message = `${pkg ? pkg + " package" : "Payment"} paid (${amount})${who}. They'll fill in the order form next. Open your owner dashboard.`;
+  const message = `${pkg ? pkg + " package" : "Payment"} paid (${amount})${who}. They'll fill in the order form next.${refNote} Open your owner dashboard.`;
   const click = "https://peachstaterecruits.com/admin.html#orders";
   const tags = ["moneybag", "baseball"];
   let sent = false, via = "direct";
