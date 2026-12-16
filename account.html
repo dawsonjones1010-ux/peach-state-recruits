@@ -90,6 +90,16 @@
       <div class="pc-prompts" id="pcPrompts"></div>
     </aside>
 
+    <aside class="views-card" id="refCard" hidden>
+      <h2>Your referral link</h2>
+      <p class="muted">Earn $5 for every friend who pays for a feature through your link.</p>
+      <p class="small" style="overflow-wrap:anywhere"><b id="refLink"></b></p>
+      <div class="views-actions">
+        <button class="btn btn-peach" type="button" id="refCopy">Copy referral link</button>
+        <a class="btn btn-line" id="refMore" href="refer/">How it works</a>
+      </div>
+    </aside>
+
     <aside class="views-card" id="viewsCard" hidden>
       <h2>Profile views</h2>
       <div class="views-kpis">
@@ -247,7 +257,7 @@
 <div class="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js?v=56"></script>
-<script src="shared.js?v=70"></script>
+<script src="shared.js?v=71"></script>
 <script src="recruiting/return-panel.js?v=2"></script>
 <script src="portal.js?v=28"></script>
 <script src="recruiting/coach-links.js?v=2"></script>
@@ -368,12 +378,24 @@
     show("editor");
   }
 
+  // Referral link card: shown when the player has an Instagram handle saved (the first one is used).
+  function showRefCard(p) {
+    const B = window.PSR && PSR.buyStep, first = (p.player_instagram || [])[0];
+    const r = B && first ? B.normHandle(first) : null;
+    if (!r || !r.ok) { $("refCard").hidden = true; return; }
+    const link = "https://peachstaterecruits.com/?ref=" + encodeURIComponent(r.handle);
+    $("refLink").textContent = link;
+    $("refMore").href = "refer/?h=" + encodeURIComponent(r.handle);
+    $("refCopy").onclick = () => { PSR.copyText(link, "Referral link copied"); PSR.track("ref_link_copy", "account"); };
+    $("refCard").hidden = false;
+  }
   function fill(p) {
     $("pName").textContent = p.name;
     $("pClass").textContent = [p.grad_year ? "Class of " + p.grad_year : "", p.school || p.team].filter(Boolean).join(" | ");
     $("viewBtn").href = "player.html#" + encodeURIComponent(p.slug);
     ["name", "grad_year", "position", "school", "team", "location", "height", "weight"].forEach(k => $("f_" + k).value = p[k] || "");
     $("f_player_instagram").value = (p.player_instagram || []).map(h => "@" + h).join(", ");
+    showRefCard(p);
     const metric = (label) => ((p.measurables || []).find(m => String(m.label).toLowerCase() === label) || {}).value || "";
     $("f_bats").value = metric("bats"); $("f_throws").value = metric("throws");
     const s = P.statsToFields(p.stats);
