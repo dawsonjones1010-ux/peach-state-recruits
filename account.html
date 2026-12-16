@@ -257,7 +257,7 @@
 <div class="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js?v=56"></script>
-<script src="shared.js?v=72"></script>
+<script src="shared.js?v=73"></script>
 <script src="recruiting/return-panel.js?v=2"></script>
 <script src="portal.js?v=28"></script>
 <script src="recruiting/coach-links.js?v=2"></script>
@@ -378,16 +378,25 @@
     show("editor");
   }
 
-  // Referral link card: shown when the player has an Instagram handle saved (the first one is used).
-  function showRefCard(p) {
-    const B = window.PSR && PSR.buyStep, first = (p.player_instagram || [])[0];
-    const r = B && first ? B.normHandle(first) : null;
-    if (!r || !r.ok) { $("refCard").hidden = true; return; }
-    const link = "https://peachstaterecruits.com/?ref=" + encodeURIComponent(r.handle);
-    $("refLink").textContent = link;
-    $("refMore").href = "refer/?h=" + encodeURIComponent(r.handle);
-    $("refCopy").onclick = () => { PSR.copyText(link, "Referral link copied"); PSR.track("ref_link_copy", "account"); };
-    $("refCard").hidden = false;
+  // Referral link card: the referral code is the login's account username (public.usernames, owner-readable).
+  async function showRefCard() {
+    try {
+      const { data: s } = await sb.auth.getSession();
+      if (!s || !s.session) return;
+      const { data: row } = await sb.from("usernames").select("username").eq("user_id", s.session.user.id).maybeSingle();
+      const u = row && row.username;
+      if (!u) {
+        $("refLink").textContent = "Pick a username to get your link.";
+        $("refCopy").hidden = true;
+        $("refMore").textContent = "Pick a username"; $("refMore").href = "refer/";
+      } else {
+        const link = "https://peachstaterecruits.com/?ref=" + encodeURIComponent(u);
+        $("refLink").textContent = link; $("refCopy").hidden = false;
+        $("refMore").textContent = "How it works"; $("refMore").href = "refer/";
+        $("refCopy").onclick = () => { PSR.copyText(link, "Referral link copied"); PSR.track("ref_link_copy", "account"); };
+      }
+      $("refCard").hidden = false;
+    } catch (e) {}
   }
   function fill(p) {
     $("pName").textContent = p.name;
@@ -395,7 +404,7 @@
     $("viewBtn").href = "player.html#" + encodeURIComponent(p.slug);
     ["name", "grad_year", "position", "school", "team", "location", "height", "weight"].forEach(k => $("f_" + k).value = p[k] || "");
     $("f_player_instagram").value = (p.player_instagram || []).map(h => "@" + h).join(", ");
-    showRefCard(p);
+    showRefCard();
     const metric = (label) => ((p.measurables || []).find(m => String(m.label).toLowerCase() === label) || {}).value || "";
     $("f_bats").value = metric("bats"); $("f_throws").value = metric("throws");
     const s = P.statsToFields(p.stats);

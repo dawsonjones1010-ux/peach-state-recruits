@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Refer a friend, earn $5 | Peach State Recruits</title>
 <meta name="robots" content="noindex, follow">
-<meta name="description" content="Get your Peach State Recruits referral link. Earn $5 for every friend who gets featured through it.">
+<meta name="description" content="Make a free Peach State Recruits account and get your referral link. Earn $5 for every friend who gets featured through it.">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
 <link rel="icon" sizes="any" href="/favicon.ico">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
 <meta name="theme-color" content="#0a1120">
 <meta property="og:title" content="Earn $5 for every friend who gets featured">
-<meta property="og:description" content="Anyone can earn. Get your Peach State Recruits referral link and share it with teammates.">
+<meta property="og:description" content="Anyone with a free account can earn $5 for every friend who gets featured.">
 <meta property="og:image" content="https://peachstaterecruits.com/images/share.jpg?v=12">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -51,7 +51,7 @@ label{display:block;font-weight:600;font-size:15px;margin:0 0 8px}
 .rules li{padding-left:18px;position:relative}
 .rules li::before{content:"";position:absolute;left:0;top:.6em;width:8px;height:8px;border-radius:2px;background:var(--peach)}
 .rules b{color:#fff}
-.change{background:none;border:0;color:var(--on-2);text-decoration:underline;font:inherit;font-size:14px;padding:8px 0;cursor:pointer;min-height:44px}
+.unused-change{background:none;border:0;color:var(--on-2);text-decoration:underline;font:inherit;font-size:14px;padding:8px 0;cursor:pointer;min-height:44px}
 footer{padding:26px 0 calc(40px + env(safe-area-inset-bottom));text-align:center;font-size:13px;color:var(--on-3)}
 footer a{color:var(--on-2)}
 [hidden]{display:none!important}
@@ -67,14 +67,25 @@ footer a{color:var(--on-2)}
 </header>
 <main class="in">
   <h1>Earn $5 for every friend who gets featured</h1>
-  <p class="lede">Anyone can earn. You don't need to be featured. Send your link to teammates, and when a friend pays for a feature through it, you get $5.</p>
+  <p class="lede">Anyone with a free Peach State account can earn. Your link uses your account username.</p>
 
-  <form class="card" id="mkForm" novalidate>
-    <label for="h">Your Instagram handle</label>
-    <div class="field" id="hField"><span aria-hidden="true">@</span>
-      <input id="h" name="h" type="text" inputmode="text" enterkeyhint="go" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="60" placeholder="yourhandle" aria-describedby="hErr" required></div>
-    <p class="err" id="hErr" role="alert" aria-live="polite"></p>
-    <button class="btn btn-peach" type="submit">Get my link</button>
+  <p class="card small" id="loading" style="margin-top:0">Checking your account...</p>
+
+  <div class="card" id="signedOut" hidden>
+    <h2>Log in or create a free account to get your referral link</h2>
+    <a class="btn btn-peach" href="/my-recruiting.html#create" data-track="ref_link_made" data-track-detail="signup_click">Create a free account</a>
+    <a class="btn btn-line mt" href="/my-recruiting.html#signin">Log in</a>
+    <p class="small">Then come back to this page and your link will be here.</p>
+  </div>
+
+  <form class="card" id="pickForm" novalidate hidden>
+    <h2>Pick a username</h2>
+    <p class="small" style="margin:0 0 12px">Your referral link uses it. You also sign in with it.</p>
+    <label for="u">Username</label>
+    <div class="field" id="uField">
+      <input id="u" name="u" type="text" inputmode="text" enterkeyhint="go" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="20" placeholder="3 to 20 letters or numbers" aria-describedby="uErr" required></div>
+    <p class="err" id="uErr" role="alert" aria-live="polite"></p>
+    <button class="btn btn-peach" type="submit" id="uGo">Save and get my link</button>
   </form>
 
   <div id="result" hidden>
@@ -85,7 +96,6 @@ footer a{color:var(--on-2)}
         <button class="btn btn-peach" type="button" id="copyLink">Copy link</button>
         <button class="btn btn-line" type="button" id="share">Share</button>
       </div>
-      <button class="change" type="button" id="change">Not you? Change handle</button>
     </div>
     <div class="card" aria-labelledby="msgH">
       <h2 id="msgH">Ready-to-send message</h2>
@@ -97,11 +107,11 @@ footer a{color:var(--on-2)}
   <section class="card" aria-labelledby="rulesH" style="margin-top:14px">
     <h2 id="rulesH">How it works</h2>
     <ul class="rules">
-      <li>You get <b>$5 by Venmo or Cash App</b> for every friend who pays for a feature through your link, or who DMs <a href="https://ig.me/m/peachstaterecruits" target="_blank" rel="noopener">@peachstaterecruits</a> and says you sent them.</li>
+      <li>With a free account, you get <b>$5 by Venmo or Cash App</b> for every friend who pays for a feature through your link, or who DMs <a href="https://ig.me/m/peachstaterecruits" target="_blank" rel="noopener">@peachstaterecruits</a> with your username.</li>
       <li>You're paid once their feature is delivered.</li>
       <li>No limit on how many friends you refer.</li>
       <li>You can't refer yourself.</li>
-      <li>Before your first payout, <a href="/my-recruiting.html#create">make a free account</a>. Then DM <a href="https://ig.me/m/peachstaterecruits" target="_blank" rel="noopener">@peachstaterecruits</a> from the same Instagram as your link, with your Venmo or Cash App.</li>
+      <li>To get paid, DM <a href="https://ig.me/m/peachstaterecruits" target="_blank" rel="noopener">@peachstaterecruits</a> your username and your Venmo or Cash App.</li>
     </ul>
     <p class="small">Your friend pays the normal price. No offers or scholarships promised.</p>
   </section>
@@ -109,31 +119,41 @@ footer a{color:var(--on-2)}
 <footer class="in">
   <a href="/">peachstaterecruits.com</a> &middot; <a href="/privacy.html">Privacy</a> &middot; <a href="/terms.html">Terms</a>
 </footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/config.js?v=56"></script>
-<script src="/shared.js?v=72"></script>
+<script src="/shared.js?v=73"></script>
 <script>
 {
-/* This page never sets psr_ref (only a ?ref= link does). It remembers the referrer's OWN handle in psr_my_ref. */
+/* The referral code is the signed-in account's username (public.usernames, readable only by its owner).
+   This page never sets psr_ref: only a ?ref= link does. */
 const $ = id => document.getElementById(id);
-const KEY = "psr_my_ref", SITE = "https://peachstaterecruits.com/";
-const B = PSR.buyStep;
-let link = "", text = "";
-function show(h, how) {
-  link = SITE + "?ref=" + encodeURIComponent(h);
+const C = window.PSR_CONFIG || {}, SITE = "https://peachstaterecruits.com/";
+const sb = (window.supabase && C.supabaseUrl && C.supabaseAnonKey) ? window.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey) : null;
+let link = "", text = "", session = null;
+const only = id => ["loading", "signedOut", "pickForm", "result"].forEach(x => { $(x).hidden = x !== id; });
+function show(u, how) {
+  link = SITE + "?ref=" + encodeURIComponent(u);
   text = "I got featured by Peach State Recruits. Get yours here: " + link;
   $("link").textContent = link; $("msg").textContent = text;
-  $("mkForm").hidden = true; $("result").hidden = false;
-  try { localStorage.setItem(KEY, h); } catch (e) {}
+  only("result");
   if (how) PSR.track("ref_link_made", how);
 }
-function err(m) { $("hErr").textContent = m || ""; $("hField").classList.toggle("bad", !!m); $("h").setAttribute("aria-invalid", m ? "true" : "false"); }
-$("h").addEventListener("input", e => { if (/^\s*@/.test(e.target.value)) e.target.value = e.target.value.replace(/^\s*@+/, ""); err(""); });
-$("mkForm").addEventListener("submit", e => {
+function err(m) { $("uErr").textContent = m || ""; $("uField").classList.toggle("bad", !!m); $("u").setAttribute("aria-invalid", m ? "true" : "false"); }
+$("u").addEventListener("input", () => err(""));
+$("pickForm").addEventListener("submit", async e => {
   e.preventDefault();
-  const r = B.normHandle($("h").value);
-  if (!r.ok) { err(r.msg); $("h").focus(); return; }
-  err(""); $("h").value = r.handle; show(r.handle, "typed");
-  $("copyLink").focus();
+  const r = PSR.buyStep.normUsername($("u").value);
+  if (!r.ok) { err(r.msg.replace("Enter their Peach State username.", "Pick a username.")); $("u").focus(); return; }
+  const go = $("uGo"); go.disabled = true; go.textContent = "Saving...";
+  try {
+    const res = await fetch(C.supabaseUrl.replace(/\/$/, "") + "/functions/v1/account", { method: "POST",
+      headers: { "Content-Type": "application/json", apikey: C.supabaseAnonKey, Authorization: "Bearer " + session.access_token },
+      body: JSON.stringify({ action: "set_username", username: r.handle }) });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(body.error || "Couldn't save that username. Try another.");
+    show(body.username || r.handle, "picked");
+  } catch (x) { err(x.message || "Couldn't save that username. Try again."); }
+  go.disabled = false; go.textContent = "Save and get my link";
 });
 $("copyLink").addEventListener("click", () => { PSR.copyText(link, "Link copied"); PSR.track("ref_link_copy", "link"); });
 $("copyMsg").addEventListener("click", () => { PSR.copyText(text, "Message copied"); PSR.track("ref_link_copy", "message"); });
@@ -142,20 +162,17 @@ $("share").addEventListener("click", async () => {
   if (navigator.share) { try { await navigator.share({ text, url: link }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
   PSR.copyText(text, "Message copied");
 });
-$("change").addEventListener("click", () => { $("result").hidden = true; $("mkForm").hidden = false; $("h").focus(); $("h").select(); });
-
-/* Prefill: /refer/?h=<handle> (sent by the order bot), else the handle used here before. */
-let pre = null;
-try { pre = new URLSearchParams(location.search).get("h"); } catch (e) {}
-const fromUrl = pre && B.normHandle(pre);
-if (fromUrl && fromUrl.ok) { $("h").value = fromUrl.handle; show(fromUrl.handle, "prefill"); }
-else {
-  /* Else the handle used here before, or the one they typed at checkout on this device. */
-  let saved = ""; try { saved = localStorage.getItem(KEY) || localStorage.getItem("psr_buy_ig") || ""; } catch (e) {}
-  const s = saved && B.normHandle(saved);
-  if (s && s.ok) { $("h").value = s.handle; show(s.handle, null); }
-  else if (pre) $("h").value = pre;
-}
+(async () => {
+  try {
+    if (!sb) throw new Error("no db");
+    const { data } = await sb.auth.getSession();
+    session = data && data.session;
+    if (!session) return only("signedOut");
+    const { data: row, error } = await sb.from("usernames").select("username").eq("user_id", session.user.id).maybeSingle();
+    if (error) throw error;
+    if (row && row.username) show(row.username, "account"); else { only("pickForm"); }
+  } catch (e) { only("signedOut"); }
+})();
 }
 </script>
 </body>

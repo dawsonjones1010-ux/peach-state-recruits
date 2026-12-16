@@ -966,11 +966,20 @@
   // client_reference_id as the buyer: ig_<buyer>--ref-<referrer>. Encoded handles never contain "--" (no ".." in a
   // handle), so the payment-alert function can split it safely. The buyer pays the normal price; nothing changes in Stripe.
   const REF_KEY = "psr_ref", REF_DAYS = 30;
+  // A referral code is a Peach State account username (same rules as the account function: 3 to 20 letters, numbers,
+  // dots or underscores, not starting or ending with a dot or underscore). ".." is refused so the code can ride in
+  // client_reference_id ('.' travels as '-', and "--" separates the buyer from the referrer).
+  function normUsername(raw) {
+    const u = String(raw == null ? "" : raw).trim().replace(/^@+/, "").toLowerCase();
+    if (!u) return { ok: false, msg: "Enter their Peach State username." };
+    if (!/^[a-z0-9_.]{3,20}$/.test(u) || /^[._]|[._]$/.test(u) || /\.\./.test(u)) return { ok: false, msg: "Usernames are 3 to 20 letters, numbers, dots or underscores." };
+    return { ok: true, handle: u };
+  }
   function captureRef() {
     try {
       const raw = new URLSearchParams(window.location.search).get("ref");
       if (!raw) return;
-      const r = normHandle(raw);
+      const r = normUsername(raw);
       if (!r.ok) return;
       localStorage.setItem(REF_KEY, JSON.stringify({ handle: r.handle, at: Date.now() }));
       track("ref_land", r.handle);
@@ -979,7 +988,7 @@
   function currentRef(buyer) {
     try {
       const v = JSON.parse(localStorage.getItem(REF_KEY) || "null");
-      if (!v || !v.handle || !normHandle(v.handle).ok) return null;
+      if (!v || !v.handle || !normUsername(v.handle).ok) return null;
       if (!(Date.now() - Number(v.at) <= REF_DAYS * 864e5)) { localStorage.removeItem(REF_KEY); return null; }
       return v.handle === buyer ? null : v.handle;
     } catch (e) { return null; }
@@ -1029,9 +1038,9 @@
         <div class="buy-step-field"><span aria-hidden="true">@</span>
           <input id="buyStepIg" name="ig" type="text" inputmode="text" enterkeyhint="go" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="60" placeholder="yourhandle" aria-describedby="buyStepErr" required></div>
         <p class="buy-step-err" id="buyStepErr" role="alert" aria-live="polite"></p>
-        <label class="buy-step-lab" for="buyStepRef">Who sent you? <span class="buy-step-opt">Optional</span></label>
+        <label class="buy-step-lab" for="buyStepRef">Who sent you? <span class="buy-step-opt">Their Peach State username, optional</span></label>
         <div class="buy-step-field" id="buyStepRefField"><span aria-hidden="true">@</span>
-          <input id="buyStepRef" name="ref" type="text" inputmode="text" enterkeyhint="go" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="60" placeholder="friend's handle" aria-describedby="buyStepRefErr"></div>
+          <input id="buyStepRef" name="ref" type="text" inputmode="text" enterkeyhint="go" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="60" placeholder="username" aria-describedby="buyStepRefErr"></div>
         <p class="buy-step-err" id="buyStepRefErr" role="alert" aria-live="polite"></p>
         <button class="btn btn-peach btn-block buy-step-go" type="submit">Continue to secure checkout</button>
         <button class="buy-step-cancel" type="button" data-buy-close>Cancel</button>
@@ -1109,9 +1118,9 @@
     const refInp = el.querySelector("#buyStepRef");
     let ref = null;
     if (refInp.value.trim()) {
-      const rr = normHandle(refInp.value);
-      if (!rr.ok) { setRefErr(rr.msg.replace("Enter your Instagram handle to continue.", "")); refInp.focus(); return; }
-      if (rr.handle === r.handle) { setRefErr("That's your own handle. Leave this blank or enter the friend who sent you."); refInp.focus(); return; }
+      const rr = normUsername(refInp.value);
+      if (!rr.ok) { setRefErr(rr.msg); refInp.focus(); return; }
+      if (rr.handle === r.handle) { setRefErr("You can't refer yourself. Leave this blank or enter the friend who sent you."); refInp.focus(); return; }
       setRefErr(""); refInp.value = rr.handle; ref = rr.handle;
     }
     saveBuyClick(buyCtx.id, r.handle, ref);
@@ -1286,6 +1295,6 @@ html.has-getbar body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 
 window.PSR = { track, pageKey, renderAccountNav, loadPlayerOfWeek, renderPlayerOfWeek, weekLabel, findPotwPlayer, isPotwPlayer, featuredForHome, esc, LOGO, logoMark, cover, coverOrImage, photoFrame, photoFallback, photoSrc, photoVariants, cardPhotoUrl, publicAssetUrl, hydratePhotos, preloadCardPhotos, initials, PHOTO_SIZES, IMAGE_ACCEPT, prepareImageFile, isHeicFile, isImageFile, payLink, checkoutEnabled, checkoutDmHref, checkoutCtaLabel, applyCheckoutCopy, basicFeatureProof, toast, loadPlayers, loadPlayersProgressive, countView, recordLinkOpen, recentFromPlayers, fromRow, hasDb, PLAYER_COLS, profileUrl, siteBase, shareProfileUrl, displayUrl,
     ICON, initNav, reveal, fitVideo, playIg, igPermalink, copyText, shareLink, qrSvg, reducedMotion, parseVideo, videoHtml, VIDEO_LABEL };
-  window.PSR.buyStep = { normHandle, igRefId, clientRefId, currentRef };
+  window.PSR.buyStep = { normHandle, normUsername, igRefId, clientRefId, currentRef };
   captureRef();
 })();
