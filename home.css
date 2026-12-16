@@ -650,3 +650,7 @@ html.buy-step-open{overflow:hidden}
 /* The brand name sits in the H1 as a small line above the headline (search reads it; the poster type stays the headline) */
 .hero h1 .hero-brand { font-family: var(--font-body, inherit); font-size: clamp(1rem, 1.4vw, 1.25rem); line-height: 1.2; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--color-on-navy-2); margin-bottom: var(--space-sm, 12px); }
 .buy-step-opt{font-weight:500;opacity:.65}
+.parent-lines{list-style:none;margin:var(--space-lg) 0 0;padding:0;display:grid;gap:var(--space-xs);font-size:1.0625rem;font-weight:600;color:var(--color-ink)}
+.parent-lines li{display:flex;gap:var(--space-xs);align-items:flex-start}
+.parent-lines svg{flex:none;width:18px;height:18px;margin-top:.2em;color:var(--color-ink-2)}
+.parent-lines + .plans-note--pay{margin-top:var(--space-md)}
