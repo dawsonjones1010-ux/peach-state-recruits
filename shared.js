@@ -1029,6 +1029,10 @@
         <div class="buy-step-field"><span aria-hidden="true">@</span>
           <input id="buyStepIg" name="ig" type="text" inputmode="text" enterkeyhint="go" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="60" placeholder="yourhandle" aria-describedby="buyStepErr" required></div>
         <p class="buy-step-err" id="buyStepErr" role="alert" aria-live="polite"></p>
+        <label class="buy-step-lab" for="buyStepRef">Who sent you? <span class="buy-step-opt">Optional</span></label>
+        <div class="buy-step-field" id="buyStepRefField"><span aria-hidden="true">@</span>
+          <input id="buyStepRef" name="ref" type="text" inputmode="text" enterkeyhint="go" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="60" placeholder="friend's handle" aria-describedby="buyStepRefErr"></div>
+        <p class="buy-step-err" id="buyStepRefErr" role="alert" aria-live="polite"></p>
         <button class="btn btn-peach btn-block buy-step-go" type="submit">Continue to secure checkout</button>
         <button class="buy-step-cancel" type="button" data-buy-close>Cancel</button>
       </form>
@@ -1038,6 +1042,7 @@
     el.addEventListener("click", e => { if (e.target === el || (e.target.closest && e.target.closest("[data-buy-close]"))) closeBuyStep(); });
     el.querySelector("#buyStepForm").addEventListener("submit", e => { e.preventDefault(); submitBuyStep(); });
     el.querySelector("#buyStepIg").addEventListener("input", e => { if (/^\s*@/.test(e.target.value)) e.target.value = e.target.value.replace(/^\s*@+/, ""); setBuyErr(""); });
+    el.querySelector("#buyStepRef").addEventListener("input", e => { if (/^\s*@/.test(e.target.value)) e.target.value = e.target.value.replace(/^\s*@+/, ""); setRefErr(""); });
     el.addEventListener("keydown", e => {
       if (e.key === "Escape") { closeBuyStep(); return; }
       if (e.key !== "Tab") return;
@@ -1056,6 +1061,12 @@
     el.querySelector(".buy-step-field").classList.toggle("bad", !!msg);
     inp.setAttribute("aria-invalid", msg ? "true" : "false");
   }
+  function setRefErr(msg) {
+    const el = buyStepEl();
+    el.querySelector("#buyStepRefErr").textContent = msg || "";
+    el.querySelector("#buyStepRefField").classList.toggle("bad", !!msg);
+    el.querySelector("#buyStepRef").setAttribute("aria-invalid", msg ? "true" : "false");
+  }
   function closeBuyStep() {
     if (!buyEl || buyEl.hidden) return;
     buyEl.hidden = true; buyCtx = null;
@@ -1072,6 +1083,8 @@
     el.querySelector("#buyStepPkg").textContent = p ? `${p.name}, $${p.price}` : "Your package";
     let last = ""; try { last = localStorage.getItem("psr_buy_ig") || ""; } catch (e) {}
     inp.value = last; setBuyErr("");
+    // A friend's referral link (?ref=, kept 30 days) fills in "Who sent you?"; the buyer can change or clear it.
+    el.querySelector("#buyStepRef").value = currentRef(null) || ""; setRefErr("");
     el.hidden = false;
     document.documentElement.classList.add("buy-step-open");
     // Signed-in visitors: prefill the handle they used last time (their own rows only; the database enforces that).
@@ -1093,7 +1106,14 @@
     setBuyErr("");
     inp.value = r.handle;
     try { localStorage.setItem("psr_buy_ig", r.handle); } catch (e) {}
-    const ref = currentRef(r.handle);
+    const refInp = el.querySelector("#buyStepRef");
+    let ref = null;
+    if (refInp.value.trim()) {
+      const rr = normHandle(refInp.value);
+      if (!rr.ok) { setRefErr(rr.msg.replace("Enter your Instagram handle to continue.", "")); refInp.focus(); return; }
+      if (rr.handle === r.handle) { setRefErr("That's your own handle. Leave this blank or enter the friend who sent you."); refInp.focus(); return; }
+      setRefErr(""); refInp.value = rr.handle; ref = rr.handle;
+    }
     saveBuyClick(buyCtx.id, r.handle, ref);
     // Same payment link, same tab behavior as the button had, with the handle riding along.
     let url = buyCtx.a.href;

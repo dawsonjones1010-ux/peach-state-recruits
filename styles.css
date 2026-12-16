@@ -2596,3 +2596,4 @@ footer .ft-legal a,footer a[href*="privacy"],footer a[href*="terms"]{display:inl
   .mobile-menu.mm-compact .mm-login{font-family:var(--body);font-size:16px;font-weight:600;letter-spacing:normal;text-transform:none;text-align:center;padding:8px 2px;border-bottom:0;color:var(--on-ink-2)}
   .mobile-menu.mm-compact a:focus-visible{outline:2px solid var(--peach);outline-offset:2px}
 }
+.buy-step-opt{font-weight:500;color:var(--text-3)}
