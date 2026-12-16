@@ -224,6 +224,11 @@ def render(path, kind, y, g, plist, pl, pages, shell_parts, lastmod):
 '''
 
 
+def S_school(p):
+    s = str(p.get("school") or "").strip()
+    return (s if s.lower() not in {"none", "n/a", "na", "tbd", "-"} else "") or str(p.get("team") or "").strip()
+
+
 def render_hub(pl, pages, shell_parts):
     head, foot, css, sjs, cjs = shell_parts
     classes = [(y, len(pp)) for (path, k, y, g, pp) in pages if k == "class"]
@@ -247,6 +252,18 @@ def render_hub(pl, pages, shell_parts):
         {"@type": "ListItem", "position": 3, "name": "By class and position", "item": url}]}
     js = lambda d: '<script type="application/ld+json">' + json.dumps(d, ensure_ascii=False).replace("</", "<\\/") + "</script>"
     body = render("players/", "group", None, "pitchers", pl[:1], pl, pages, shell_parts, "")  # reuse the page shell, then swap the main block
+    # Every profile as a plain link, by class (crawlers reach each player from this hub in one hop)
+    by_year = {}
+    for p in sorted(pl, key=lambda p: (p.get("name") or "").lower()):
+        y = str(p.get("gradYear") or "")
+        by_year.setdefault(y if y.isdigit() else "", []).append(p)
+    def plink(p):
+        meta = ", ".join(x for x in [re.sub(r"\s*/\s*", "/", str(p.get("position") or "").strip()), S_school(p)] if x)
+        return f'<li><a href="player/{e(p["slug"])}/">{e(p["name"])}</a>' + (f' <small>{e(meta)}</small>' if meta else "") + "</li>"
+    ul = 'style="columns:17rem;column-gap:32px;margin:6px 0 22px;padding-left:1.1em;line-height:1.85"'
+    every = "".join(
+        f'<h3 style="font-size:17px;margin:18px 0 0">{"Class of " + y if y else "Class not listed"}</h3><ul {ul}>{"".join(plink(p) for p in by_year[y])}</ul>'
+        for y in sorted(by_year, key=lambda y: y or "9999"))
     main = f'''<main id="main">
 <section class="players-page lp-page" aria-labelledby="lpTitle">
   <div class="wrap">
@@ -260,6 +277,8 @@ def render_hub(pl, pages, shell_parts):
     <nav class="lp-chips" aria-label="By position">{chips(groups)}</nav>
     <h2 class="lp-h">By class</h2>
     <ul class="lp-classes">{"".join(blocks)}</ul>
+    <h2 class="lp-h" id="every-player">Every player</h2>
+    {every}
     <p class="lp-note">Want to search by name or school? <a class="link" href="players.html">Open the full player finder</a>.</p>
   </div>
 </section>

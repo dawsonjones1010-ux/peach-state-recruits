@@ -43,7 +43,7 @@ def _from_page(slug):
         t = re.search(r"<title>(.*?)</title>", open(f"player/{slug}/index.html", encoding="utf-8").read(), re.S).group(1)
     except Exception:
         return {"slug": slug, "name": slug.replace("-", " ").title()}
-    m = re.match(r"\s*(.*?) Baseball, (\d{4}) ([^|]+?)\s*\|", html.unescape(t))
+    m = re.match(r"\s*(.*?)(?: Baseball)?, (\d{4}) ([^,|]+?)\s*[,|]", html.unescape(t))
     return {"slug": slug, "name": m.group(1), "gradYear": int(m.group(2)), "position": m.group(3)} if m else {"slug": slug, "name": slug.replace("-", " ").title()}
 
 
@@ -63,7 +63,7 @@ def build(players=None):
         seen.add(slug)
         rows.append(p if p.get("name") else _from_page(slug))
     for d in sorted(os.listdir("player")) if os.path.isdir("player") else []:
-        if d not in seen and os.path.isfile(f"player/{d}/index.html"):
+        if d not in seen and os.path.isfile(f"player/{d}/index.html") and "noindex" not in open(f"player/{d}/index.html", encoding="utf-8").read():
             seen.add(d)
             rows.append(_from_page(d))
     rows.sort(key=lambda p: (p.get("gradYear") or 9999, (p.get("name") or "").lower()))

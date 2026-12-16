@@ -17,7 +17,7 @@ def prune_camps(path, today):
     if a < 0 or b < 0:
         return None
     block = t[a:b]
-    li = re.compile(r'\n?<li data-end="(\d{4}-\d{2}-\d{2})">.*?</li>', re.S)
+    li = re.compile(r'\n?<li data-end="(\d{4}-\d{2}-\d{2})"[^>]*>.*?</li>', re.S)
     removed = sum(1 for m in li.finditer(block) if m.group(1) < today)
     block = li.sub(lambda m: "" if m.group(1) < today else m.group(0), block)
     left = len(li.findall(block))
@@ -32,4 +32,10 @@ if __name__ == "__main__":
     root = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     today = dt.datetime.now(ZoneInfo("America/New_York")).date().isoformat()
     r = prune_camps(os.path.join(root, "camps.html"), today)
+    try:  # the camp Event JSON-LD follows the pruned list
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import build_jsonld
+        build_jsonld.camps(root)
+    except Exception as ex:
+        print("camp json-ld unchanged:", ex)
     print(f"prune_expired {today} ET: camps " + (f"removed {r[0]}, {r[1]} left" if r else "block not found"))

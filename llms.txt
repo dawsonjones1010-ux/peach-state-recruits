@@ -47,13 +47,13 @@ All free. Schools, email drafts and camps can be saved to My Recruiting.
 Every featured player has a public profile with film, metrics and a scouting write-up that coaches can open.
 
 - [All featured players](https://peachstaterecruits.com/players.html): search by name, school or position
-- [Players by class and position](https://peachstaterecruits.com/players/): [Class of 2027](https://peachstaterecruits.com/players/class-of-2027/), [Class of 2028](https://peachstaterecruits.com/players/class-of-2028/), [Class of 2029](https://peachstaterecruits.com/players/class-of-2029/), [Class of 2030](https://peachstaterecruits.com/players/class-of-2030/), [Class of 2031](https://peachstaterecruits.com/players/class-of-2031/)
+- [Players by class and position](https://peachstaterecruits.com/players/): [Class of 2027](https://peachstaterecruits.com/players/class-of-2027/), [Class of 2028](https://peachstaterecruits.com/players/class-of-2028/), [Class of 2029](https://peachstaterecruits.com/players/class-of-2029/), [Class of 2030](https://peachstaterecruits.com/players/class-of-2030/), [Class of 2031](https://peachstaterecruits.com/players/class-of-2031/), [Class of 2032](https://peachstaterecruits.com/players/class-of-2032/)
 - By position: [Pitchers](https://peachstaterecruits.com/players/pitchers/), [Catchers](https://peachstaterecruits.com/players/catchers/), [Infielders](https://peachstaterecruits.com/players/infielders/), [Outfielders](https://peachstaterecruits.com/players/outfielders/)
 - [Next Level featured players](https://peachstaterecruits.com/teams/next-level/)
 
 ## Player profiles
 
-61 profiles, by graduation class.
+60 profiles, by graduation class.
 
 - [Beck Hoover](https://peachstaterecruits.com/player/beck-hoover/): SS / OF, Class of 2027, Myers Park High School
 - [Collin Vaughan](https://peachstaterecruits.com/player/collin-vaughan/): RHP, Class of 2027, Walnut Grove High School
@@ -76,7 +76,6 @@ Every featured player has a public profile with film, metrics and a scouting wri
 - [Cannon Casey](https://peachstaterecruits.com/player/cannon-casey/): LHP/1B, Class of 2029, Archbishop Moeller High School
 - [Chase Doyle](https://peachstaterecruits.com/player/chase-doyle/): OF / 1B, Class of 2029, Hamden Hall Country Day School
 - [CJ Castillo](https://peachstaterecruits.com/player/cj-castillo/): SS, Class of 2029, East Meadow High School
-- [Clark Chase](https://peachstaterecruits.com/player/clark-chase/): LHP/1B, Class of 2029
 - [Dylan Gooch](https://peachstaterecruits.com/player/dylan-gooch/): RHP/1B, Class of 2029, Northview High School
 - [Dylan Herbert](https://peachstaterecruits.com/player/dylan-herbert/): SS / 2B, Class of 2029, Kellenberg Memorial High School
 - [Ethan Hughes](https://peachstaterecruits.com/player/ethan-hughes/): SS/UTIL, Class of 2029, Pete Knight High School

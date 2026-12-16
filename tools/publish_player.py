@@ -323,6 +323,7 @@ def build_entry(slug: str, src: dict | None = None, site: str = SITE) -> dict:
         "slug": slug,
         "active": True,
         "name": str(meta["name"]).strip(),
+        **({"nickname": str(meta["nickname"]).strip().strip('"')} if str(meta.get("nickname") or "").strip() else {}),
         "sport": "Baseball",
         "position": position,
         "gradYear": meta["gradYear"],
@@ -355,7 +356,7 @@ def build_entry(slug: str, src: dict | None = None, site: str = SITE) -> dict:
 
 
 PRESERVE_ON_UPDATE = (
-    "postUrl", "featuredRank", "highlights", "links", "academics", "stats",
+    "nickname", "postUrl", "featuredRank", "highlights", "links", "academics", "stats",
     "account", "showOnHome", "active", "video",
 )
 
@@ -376,7 +377,7 @@ def upsert_players_json(entries: list[dict], path: Path | None = None) -> list[d
             for k in PRESERVE_ON_UPDATE:
                 if k in old and (not kept.get(k) and old.get(k) not in (None, "", [], {})):
                     # Do not clobber a real Instagram post or featured rank with a blank default
-                    if k in ("postUrl", "featuredRank", "highlights", "links", "academics", "stats") and old.get(k):
+                    if k in ("nickname", "postUrl", "featuredRank", "highlights", "links", "academics", "stats") and old.get(k):
                         kept[k] = old[k]
                     elif k in ("showOnHome", "active") and "showOnHome" not in e:
                         kept[k] = old[k]

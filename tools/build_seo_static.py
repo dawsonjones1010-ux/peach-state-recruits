@@ -179,6 +179,8 @@ def build_players(players):
     cards = "".join(player_card(p, i) for i, p in enumerate(pl)) + "\n"
     write_block("players.html", "players", cards)
     write_block("players.html", "count", f"{len(pl)} players")
+    import build_jsonld
+    build_jsonld.players(pl, ROOT)
     by = {p["slug"]: p for p in pl}
     ex = [by[s] for s in homepage_example_slugs() if s in by and IG.search(by[s].get("postUrl") or "")]
     if len(ex) < 3:
@@ -240,7 +242,7 @@ def build_camps(programs_by_id):
         where = ", ".join(x for x in [c.get("city"), c.get("state")] if x)
         bits = " · ".join(x for x in [prog.get("level"), where] if x)
         reg = c.get("registration_url") or ""
-        items.append(f'\n<li data-end="{e(c.get("end_date") or c["start_date"])}"><b>{e(school)}</b>: {e(c.get("title") or "Camp")}<br><span>{e(when)}{" · " + e(bits) if bits else ""}</span>'
+        items.append(f'\n<li data-end="{e(c.get("end_date") or c["start_date"])}" data-start="{e(c["start_date"])}"><b>{e(school)}</b>: {e(c.get("title") or "Camp")}<br><span>{e(when)}{" · " + e(bits) if bits else ""}</span>'
                      + (f'<br><span>{e(c["eligibility_note"])}</span>' if c.get("eligibility_note") else "")
                      + (f'<br><a href="{e(reg)}" target="_blank" rel="noopener nofollow">Registration page</a>' if reg else "") + "</li>")
     inner = (f'<div class="seo-static" data-built="{today}"><p><b data-camp-count>{len(up)}</b> upcoming college baseball camp{"s" if len(up) != 1 else ""}. Always confirm details on the registration page.</p>'
@@ -288,6 +290,8 @@ def build(players, verbose=True):
         msg.append(f"{build_camps({p['id']: p for p in programs})} camps on camps.html")
     except Exception as ex:  # leave the old blocks as they were
         msg.append(f"camps/colleges unchanged ({ex})")
+    import build_jsonld  # structured data read back from the camps and colleges blocks, whichever is on the page
+    msg.append(f"json-ld: {build_jsonld.camps(ROOT)} camp events, {build_jsonld.colleges(ROOT)} programs")
     if verbose:
         print(", ".join(msg))
 

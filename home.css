@@ -646,3 +646,6 @@ html.buy-step-open{overflow:hidden}
   .menu .menu-foot .btn { display: flex; font-size: 1.375rem; padding: 0 var(--space-lg); color: var(--color-navy); }
   .menu .menu-foot .menu-login { font-family: var(--font-body); font-style: normal; font-weight: 600; text-transform: none; font-size: 1rem; text-align: center; padding: 8px 0; color: var(--color-ink-2); }
 }
+
+/* The brand name sits in the H1 as a small line above the headline (search reads it; the poster type stays the headline) */
+.hero h1 .hero-brand { font-family: var(--font-body, inherit); font-size: clamp(1rem, 1.4vw, 1.25rem); line-height: 1.2; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--color-on-navy-2); margin-bottom: var(--space-sm, 12px); }
