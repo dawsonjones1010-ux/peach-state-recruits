@@ -233,7 +233,8 @@ def fmt_day(s):
 def build_camps(programs_by_id):
     today = dt.datetime.now(ET).date().isoformat()
     camps = rest("camps?select=id,program_id,title,host_name,start_date,end_date,city,state,eligibility_note,registration_url,record_status&order=start_date.asc,id.asc")
-    up = [c for c in camps if c.get("record_status") != "hidden" and c.get("start_date") and (c.get("end_date") or c["start_date"]) >= today]
+    # needs_review camps stay off the public list until the owner confirms them (same rule as the live Camp Finder).
+    up = [c for c in camps if c.get("record_status") not in ("hidden", "needs_review") and c.get("start_date") and (c.get("end_date") or c["start_date"]) >= today]
     items = []
     for c in up:
         prog = programs_by_id.get(c.get("program_id")) or {}

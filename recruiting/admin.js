@@ -199,7 +199,7 @@
   }
 
   async function reload() {
-    const [p, c, r] = await Promise.all([api.listProgramsAdmin(), api.listCamps(), api.listRules()]);
+    const [p, c, r] = await Promise.all([api.listProgramsAdmin(), api.listCamps({ all: true }), api.listRules()]);
     Object.assign(S, { programs: p, camps: c, rules: r });
   }
   async function start() {

@@ -10,6 +10,9 @@
   const L = window.PSRLogic;
   const CFG = window.PSR_CONFIG || {};
   const PROGRAM_COLS = "id,slug,name,level,association,conference,city,state,website_url,athletics_url,roster_url,schedule_url,camps_url,questionnaire_url,staff_url,majors_url,undergrad_enrollment,admission_rate,sat_25,sat_75,act_25,act_75,grad_rate,tuition_in_state,tuition_out_state,avg_net_price,academic_year,academic_source_url,listing_source,listing_source_url,record_status,last_checked,review_note,updated_at";
+  // Camps families see: never "hidden", and never "needs_review" (dates or organizer not confirmed yet).
+  // The owner's admin page asks for { all: true } so it can still review and confirm them.
+  const forFamilies = (camps, opts) => (opts && opts.all) ? camps : camps.filter(c => c.record_status !== "hidden" && c.record_status !== "needs_review");
 
   let fallbackCache = null;
   async function loadFallback() {
@@ -84,7 +87,7 @@
       async listPrograms() { return (await directory()).programs.filter(p => p.record_status !== "hidden" || false); },
       async listProgramsAdmin() { return (await directory()).programs; },
       async listRules() { return (await directory()).rules; },
-      async listCamps() { const d = await directory(); return attachLevels(d.camps, d.programs); },
+      async listCamps(opts) { const d = await directory(); return attachLevels(forFamilies(d.camps, opts), d.programs); },
       async lastUpdate() { return null; },
       async listSavedCamps(ids) { const d = await directory(); return attachLevels(d.camps.filter(c => ids.includes(c.id) && c.record_status !== "hidden"), d.programs); },
       async getProfile() { const u = me(); if (!u) return null; return read().users[u.id].profile || { user_id: u.id, contact_email: u.email, metrics: {}, prep: {}, levels_of_interest: [], regions: [] }; },
@@ -232,9 +235,9 @@
         if (error) throw error;
         return data && data[0] || null;
       },
-      async listCamps() {
+      async listCamps(opts) {
         const camps = await pageAll("camps", "*", q => q.order("start_date").order("id"));
-        return attachLevels(camps, await programs(false));
+        return attachLevels(forFamilies(camps, opts), await programs(false));
       },
       async listSavedCamps(ids) {
         if (!ids.length) return [];
@@ -276,7 +279,7 @@
       mode: "unavailable", unavailableReason: message,
       getUser: async () => null, onAuth() {}, signIn: blocked, signUp: blocked, resetPassword: blocked, updatePassword: blocked, getUsername: async () => null, myFeaturedProfile: async () => null, setUsername: blocked, signOut: async () => {}, isAdmin: async () => false,
       async listPrograms() { return (await loadFallback()).programs.filter(p => p.record_status !== "hidden"); },
-      async listCamps() { const d = await loadFallback(); return attachLevels(d.camps.filter(c => c.record_status !== "hidden"), d.programs); },
+      async listCamps(opts) { const d = await loadFallback(); return attachLevels(forFamilies(d.camps, opts).filter(c => c.record_status !== "hidden"), d.programs); },
       async listRules() { return (await loadFallback()).rules.filter(r => r.record_status !== "hidden"); },
       lastUpdate: async () => null,
       getProfile: async () => null, saveProfile: blocked, deleteMyData: blocked,

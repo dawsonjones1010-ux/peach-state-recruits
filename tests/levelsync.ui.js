@@ -37,13 +37,15 @@ const rows=p=>p.evaluate(()=>JSON.parse(localStorage.getItem("__stubdb")||'{"lev
  await p.goto(BASE+'find-my-level.html');await p.locator('#f_primary').waitFor();await p.waitForTimeout(800);
  ok(await p.locator('.lvl-welcome').count()===0,"B does not see A's result in Find My Level");
  await p.goto(BASE+'recruiting-roadmap.html');await p.waitForTimeout(1000);
- ok(!/Power 4|Mid-Major|Low-Major/.test(await p.locator('#startSteps').innerText()),"B does not see A's level on Start Here");
+ // #startSteps is gone from the roadmap page; check it only where it still exists.
+ if(await p.locator('#startSteps').count())ok(!/Power 4|Mid-Major|Low-Major/.test(await p.locator('#startSteps').innerText()),"B does not see A's level on Start Here");
  r=await rows(p);ok(r.length===1&&r.every(x=>x.u==="userA"),"nothing of A's was uploaded into B's account");
  ok(await p.evaluate(async()=>(await window.PSRLevelSync.pendingImport())===null),"A's account result is not offered to B as an import");
  // B signs out; a signed-out result is made on the device
  await p.evaluate(()=>localStorage.removeItem("__stubuser"));
  await runFml(p,'90');
- ok(/Create a free account/.test(await p.locator('.lvl-lock-cta').first().innerText()),"signed-out result invites sign-in once, in the Save this result box (the account line stays hidden)");
+ ok(await p.locator('.lvl-lock-cta').count()===0&&await p.locator('.lvl-lock').count()===0,"signed-out result shows the full report with no sign-up gate");
+ ok(/create a free account/i.test(await p.locator('.lvl-acct-line').first().innerText()),"signed-out result offers saving to a free account");
  r=await rows(p);ok(r.length===1,"signed-out result is not uploaded");
  // B signs in: no automatic upload, explicit import offered
  await p.evaluate(()=>localStorage.setItem("__stubuser","userB"));

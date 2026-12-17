@@ -682,7 +682,7 @@
     const retest = new Date(Date.now() + 42 * 864e5).toLocaleDateString("en-US", { month: "short", day: "numeric" });
     return [
       step("save", 1, SIGNED_IN ? "Result saved to your account" : "Save your result",
-        SIGNED_IN ? "It's in My Recruiting, with every retest kept so you can see progress." : "Free. Keeps this result, unlocks your full report and holds your college list.",
+        SIGNED_IN ? "It's in My Recruiting, with every retest kept so you can see progress." : "Optional and free. Keeps this result on any device and holds your college list.",
         `<a class="btn btn-peach" href="my-recruiting.html?next=fml#create" data-lock-cta data-j-click="save">Create a free account</a><a class="lvl-j-alt" href="my-recruiting.html?next=fml#signin" data-j-click="signin">I have an account</a>`),
       step("schools", 2, "Save " + SCHOOL_GOAL + " schools to your list",
         n ? `${Math.min(n, SCHOOL_GOAL)} of ${SCHOOL_GOAL} saved. ${n >= SCHOOL_GOAL ? "" : "Tap Save on schools you'd want to attend."}` : "Pick from your matched schools below. Tap Save on the ones you'd want to attend.",
@@ -1525,8 +1525,9 @@
   // Short summary of the latest result for Start Here (and future pages). This device only.
   const SUMMARY_KEY = "psr_level_summary_v1";
   let acctStatus = "";
-  // Soft gate: the main level and confidence are free; the full report needs a free account.
-  let unlocked = false;
+  // The full report is free with no sign-up (Dec 2026). A free account is optional and only saves the result.
+  // The lock code below stays so the gate can be turned back on by setting this to false.
+  let unlocked = true;
   function lockCtaHtml() {
     if (unlocked) return "";
     return `<div class="lvl-lock-cta no-print"><p class="lvl-lock-t">Save it and track your progress</p>
