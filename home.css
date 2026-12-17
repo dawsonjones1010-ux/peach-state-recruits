@@ -654,3 +654,12 @@ html.buy-step-open{overflow:hidden}
 .parent-lines li{display:flex;gap:var(--space-xs);align-items:flex-start}
 .parent-lines svg{flex:none;width:18px;height:18px;margin-top:.2em;color:var(--color-ink-2)}
 .parent-lines + .plans-note--pay{margin-top:var(--space-md)}
+/* Dec 17: one-row Basic offer under the hero buttons and proof strip (Order Basic opens the Instagram-handle step). */
+.hero-offer { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm) var(--space-lg); margin-top: var(--space-lg); padding: var(--space-sm) var(--space-sm) var(--space-sm) var(--space-lg); background: var(--color-navy); border: 2px solid var(--color-navy-2); }
+.hero-offer p { margin: 0; max-width: none; font-size: 1rem; line-height: 1.4; color: var(--color-on-navy-2); }
+.hero-offer b { color: var(--color-on-navy); font-weight: 600; }
+.hero-offer .btn { flex: 0 0 auto; }
+@media (max-width: 640px) {
+  .hero-offer { flex-direction: column; align-items: stretch; padding: var(--space-md); }
+  .hero-offer .btn { width: 100%; justify-content: center; }
+}
