@@ -1000,12 +1000,23 @@
       return BUY_PKGS.find(id => L[id] && String(L[id]).split("?")[0] === base) || null;
     } catch (e) { return null; }
   }
+  // The signed-in player's own profile slug (my_player() returns only the caller's row), or null. One request per page.
+  let ownSlugP = null;
+  function ownPlayerSlug() {
+    if (ownSlugP) return ownSlugP;
+    const tok = loginToken();
+    if (!tok || !hasDb()) return (ownSlugP = Promise.resolve(null));
+    return (ownSlugP = fetch(`${C().supabaseUrl}/rest/v1/rpc/my_player`, { method: "POST", headers: { apikey: C().supabaseAnonKey, Authorization: `Bearer ${tok}`, "Content-Type": "application/json" }, body: "{}" })
+      .then(r => r.ok ? r.json() : []).then(rows => (Array.isArray(rows) && rows[0] && rows[0].slug) || null).catch(() => null));
+  }
   function buyTarget(e) {
     const a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
     if (!a || a.dataset.psrGo || !STRIPE_HOST_RE.test(a.href)) return null;
     const pkg = (a.dataset.pkg || "").toLowerCase();
     const id = BUY_PKGS.includes(pkg) ? pkg : pkgFromLink(a.href);
-    return id ? { a, id } : null;
+    // Where the button sits (data-buy-src="player_card"): added to the event detail as "<package>.<where>".
+    const src = (a.dataset.buySrc || "").toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 30);
+    return id ? { a, id, src } : null;
   }
   function deviceKind() {
     const w = Math.min(window.screen ? screen.width : 1200, window.innerWidth || 1200);
@@ -1083,11 +1094,12 @@
     const go = buyEl.querySelector(".buy-step-go"); go.disabled = false; go.textContent = "Continue to secure checkout";
     try { if (buyReturnFocus && buyReturnFocus.focus) buyReturnFocus.focus(); } catch (e) {}
   }
-  function openBuyStep(a, id) {
-    track("package_click", id);
+  function openBuyStep(a, id, src) {
+    const tag = src ? id + "." + src : id;
+    track("package_click", tag);
     const el = buyStepEl(), inp = el.querySelector("#buyStepIg");
     const p = ((C().packages) || []).find(x => x.id === id);
-    buyCtx = { a, id };
+    buyCtx = { a, id, tag };
     buyReturnFocus = document.activeElement;
     el.querySelector("#buyStepPkg").textContent = p ? `${p.name}, $${p.price}` : "Your package";
     let last = ""; try { last = localStorage.getItem("psr_buy_ig") || ""; } catch (e) {}
@@ -1124,7 +1136,7 @@
       setRefErr(""); refInp.value = rr.handle; ref = rr.handle;
     }
     // Checkout started: the handle passed and the payment page is about to open (detail: package id).
-    track("checkout_start", buyCtx.id);
+    track("checkout_start", buyCtx.tag || buyCtx.id);
     saveBuyClick(buyCtx.id, r.handle, ref);
     // Same payment link, same tab behavior as the button had, with the handle riding along.
     let url = buyCtx.a.href;
@@ -1144,14 +1156,14 @@
   document.addEventListener("click", e => {
     if (!e.target.closest) return;
     const buy = buyTarget(e);
-    if (buy) { e.preventDefault(); openBuyStep(buy.a, buy.id); }
+    if (buy) { e.preventDefault(); openBuyStep(buy.a, buy.id, buy.src); }
     else { const a = e.target.closest("[data-pkg]"); if (a) track("package_click", a.dataset.pkg); }
     const t = e.target.closest("[data-track]"); if (t) track(t.dataset.track, t.dataset.trackDetail);
   }, true);
   document.addEventListener("auxclick", e => {
     if (e.button !== 1) return;
     const buy = buyTarget(e);
-    if (buy) { e.preventDefault(); openBuyStep(buy.a, buy.id); }
+    if (buy) { e.preventDefault(); openBuyStep(buy.a, buy.id, buy.src); }
   }, true);
 
   function trackPage() {
@@ -1298,5 +1310,6 @@ html.has-getbar body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 window.PSR = { track, pageKey, renderAccountNav, loadPlayerOfWeek, renderPlayerOfWeek, weekLabel, findPotwPlayer, isPotwPlayer, featuredForHome, esc, LOGO, logoMark, cover, coverOrImage, photoFrame, photoFallback, photoSrc, photoVariants, cardPhotoUrl, publicAssetUrl, hydratePhotos, preloadCardPhotos, initials, PHOTO_SIZES, IMAGE_ACCEPT, prepareImageFile, isHeicFile, isImageFile, payLink, checkoutEnabled, checkoutDmHref, checkoutCtaLabel, applyCheckoutCopy, basicFeatureProof, toast, loadPlayers, loadPlayersProgressive, countView, recordLinkOpen, recentFromPlayers, fromRow, hasDb, PLAYER_COLS, profileUrl, siteBase, shareProfileUrl, displayUrl,
     ICON, initNav, reveal, fitVideo, playIg, igPermalink, copyText, shareLink, qrSvg, reducedMotion, parseVideo, videoHtml, VIDEO_LABEL };
   window.PSR.buyStep = { normHandle, normUsername, igRefId, clientRefId, currentRef };
+  window.PSR.ownPlayerSlug = ownPlayerSlug;
   captureRef();
 })();

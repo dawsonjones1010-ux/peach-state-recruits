@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap"><link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="styles.css?v=108">
+<link rel="stylesheet" href="styles.css?v=109">
 </head>
 <body>
 <a class="skip" href="#app">Skip to profile</a>
@@ -88,7 +88,7 @@
 </dialog>
 
 <script src="config.js?v=56"></script>
-<script src="shared.js?v=74"></script>
+<script src="shared.js?v=75"></script>
 <script>
 (async function () {
   const C = window.PSR_CONFIG, PSR = window.PSR, { esc, coverOrImage, photoFrame, photoSrc, toast, ICON } = PSR;
@@ -245,7 +245,17 @@
     const dm = p.contactInstagram || p.account || C.instagram;
     const contactHref = `https://ig.me/m/${esc(dm)}`;
     const contactBtn = `<a class="btn btn-line btn-lg" href="${contactHref}" ${ext$}>${ICON.ig}Contact via Peach State</a>`;
-    const contactShort = `<a class="btn btn-peach" href="${contactHref}" ${ext$}>${ICON.ig}Contact via Peach State</a>`;
+    // Dec 17: one buy block right under the film, plus the phone bar after the film. Both order Basic through the
+    // Instagram-handle step (shared.js); package_click / checkout_start detail basic.player_card or basic.player_sticky.
+    const first = String(p.name || "").trim().split(/\s+/)[0] || "this player";
+    const basicPk = (C.packages || []).find(x => x.id === "basic") || { price: 25 };
+    const basicLink = C.checkoutEnabled !== false && C.paymentLinks && C.paymentLinks.basic || "";
+    const fromPrice = Math.min(...(C.packages || []).map(x => +x.price).filter(n => n > 0).concat([+basicPk.price]));
+    const orderAttrs = (src) => basicLink ? `href="${esc(basicLink)}" data-pkg="basic" data-buy-src="${src}" rel="noopener"` : `href="/#packages"`;
+    const buyCard = `<section class="cta-mini pf-buy no-print" aria-labelledby="buyT"><h3 id="buyT">Get your player featured like ${esc(first)}</h3>
+        <p>$${esc(basicPk.price)} one time. Ready within an hour of getting your clips, and a parent approves it before it posts.</p>
+        <div class="pf-buy-row"><a class="btn btn-peach btn-lg" ${orderAttrs("player_card")}>Order Basic, $${esc(basicPk.price)}</a><a class="pf-buy-more" href="/#packages">Compare packages</a></div></section>`;
+    const stickyBuy = `<p class="p-sticky-t">Get featured like ${esc(first)}, <b>from $${esc(fromPrice)}</b></p><a class="btn btn-peach" ${orderAttrs("player_sticky")}>Order</a>`;
     const contactNote = `No family contact listed yet. Messages go to @${esc(dm)} on Instagram and we pass them along.`;
 
     const handles = (p.playerInstagram || []).map(h => String(h).replace(/^@/, "")).filter(h => /^[\w.]{1,30}$/.test(h));
@@ -327,11 +337,11 @@
               ${video}
               ${highlightLinks.length ? `<div class="links">${highlightLinks.map(h => `<a href="${esc(h.url)}" ${ext$}>${esc(h.title)}<span aria-hidden="true">↗</span></a>`).join("")}</div>` : ""}
             </section>
+            ${buyCard}
             ${coachHtml || fullHtml ? `<section class="pf-sec" aria-labelledby="rpT"><div class="pf-sec-h"><i>${num()}</i><h2 id="rpT">${coachHtml ? "Coach summary" : "Scouting report"}</h2></div>
               ${coachHtml || fullHtml}
               ${coachHtml && fullHtml ? `<details class="pf-full no-print"><summary>Read full feature write-up</summary>${fullHtml}</details>` : ""}
               <p class="note">${coachHtml ? "Summarized from the Peach State Recruits feature, which was written from the player's film." : "Written by Peach State Recruits from the player's film."}</p></section>` : ""}
-            <div class="cta-mini no-print"><h3>Get a profile like this, from $25</h3><p>Built from your film within the hour once your clips are in. One free remake.</p><a class="btn btn-peach" href="${base}index.html#packages">See packages</a></div>
           </div>
           <aside class="pf-side side" aria-label="Player details">
             ${coverBox}${schedBox}${quoteBox}${statsBox}${acadBox}${scoutBox}${linksBox}
@@ -342,24 +352,32 @@
     if (igBox) igBox.querySelector(".pf-ig-play").addEventListener("click", () => { const box = document.createElement("div"); box.className = "pf-ig-embed"; igBox.replaceWith(box); PSR.playIg(box, igBox.dataset.ig); });
 
     // Mobile sticky actions
-    document.body.insertAdjacentHTML("beforeend", `<div class="p-sticky" id="pSticky" aria-hidden="true">${contactShort}</div>`);
+    document.body.insertAdjacentHTML("beforeend", `<div class="p-sticky p-sticky-buy" id="pSticky" aria-hidden="true">${stickyBuy}</div>`);
     document.body.classList.add("has-psticky");
     const ps = document.getElementById("pSticky");
-    let footerInView = false;
-    const actionsEl = document.querySelector(".p-actions");
-    const pastActions = () => !!(actionsEl && actionsEl.getBoundingClientRect().top < 0);
-    const setSticky = (show) => { const on = !!(show && !footerInView); ps.classList.toggle("show", on); ps.setAttribute("aria-hidden", String(!on)); ps.querySelectorAll("a,button").forEach(b => b.tabIndex = on ? 0 : -1); };
+    let footerInView = false, ownerView = false, pastFilm = false, cardInView = false;
+    const filmEl = document.getElementById("highlights") || document.querySelector(".p-actions");
+    const cardEl = app.querySelector(".pf-buy");
+    const inViewport = (el) => { if (!el) return false; const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
+    const pastActions = () => !!(filmEl && filmEl.getBoundingClientRect().bottom < 0) && !inViewport(cardEl);
+    const setSticky = (show) => { const on = !!(show && !footerInView && !ownerView); ps.classList.toggle("show", on); ps.setAttribute("aria-hidden", String(!on)); ps.querySelectorAll("a,button").forEach(b => b.tabIndex = on ? 0 : -1); };
     setSticky(false);
+    // The profile's own player (signed in) doesn't get asked to buy on their own page.
+    if (PSR.ownPlayerSlug) PSR.ownPlayerSlug().then(s => { if (s && s === p.slug) { ownerView = true; const c = app.querySelector(".pf-buy"); if (c) c.remove(); setSticky(false); } }).catch(() => {});
     if ("IntersectionObserver" in window) {
-      stickyIO = new IntersectionObserver(([e]) => setSticky(!e.isIntersecting && e.boundingClientRect.top < 0));
-      if (actionsEl) stickyIO.observe(actionsEl);
+      stickyIO = new IntersectionObserver(es => {
+        es.forEach(e => { if (e.target === filmEl) pastFilm = !e.isIntersecting && e.boundingClientRect.top < 0; else if (e.target === cardEl) cardInView = e.isIntersecting; });
+        setSticky(pastFilm && !cardInView);
+      });
+      if (filmEl) stickyIO.observe(filmEl);
+      if (cardEl) stickyIO.observe(cardEl);
       const foot = document.querySelector("footer");
       if (foot) {
-        const footIO = new IntersectionObserver(([e]) => { footerInView = e.isIntersecting; setSticky(pastActions()); });
+        const footIO = new IntersectionObserver(([e]) => { footerInView = e.isIntersecting; setSticky(pastFilm && !cardInView); });
         footIO.observe(foot);
       }
     } else {
-      // No IntersectionObserver: fall back to showing once the hero actions are off-screen.
+      // No IntersectionObserver: fall back to showing once the film is off-screen.
       const onScroll = () => setSticky(pastActions());
       addEventListener("scroll", onScroll, { passive: true });
       addEventListener("resize", onScroll);
