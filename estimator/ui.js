@@ -209,31 +209,6 @@
     </form>`;
   }
 
-  // Dec 17: no longer a step in the flow (Metrics goes straight to Results). This form opens only from the
-  // optional "Add measurement details" button after a result, so Back returns to that result.
-  const STEP3 = ["date", "environment", "method", "source", "link"];
-  function step3(v) {
-    const m = state.input.meta, unkDate = state.unknown.has("date"), hasRes = !!state.result;
-    return `<form class="lvl-card lvl-form" data-step="3" novalidate>
-      <h2>About these metrics</h2>
-      <p class="lvl-sub">This tells us how comparable your metrics are. "I don't know" is fine; we'll explain what it means for the result.</p>
-      ${summary(v, STEP3)}
-      <div class="lvl-grid">
-        <div class="lvl-field${v.errors.some(x => x.field === "date") ? " is-invalid" : ""}" data-wrap="date"><label for="f_date">When were they measured?</label>
-          <input class="input" type="date" id="f_date" data-meta="date" value="${esc(m.date)}" max="${new Date().toISOString().slice(0, 10)}" ${unkDate ? "disabled" : ""}>
-          <label class="lvl-check"><input type="checkbox" data-unknown="date" ${unkDate ? "checked" : ""}> I don't know</label>${errorsFor("date", v)}</div>
-        ${select("environment", "Testing environment", ENV, m.environment, v)}
-        ${select("method", "Measured with", METHOD, m.method, v)}
-        ${select("grade", "What grade were you in when you got these metrics?", GRADES, m.grade, v, { optional: true, hint: "Used only for the same-age comparison. It never changes your level." })}
-      </div>
-      ${seg("source", "Where do the metrics come from?", SOURCE, m.source, v, true)}
-      <div class="lvl-field${v.errors.some(x => x.field === "link") ? " is-invalid" : ""}" data-wrap="link"><label for="f_link">Result link <span class="lvl-opt">optional</span></label>
-        <input class="input" type="url" id="f_link" data-meta="link" inputmode="url" placeholder="https://" value="${esc(m.link)}" autocomplete="off">
-        <p class="lvl-hint">Tested at a PBR, Perfect Game or other showcase? Choose "Event or showcase result" above and paste your results page here. An event result with a link raises your confidence rating. We don't open or check the link.</p>${errorsFor("link", v)}</div>
-      <div class="lvl-actions"><button class="btn btn-line btn-lg" type="button" data-go="${hasRes ? 4 : 2}">${hasRes ? "Back to my results" : "Back"}</button><button class="btn btn-peach btn-lg" type="submit">${hasRes ? "Update my results" : "See my results"}</button></div>
-    </form>`;
-  }
-
   // ---------- Results ----------
   const pillClass = (st) => st === S.MEETS ? "ok" : st === S.BELOW ? "below" : st === S.NO_INPUT ? "none" : "na";
   const fmtV = (v, unit) => L.fmt(v, unit === "seconds" ? "seconds" : unit === "mph" ? "mph" : unit);
@@ -570,12 +545,6 @@
   // ---- Results layout: the answer first, the detail after ----
   // Top: level, how you line up, priorities, colleges at your level, next steps.
   // Everything else for that read goes into one closed "Full breakdown" section.
-  // Offered after the result, never before it: when and how the metrics were measured (the optional "Evidence" step).
-  function evidenceOfferHtml() {
-    const m = (state.input && state.input.meta) || {};
-    if (m.date || m.environment || m.method || m.source || m.link) return "";
-    return `<div class="lvl-evidence-offer"><p><b>Want a firmer read?</b> Tell us when and how these metrics were measured. It can raise your confidence score and adds context to the comparison.</p><button class="btn btn-line" type="button" data-edit-evidence>Add measurement details</button></div>`;
-  }
   function arrangeRead(readEl) {
     const board = readEl.querySelector(":scope > .lvl-board");
     if (!board || readEl.querySelector(":scope > .lvl-more")) return;
@@ -609,10 +578,6 @@
     if (act.children.length) readEl.appendChild(act);
     if (shareEl) shareEl.classList.add("lvl-deferred");
     if (shareEl && shareEl.parentNode === board) readEl.appendChild(shareEl);
-    const ev = document.createElement("div");
-    ev.className = "lvl-deferred no-print";
-    ev.insertAdjacentHTML("beforeend", evidenceOfferHtml());
-    if (ev.children.length) readEl.appendChild(ev);
     readEl.appendChild(more);
   }
   function arrangeResults() {
@@ -759,7 +724,7 @@
 
   function reportOverview(read,idx){
     const evidence=R.evidence(state.input,read), met=read.categories.filter(c=>c.highlighted), max=Math.max(0,...read.categories.map(c=>c.compared.length));
-    return `<div class="pro-overview"><div><span>TOOLS COMPARED</span><strong>${max}<small> / ${read.toolKeys.length}</small></strong><p>${read.kind==='pitching'?'Fastball only; not a complete pitching evaluation.':'Distinct tools with targets in one category. Missing tools stay unknown.'}</p></div><div><span>CATEGORIES TO EXPLORE</span><strong>${met.length}</strong><p>${met.length?'Publisher targets met; several levels can overlap.':'More data or development may help. There is no ceiling assigned.'}</p></div><div><span>MEASUREMENT CONTEXT</span><strong class="pro-small-value">${esc(evidence.label)}</strong><p>${esc(evidence.sourceLabel)}.</p><button class="pro-text-button" type="button" data-edit-evidence>Review test details</button></div></div>
+    return `<div class="pro-overview"><div><span>TOOLS COMPARED</span><strong>${max}<small> / ${read.toolKeys.length}</small></strong><p>${read.kind==='pitching'?'Fastball only; not a complete pitching evaluation.':'Distinct tools with targets in one category. Missing tools stay unknown.'}</p></div><div><span>CATEGORIES TO EXPLORE</span><strong>${met.length}</strong><p>${met.length?'Publisher targets met; several levels can overlap.':'More data or development may help. There is no ceiling assigned.'}</p></div><div><span>MEASUREMENT CONTEXT</span><strong class="pro-small-value">${esc(evidence.label)}</strong><p>${esc(evidence.sourceLabel)}.</p><button class="pro-text-button" type="button" data-go="2">Update my metrics</button></div></div>
     ${evidence.issues.length?`<details class="pro-context"><summary>Make this comparison more useful <span>${evidence.issues.length} context notes</span></summary><ul>${evidence.issues.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><p>These notes affect how you interpret the result. They never add or subtract athletic points.</p></details>`:''}`;
   }
   function missingText(t){const m=(state.input&&state.input.metrics)||{};if(/fastball/i.test(t.label)&&m.maxFb!=null)return 'Not entered. This uses your typical game fastball, not your peak, so add that number to compare.';return 'Not entered. Add it to compare.';}
@@ -768,7 +733,7 @@
   function workbenchHtml(read,idx){const chosen=state.gapCat[idx]||(read.categories.find(c=>c.highlighted)||read.categories[0]).key;return `<section class="pro-workbench" id="target-workbench${idx}"><div class="pro-section-head"><div><p class="pro-eyebrow">KNOW WHAT TO WORK ON</p><h3>Your target comparison</h3></div><label>Compare against<select class="select" data-target="${idx}" aria-label="Target category for ${esc(read.position)}">${read.categories.map(c=>`<option value="${c.key}" ${c.key===chosen?'selected':''}>${esc(c.label)}</option>`).join('')}</select></label></div><div id="workbenchRows${idx}">${workbenchRows(read,chosen)}</div><p class="lvl-note-sm">Targets from NextCommit. Exact differences are arithmetic, not evidence of a meaningful performance gap or a training prescription.</p></section>`;}
   function scenarioHtml(read,idx){return `<details class="pro-scenario no-print"><summary>What if my metrics change?</summary><p>Try hypothetical measurements. Your actual result and saved history stay unchanged. This does not forecast development.</p><div class="pro-scenario-inputs">${R.fields(read).map(([k,l,u])=>`<label>${esc(l)} (${esc(u)})<input class="input" type="number" inputmode="decimal" step="0.01" data-scenario="${idx}:${k}" value="${state.input.metrics[k]??''}" min="${CFG.RANGES[k].hard[0]}" max="${CFG.RANGES[k].hard[1]}"></label>`).join('')}</div><button class="btn btn-line" type="button" data-run-scenario="${idx}">Compare hypothetical metrics</button><p id="scenarioResult${idx}" role="status"></p></details>`;}
   function runScenario(idx){const patch={};const output=document.getElementById('scenarioResult'+idx);app.querySelectorAll(`[data-scenario^="${idx}:"]`).forEach(el=>{if(el.value!=='')patch[el.dataset.scenario.split(':')[1]]=Number(el.value);});try{const r=R.scenario(state.data,state.input,state.result.reads[idx],patch);const met=r.read.categories.filter(c=>c.highlighted);output.textContent='Hypothetical only: '+(met.length?'reaches the listed targets for '+met.map(c=>c.label).join(', '):'does not fully reach a listed category with these inputs')+'. Actual result unchanged.';}catch(error){output.textContent=error.message;}}
-  function nextMovesHtml(read){return `<section class="pro-actions"><p class="pro-eyebrow">TURN A RESULT INTO ACTION</p><h3>Your next three moves</h3><ol>${R.actionPlan(state.input,read).map((a,k)=>`<li><span>${k+1}</span><div><h4>${esc(a.title)}</h4><p>${esc(a.detail)}</p>${a.href==='#edit-evidence'?'<button class="pro-text-button" type="button" data-edit-evidence>Edit measurement context</button>':a.href==='#target-workbench'?'<p class="lvl-note-sm">Use the target comparison above.</p>':`<a href="${esc(a.href)}">${a.href.includes('email')?'Open Email Coach':'Find colleges'}</a>`}</div></li>`).join('')}</ol><div class="pro-snapshot"><button type="button" class="btn btn-line" data-copy-snapshot="${state.result.reads.indexOf(read)}">Copy coach snapshot</button><textarea class="input" id="snapshotText${state.result.reads.indexOf(read)}" hidden readonly aria-label="Coach snapshot text"></textarea><p>No assigned-level claim is added to your email. Coaches see your actual measurements.</p></div></section>`;}
+  function nextMovesHtml(read){return `<section class="pro-actions"><p class="pro-eyebrow">TURN A RESULT INTO ACTION</p><h3>Your next three moves</h3><ol>${R.actionPlan(state.input,read).map((a,k)=>`<li><span>${k+1}</span><div><h4>${esc(a.title)}</h4><p>${esc(a.detail)}</p>${a.href==='#edit-metrics'?'<button class="pro-text-button" type="button" data-go="2">Update my metrics</button>':a.href==='#target-workbench'?'<p class="lvl-note-sm">Use the target comparison above.</p>':`<a href="${esc(a.href)}">${a.href.includes('email')?'Open Email Coach':'Find colleges'}</a>`}</div></li>`).join('')}</ol><div class="pro-snapshot"><button type="button" class="btn btn-line" data-copy-snapshot="${state.result.reads.indexOf(read)}">Copy coach snapshot</button><textarea class="input" id="snapshotText${state.result.reads.indexOf(read)}" hidden readonly aria-label="Coach snapshot text"></textarea><p>No assigned-level claim is added to your email. Coaches see your actual measurements.</p></div></section>`;}
 
   function titleHtml(read) {
     const raw = U.title(read), pos = U.POS[read.position] || read.position;
@@ -1245,7 +1210,7 @@
     const items = (rows || []).filter(r => r.scored !== false && r.status !== "na" && r.target && !/^(Varies|No target|No benchmark)$/.test(r.target)).map(r =>
       `<li class="is-${esc(r.status)}"><b>${esc(r.label)}</b><span>Now: <strong>${esc(r.you)}</strong></span><span>Where ${esc(anchor.short)} players land: ${esc(r.target)}</span><em>${r.status === "ok" ? "Already there" : r.gap ? esc(r.gap) + " to go" : "Getting close"}</em></li>`).join("");
     const same = age && age.status === "panel"
-      ? `<p class="lvl-best-a">Your metrics are from your sophomore year. Open "Same-grade, height and weight context" below to see how players who went on to D1 measured at the same age.</p>`
+      ? `<p class="lvl-best-a">${age.gradeFrom === "today" ? "You're a sophomore." : "Your metrics are from your sophomore year."} Open "Same-grade, height and weight context" below to see how players who went on to D1 measured at the same age.</p>`
       : `<p class="lvl-best-a"><b>Same-age comparison:</b> no one has published metrics for players your age who went on to play college baseball, so we won't guess with a made-up percentile. Here's where you are now next to where college players land.</p>`;
     return `<section class="lvl-start" aria-label="Your starting line">
         <p class="lvl-pill-h">Your starting line</p>
@@ -2171,7 +2136,7 @@
     const parseErr = parseAll();
     const v = L.validate(state.input, state.confirmed);
     v.errors = parseErr.concat(v.errors.filter(e => !parseErr.some(p => p.field === e.field)));
-    const fields = step === 1 ? STEP1 : step === 2 ? step2Fields() : STEP3;
+    const fields = step === 1 ? STEP1 : step2Fields();
     return { errors: v.errors.filter(e => fields.includes(e.field)), warnings: v.warnings.filter(w => fields.includes(w.field)) };
   }
 
@@ -2184,7 +2149,7 @@
     });
     const openSecs = state.step === 4 ? [...app.querySelectorAll("details[open][data-sec]")].map(d => d.closest("[data-read]") ? d.closest("[data-read]").dataset.read + ":" + d.dataset.sec : d.dataset.sec) : [];
     const openMore = state.step === 4 ? [...app.querySelectorAll(".lvl-more[open]")].map(d => d.dataset.more) : [];
-    app.innerHTML = state.step === 1 ? linkNoteHtml() + welcomeHtml() + step1(v) : state.step === 2 ? step2(v) : state.step === 3 ? step3(v) : results();
+    app.innerHTML = state.step === 1 ? linkNoteHtml() + welcomeHtml() + step1(v) : state.step === 2 ? step2(v) : results();
     trackStepView(state.step);
     syncPageChrome();
     if (state.step === 4) {
@@ -2208,7 +2173,7 @@
     } else if (focus) { const h = app.querySelector(state.step === 4 ? ".lvl-tabpanel:not([hidden]) h2" : "h2"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); } const top = state.step === 4 ? app.querySelector(".lvl-results") : document.querySelector(".lvl-main"); if (top) window.scrollTo({ top: top.getBoundingClientRect().top + window.scrollY - navH(), behavior: "instant" }); }
   }
 
-  // Passive funnel counts: each form step seen once per page load (fml_step s1-s3) and the first answer typed (fml_start).
+  // Passive funnel counts: each form step seen once per page load (fml_step s1-s2) and the first answer typed (fml_start).
   // Completion is the existing fml_result. Fire-and-forget; never changes the form.
   var fmlStepsSeen = {}, fmlStarted = false;
   function trackStepView(n) {
@@ -2228,12 +2193,12 @@
     collect();
     const v = check(state.step);
     if (v.errors.length || v.warnings.length) { render(v); return; }
-    // Metrics (step 2) goes straight to the result; the measurement-details form (3) updates it.
-    if (state.step === 2 || state.step === 3) finishResults();
+    // Metrics (step 2) goes straight to the result.
+    if (state.step === 2) finishResults();
     else state.step += 1;
     render(NOV, true);
   });
-  // Same evaluation and the same fml_result count, from Metrics or from the optional measurement-details form.
+  // Evaluate, save and count the result (fml_result) once, from Metrics.
   function finishResults() {
     state.result = L.evaluate(state.data, state.input); state.step = 4; state.tab = 0; saveProgress();
     try { const r0 = state.result.reads[0]; if (window.PSR && window.PSR.track) window.PSR.track("fml_result", r0 ? fmlResultCode(r0) : "none"); } catch (_) {}
@@ -2276,7 +2241,7 @@
     const sc=e.target.closest("[data-run-scenario]");if(sc){runScenario(+sc.dataset.runScenario);return;}
     const pw=e.target.closest("[data-run-pwhat]");if(pw){runPitcherWhatIf(+pw.dataset.runPwhat);return;}
     const qw=e.target.closest("[data-run-qwhat]");if(qw){runPositionWhatIf(+qw.dataset.runQwhat);return;}
-    const edit=e.target.closest('[data-edit-evidence]');if(edit){go(3);return;}
+
     const tb = e.target.closest("[data-tab]"); if (tb) { selectTab(+tb.dataset.tab, true); return; }
     const sh = e.target.closest("[data-share]"); if (sh) { share(+sh.dataset.share); return; }
     if (e.target.closest("[data-copylink]")) { if (window.PSR && window.PSR.copyText) window.PSR.copyText(fmlShareUrl(), "Link copied. Paste it to a teammate."); return; }

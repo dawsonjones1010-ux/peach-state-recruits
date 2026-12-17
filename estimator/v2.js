@@ -25,12 +25,16 @@
   const src = (add, id) => (add.sources || []).find(s => s.id === id) || null;
 
   // ---------- Grade when measured ----------
-  // meta.grade is the player's own answer ("8" = 8th grade or earlier, "9".."12", "grad"); otherwise from grad year + date.
-  function gradeWhenMeasured(input) {
+  // meta.grade is the player's own answer ("8" = 8th grade or earlier, "9".."12", "grad"), kept on older saved
+  // results; otherwise from grad year + measurement date. With no date the metrics are taken as current (today),
+  // since Find My Level no longer asks when they were measured.
+  function gradeWhenMeasured(input, today) {
     const meta = input.meta || {};
     if (meta.grade) return { grade: meta.grade === "grad" ? 13 : parseInt(meta.grade, 10), from: "answer" };
-    const g = L.gradeAt(input.gradYear, meta.date);
-    return { grade: g, from: g == null ? null : "date" };
+    const t = today ? new Date(today) : new Date();
+    const day = meta.date || [t.getFullYear(), String(t.getMonth() + 1).padStart(2, "0"), String(t.getDate()).padStart(2, "0")].join("-");
+    const g = L.gradeAt(input.gradYear, day);
+    return { grade: g, from: g == null ? null : meta.date ? "date" : "today" };
   }
 
   // ---------- "When they were your age" ----------
@@ -111,12 +115,12 @@
   }
   function youngPanel(add, input, reads) {
     const g = gradeWhenMeasured(input);
-    if (g.grade == null) return { status: "unknown", grade: null, line: "Tell us what grade you were in when you got these metrics (step 3) to see how eventual D1 players measured at the same age." };
+    if (g.grade == null) return { status: "unknown", grade: null, line: "Add your graduation year to see how eventual D1 players measured at the same age." };
     if (g.grade <= 9) return { status: "freshman", grade: g.grade, line: "No freshman-year data has been published for eventual college players, so there's no same-age comparison yet." };
     if (g.grade !== 10) return { status: "none", grade: g.grade, line: null };
     const out = reads.map(r => r.kind === "pitching" ? pitcherAge(add, input, r) : hitterAge(add, input, r)).filter(Boolean);
     return { status: "panel", grade: 10, gradeFrom: g.from, reads: out,
-      intro: "Your metrics are from your sophomore year, so here is how players who went on to D1 measured at the same age. Context only: it doesn't change your level, and we don't project growth." };
+      intro: (g.from === "today" ? "You're a sophomore" : "Your metrics are from your sophomore year") + ", so here is how players who went on to D1 measured at the same age. Context only: it doesn't change your level, and we don't project growth." };
   }
 
   // ---------- Recruiting clock ----------

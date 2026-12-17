@@ -370,9 +370,6 @@ button.lvl-picks-more{font:inherit;font-weight:700;font-size:inherit;color:#0b3a
 .lvl-after-actions{margin:0 0 12px;padding:18px 18px 8px;display:grid;gap:10px}
 .lvl-after-actions .lvl-lock-cta{margin:0;max-width:none}
 .lvl-after-actions .lvl-sharebar{margin:0}
-.lvl-evidence-offer{margin:0 0 10px;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:rgba(255,255,255,.9)}
-.lvl-evidence-offer p{margin:0 0 10px;font-size:14.5px;line-height:1.5}
-.lvl-evidence-offer .btn{--bd:rgba(255,255,255,.42);--fg:#fff}
 .lvl-acct-line[hidden]{display:none}
 /* 5. The one-sentence read, next to the score */
 .lvl-board .lvl-plain{margin:0 0 12px;font-size:19px;line-height:1.35;font-weight:800;color:#fff}

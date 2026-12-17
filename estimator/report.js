@@ -6,16 +6,13 @@
  function evidence(input,read,today){
   const m=input.metrics||{},meta=input.meta||{},mt=input.methods||{};const defs=fields(read);const entered=defs.filter(([k])=>isNum(m[k]));
   const issues=[];const measured=meta.date?new Date(meta.date+'T12:00:00'):null;const now=today?new Date(today):new Date();
-  if(!measured||!Number.isFinite(+measured))issues.push('Add the measurement date.');
-  else if((now-measured)/86400000>180)issues.push('These measurements are over six months old. A fresh result would show your current tools.');
-  if(!meta.source)issues.push('Record where the measurements came from.');
+  if(measured&&Number.isFinite(+measured)&&(now-measured)/86400000>180)issues.push('These measurements are over six months old. A fresh result would show your current tools.');
   if(read.kind==='pitching'&&!isNum(m.typFb))issues.push('Add your typical game fastball; a single peak does not describe a game outing.');
   if(entered.some(([k])=>k==='sixty')&&!(mt.sixty||meta.method==='hand'||meta.method==='electronic'))issues.push('Record hand versus electronic timing for your 60.');
   if((isNum(m.maxEv)||isNum(m.avgEv))&&!mt.ev)issues.push('Record whether exit velocity came from a tee, BP or a game.');
   if(mt.sixty==='hand'||meta.method==='hand')issues.push('Keep hand-timed sprint results separate from electronic results; no automatic correction is applied.');
   if(mt.evDevice==='blast'&&isNum(m.maxEv))issues.push('Confirm the exit-velocity reading comes from a ball-tracking measurement, rather than a bat-speed sensor.');
-  if(!meta.link)issues.push('Add a public result link or report reference when you have one. A link does not verify the reading.');
-  return {entered:entered.length,total:defs.length,label:issues.length?'Context to complete':'Measurement context recorded',issues,verified:false,sourceLabel:meta.source==='event'?'Event result, entered by player':meta.source==='device'?'Device report, entered by player':'Self-reported / not independently verified'};
+  return {entered:entered.length,total:defs.length,label:issues.length?'Context to complete':(meta.date||meta.source||meta.method||Object.values(mt).some(Boolean))?'Measurement context recorded':'No open notes',issues,verified:false,sourceLabel:meta.source==='event'?'Event result, entered by player':meta.source==='device'?'Device report, entered by player':'Self-reported / not independently verified'};
  }
  function rows(read,category){
   const c=read.categories.find(c=>c.key===category)||read.categories.find(c=>c.highlighted)||read.categories[0];
@@ -23,7 +20,7 @@
  }
  function actionPlan(input,read,today){
   const e=evidence(input,read,today),todo=[];
-  if(e.issues.length)todo.push({title:'Make the metrics comparable',detail:e.issues[0],href:'#edit-evidence',source:'NCSA_TOOLS'});
+  if(e.issues.length)todo.push({title:'Make the metrics comparable',detail:e.issues[0],href:'#edit-metrics',source:'NCSA_TOOLS'});
   const hasGap=read.categories.some(c=>c.compared.some(k=>c.tools[k].status===L.S.BELOW));
   if(hasGap)todo.push({title:'Pick a target to discuss with your coach',detail:'Use the comparison below to identify a measured gap. Retest in the same setting; the tool does not forecast how fast you will improve.',href:'#target-workbench',source:'ABCA'});
   todo.push({title:read.kind==='pitching'?'Show the whole pitcher':'Show your position on video',detail:read.kind==='pitching'?'Share game or bullpen footage of your fastball and secondary pitches. Coaches also need command, movement and competition context.':read.family==='C'?'Include receiving, blocking and accurate throws, plus hitting. Pop time alone cannot describe catching.':'Include hitting and defensive reps. A fast run time or hard throw cannot show decisions and game execution.',href:'email-coach.html',source:'ABCA'});

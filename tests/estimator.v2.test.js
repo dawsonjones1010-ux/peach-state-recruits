@@ -32,21 +32,22 @@ test("PBR_WI_E stays hidden everywhere", () => {
   }
 });
 
-test("grade when measured: answer wins, else grad year + date; age is never used", () => {
+test("grade when measured: answer wins, else grad year + date (today when no date); age is never used", () => {
   assert.equal(V.gradeWhenMeasured(base({ meta: { grade: "10" } })).grade, 10);
   assert.equal(V.gradeWhenMeasured(base({ meta: { grade: "grad" } })).grade, 13);
   assert.equal(V.gradeWhenMeasured(base({ gradYear: 2028, meta: { date: "2026-03-10" } })).grade, 10);
-  assert.equal(V.gradeWhenMeasured(base({ gradYear: 2028, meta: {} })).grade, null);
-  assert.equal(V.gradeWhenMeasured(base({ age: 15, gradYear: 2028, meta: {} })).grade, null);
+  assert.deepEqual(V.gradeWhenMeasured(base({ gradYear: 2028, meta: {} }), "2026-12-17"), { grade: 11, from: "today" });
+  assert.equal(V.gradeWhenMeasured(base({ age: 15, gradYear: 2028, meta: {} }), "2026-12-17").grade, 11);
+  assert.equal(V.gradeWhenMeasured(base({ gradYear: null, meta: {} }), "2026-12-17").grade, null);
 });
 
-test("young panel: sophomores only; freshmen get the short line; unknown asks the grade question", () => {
+test("young panel: sophomores only; freshmen get the short line; no grad year asks for it", () => {
   const run = (o) => { const i = base(o); return V.youngPanel(add, i, L.evaluate(data, i).reads); };
   assert.equal(run({ meta: { grade: "11" } }).status, "none");
   const fr = run({ gradYear: 2029, metrics: { maxEv: 80 }, meta: { grade: "9" } });
   assert.equal(fr.status, "freshman"); assert.match(fr.line, /No freshman-year data has been published/); assert.ok(!fr.reads);
   assert.equal(run({ meta: { grade: "8" } }).status, "freshman");
-  assert.match(run({ meta: {} }).line, /what grade you were in/);
+  assert.match(run({ gradYear: null, meta: {} }).line, /graduation year/);
   assert.equal(run({ metrics: { maxEv: 88 }, meta: { grade: "10" } }).status, "panel");
 });
 
