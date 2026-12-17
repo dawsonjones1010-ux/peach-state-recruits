@@ -483,3 +483,11 @@ button.lvl-picks-more{font:inherit;font-weight:700;font-size:inherit;color:#0b3a
 .lvl-gf-rec ul{margin:0 0 12px;padding-left:18px;font-size:14px;line-height:1.55}
 .lvl-gf-rec-note{margin:8px 0 0;font-size:12.5px;opacity:.75}
 .lvl-j-a .btn{max-width:100%;white-space:normal;text-align:center}
+/* Dec 17: $25 feature card (estimator/getfeatured.js): compare line, checkout note, equal buttons right after sign-up. */
+.lvl-getfeat .lvl-gf-more{margin-top:10px;font-size:14px}
+.lvl-getfeat .lvl-gf-more a{color:var(--peach,#ff8a4c);font-weight:700;text-underline-offset:3px}
+.lvl-getfeat .lvl-gf-more a:hover{color:#fff}
+.lvl-getfeat .lvl-gf-note{margin-top:8px;font-size:12.5px;color:rgba(255,255,255,.65)}
+.lvl-getfeat-side{min-width:0}
+@media (min-width:640px){.lvl-getfeat-btns.is-equal{grid-template-columns:1fr 1fr}}
+.lvl-getfeat-post{scroll-margin-top:124px}

@@ -683,7 +683,7 @@
     return [
       step("save", 1, SIGNED_IN ? "Result saved to your account" : "Save your result",
         SIGNED_IN ? "It's in My Recruiting, with every retest kept so you can see progress." : "Optional and free. Keeps this result on any device and holds your college list.",
-        `<a class="btn btn-peach" href="my-recruiting.html?next=fml#create" data-lock-cta data-j-click="save">Create a free account</a><a class="lvl-j-alt" href="my-recruiting.html?next=fml#signin" data-j-click="signin">I have an account</a>`),
+        `<a class="btn btn-line" href="my-recruiting.html?next=fml#create" data-lock-cta data-j-click="save">Create a free account</a><a class="lvl-j-alt" href="my-recruiting.html?next=fml#signin" data-j-click="signin">I have an account</a>`),
       step("schools", 2, "Save " + SCHOOL_GOAL + " schools to your list",
         n ? `${Math.min(n, SCHOOL_GOAL)} of ${SCHOOL_GOAL} saved. ${n >= SCHOOL_GOAL ? "" : "Tap Save on schools you'd want to attend."}` : "Pick from your matched schools below. Tap Save on the ones you'd want to attend.",
         (JOURNEY_CTX[idx] || {}).hasList ? `<a class="btn btn-line" href="#picks${idx}" data-scroll-picks="${idx}" data-j-click="schools">Show my matched schools</a>`
@@ -2418,11 +2418,14 @@
       window.PSRLevelSync.signedIn().then(async on => {
         if (!on) return;
         unlocked = true;
+        // Dec 17: right after a new account (or sign-in) the $25 feature card leads the result (estimator/getfeatured.js).
+        window.PSRFmlAfterSignup = true;
         const anon = window.PSRLevelSync.anon();
         if (anon && anon.input) { try { await window.PSRLevelSync.importAnon(); } catch (_) {} state.saved = Object.assign({}, anon, { synced: true }); acctStatus = "saved"; }
         else { const cur = await window.PSRLevelSync.current().catch(() => null); if (cur && cur.input) state.saved = cur; }
         try { history.replaceState(null, "", location.pathname); } catch (_) {}
         if (state.saved && state.saved.input) reopenSaved(); else render();
+        try { document.dispatchEvent(new CustomEvent("psr:fml-after-signup")); } catch (_) {}
       }).catch(() => {});
     }
     if (window.PSRLevelSync) window.PSRLevelSync.current().then(s => {
