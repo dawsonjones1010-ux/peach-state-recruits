@@ -343,3 +343,7 @@ dialog.rc-dialog::backdrop{background:rgba(12,22,44,.55)}
 .rc-card-roster b{color:#1d3f8f}
 .rc-card-roster-h{font-weight:800;font-size:12.5px;color:#1d3f8f}
 .rc-card-roster .rc-link{margin-left:auto;font-weight:700}
+/* Dec 17: buttons use the homepage's lettering (Barlow Condensed, italic, 800, all caps) */
+.rc-btn{font-family:var(--cond,"Barlow Condensed","Arial Narrow",sans-serif);font-style:italic;font-weight:800;text-transform:uppercase;letter-spacing:0;font-size:17px}
+.rc-btn.sm{font-size:15px}
+.rc-btn{max-width:100%;white-space:normal;text-align:center}

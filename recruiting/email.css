@@ -49,3 +49,6 @@
 .ec-err{margin:8px 0 12px;padding:10px 12px;border-radius:10px;background:#fdecea;color:#8a1c12;font-weight:600;font-size:14px}
 .ec-bad input,.ec-bad select{border-color:#c0392b!important;box-shadow:0 0 0 1px #c0392b}
 .ec-fact{margin-top:10px;padding:10px 12px;border-radius:10px;background:#e7eefc;color:#1d3f8f;font-size:14px;line-height:1.45}.ec-fact label{display:flex;gap:8px;align-items:flex-start;font-weight:600}
+/* Dec 17: buttons use the homepage's lettering (Barlow Condensed, italic, 800, all caps) */
+.ec-button{font-family:var(--cond,"Barlow Condensed","Arial Narrow",sans-serif);font-style:italic;font-weight:800;text-transform:uppercase;letter-spacing:0;font-size:17px}
+.ec-account-actions .ec-button{font-size:15px}

@@ -608,7 +608,7 @@ code{background:var(--paper-2);padding:2px 6px;border-radius:6px;font-size:.92em
   .keys{margin:22px 0 18px}
 }
 @media (max-width:760px){
-  .p-actions .btn{flex:1 1 0;min-width:0;padding-inline:12px;font-size:15px}
+  .p-actions .btn{flex:1 1 0;min-width:0;padding-inline:12px;font-size:17px}
   .p-actions .btn:first-child{flex:1 1 100%}
   .keys div{padding:12px 14px}
 }
@@ -1725,7 +1725,7 @@ html,body{overflow-x:clip}
   header.nav .logo-mark{width:36px;height:36px}
   header.nav .logo-text{font-size:13px}
   header.nav .nav-links a{font-size:14px;letter-spacing:.03em;padding:6px 5px}
-  header.nav .nav-right .btn-sm{padding:8px 10px;font-size:14px}
+  header.nav .nav-right .btn-sm{padding:8px 10px;font-size:16px}
 }
 
 /* v23: grouped phone menu (#mobileMenu). Built by tools/mobile_menu.py. */
@@ -1809,7 +1809,7 @@ html,body{overflow-x:clip}
   .compare thead th small{font-size:12px}
   .compare tbody tr:last-child td{font-size:12px}
   .compare tfoot td{padding:12px 4px}
-  .compare tfoot .btn{padding:8px 8px;font-size:12px;white-space:normal;line-height:1.2}
+  .compare tfoot .btn{padding:8px 8px;font-size:14px;white-space:normal;line-height:1.2}
   .yes{width:20px;height:20px;background-size:20px}
 }
 
@@ -1902,7 +1902,7 @@ footer .legal a:hover{text-decoration:underline}
 .mobile-menu .mm-acct,.mobile-menu .mm-acct b,.mobile-menu .mm-acct span{font-family:var(--body);text-transform:none;letter-spacing:normal}
 .mobile-menu .mm-acct b{font-weight:800}
 @media (min-width:1200px) and (max-width:1279px){.nav-links a{padding:8px 9px;letter-spacing:.06em}}
-@media (max-width:400px){header.nav .nav-right{gap:6px;flex:none}header.nav .nav-acct,header.nav .menu-btn{width:40px;height:40px;min-height:40px}header.nav .nav-right .btn-sm{padding:8px 10px;font-size:14px}header.nav .logo{flex:1 1 auto;min-width:0}}
+@media (max-width:400px){header.nav .nav-right{gap:6px;flex:none}header.nav .nav-acct,header.nav .menu-btn{width:40px;height:40px;min-height:40px}header.nav .nav-right .btn-sm{padding:8px 10px;font-size:16px}header.nav .logo{flex:1 1 auto;min-width:0}}
 @media (max-width:440px){header.nav .logo-text{display:none}}
 .hx-start{margin:14px 0 0;font-size:15px;line-height:1.5;color:#c9d2e3;max-width:46ch}
 .hx-start a{color:#fff;font-weight:700;text-underline-offset:3px}
@@ -2138,7 +2138,7 @@ p.hx-title{margin:20px 0 24px;font-family:var(--display);font-weight:400}
 .hx-routes .hx-primary small{font-weight:600;font-size:12px;opacity:.78;letter-spacing:0}
 .hx-fml-free{margin:0;font-size:14px;font-weight:600;color:var(--on-ink-2)}
 .hx-secondary{display:flex;flex-wrap:wrap;gap:10px}
-.hx-secondary .btn{flex-direction:column;gap:2px;min-height:44px;padding:9px 18px;font-size:14px}
+.hx-secondary .btn{flex-direction:column;gap:2px;min-height:44px;padding:9px 18px;font-size:16px}
 .hx-secondary .btn small{font-weight:600;font-size:12px;opacity:.75}
 @media (max-width:720px){.hx-cta.hx-routes .btn{flex:none}.hx-routes{align-items:stretch}.hx-routes .hx-primary{width:100%}.hx-fml-free{text-align:center}.hx-secondary{display:grid;grid-template-columns:1fr 1fr}.hx-secondary .btn{width:100%;white-space:normal;text-align:center;padding-inline:10px}}
 /* Email Coach: form first, tips collapsible under it */
@@ -2609,3 +2609,10 @@ footer .ft-legal a,footer a[href*="privacy"],footer a[href*="terms"]{display:inl
   .p-sticky-t b{color:var(--peach);font-weight:700;white-space:nowrap}
   .p-sticky.p-sticky-buy .btn{flex:0 0 auto;width:auto;min-height:44px;padding-inline:22px}
 }
+
+/* Dec 17: every button uses the homepage's lettering (Barlow Condensed, italic, 800, all caps) */
+.btn{font-family:var(--cond,"Barlow Condensed","Arial Narrow",sans-serif);font-style:italic;font-weight:800;text-transform:uppercase;letter-spacing:0;font-size:20px;line-height:1.1}
+.btn-sm{font-size:17px}
+.btn-lg{font-size:22px}
+.btn .btn-from,.btn .mm-price,.btn .btn-price{font-size:.8em}
+.btn .btn-from,.btn .mm-price,.btn .btn-price,.btn small{font-family:var(--body);font-style:normal;font-weight:600;text-transform:none;letter-spacing:0}
