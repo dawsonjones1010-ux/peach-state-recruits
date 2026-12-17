@@ -431,7 +431,7 @@ a { color: inherit; }
 .toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translate(-50%,10px);background:var(--color-navy);color:#fff;padding:12px 18px;border-radius:8px;font-weight:600;font-size:15px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:600;max-width:calc(100% - 32px)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 html.buy-step-open{overflow:hidden}
-.buy-step{position:fixed;inset:0;z-index:1000;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,17,32,.62)}
+.buy-step{position:fixed;inset:0;z-index:1000;display:flex;align-items:flex-end;justify-content:center;background:rgba(12,22,44,.62)}
 .buy-step[hidden]{display:none}
 .buy-step-card{position:relative;width:100%;max-width:460px;max-height:100%;overflow:auto;background:#fff;color:var(--color-ink);border-radius:16px 16px 0 0;padding:24px 20px calc(20px + env(safe-area-inset-bottom,0px));font-family:var(--font-body)}
 .buy-step-x{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:transparent;font-size:30px;line-height:1;color:var(--color-ink-2);cursor:pointer}

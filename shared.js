@@ -275,7 +275,7 @@
     const canvas = document.createElement("canvas");
     canvas.width = tw; canvas.height = th;
     const ctx = canvas.getContext("2d");
-    ctx.fillStyle = "#0a1120";
+    ctx.fillStyle = "#0c162c";
     ctx.fillRect(0, 0, tw, th);
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
@@ -748,7 +748,7 @@
     const n = q.getModuleCount(), m = 2, size = n + m * 2;
     let d = "";
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + m} ${r + m}h1v1h-1z`;
-    return `<svg viewBox="0 0 ${size} ${size}" role="img" aria-label="${esc(label || "QR code")}" shape-rendering="crispEdges"><rect width="${size}" height="${size}" fill="#fff"/><path d="${d}" fill="#0a1120"/></svg>`;
+    return `<svg viewBox="0 0 ${size} ${size}" role="img" aria-label="${esc(label || "QR code")}" shape-rendering="crispEdges"><rect width="${size}" height="${size}" fill="#fff"/><path d="${d}" fill="#0c162c"/></svg>`;
   }
 
   // Anonymous page counts for the owner dashboard. Sends the page, the referring site's
