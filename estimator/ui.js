@@ -205,14 +205,15 @@
           ${hasField() ? select("m_evDevice", "Exit velocity device", EV_DEV, state.input.methods.evDevice, v, { optional: true }) : ""}
           ${select("m_veloDevice", hasP() && hasField() ? "Velocity device (fastball and throws)" : hasP() ? "Fastball velocity device" : "Throwing velocity device", VELO_DEV, state.input.methods.veloDevice, v, { optional: true })}
         </div></details>
-      <div class="lvl-actions"><button class="btn btn-line btn-lg" type="button" data-go="1">Back</button><button class="btn btn-peach btn-lg" type="submit">Next: about the metrics</button></div>
-      <p class="lvl-skip-row"><button class="lvl-skip" type="button" data-skip-evidence>Skip, see my results</button><span>The next step is optional. You can add it after your result.</span></p>
+      <div class="lvl-actions"><button class="btn btn-line btn-lg" type="button" data-go="1">Back</button><button class="btn btn-peach btn-lg" type="submit">See my results</button></div>
     </form>`;
   }
 
+  // Dec 17: no longer a step in the flow (Metrics goes straight to Results). This form opens only from the
+  // optional "Add measurement details" button after a result, so Back returns to that result.
   const STEP3 = ["date", "environment", "method", "source", "link"];
   function step3(v) {
-    const m = state.input.meta, unkDate = state.unknown.has("date");
+    const m = state.input.meta, unkDate = state.unknown.has("date"), hasRes = !!state.result;
     return `<form class="lvl-card lvl-form" data-step="3" novalidate>
       <h2>About these metrics</h2>
       <p class="lvl-sub">This tells us how comparable your metrics are. "I don't know" is fine; we'll explain what it means for the result.</p>
@@ -229,7 +230,7 @@
       <div class="lvl-field${v.errors.some(x => x.field === "link") ? " is-invalid" : ""}" data-wrap="link"><label for="f_link">Result link <span class="lvl-opt">optional</span></label>
         <input class="input" type="url" id="f_link" data-meta="link" inputmode="url" placeholder="https://" value="${esc(m.link)}" autocomplete="off">
         <p class="lvl-hint">Tested at a PBR, Perfect Game or other showcase? Choose "Event or showcase result" above and paste your results page here. An event result with a link raises your confidence rating. We don't open or check the link.</p>${errorsFor("link", v)}</div>
-      <div class="lvl-actions"><button class="btn btn-line btn-lg" type="button" data-go="2">Back</button><button class="btn btn-peach btn-lg" type="submit">See my results</button></div>
+      <div class="lvl-actions"><button class="btn btn-line btn-lg" type="button" data-go="${hasRes ? 4 : 2}">${hasRes ? "Back to my results" : "Back"}</button><button class="btn btn-peach btn-lg" type="submit">${hasRes ? "Update my results" : "See my results"}</button></div>
     </form>`;
   }
 
@@ -2227,11 +2228,12 @@
     collect();
     const v = check(state.step);
     if (v.errors.length || v.warnings.length) { render(v); return; }
-    if (state.step === 3) finishResults();
+    // Metrics (step 2) goes straight to the result; the measurement-details form (3) updates it.
+    if (state.step === 2 || state.step === 3) finishResults();
     else state.step += 1;
     render(NOV, true);
   });
-  // Same evaluation and the same fml_result count, whether it comes from step 3 or from "Skip, see my results" on step 2.
+  // Same evaluation and the same fml_result count, from Metrics or from the optional measurement-details form.
   function finishResults() {
     state.result = L.evaluate(state.data, state.input); state.step = 4; state.tab = 0; saveProgress();
     try { const r0 = state.result.reads[0]; if (window.PSR && window.PSR.track) window.PSR.track("fml_result", r0 ? fmlResultCode(r0) : "none"); } catch (_) {}
@@ -2252,12 +2254,6 @@
         if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
       }
       return;
-    }
-    if (e.target.closest("[data-skip-evidence]")) {
-      e.preventDefault(); collect();
-      const v = check(2);
-      if (v.errors.length || v.warnings.length) { render(v); return; }
-      finishResults(); render(NOV, true); return;
     }
     const more = e.target.closest("[data-picks-more]");
     if (more) {

@@ -19,7 +19,7 @@ async function runFml(p,ev){
  await p.goto(BASE+'find-my-level.html');await p.locator('#f_primary').waitFor();
  if(await p.locator('[data-fresh]').count())await p.click('[data-fresh]');
  await p.selectOption('#f_gradYear','2027');await p.selectOption('#f_primary','CF');await p.selectOption('#f_heightIn','6');await p.selectOption('[data-h=in]','0');await p.fill('#f_weightLb','180');await p.check('[name=throws][value=R]',{force:true});await p.check('[name=bats][value=R]',{force:true});await p.click('form[data-step="1"] button[type=submit]');
- await p.fill('#f_maxEv',ev);await p.fill('#f_sixty','6.75');await p.fill('#f_ofVelo','88');await p.click('form[data-step="2"] button[type=submit]');await p.fill('#f_date','2026-11-01');await p.click('form[data-step="3"] button[type=submit]');
+ await p.fill('#f_maxEv',ev);await p.fill('#f_sixty','6.75');await p.fill('#f_ofVelo','88');await p.click('form[data-step="2"] button[type=submit]');
  await p.locator('.lvl-results').waitFor();await p.waitForTimeout(800);
 }
 const rows=p=>p.evaluate(()=>JSON.parse(localStorage.getItem("__stubdb")||'{"level_results":[]}').level_results.map(r=>({u:r.user_id,ev:r.summary.handoff&&r.summary.handoff.profile&&r.summary.handoff.profile.metrics&&r.summary.handoff.profile.metrics.exit_velo,owner:r.summary.owner})));

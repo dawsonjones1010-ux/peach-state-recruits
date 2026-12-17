@@ -491,3 +491,5 @@ button.lvl-picks-more{font:inherit;font-weight:700;font-size:inherit;color:#0b3a
 .lvl-getfeat-side{min-width:0}
 @media (min-width:640px){.lvl-getfeat-btns.is-equal{grid-template-columns:1fr 1fr}}
 .lvl-getfeat-post{scroll-margin-top:124px}
+/* Dec 17: three steps (Player, Metrics, Results); the Evidence step was removed from the flow. */
+.lvl-steps{grid-template-columns:repeat(3,1fr)}
