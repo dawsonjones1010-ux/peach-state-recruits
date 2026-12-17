@@ -81,7 +81,6 @@ button, input, select, textarea { font: inherit; }
   --shade: rgb(18 22 32 / 0.45);
   --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
   --font-body: "Barlow", ui-sans-serif, system-ui, sans-serif;
-  --font-script: "Kaushan Script", cursive;
   --radius: 4px;
   --nav-h: 76px;
 }
@@ -200,7 +199,7 @@ a { color: inherit; }
 .plan--lead { background: var(--color-navy); color: var(--color-on-navy-2); }
 .plan--lead h3, .plan--lead .plan-price { color: var(--color-on-navy); }
 .plan-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-sm); }
-.plan-flag { font-family: var(--font-script); font-size: 1.375rem; color: var(--color-peach); line-height: 1; white-space: nowrap; }
+.plan-flag { font-family: var(--font-display); font-style: italic; font-weight: 800; text-transform: uppercase; font-size: 1.125rem; color: var(--color-peach); line-height: 1; white-space: nowrap; }
 .plan h3 { font-size: 2rem; }
 .plan-best { font-size: 0.9375rem; font-weight: 600; color: var(--color-peach-ink); margin-top: calc(-1 * var(--space-xs)); }
 .plan--lead .plan-best { color: var(--color-peach); }
@@ -285,7 +284,7 @@ a { color: inherit; }
 .footer { background: var(--color-navy); color: var(--color-on-navy-2); padding-block: clamp(56px, 7vw, var(--space-3xl)) var(--space-xl); }
 .footer-top { display: grid; grid-template-columns: minmax(0, 4fr) repeat(2, minmax(0, 2fr)) minmax(17rem, 3fr); gap: var(--space-xl); }
 .footer-brand img { width: 96px; height: 96px; border-radius: 50%; }
-.footer-sig { font-family: var(--font-script); font-size: clamp(2rem, 3vw, 2.75rem); color: var(--color-on-navy); line-height: 1.15; margin-top: var(--space-md); }
+.footer-sig { font-family: var(--font-display); font-style: italic; font-weight: 800; text-transform: uppercase; font-size: clamp(2rem, 3vw, 2.75rem); color: var(--color-on-navy); line-height: 1.15; margin-top: var(--space-md); }
 .footer-brand p:last-child { margin-top: var(--space-sm); font-size: 1rem; }
 .footer h2 { font-family: var(--font-body); font-style: normal; text-transform: none; font-weight: 600; font-size: 1rem; line-height: 1.4; color: var(--color-on-navy); margin-bottom: var(--space-sm); }
 .footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2xs); }
