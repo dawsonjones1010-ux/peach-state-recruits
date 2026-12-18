@@ -225,8 +225,8 @@ TERMS_BODY = r'''  <article class="rc-panel legal-doc">
 
 PAGES = [
     ("colleges.html",
-     "College Finder: Baseball Programs | Peach State Recruits",
-     "Search college baseball programs by level, state and conference. Official links, last-checked dates and College Scorecard academics. Save schools to your free list.",
+     "College Baseball Programs by State: D1, D2, D3, NAIA, JUCO",
+     "Browse 1,600+ college baseball programs by state: NCAA D1, D2, D3, NAIA and JUCO. Official athletics links, College Scorecard academics and costs. Free.",
      "College Finder",
      "Search college baseball programs across NCAA D1, D2, D3, NAIA and junior college. Save schools to your list and track every email.",
      """  <div id="finder" class="rc-cols">

@@ -329,7 +329,7 @@
       if (!route._keep) window.scrollTo(0, 0);
     } else {
       det.classList.add("rc-hide"); main.classList.remove("rc-hide");
-      document.title = "College Finder: Baseball Programs | Peach State Recruits";
+      document.title = "College Baseball Programs by State: D1, D2, D3, NAIA, JUCO";
     }
   }
 
