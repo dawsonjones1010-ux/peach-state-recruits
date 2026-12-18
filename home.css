@@ -662,3 +662,15 @@ html.buy-step-open{overflow:hidden}
   .hero-offer { flex-direction: column; align-items: stretch; padding: var(--space-md); }
   .hero-offer .btn { width: 100%; justify-content: center; }
 }
+
+/* Dec 18: Pro and Elite feature lists fold behind "What's included" (Basic stays open) */
+.plan-more { border-top: 1px solid var(--color-rule); border-bottom: 1px solid var(--color-rule); }
+.plan-more summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); min-height: 48px; cursor: pointer; list-style: none; font-weight: 600; font-size: 1rem; color: var(--color-ink); border-radius: var(--radius); }
+.plan-more summary::-webkit-details-marker { display: none; }
+.plan-more summary:hover { color: var(--color-peach-ink); }
+.plan-more-chev { width: 18px; height: 18px; flex: none; transition: transform var(--dur-short) var(--ease-out); }
+.plan-more[open] .plan-more-chev { transform: rotate(180deg); }
+.plan-more ul { padding-bottom: var(--space-md); }
+.plan--lead .plan-more { border-color: rgba(246, 247, 249, 0.22); }
+.plan--lead .plan-more summary { color: var(--color-on-navy); }
+.plan--lead .plan-more summary:hover { color: var(--color-peach); }

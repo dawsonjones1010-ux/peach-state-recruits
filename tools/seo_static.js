@@ -52,6 +52,8 @@ if (idx.includes("<!--seo:plans-->")) {
   const tick = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>';
   const best = p => { const r = (C.compare || []).find(x => x.label === "Best for"); return r && r[p.id] ? r[p.id] : ""; };
   const short = p => p.name.split(" ")[0];
+  // Dec 18: Basic shows its list; Pro and Elite fold theirs behind "What's included".
+  const chev = '<svg class="plan-more-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>';
   const plans = C.packages.map(p => {
     const paid = checkoutOn && C.paymentLinks && C.paymentLinks[p.id];
     const href = paid ? C.paymentLinks[p.id] : dmHref;
@@ -60,7 +62,7 @@ if (idx.includes("<!--seo:plans-->")) {
   <div class="plan-head"><h3 id="plan-${esc(p.id)}-t">${esc(p.name)}</h3>${p.highlight ? '<span class="plan-flag">Most complete</span>' : ""}</div>
 ${best(p) ? `  <p class="plan-best">Best for: ${esc(best(p))}</p>\n` : ""}  <p class="plan-price">$${p.price}<small>${esc(p.unit)}</small></p>
   <p class="plan-tagline">${esc(p.tagline)}</p>
-  <ul>${lines}</ul>
+${p.id === "basic" ? `  <ul>${lines}</ul>` : `  <details class="plan-more"><summary>What’s included${chev}</summary><ul>${lines}</ul></details>`}
   <a class="btn ${p.highlight ? "btn--primary" : "btn--secondary"}" href="${esc(href)}" data-pkg="${esc(p.id)}" rel="noopener"${paid ? "" : ' target="_blank"'}>${paid ? "Order " + esc(short(p)) : esc(dmLabel)}</a>
 </article>`;
   }).join("");
