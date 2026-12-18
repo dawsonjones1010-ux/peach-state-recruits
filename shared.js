@@ -1254,55 +1254,81 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", pageLongLists); else pageLongLists();
 
-  // Phone "Get featured" bar: a buy button fixed to the bottom of every page for phone visitors, so the packages
-  // are one tap away from anywhere. Not added where it would get in the way: the home page (it has its own bar),
-  // account, admin, order and upload pages, and player profiles (they have their own bottom actions). It steps
-  // aside while packages, the footer or a menu is on screen, and while someone is typing.
+  // Phone buy bar (Dec 18): the player-page bar on every public page for phone visitors, "Get featured, from $25"
+  // with an Order button for the Basic feature. Order goes through the same Instagram-handle step and Basic
+  // link as every other buy button, tracked as package_click "basic.site_bar". Not added on the home page or
+  // player profiles (they have their own bar), or on account, admin, order, upload and legal pages. It shows
+  // after a short scroll and steps aside while the page's own buy card, packages or a menu is on screen, and
+  // while someone is typing.
   function getBar() {
     try {
       if (document.getElementById("buybar") || document.getElementById("psrGetbar")) return;
       const path = pagePath();
-      if (/^\/(index\.html)?$|^\/(account|admin|admin-recruiting|order-details|coach-quote)\.html$|^\/(upload|preview|refer)\//.test(path)) return;
+      if (/^\/(index\.html)?$|^\/(account|admin|admin-recruiting|order-details|coach-quote|privacy|terms)\.html$|^\/(upload|preview)\/|^\/player(\.html$|\/)/.test(path)) return;
       const pk = (C().packages || []).map(p => +p.price).filter(n => n > 0);
       const from = pk.length ? Math.min(...pk) : 25;
       const price = "$" + (Number.isInteger(from) ? from : from.toFixed(2));
+      const link = (C().paymentLinks || {}).basic || "";
       const css = document.createElement("style");
       css.textContent = `.psr-getbar{display:none}
 @media (max-width:640px){
-.psr-getbar{display:block;position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #d8dee7;box-shadow:0 -12px 24px -16px rgba(18,22,32,.45);transform:translateY(110%);transition:transform .22s cubic-bezier(.16,1,.3,1)}
+.psr-getbar{display:flex;align-items:center;gap:10px;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;padding:8px 8px 8px 14px;border-radius:16px;background:rgba(12,22,44,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.1);box-shadow:0 30px 60px -20px rgba(0,0,0,.55);transform:translateY(140%);transition:transform .3s cubic-bezier(.2,.7,.2,1)}
 .psr-getbar.is-on{transform:none}
-.psr-getbar a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:4px;background:#f2803f;color:#14213d;text-decoration:none;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-style:italic;font-weight:800;font-size:22px;line-height:1;text-transform:uppercase}
+.psr-getbar p{flex:1 1 auto;min-width:0;max-width:none;margin:0;color:#fff;font-size:14px;line-height:1.3}
+.psr-getbar p b{color:#f2803f;font-weight:700;white-space:nowrap}
+.psr-getbar a{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border-radius:10px;background:#f2803f;color:#14213d;text-decoration:none;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-style:italic;font-weight:800;font-size:20px;line-height:1;letter-spacing:0;text-transform:uppercase}
 .psr-getbar a:hover{background:#f69660}
-.psr-getbar a:focus-visible{outline:3px solid #1f5fd1;outline-offset:3px}
-.psr-getbar a span{font-family:"Barlow",ui-sans-serif,system-ui,sans-serif;font-style:normal;font-weight:600;font-size:16px;text-transform:none;opacity:.85}
-html.has-getbar body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+.psr-getbar a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+html.has-getbar body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 }
 @media (prefers-reduced-motion:reduce){.psr-getbar{transition:none}}`;
       document.head.appendChild(css);
       const bar = document.createElement("div");
       bar.className = "psr-getbar"; bar.id = "psrGetbar";
-      bar.innerHTML = `<a href="/#packages" data-track="getbar_click" data-track-detail="${esc(pageKey())}">Get featured <span>from ${esc(price)}</span></a>`;
+      const href = link ? `href="${esc(link)}" data-pkg="basic" data-buy-src="site_bar" rel="noopener"` : `href="/#packages"`;
+      bar.innerHTML = `<p>Get featured, <b>from ${esc(price)}</b></p><a ${href}>Order</a>`;
       document.body.appendChild(bar);
       document.documentElement.classList.add("has-getbar");
-      const link = bar.querySelector("a");
+      const btn = bar.querySelector("a");
       const inView = new Set();
-      let typing = false;
+      let typing = false, scrolled = false;
       const menuOpen = () => !!document.querySelector(".mobile-menu.open, .menu[data-open], html.buy-step-open");
       const paint = () => {
-        const on = !inView.size && !typing && !menuOpen() && !document.querySelector(".p-sticky");
+        const on = scrolled && !inView.size && !typing && !menuOpen() && !document.querySelector(".p-sticky");
+        if (bar.classList.contains("is-on") === on) return;
         bar.classList.toggle("is-on", on);
         bar.setAttribute("aria-hidden", String(!on));
-        link.tabIndex = on ? 0 : -1;
+        btn.tabIndex = on ? 0 : -1;
+      };
+      bar.setAttribute("aria-hidden", "true"); btn.tabIndex = -1;
+      // A short scroll: 320px, less on short pages; a page that barely scrolls shows it right away.
+      const onScroll = () => {
+        const vh = window.innerHeight || 800, max = document.documentElement.scrollHeight - vh;
+        const s = (window.scrollY || 0) > (max < 120 ? -1 : Math.min(320, vh * 0.4, max * 0.5));
+        if (s !== scrolled) { scrolled = s; paint(); }
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      // The page's own buy cards and packages: any other buy link, plus the known card and section blocks.
+      const OWN = "#packages, [data-pkg-section], .plans, .lvl-getfeat, .pf-buy, .cta-mini, .feat, a[href*='buy.stripe.com']";
+      let io = null, rescan = 0;
+      const watch = () => {
+        rescan = 0;
+        if (!io) return;
+        document.querySelectorAll(OWN).forEach(el => { if (!bar.contains(el)) io.observe(el); });
+        inView.forEach(el => { if (!el.isConnected) inView.delete(el); });
       };
       if ("IntersectionObserver" in window) {
-        const io = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? inView.add(e.target) : inView.delete(e.target)); paint(); });
-        document.querySelectorAll("#packages, [data-pkg-section], .plans, footer, .footer").forEach(el => io.observe(el));
+        io = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? inView.add(e.target) : inView.delete(e.target)); paint(); });
+        watch();
       }
       const field = el => el && el.matches && el.matches("input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]), textarea, select, [contenteditable]");
       document.addEventListener("focusin", e => { if (field(e.target)) { typing = true; paint(); } });
       document.addEventListener("focusout", () => { setTimeout(() => { typing = field(document.activeElement); paint(); }, 0); });
-      new MutationObserver(paint).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ["class", "data-open"], childList: true });
-      paint();
+      new MutationObserver(muts => {
+        if (!rescan && muts.some(m => m.type === "childList")) rescan = setTimeout(() => { watch(); onScroll(); }, 250);
+        paint();
+      }).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ["class", "data-open"], childList: true });
+      onScroll(); paint();
     } catch (e) {}
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", getBar, { once: true }); else getBar();
