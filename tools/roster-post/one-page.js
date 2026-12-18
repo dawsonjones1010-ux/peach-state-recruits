@@ -4,6 +4,8 @@ const d=JSON.parse(fs.readFileSync(process.argv[2]));const out=process.argv[3]||
 const b64=f=>'data:image/png;base64,'+fs.readFileSync(f).toString('base64');
 const logo=b64(process.env.PSR_LOGO||path.join(__dirname,'..','..','images','logo.png'));
 const slogo=d.logo&&fs.existsSync(d.logo)?b64(d.logo):'';
+// Optional field photo behind the whole post (made by field_bg.py): dark overlay + see-through cards keep the text readable.
+const fld=d.field&&fs.existsSync(d.field)?'data:image/jpeg;base64,'+fs.readFileSync(d.field).toString('base64'):'';
 const T=Object.assign({bg:'#070b14',card:'#0f1626',line:'#1c2640',primary:'#ff8a4c',primary2:'#ffb27d',onPrimary:'#070b14',muted:'#a9b3c6'},d.theme||{});
 const grp=p=>{const t=p.split('/')[0].toUpperCase();return /^(RHP|LHP|P)$/.test(t)?'P':t==='C'?'C':/^(OF|LF|CF|RF)$/.test(t)?'OF':/^(UTL|UT|UTIL|U)$/.test(t)?'UT':'IF'};
 const cls=c=>{c=c.toUpperCase().replace(/\./g,'').replace(/^R-?/,'');return c==='GR'||c==='5TH'?'SR':c};
@@ -57,7 +59,10 @@ td small{color:var(--mu);font-weight:600;font-size:15px;margin-left:4px}
 .ask{background:var(--p);color:var(--on);border-radius:18px;padding:14px 20px}.ask .h{color:var(--on);opacity:.75}.ask p{font-family:"Inter Display",Inter;font-size:25px;font-weight:800;line-height:1.15;margin-top:4px}
 .bar{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--card);border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 52px}
 .bar .src{font-size:13.5px;color:var(--mu);line-height:1.45;max-width:560px}.bar .cta{text-align:right}.bar .cta b{display:block;font-size:24px;font-weight:800;color:var(--ta)}.bar .cta span{display:block;font-size:15px;font-weight:700;margin-top:2px}
-.nopt table{font-size:21px}.nopt td{padding:6px 0}.nopt .card{padding:16px 22px;margin-top:16px}.nopt .fb{margin-top:10px}.nopt .tiles{margin-top:20px}</style><div class="s${PT?'':' nopt'}">
+${fld?`.s{z-index:0}.fld{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 45%,transparent) 0%,color-mix(in srgb,var(--bg) 60%,transparent) 22%,color-mix(in srgb,var(--bg) 74%,transparent) 48%,color-mix(in srgb,var(--bg) 80%,transparent) 100%),url(${fld}) ${d.fieldPos||'center'}/cover}
+.tile,.card,.m1,.bar{background:color-mix(in srgb,var(--card) 76%,transparent);backdrop-filter:blur(10px)}.bar{background:color-mix(in srgb,var(--card) 88%,transparent)}
+.b,h1,.sub,.big,.tag{text-shadow:0 2px 14px rgba(0,0,0,.65)}.tag{text-shadow:none}`:''}
+.nopt table{font-size:21px}.nopt td{padding:6px 0}.nopt .card{padding:16px 22px;margin-top:16px}.nopt .fb{margin-top:10px}.nopt .tiles{margin-top:20px}</style><div class="s${PT?'':' nopt'}">${fld?'<div class="fld"></div>':''}
 <div class="row"><div class="b"><img src="${logo}"><div><strong>Peach State Recruits</strong><span>@peachstaterecruits</span></div></div><div class="tag">${cl} ROSTER BREAKDOWN</div></div>
 <div class="title">${slogo?`<img src="${slogo}">`:''}<div><h1>${d.school}</h1><div class="sub">${d.level}${d.conf?' · '+d.conf:''} · ${d.place} · ${d.season} season roster</div></div></div>
 <div class="big">${head} ${from['4YR']} transferred in from a four-year school and ${from.JUCO} from junior college.</div>
@@ -74,7 +79,7 @@ ${PT?`<div class="two2"><div class="card"><div class="h">DO FRESHMEN PLAY? <smal
 <div class="card"><div class="h">WHERE THEY CAME FROM</div>${[['High school','HS'],['4-year transfer','4YR'],['Junior college','JUCO']].map(([l,k])=>`<div class="fb"><b><span>${l}</span><span>${pct(k)}%</span></b><i><u style="width:${pct(k)}%"></u></i></div>`).join('')}
 <p style="font-size:14px;color:var(--mu);margin-top:10px;line-height:1.4">${from.HS} high school · ${from['4YR']} four-year · ${from.JUCO} JUCO</p></div></div>
 <div class="mean"><div class="m1"><div class="k">${srT}</div><p><b style="color:var(--p2)">CLASS OF ${cl}:</b> ${srT} seniors and grads are in their final season, ${tab[top[0]].SR} of them ${top[1].toLowerCase()}. Projected.</p><div class="chips">${sr.map(([g,l])=>`<span><b>${tab[g].SR}</b> ${tab[g].SR===1?({P:"Pitcher",C:"Catcher",IF:"Infielder",OF:"Outfielder",UT:"Utility"})[g]:l}</span>`).join('')}</div></div></div>
-<div class="bar"><div class="src">Source: official ${d.source.split("/")[0]} roster (checked ${d.checked})${PT?" and "+PT.season+" stats":""}. Redshirts counted in their class.${d.limit?" *Limit applies to D1 schools in the House settlement; some carry exempt players.":""}</div><div class="cta"><b>peachstaterecruits.com</b><span>Free roster check · more schools</span></div></div>
+<div class="bar"><div class="src">Source: official ${d.source.split("/")[0]} roster (checked ${d.checked})${PT?" and "+PT.season+" stats":""}. Redshirts counted in their class.${fld&&d.fieldCredit?" Field photo: "+d.fieldCredit+".":""}${d.limit?" *Limit applies to D1 schools in the House settlement; some carry exempt players.":""}</div><div class="cta"><b>peachstaterecruits.com</b><span>Free roster check · more schools</span></div></div>
 </div>`;
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1080,height:1350}});await p.setContent(html);await p.waitForTimeout(200);
 await p.evaluate(()=>{const s=document.querySelector('.s.nopt');const g=()=>document.querySelector('.bar').getBoundingClientRect().top-document.querySelector('.mean').getBoundingClientRect().bottom;if(s&&g()<4)s.classList.remove('nopt');});

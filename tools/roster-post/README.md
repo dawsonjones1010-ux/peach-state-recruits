@@ -15,3 +15,12 @@ school-evidence-v1.json (recruiting/colleges.js, hub.js, email-ui.js) and the sc
 
 waiting.txt = D1 programs whose 2027 roster was not posted yet (re-check weekly).
 Quality holds: no catchers, pitcher share outside 30-75%, no transfers found, missing logo -> do not publish.
+
+Field background (daily posts): find a photo of the school's own baseball field on its official athletics site
+(stadium/facility page or a home-game photo gallery; a wide shot of the diamond, stands or outfield wall, not a
+rendering or a crowd from another sport). Save it, then:
+    python3 -I /home/claude/rpost/field_bg.py field-src.jpg out/<slug> <athletics site host> [focus_x] [focus_y]
+    python3 -I rebuild.py <slug>
+field_bg.py crops it to 1080x1350, saves out/<slug>/field.jpg (~150 KB) and adds "field" to meta.json; one-page.js
+then puts it behind the post with a dark overlay and see-through cards, and credits it in the footer.
+No usable photo: skip it; the post keeps the plain dark background.
