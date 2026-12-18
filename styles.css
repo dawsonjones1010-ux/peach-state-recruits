@@ -2616,3 +2616,11 @@ footer .ft-legal a,footer a[href*="privacy"],footer a[href*="terms"]{display:inl
 .btn-lg{font-size:22px}
 .btn .btn-from,.btn .mm-price,.btn .btn-price{font-size:.8em}
 .btn .btn-from,.btn .mm-price,.btn .btn-price,.btn small{font-family:var(--body);font-style:normal;font-weight:600;text-transform:none;letter-spacing:0}
+
+/* Dec 18: one-tap "Share this page" button on the profile's top row, opposite All players */
+.pf-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+.pf-top .pf-back{margin-bottom:0}
+.pf-compact .pf-top{margin-bottom:16px}
+.pf-sharebtn{flex:none;min-height:44px;font-size:17px;padding:8px 16px}
+@media (max-width:760px){.pf-compact .pf-top{order:1;margin-bottom:14px}.pf-compact .pf-top .pf-back{order:0}}
+@media (max-width:360px){.pf-sharebtn{font-size:15px;padding:8px 12px}}

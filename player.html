@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&family=Inter:wght@400;500;600;700;800&display=swap"><link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="styles.css?v=111">
+<link rel="stylesheet" href="styles.css?v=112">
 </head>
 <body>
 <a class="skip" href="#app">Skip to profile</a>
@@ -88,7 +88,7 @@
 </dialog>
 
 <script src="config.js?v=56"></script>
-<script src="shared.js?v=77"></script>
+<script src="shared.js?v=78"></script>
 <script>
 (async function () {
   const C = window.PSR_CONFIG, PSR = window.PSR, { esc, coverOrImage, photoFrame, photoSrc, toast, ICON } = PSR;
@@ -304,7 +304,7 @@
       <section class="pf-hero pf-compact dark" id="pTop" aria-labelledby="pName">
         ${p.coverImage ? `<div class="pf-bg" style="background-image:url('${esc(smallCover)}')"></div>` : ""}
         <div class="wrap">
-          <a class="pf-back no-print" href="${base}players.html">${ICON.arrow}All players</a>
+          <div class="pf-top no-print"><a class="pf-back" href="${base}players.html">${ICON.arrow}All players</a><button class="btn btn-line btn-sm pf-sharebtn" id="pfShare" type="button">${ICON.share}<span id="pfShareT">Share this page</span></button></div>
           ${pfp}
           <div class="p-kicker">${isPotw ? `<span class="potw-chip">Player of the Week</span>` : ""}${cls ? `<span class="hot">${esc(cls)}</span>` : ""}</div>
           <h1 class="pf-name" id="pName">${esc(p.name)}</h1>
@@ -363,7 +363,7 @@
     const setSticky = (show) => { const on = !!(show && !footerInView && !ownerView); ps.classList.toggle("show", on); ps.setAttribute("aria-hidden", String(!on)); ps.querySelectorAll("a,button").forEach(b => b.tabIndex = on ? 0 : -1); };
     setSticky(false);
     // The profile's own player (signed in) doesn't get asked to buy on their own page.
-    if (PSR.ownPlayerSlug) PSR.ownPlayerSlug().then(s => { if (s && s === p.slug) { ownerView = true; const c = app.querySelector(".pf-buy"); if (c) c.remove(); setSticky(false); } }).catch(() => {});
+    if (PSR.ownPlayerSlug) PSR.ownPlayerSlug().then(s => { if (s && s === p.slug) { ownerView = true; const st = document.getElementById("pfShareT"); if (st) st.textContent = "Share your page"; const c = app.querySelector(".pf-buy"); if (c) c.remove(); setSticky(false); } }).catch(() => {});
     if ("IntersectionObserver" in window) {
       stickyIO = new IntersectionObserver(es => {
         es.forEach(e => { if (e.target === filmEl) pastFilm = !e.isIntersecting && e.boundingClientRect.top < 0; else if (e.target === cardEl) cardInView = e.isIntersecting; });
@@ -384,6 +384,16 @@
       onScroll();
     }
 
+    // One-tap share near the top: phones open the share sheet, computers copy the link.
+    document.getElementById("pfShare").addEventListener("click", async () => {
+      try { PSR.track("share_click", ownerView ? "owner" : "visitor"); } catch (_) {}
+      const phone = matchMedia("(pointer: coarse)").matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      if (phone && navigator.share) {
+        try { await navigator.share({ title: `${p.name} | Peach State Recruits`, text: `Check out ${p.name}'s highlight film`, url: shareUrl }); return; }
+        catch (e) { if (e && e.name === "AbortError") return; }
+      }
+      PSR.copyText(shareUrl, "Link copied");
+    });
     const share = () => PSR.shareLink(shareUrl, `${p.name} | Peach State Recruits`, `${p.name}, ${["baseball " + (p.position || "player"), cls].filter(Boolean).join(", ")}`);
     document.getElementById("watchBtn").addEventListener("click", e => {
       e.preventDefault();
