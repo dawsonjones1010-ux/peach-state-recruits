@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<!-- Source for images/upload-preview-v2.png (1200x630 link preview for /upload/).
+     Render: node tools/og/render-og.js tools/og/upload-preview.html images/upload-preview-v2.png
+     The cover is a made-up sample player. The pitcher is a flat silhouette (sample-pitcher.png), not a real player. -->
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800&family=Barlow:wght@500;600;700&family=Kaushan+Script&display=block">
+<style>
+:root{--night:#0c162c;--navy:#14213d;--deep:#0a1226;--line:rgba(255,255,255,.14);--white:#f6f7f9;--muted:#aab3c3;--peach:#f2803f;--peach-lt:#f7a774;--dirt:#8a4a26;
+  --display:"Barlow Condensed",sans-serif;--body:"Barlow",sans-serif;--script:"Kaushan Script",cursive}
+*{box-sizing:border-box;margin:0}
+html,body{width:1200px;height:630px;overflow:hidden}
+body{background:var(--night);color:var(--white);font-family:var(--body);position:relative}
+.field{position:absolute;inset:0;background:
+  radial-gradient(circle at 1010px 900px, transparent 0 520px, rgba(255,255,255,.05) 521px 523px, transparent 524px),
+  linear-gradient(180deg,var(--navy) 0%,var(--night) 100%)}
+
+/* left: the offer */
+.copy{position:absolute;left:64px;top:0;bottom:0;width:624px;display:flex;flex-direction:column;justify-content:center}
+h1{font-family:var(--display);font-weight:800;font-style:italic;text-transform:uppercase;font-size:116px;line-height:.86;letter-spacing:.005em;white-space:nowrap}
+.sub{margin-top:26px;max-width:470px;font-size:27px;line-height:1.3;font-weight:500;color:var(--muted)}
+.price{margin-top:34px;align-self:flex-start;display:inline-flex;align-items:baseline;gap:12px;background:var(--peach);color:var(--night);border-radius:12px;padding:12px 24px 14px}
+.price b{font-family:var(--display);font-weight:800;font-style:italic;font-size:40px;line-height:1}
+.price span{font-weight:700;font-size:25px}
+
+/* right: the sample cover, 4:5 like a real feature */
+.cover{position:absolute;left:712px;top:44px;width:432px;height:540px;border:6px solid #fff;border-radius:14px;overflow:hidden;transform:rotate(2.5deg);
+  box-shadow:0 34px 56px -20px rgba(0,0,0,.75)}
+.sky{position:absolute;inset:0;background:
+  radial-gradient(ellipse 70% 26% at 58% 66%, rgba(242,128,63,.95) 0%, rgba(242,128,63,.45) 45%, transparent 100%),
+  linear-gradient(180deg,#0f1a33 0%,#1a2a4c 46%,#2b3557 60%,#1a2440 72%,var(--deep) 100%)}
+.ground{position:absolute;left:-10%;right:-10%;bottom:-120px;height:250px;border-radius:50%;background:radial-gradient(ellipse at 56% 30%, var(--dirt) 0%, #5a2f1a 45%, var(--deep) 75%)}
+.pitcher{position:absolute;left:86px;bottom:46px;height:384px;width:auto;filter:drop-shadow(-2px -1px 0 var(--peach-lt)) drop-shadow(0 0 8px rgba(242,128,63,.28))}
+.name{position:absolute;left:20px;top:16px;font-family:var(--display);font-weight:800;font-style:italic;text-transform:uppercase;font-size:84px;line-height:.86;letter-spacing:.005em}
+.bar{position:absolute;left:0;top:172px;background:var(--peach);color:var(--night);font-family:var(--display);font-weight:800;font-style:italic;font-size:27px;line-height:1;padding:7px 16px 7px 20px;border-radius:0 6px 6px 0}
+.school{position:absolute;left:20px;top:216px;font-family:var(--display);font-weight:800;font-style:italic;text-transform:uppercase;font-size:25px;letter-spacing:.01em}
+.mark{position:absolute;right:16px;top:20px;font-family:var(--script);font-size:19px;color:var(--white)}
+.stat{position:absolute;left:18px;bottom:22px;width:104px;height:104px;border-radius:50%;background:var(--night);border:3px solid var(--peach);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.stat b{font-family:var(--display);font-weight:800;font-style:italic;font-size:46px;line-height:.9}
+.stat span{margin-top:2px;font-weight:700;font-size:14px;color:var(--peach)}
+.logo{position:absolute;right:14px;bottom:14px;width:54px;height:54px;border-radius:50%;border:2px solid rgba(255,255,255,.85)}
+</style></head><body>
+<div class="field"></div>
+<div class="copy">
+  <h1>Free preview<br>before<br>you pay</h1>
+  <p class="sub">Send a photo and your best clips. We build your graphic and you see it first.</p>
+  <div class="price"><b>$25</b><span>only if you love it</span></div>
+</div>
+<div class="cover">
+  <div class="sky"></div>
+  <div class="ground"></div>
+  <img class="pitcher" src="sample-pitcher.png" alt="">
+  <div class="name">Your<br>Name</div>
+  <div class="bar">2028 | RHP</div>
+  <div class="school">Your School</div>
+  <div class="mark">Peach State Recruits</div>
+  <div class="stat"><b>86</b><span>MPH FB</span></div>
+  <img class="logo" src="../../images/logo-160.png" alt="">
+</div>
+</body></html>
