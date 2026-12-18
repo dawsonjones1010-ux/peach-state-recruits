@@ -2624,3 +2624,13 @@ footer .ft-legal a,footer a[href*="privacy"],footer a[href*="terms"]{display:inl
 .pf-sharebtn{flex:none;min-height:44px;font-size:17px;padding:8px 16px}
 @media (max-width:760px){.pf-compact .pf-top{order:1;margin-bottom:14px}.pf-compact .pf-top .pf-back{order:0}}
 @media (max-width:360px){.pf-sharebtn{font-size:15px;padding:8px 12px}}
+
+/* Dec 18: written guide on colleges.html (how to build a list, common questions) */
+.seo-guide > p{max-width:72ch;font-size:16px;line-height:1.6;color:var(--text-2);margin:0 0 12px}
+.seo-guide h3{font-size:clamp(20px,2.4vw,24px);margin:22px 0 6px}
+.seo-steps{margin:0 0 8px;padding-left:22px;display:grid;gap:10px;max-width:72ch;font-size:16px;line-height:1.6;color:var(--text-2)}
+.seo-steps b{color:var(--text)}
+.seo-guide a{color:var(--peach-ink);font-weight:700}
+.pf-fml-card .pf-fml-more{margin-top:10px}
+.pf-fml-more a{color:#fff;font-weight:700;text-decoration:underline;text-decoration-color:var(--peach);text-decoration-thickness:2px;text-underline-offset:3px}
+.pf-fml-more a:hover{color:var(--peach)}

@@ -32,7 +32,7 @@ def from_rows(rows):
              "gradYear": r.get("grad_year"), "school": r.get("school"), "team": r.get("team"),
              "location": r.get("location"), "headline": r.get("headline") or "", "cover": r.get("cover_url") or "",
              "report": r.get("report") or "", "coachReport": r.get("coach_report") or "",
-             "height": r.get("height") or "", "weight": r.get("weight") or "",
+             "height": r.get("height") or "", "weight": r.get("weight") or "", "stats": r.get("stats"),
              "measurables": r.get("measurables") or [x for x in [r.get("height") and {"label": "Height", "value": r["height"]}, r.get("weight") and {"label": "Weight", "value": r["weight"]}] if x],
              "metrics": [], "postUrl": r.get("post_url") or "", "featuredRank": r.get("featured_rank"),
              "featureDate": r.get("feature_date") or "", "postedAt": r.get("posted_at") or "",
@@ -224,38 +224,15 @@ def _num(v):
     m = re.search(r"\d+(?:\.\d+)?", str(v or ""))
     return m.group(0) if m else ""
 
-def title_metric(p):
-    """One real, public metric for the search title, or "" (never invented). Order: the verified/unverified
-    metrics saved for the player, then the figure stated in the player's own write-up. Pitchers lead with
-    fastball velocity, everyone else with exit velocity. Examples: '85 mph FB', '94 mph exit velo'."""
-    toks = pos_tokens(p)
-    pitcher_first = bool(toks) and toks[0] in {"P", "RHP", "LHP"}
-    found = {}
-    ms = [m for m in (p.get("metrics") or []) if isinstance(m, dict) and _num(m.get("value"))]
-    for m in sorted(ms, key=lambda m: not m.get("verified")):  # verified first
-        lab = str(m.get("label") or "").lower()
-        n = _num(m["value"])
-        if re.search(r"\b(fb|fastball)\b", lab): found.setdefault("fb", f"{n} mph FB")
-        elif re.search(r"exit", lab): found.setdefault("ev", f"{n} mph exit velo")
-        elif re.search(r"60", lab): found.setdefault("sixty", f"{n} 60-yard")
-        elif re.search(r"pop", lab): found.setdefault("pop", f"{n} pop time")
-    text = EMOJI.sub("", " ".join([p.get("coachReport") or "", p.get("report") or "", p.get("headline") or ""]))
-    m = re.search(r"(\d{2,3}(?:\.\d)?)\s*mph\s+(?:top\s+)?exit\s+velo", text, re.I) or re.search(r"exit\s+velo(?:city)?[^.\n]{0,15}?(\d{2,3}(?:\.\d)?)\s*mph", text, re.I)
-    if m: found.setdefault("ev", f"{m.group(1)} mph exit velo")
-    m = re.search(r"fastball[^.\n]{0,30}?(\d{2,3}(?:\.\d)?)\s*mph", text, re.I)
-    if m: found.setdefault("fb", f"{m.group(1)} mph FB")
-    order = ["fb", "ev", "sixty", "pop"] if pitcher_first else ["ev", "fb", "sixty", "pop"]
-    for k in order:
-        if k in found: return found[k]
-    return ""
-
 def title_pos(p, n=2):
     return "/".join(pos_tokens(p)[:n])
 
 def size_text(p):
     """'6'4", 195 lb' from the profile's own height and weight (bare weights get 'lb')."""
-    h = str(p.get("height") or "").strip()
-    w = str(p.get("weight") or "").strip()
+    meas = {str(m.get("label") or "").strip().lower(): str(m.get("value") or "").strip()
+            for m in (p.get("measurables") or []) if isinstance(m, dict)}
+    h = str(p.get("height") or meas.get("height") or "").strip()
+    w = str(p.get("weight") or meas.get("weight") or "").strip()
     if w and re.fullmatch(r"\d+(?:\.\d+)?", w):
         w += " lb"
     return ", ".join(x for x in [h, w] if x)
@@ -276,41 +253,81 @@ def school_or_team(p):
     return clean_school(p) or str(p.get("team") or "").strip()
 
 def search_title(p):
-    """'[Name], [Year] [POS], [School or team] | Peach State Recruits', about 60 characters.
-    Example: 'Cavanaugh "Cav" Bell, 2032 C/1B, PDG Academy | Peach State Recruits'. "High School" is written HS.
-    To stay short it drops the second position, then the position, then the year, then the nickname, and last
-    writes the brand as PSR. The school or team always stays."""
-    limit = 68
+    """'[Name] | [Year] [POS] Baseball Profile | Peach State Recruits': the name leads, then the class year and
+    position from the profile (never invented; a missing one is left out). Example:
+    'Romeo Briones | 2028 1B/OF Baseball Profile | Peach State Recruits'. To stay near 70 characters it keeps
+    one position instead of two, then drops the nickname. The brand always stays."""
+    limit = 72
     yr = str(p.get("gradYear") or "")
-    where = short_school(school_or_team(p) or str(p.get("location") or "").strip())
-    p1, p2 = title_pos(p, 1), title_pos(p)
-    mids = [" ".join(x for x in pair if x) for pair in [(yr, p2), (yr, p1), (yr, ""), ("", p1), ("", "")]]
-    cands = [", ".join(x for x in [name, mid, where] if x) + f" | {brand}"
-             for brand in ("Peach State Recruits", "PSR") for name in (display_name(p), p["name"]) for mid in mids]
+    cands = []
+    for name in (display_name(p), p["name"]):
+        for pos in (title_pos(p), title_pos(p, 1)):
+            mid = " ".join(x for x in [yr, pos] if x)
+            cands.append(f"{name} | {(mid + ' ') if mid else ''}Baseball Profile | Peach State Recruits")
     for t in cands:
         if len(t) <= limit:
             return t
     return min(cands, key=len)
 
+STAT_WORDS = {"ERA": "ERA", "AVG": "AVG", "BA": "AVG", "OBP": "OBP", "OPS": "OPS", "SLG": "SLG", "K": "strikeouts",
+              "SO": "strikeouts", "HR": "home runs", "RBI": "RBI", "SB": "stolen bases", "W": "wins", "SV": "saves"}
+
+def page_numbers(p, n=2):
+    """The player's best n numbers that the profile page itself shows, best first, never invented.
+    Performance figures lead (the metrics saved for the player, else the figure in their own write-up):
+    pitchers start with fastball velocity, everyone else with exit velocity, then 60 time, pop time and arm
+    velocity. Season stats come next, then height and weight. Example: ['74 mph fastball', '5'8"']."""
+    toks = pos_tokens(p)
+    pitcher_first = bool(toks) and toks[0] in {"P", "RHP", "LHP"}
+    found = {}
+    ms = [m for m in (p.get("metrics") or []) if isinstance(m, dict) and _num(m.get("value"))]
+    for m in sorted(ms, key=lambda m: not m.get("verified")):  # verified first
+        lab = str(m.get("label") or "").lower()
+        v = _num(m["value"])
+        if re.search(r"\b(fb|fastball)\b", lab): found.setdefault("fb", f"{v} mph fastball")
+        elif re.search(r"exit", lab): found.setdefault("ev", f"{v} mph exit velo")
+        elif re.search(r"60", lab): found.setdefault("sixty", f"{v} sec 60-yard dash")
+        elif re.search(r"pop", lab): found.setdefault("pop", f"{v} sec pop time")
+        elif re.search(r"\b(of|if|inf)\b.*velo", lab): found.setdefault("arm", f"{v} mph {lab.split()[0].upper()} velo")
+    text = EMOJI.sub("", " ".join([p.get("coachReport") or "", p.get("report") or "", p.get("headline") or ""]))
+    gap = r"(?:(?!\band\b|\bwith\b)[^.\n\d]){0,%d}?"  # a few words, no other number or clause in between
+    m = re.search(r"(\d{2,3}(?:\.\d)?)\s*mph\s+(?:(?:top|max|peak)\s+)?exit\s+velo", text, re.I) or re.search(r"exit\s+velo(?:city)?" + gap % 15 + r"(\d{2,3}(?:\.\d)?)\s*mph", text, re.I)
+    if m: found.setdefault("ev", f"{m.group(1)} mph exit velo")
+    m = re.search(r"fastball" + gap % 30 + r"(\d{2,3}(?:\.\d)?)\s*mph", text, re.I)
+    if m: found.setdefault("fb", f"{m.group(1)} mph fastball")
+    m = re.search(r"\b(\d\.\d{1,2})\s*(?:sec(?:ond)?s?\s+)?pop\s+time", text, re.I)
+    if m: found.setdefault("pop", f"{m.group(1)} sec pop time")
+    order = ["fb", "ev", "sixty", "pop", "arm"] if pitcher_first else ["ev", "fb", "sixty", "pop", "arm"]
+    out = [found[k] for k in order if k in found]
+    st = p.get("stats") if isinstance(p.get("stats"), dict) else None
+    if st and st.get("columns") and st.get("rows"):
+        row = st["rows"][0]
+        for word in ("ERA", "AVG", "BA", "OBP", "OPS", "SLG", "K", "SO", "HR", "RBI", "SB", "W", "SV"):
+            cols = [str(c).strip().upper() for c in st["columns"]]
+            if word in cols and cols.index(word) < len(row) and _num(row[cols.index(word)]):
+                out.append(f"{str(row[cols.index(word)]).strip()} {STAT_WORDS[word]}")
+    out += [x for x in size_text(p).split(", ") if x]
+    return out[:n]
+
 def search_description(p):
-    """Search snippet that gives a reason to click: the film, then the facts on file (metric, size, school)."""
-    pos = re.sub(r"\s*/\s*", "/", (p.get("position") or "").strip())
-    cls = f"Class of {p['gradYear']}" if p.get("gradYear") else ""
+    """Search snippet: the school (or team, or hometown), the player's best two numbers from the page, then
+    what the page is. Example: 'Helix High School, California. 82 mph fastball, 6'1". Romeo Briones's highlight
+    film, coach summary and scouting report on Peach State Recruits.' 158 characters at most."""
     school = school_or_team(p)
-    metric = title_metric(p)
-    size = size_text(p)
-    who = " ".join(x for x in [cls, pos] if x)
-    lead = f"Watch {display_name(p)}'s highlight film" + (f": {who}" if who else "")
-    facts = ", ".join(x for x in [metric.replace(" mph FB", " mph fastball").replace(" 60-yard", " 60-yard dash") if metric else "", size] if x)
-    where = (f" at {school}" + (f" ({p['location']})" if p.get("location") else "")) if school else (f" from {p['location']}" if p.get("location") else "")
-    short = (f" at {school}") if school else ""
-    for wh in (where, short):  # the school or team always stays in the snippet
-        for fx in (facts, metric.replace(" mph FB", " mph fastball") if metric else "", ""):
-            for tail in (" Full scouting report and metrics.", " Scouting report.", ""):
-                cand = lead + wh + "." + (f" {fx}." if fx else "") + tail
-                if len(cand) <= 158:
-                    return cand
-    return (lead + short + ".")[:158]
+    loc = str(p.get("location") or "").strip()
+    nums = ", ".join(page_numbers(p))
+    name = display_name(p)
+    wheres = ([f"{school}, {loc}", school] if school and loc else [school or loc])
+    tails = ([f"{name}'s highlight film, coach summary and scouting report on Peach State Recruits."] if p.get("coachReport") else []) + [
+             f"{name}'s highlight film and scouting report on Peach State Recruits.",
+             f"{p['name']}'s highlight film and scouting report on Peach State Recruits.",
+             f"{p['name']}'s highlight film on Peach State Recruits."]
+    for tail in tails:  # the hometown goes before the line on what the page is
+        for where in wheres:
+            cand = " ".join(x for x in [f"{where}." if where else "", f"{nums}." if nums else "", tail] if x)
+            if len(cand) <= 158:
+                return cand
+    return cand[:158]
 
 def person_jsonld(p, url, img):
     """schema.org ProfilePage about the player, so search engines read the profile as a person."""
