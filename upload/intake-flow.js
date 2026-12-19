@@ -17,6 +17,21 @@
     "stats", "clip_links", "notes", "parent_ok", "metrics", "additional_info", "source"
   ];
 
+  // Optional height (feet + inches selects) and weight (lbs) from the upload pages.
+  // Returns the strings saved to order_intake ("6'1\"" and "175"), or an error and the field to fix.
+  function playerSize(feet, inches, weight) {
+    const ft = String(feet == null ? "" : feet).trim(), inch = String(inches == null ? "" : inches).trim();
+    const wt = String(weight == null ? "" : weight).trim().replace(/\s*(lbs?|pounds)\.?$/i, "").trim();
+    if (ft && !/^[4-7]$/.test(ft)) return { error: "Choose the height in feet.", field: "feet" };
+    if (inch && !/^(\d|1[01])$/.test(inch)) return { error: "Choose the height in inches.", field: "inches" };
+    if (ft && !inch) return { error: "Choose inches for the height too (0 if it's even, like 6'0\").", field: "inches" };
+    if (inch && !ft) return { error: "Choose feet for the height too.", field: "feet" };
+    if (wt && !(/^\d{2,3}$/.test(wt) && Number(wt) >= 70 && Number(wt) <= 400)) {
+      return { error: "Enter the weight in pounds, like 175.", field: "weight" };
+    }
+    return { height: ft ? ft + "'" + inch + '"' : null, weight: wt || null };
+  }
+
   function safeName(name, fallback, len) {
     let s = String(name || "").toLowerCase().replace(/[^a-z0-9.]+/g, "-").replace(/^-+|-+$/g, "");
     s = s.slice(-len).replace(/^[-.]+/, "");
@@ -296,6 +311,7 @@
 
   return {
     safeName: safeName,
+    playerSize: playerSize,
     coverPath: coverPath,
     clipPath: clipPath,
     fileMeta: fileMeta,

@@ -12,16 +12,16 @@
 <meta property="og:title" content="See your feature before you pay | Peach State Recruits">
 <meta property="og:description" content="Send a photo and your best clips. We build your graphic and you preview it first. $25 only if you love it.">
 <meta property="og:url" content="https://peachstaterecruits.com/upload/">
-<meta property="og:image" content="https://peachstaterecruits.com/images/upload-preview-v2.png">
-<meta property="og:image:secure_url" content="https://peachstaterecruits.com/images/upload-preview-v2.png">
+<meta property="og:image" content="https://peachstaterecruits.com/images/upload-preview-v3.png">
+<meta property="og:image:secure_url" content="https://peachstaterecruits.com/images/upload-preview-v3.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Sample player feature cover reading Your Name, 2028 RHP, Your School, next to the words Free preview before you pay">
+<meta property="og:image:alt" content="Sample player feature cover reading Your Name, 2028 RHP, 6 foot 1, 175 pounds, Your School, next to the words Free preview before you pay">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="See your feature before you pay | Peach State Recruits">
 <meta name="twitter:description" content="Send a photo and your best clips. We build your graphic and you preview it first. $25 only if you love it.">
-<meta name="twitter:image" content="https://peachstaterecruits.com/images/upload-preview-v2.png">
-<meta name="twitter:image:alt" content="Sample player feature cover reading Your Name, 2028 RHP, Your School, next to the words Free preview before you pay">
+<meta name="twitter:image" content="https://peachstaterecruits.com/images/upload-preview-v3.png">
+<meta name="twitter:image:alt" content="Sample player feature cover reading Your Name, 2028 RHP, 6 foot 1, 175 pounds, Your School, next to the words Free preview before you pay">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
 <link rel="icon" sizes="any" href="/favicon.ico">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
@@ -32,7 +32,7 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&family=Inter:wght@400;500;600;700;800&display=swap"><link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="/styles.css?v=113">
 <link rel="stylesheet" href="/recruiting/rec.css?v=63">
-<link rel="stylesheet" href="/upload/upload.css?v=10">
+<link rel="stylesheet" href="/upload/upload.css?v=11">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -55,6 +55,11 @@
       <div class="od-grid">
         <label>Position(s)<input name="position" id="upPos" required maxlength="60" placeholder="e.g. SS/RHP" autocapitalize="characters"></label>
         <label>Class (graduation year)<select name="grad_year" id="upYear" required><option value="" selected disabled>Choose a year</option><option value="2026">2026</option><option value="2027">2027</option><option value="2028">2028</option><option value="2029">2029</option><option value="2030">2030</option><option value="2031">2031</option><option value="2032">2032</option><option value="2033">2033</option></select></label>
+      </div>
+      <div class="od-grid">
+        <div class="up-field" role="group" aria-labelledby="upHtL"><span class="up-field-l" id="upHtL">Height (optional)</span>
+          <div class="up-pair"><select name="height_ft" id="upHtFt" aria-label="Height, feet"><option value="" selected>Feet</option><option value="4">4 ft</option><option value="5">5 ft</option><option value="6">6 ft</option><option value="7">7 ft</option></select><select name="height_in" id="upHtIn" aria-label="Height, inches"><option value="" selected>Inches</option><option value="0">0 in</option><option value="1">1 in</option><option value="2">2 in</option><option value="3">3 in</option><option value="4">4 in</option><option value="5">5 in</option><option value="6">6 in</option><option value="7">7 in</option><option value="8">8 in</option><option value="9">9 in</option><option value="10">10 in</option><option value="11">11 in</option></select></div></div>
+        <label>Weight (optional)<span class="up-unit-box"><input name="weight" id="upWt" type="text" inputmode="numeric" maxlength="3" placeholder="175" autocomplete="off" aria-describedby="upWtU"><span class="up-unit" id="upWtU">lbs</span></span></label>
       </div>
       <label>School<input name="school" id="upSchool" required maxlength="160" autocomplete="off" autocapitalize="words" placeholder="High school or current school"></label>
       <label>Instagram @<input name="player_instagram" id="upIg" required maxlength="61" placeholder="@handle" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off"><span class="od-hint">The player's Instagram, so we can tag it.</span></label>
@@ -118,8 +123,8 @@
 <script src="/config.js?v=56"></script>
 <script src="/shared.js?v=78"></script>
 <script src="/upload/send.js?v=1"></script>
-<script src="/upload/intake-flow.js?v=1"></script>
-<script src="/upload/upload.js?v=9"></script>
+<script src="/upload/intake-flow.js?v=2"></script>
+<script src="/upload/upload.js?v=10"></script>
 <script>document.getElementById("copy").textContent = "\u00a9 " + new Date().getFullYear() + " Peach State Recruits";</script>
 </body>
 </html>

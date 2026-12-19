@@ -2,7 +2,8 @@
    Files go to the private "order-uploads" bucket under intake/<row id>/. The player's details are written to
    public.order_intake before the files finish, so a stopped upload is still listed and still notifies once.
    Later files update that same row. Visitors cannot read the row. Rows are tagged source = 'dm_upload'.
-   Collects only: photo, clips (one slot each) plus optional backup clip links, player name, position, class (grad year), school, Instagram @, and optional additional information. */
+   Collects only: photo, clips (one slot each) plus optional backup clip links, player name, position, class (grad year), optional height (feet and inches) and weight (lbs), school, Instagram @,
+   and optional additional information. */
 (function () {
   "use strict";
   const C = window.PSR_CONFIG || {}, form = document.getElementById("upForm");
@@ -127,6 +128,12 @@
     if (!/^[A-Za-z0-9._]{1,30}$/.test(ig)) return say("Enter the Instagram handle with letters, numbers, periods or underscores, like @name.", true);
 
     if (!window.PSR_INTAKE) return say("The page couldn't load the uploader. Refresh and try again.", true);
+    const size = window.PSR_INTAKE.playerSize(v("height_ft"), v("height_in"), v("weight"));
+    if (size.error) {
+      const bad = $({ feet: "upHtFt", inches: "upHtIn", weight: "upWt" }[size.field]);
+      if (bad) bad.focus();
+      return say(size.error, true);
+    }
     const btn = $("upSubmit"); btn.disabled = true;
     const total = photo.size + clips.reduce((a, c) => a + c.size, 0); let done = 0;
     if (draft) draft.save();
@@ -143,6 +150,7 @@
           source: "dm_upload", package: PKG,
           buyer_name: v("player_name"),          // required by the table; reuses the player's name, no extra contact is collected
           player_name: v("player_name"), grad_year: year, position: v("position"), school: v("school"),
+          height: size.height, weight: size.weight,
           player_instagram: ig,
           additional_info: v("additional_info").slice(0, 2000) || null,
           clip_links: links || null

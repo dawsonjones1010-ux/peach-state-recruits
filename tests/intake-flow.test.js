@@ -291,3 +291,35 @@ test("both upload pages use the shared flow and do not insert after the files", 
   assert.match(admin, /Additional information/);
   assert.equal(admin.includes("upload_token_hash"), false);
 });
+
+test("playerSize turns the optional height and weight fields into saved strings", () => {
+  const { playerSize } = require("../upload/intake-flow.js");
+  assert.deepEqual(playerSize("6", "1", "175"), { height: "6'1\"", weight: "175" });
+  assert.deepEqual(playerSize("5", "0", " 145 lbs"), { height: "5'0\"", weight: "145" });
+  assert.deepEqual(playerSize("", "", ""), { height: null, weight: null });
+  assert.deepEqual(playerSize(null, undefined, null), { height: null, weight: null });
+  assert.equal(playerSize("6", "", "").field, "inches");
+  assert.equal(playerSize("", "4", "").field, "feet");
+  assert.equal(playerSize("6", "2", "abc").field, "weight");
+  assert.equal(playerSize("", "", "60").field, "weight");
+  assert.equal(playerSize("9", "1", "").field, "feet");
+  for (const ok of [playerSize("7", "11", "400"), playerSize("4", "0", "70")]) {
+    assert.ok(ok.height.length <= 20 && ok.weight.length <= 20);
+  }
+});
+
+test("both upload pages ask for optional height and weight and send them", () => {
+  const root = path.join(__dirname, "..");
+  for (const rel of ["upload/index.html", "upload/pro/index.html"]) {
+    const html = fs.readFileSync(path.join(root, rel), "utf8");
+    assert.match(html, /name="height_ft"/, rel);
+    assert.match(html, /name="height_in"/, rel);
+    assert.match(html, /name="weight"/, rel);
+    assert.match(html, /Height \(optional\)/, rel);
+    assert.match(html, /Weight \(optional\)/, rel);
+    assert.equal(/name="(height_ft|height_in|weight)"[^>]*required/.test(html), false, rel);
+  }
+  const src = fs.readFileSync(path.join(root, "upload/upload.js"), "utf8");
+  assert.match(src, /playerSize\(v\("height_ft"\), v\("height_in"\), v\("weight"\)\)/);
+  assert.match(src, /height: size\.height, weight: size\.weight/);
+});

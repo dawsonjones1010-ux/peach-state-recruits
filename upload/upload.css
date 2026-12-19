@@ -60,3 +60,11 @@ body:has(main.up-page) footer{padding-top:40px}
 .up-page .up-slot[hidden]{display:none}
 .up-page .up-add{min-height:52px}
 .up-page .up-add[hidden]{display:none}
+
+/* Optional height (feet + inches) and weight (lbs), beside the other player info */
+.up-page .up-field{display:grid;gap:6px;align-content:start;font-weight:600}
+.up-page .up-field-l{font-weight:600;font-size:15px}
+.up-page .up-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.up-page .up-unit-box{position:relative;display:block}
+.up-page .up-unit-box input{padding-right:46px}
+.up-page .up-unit{position:absolute;right:13px;top:50%;transform:translateY(-50%);font-weight:500;color:var(--text-2);pointer-events:none}
