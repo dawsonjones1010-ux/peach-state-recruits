@@ -151,6 +151,7 @@
         sb, storage: window.sessionStorage, sessionKey,
         row: {
           source: "dm_upload", package: PKG,
+          ref_username: (window.PSR && window.PSR.buyStep && window.PSR.buyStep.currentRef(null)) || null,
           buyer_name: v("player_name"),          // required by the table; reuses the player's name, no extra contact is collected
           player_name: v("player_name"), grad_year: year, position: v("position"), school: v("school"),
           height: size.height, weight: size.weight,

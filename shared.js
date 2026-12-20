@@ -987,8 +987,10 @@
   // Stripe keeps only letters, digits, '-' and '_' in client_reference_id, so '.' travels as '-' (handles never contain '-').
   // The payment-alert function reverses this (supabase/functions/stripe-payment-alert/instagram.ts).
   function igRefId(h) { return "ig_" + String(h).toLowerCase().replace(/\./g, "-"); }
-  // ---- Referrals: https://peachstaterecruits.com/?ref=<past buyer's Instagram handle> ----
-  // The referrer is remembered on this device for 30 days (newest link wins) and rides along to Stripe in the same
+  // ---- Referrals: https://peachstaterecruits.com/?ref=<Peach State account username> ----
+  // Only a real account username counts (referral_code_ok checks public.usernames; the database checks again on every
+  // order, checkout start and referral row). The referrer is remembered on this device for 30 days (newest valid link
+  // wins) and rides along to Stripe in the same
   // client_reference_id as the buyer: ig_<buyer>--ref-<referrer>. Encoded handles never contain "--" (no ".." in a
   // handle), so the payment-alert function can split it safely. The buyer pays the normal price; nothing changes in Stripe.
   const REF_KEY = "psr_ref", REF_DAYS = 30;
@@ -1001,20 +1003,42 @@
     if (!/^[a-z0-9_.]{3,20}$/.test(u) || /^[._]|[._]$/.test(u) || /\.\./.test(u)) return { ok: false, msg: "Usernames are 3 to 20 letters, numbers, dots or underscores." };
     return { ok: true, handle: u };
   }
+  // Is this a real account username? true / false, or null when the check couldn't run (offline, no database).
+  const refChecks = {}, refPending = {};
+  function refCodeOk(handle) {
+    const r = normUsername(handle);
+    if (!r.ok) return Promise.resolve(false);
+    if (refChecks[r.handle] !== undefined) return Promise.resolve(refChecks[r.handle]);
+    if (!hasDb()) return Promise.resolve(null);
+    if (refPending[r.handle]) return refPending[r.handle];
+    return refPending[r.handle] = fetch(`${C().supabaseUrl}/rest/v1/rpc/referral_code_ok`, {
+      method: "POST", headers: { apikey: C().supabaseAnonKey, Authorization: `Bearer ${C().supabaseAnonKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ p_code: r.handle })
+    }).then(res => res.ok ? res.json() : null).then(v => {
+      if (v === true || v === false) refChecks[r.handle] = v;
+      return v === true || v === false ? v : null;
+    }).catch(() => null).finally(() => { delete refPending[r.handle]; });
+  }
   function captureRef() {
     try {
       const raw = new URLSearchParams(window.location.search).get("ref");
       if (!raw) return;
       const r = normUsername(raw);
       if (!r.ok) return;
-      localStorage.setItem(REF_KEY, JSON.stringify({ handle: r.handle, at: Date.now() }));
-      track("ref_land", r.handle);
+      // A link only counts once the username is confirmed as a real account; a made-up code is never kept.
+      refCodeOk(r.handle).then(ok => {
+        if (ok !== true) return;
+        try { localStorage.setItem(REF_KEY, JSON.stringify({ handle: r.handle, at: Date.now(), ok: true })); } catch (e) {}
+        track("ref_land", r.handle);
+        const box = buyEl && !buyEl.hidden && buyEl.querySelector("#buyStepRef");
+        if (box && !box.value) box.value = r.handle;
+      });
     } catch (e) {}
   }
   function currentRef(buyer) {
     try {
       const v = JSON.parse(localStorage.getItem(REF_KEY) || "null");
-      if (!v || !v.handle || !normUsername(v.handle).ok) return null;
+      if (!v || !v.handle || v.ok !== true || !normUsername(v.handle).ok) return null;
       if (!(Date.now() - Number(v.at) <= REF_DAYS * 864e5)) { localStorage.removeItem(REF_KEY); return null; }
       return v.handle === buyer ? null : v.handle;
     } catch (e) { return null; }
@@ -1094,6 +1118,8 @@
     el.querySelector("#buyStepForm").addEventListener("submit", e => { e.preventDefault(); submitBuyStep(); });
     el.querySelector("#buyStepIg").addEventListener("input", e => { if (/^\s*@/.test(e.target.value)) e.target.value = e.target.value.replace(/^\s*@+/, ""); setBuyErr(""); });
     el.querySelector("#buyStepRef").addEventListener("input", e => { if (/^\s*@/.test(e.target.value)) e.target.value = e.target.value.replace(/^\s*@+/, ""); setRefErr(""); });
+    // Check a typed username as soon as they leave the box, so "Continue" doesn't wait on it.
+    el.querySelector("#buyStepRef").addEventListener("change", e => { const v = e.target.value.trim(); if (v) refCodeOk(v); });
     el.addEventListener("keydown", e => {
       if (e.key === "Escape") { closeBuyStep(); return; }
       if (e.key !== "Tab") return;
@@ -1143,7 +1169,9 @@
     let last = ""; try { last = localStorage.getItem("psr_buy_ig") || ""; } catch (e) {}
     inp.value = last; setBuyErr("");
     // A friend's referral link (?ref=, kept 30 days) fills in "Who sent you?"; the buyer can change or clear it.
-    el.querySelector("#buyStepRef").value = currentRef(null) || ""; setRefErr("");
+    const savedRef = currentRef(null);
+    if (savedRef && refChecks[savedRef] === undefined) refChecks[savedRef] = true; // confirmed when the link was opened
+    el.querySelector("#buyStepRef").value = savedRef || ""; setRefErr("");
     el.hidden = false;
     document.documentElement.classList.add("buy-step-open");
     // Signed-in visitors: prefill the handle they used last time (their own rows only; the database enforces that).
@@ -1157,13 +1185,14 @@
     }
     setTimeout(() => { try { if (paid) el.querySelector("#buyStepPaidGo").focus(); else { inp.focus(); inp.select(); } } catch (e) {} }, 60);
   }
-  function submitBuyStep() {
+  async function submitBuyStep() {
     if (!buyCtx) return;
     const el = buyStepEl(), inp = el.querySelector("#buyStepIg");
     const r = normHandle(inp.value);
     if (!r.ok) { setBuyErr(r.msg); inp.focus(); return; }
     setBuyErr("");
     inp.value = r.handle;
+    let waited = false;
     try { localStorage.setItem("psr_buy_ig", r.handle); } catch (e) {}
     const refInp = el.querySelector("#buyStepRef");
     let ref = null;
@@ -1171,6 +1200,16 @@
       const rr = normUsername(refInp.value);
       if (!rr.ok) { setRefErr(rr.msg); refInp.focus(); return; }
       if (rr.handle === r.handle) { setRefErr("You can't refer yourself. Leave this blank or enter the friend who sent you."); refInp.focus(); return; }
+      // Only a real Peach State account counts. If the check can't run, go on: the database checks it again.
+      let ok = refChecks[rr.handle];
+      if (ok === undefined) {
+        const gb = el.querySelector(".buy-step-go"), was = gb.textContent;
+        if (gb.disabled) return;
+        waited = true; gb.disabled = true; gb.textContent = "Checking username...";
+        ok = await refCodeOk(rr.handle);
+        gb.disabled = false; gb.textContent = was;
+      }
+      if (ok === false) { setRefErr("We can't find that username. Check the spelling, or leave this blank."); refInp.focus(); return; }
       setRefErr(""); refInp.value = rr.handle; ref = rr.handle;
     }
     // Checkout started: the handle passed and the payment page is about to open (detail: package id).
@@ -1182,7 +1221,8 @@
     const go = el.querySelector(".buy-step-go"); go.disabled = true; go.textContent = "Opening secure checkout...";
     const nav = document.createElement("a");
     nav.href = url; nav.dataset.psrGo = "1";
-    if (buyCtx.a.target) nav.target = buyCtx.a.target;
+    // After waiting on the username check, a new tab could be blocked as a pop-up, so open checkout in this tab instead.
+    if (buyCtx.a.target && !waited) nav.target = buyCtx.a.target;
     nav.rel = "noopener";
     nav.style.display = "none"; document.body.appendChild(nav);
     nav.click(); nav.remove();
@@ -1373,7 +1413,7 @@ html.has-getbar body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 
 window.PSR = { track, pageKey, renderAccountNav, loadPlayerOfWeek, renderPlayerOfWeek, weekLabel, findPotwPlayer, isPotwPlayer, featuredForHome, esc, LOGO, logoMark, cover, coverOrImage, photoFrame, photoFallback, photoSrc, photoVariants, cardPhotoUrl, publicAssetUrl, hydratePhotos, preloadCardPhotos, initials, PHOTO_SIZES, IMAGE_ACCEPT, prepareImageFile, isHeicFile, isImageFile, payLink, checkoutEnabled, checkoutDmHref, checkoutCtaLabel, applyCheckoutCopy, basicFeatureProof, toast, loadPlayers, loadPlayersProgressive, countView, recordLinkOpen, recentFromPlayers, fromRow, hasDb, PLAYER_COLS, profileUrl, siteBase, shareProfileUrl, displayUrl,
     ICON, initNav, reveal, fitVideo, playIg, igPermalink, copyText, shareLink, qrSvg, reducedMotion, parseVideo, videoHtml, VIDEO_LABEL };
-  window.PSR.buyStep = { normHandle, normUsername, igRefId, clientRefId, currentRef };
+  window.PSR.buyStep = { normHandle, normUsername, igRefId, clientRefId, currentRef, refCodeOk };
   Object.assign(window.PSR, { paidPass, markPaid, markPaidDone, paidOrderLink });
   window.PSR.ownPlayerSlug = ownPlayerSlug;
   captureRef();

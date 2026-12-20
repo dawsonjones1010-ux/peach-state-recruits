@@ -14,7 +14,7 @@
   const DETAIL_KEYS = [
     "package", "buyer_name", "buyer_email", "buyer_phone", "player_name", "grad_year",
     "position", "school", "team", "location", "height", "weight", "player_instagram",
-    "stats", "clip_links", "notes", "parent_ok", "metrics", "additional_info", "source"
+    "stats", "clip_links", "notes", "parent_ok", "metrics", "additional_info", "source", "ref_username"
   ];
 
   // Optional height (feet + inches selects) and weight (lbs) from the upload pages.

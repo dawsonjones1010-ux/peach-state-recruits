@@ -15,6 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Inter:wght@400;500;600;700;800&family=Kaushan+Script&display=swap"><link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Inter:wght@400;500;600;700;800&family=Kaushan+Script&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Inter:wght@400;500;600;700;800&family=Kaushan+Script&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="styles.css?v=114">
+<style>.rf-add{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}.rf-add h3{margin:0 0 4px;font-size:16px}.rf-add-row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:10px}.rf-add-row label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--text-2);flex:1 1 180px}.rf-add-row .mini-select{width:100%}</style>
 </head>
 <body class="admin-body">
 <header class="nav">
@@ -82,7 +83,7 @@
     </div>
 
     <nav class="dash-tabs" aria-label="Dashboard sections">
-      <a href="#overview" class="on">Overview</a><a href="#orders">Orders</a><a href="#playersSec">Players</a><a href="#instagram">Instagram</a><a href="#levelReviews">Level reviews</a><a href="#metricsReview" id="mrNav">Metrics</a><a href="#coachQuotes" id="cqNav">Coach quotes</a><a href="#buyClickers">Buy clickers</a><a href="#freeAccounts">Free accounts</a><a href="#visitors">Visitors</a>
+      <a href="#overview" class="on">Overview</a><a href="#orders">Orders</a><a href="#playersSec">Players</a><a href="#instagram">Instagram</a><a href="#levelReviews">Level reviews</a><a href="#metricsReview" id="mrNav">Metrics</a><a href="#coachQuotes" id="cqNav">Coach quotes</a><a href="#buyClickers">Buy clickers</a><a href="#referrals">Referrals</a><a href="#freeAccounts">Free accounts</a><a href="#visitors">Visitors</a>
     </nav>
 
     <!-- Overview -->
@@ -249,6 +250,27 @@
       </tr></thead><tbody id="bcBody"></tbody></table></div>
       <p class="form-msg" id="bcMsg" hidden></p>
     </div>
+    <div id="referrals" class="panel-box dash-sec">
+      <div class="row-between">
+        <h2>Referrals <span class="muted small" id="rfCount"></span></h2>
+        <div class="portal-actions"><button class="btn btn-line btn-sm" id="rfRefresh" type="button">Refresh</button></div>
+      </div>
+      <p class="muted small">$5 for each friend whose feature you deliver. Only real Peach State account usernames count. A referral is added here by itself when you mark an order Done that came through someone's link or "Who sent you?". The referrer DMs you their Venmo or Cash App; once you've paid them, set it to Paid. Times are Eastern.</p>
+      <div class="kpis fa-kpis" id="rfKpis"></div>
+      <div class="fa-scroll"><table class="fa-table bc-table"><thead><tr>
+        <th scope="col">Time (ET)</th><th scope="col">Referrer</th><th scope="col">Friend</th><th scope="col">Came from</th><th scope="col">Status</th>
+      </tr></thead><tbody id="rfBody"></tbody></table></div>
+      <form id="rfAdd" class="rf-add" novalidate>
+        <h3>Add a DM referral</h3>
+        <p class="muted small">For a friend who DM'd you a username instead of using the link. Add it once their feature is delivered.</p>
+        <div class="rf-add-row">
+          <label>Referrer's username<input id="rfUser" class="mini-select" type="text" autocapitalize="none" spellcheck="false" maxlength="21" placeholder="username" required></label>
+          <label>Friend's Instagram<input id="rfBuyer" class="mini-select" type="text" autocapitalize="none" spellcheck="false" maxlength="31" placeholder="@friend"></label>
+          <button class="btn btn-line btn-sm" type="submit">Add referral</button>
+        </div>
+      </form>
+      <p class="form-msg" id="rfMsg" hidden></p>
+    </div>
     <div id="freeAccounts" class="panel-box dash-sec">
       <div class="row-between">
         <h2>Free accounts <span class="muted small" id="faCount"></span></h2>
@@ -411,7 +433,7 @@
 <div class="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js?v=56"></script>
-<script src="shared.js?v=79"></script>
+<script src="shared.js?v=80"></script>
 <script src="portal.js?v=28"></script>
 <script>
 (async function () {
@@ -501,7 +523,7 @@
     loadVisitors();
     renderOverview();
     loadAccounts();
-    loadFreeAccounts(); loadFeatureUsage(); loadMetricsReview(); loadCoachQuotes(); loadBuyClickers(); loadJourney();
+    loadFreeAccounts(); loadFeatureUsage(); loadMetricsReview(); loadCoachQuotes(); loadBuyClickers(); loadJourney(); loadReferrals();
   }
 
   // ---------- Player of the Week ----------
@@ -574,7 +596,7 @@
     list.innerHTML = data.map(r => `<article class="intake ${r.status === "done" ? "is-done" : ""}">
       <div class="row-between"><h3>${e(r.player_name)} <span class="muted small">${e(r.package)} · ${new Date(r.created_at).toLocaleString()}</span></h3>
       <select class="mini-select" data-intake="${e(r.id)}" aria-label="Status for ${e(r.player_name)}">${["new", "in_progress", "done"].map(s => `<option value="${s}"${r.status === s ? " selected" : ""}>${s === "in_progress" ? "In progress" : s === "new" ? "New" : "Done"}</option>`).join("")}</select></div>
-      <dl class="intake-dl">${row("Buyer", r.buyer_name)}${row("Email", r.buyer_email)}${row("Phone", r.buyer_phone)}${row("Class", r.grad_year)}${row("Position", r.position)}${row("School", r.school)}${row("Team", r.team)}${row("From", r.location)}${row("Size", [r.height, /^\d{2,3}$/.test(String(r.weight || "")) ? r.weight + " lbs" : r.weight].filter(Boolean).join(", "))}${row("Player IG", r.player_instagram)}${row("Came from", r.source === "dm_upload" ? "DM upload page" : "Order form")}${row("Parent approved public page", r.parent_ok ? "Yes" : "No")}</dl>
+      <dl class="intake-dl">${row("Buyer", r.buyer_name)}${row("Email", r.buyer_email)}${row("Phone", r.buyer_phone)}${row("Class", r.grad_year)}${row("Position", r.position)}${row("School", r.school)}${row("Team", r.team)}${row("From", r.location)}${row("Size", [r.height, /^\d{2,3}$/.test(String(r.weight || "")) ? r.weight + " lbs" : r.weight].filter(Boolean).join(", "))}${row("Player IG", r.player_instagram)}${row("Referred by", r.ref_username ? "@" + r.ref_username : "")}${row("Came from", r.source === "dm_upload" ? "DM upload page" : "Order form")}${row("Parent approved public page", r.parent_ok ? "Yes" : "No")}</dl>
       ${r.upload_state === "partial" ? `<p><b>Upload incomplete.</b> The details are saved. The files listed here are the ones that arrived.${r.storage_prefix ? ` Storage folder: ${e(r.storage_prefix)}.` : ""}</p>` : ""}
       ${r.upload_state === "uploading" ? `<p><b>Upload still in progress.</b> The details are saved. More files may still arrive.${r.storage_prefix ? ` Storage folder: ${e(r.storage_prefix)}.` : ""}</p>` : ""}
       ${coverHtml(r)}
@@ -587,6 +609,7 @@
     list.querySelectorAll("[data-intake]").forEach(sel => sel.onchange = async () => {
       const { error } = await sb.from("order_intake").update({ status: sel.value }).eq("id", sel.dataset.intake);
       window.PSR.toast(error ? "Couldn't update: " + error.message : "Updated"); loadIntake();
+      if (!error && sel.value === "done") setTimeout(loadReferrals, 600); // marking Done can add a referral
     });
   }
 
@@ -823,6 +846,42 @@
     const rows = ((bcData && bcData.rows) || []).map(r => [faET(r.created_at), r.package, r.page, r.ig_handle || "", r.username, r.email, r.kind === "handle" ? "Gave a handle" : "Opened, no handle"]);
     const url = URL.createObjectURL(new Blob(["\ufeff" + [head, ...rows].map(r => r.map(cell).join(",")).join("\r\n")], { type: "text/csv" }));
     const a = document.createElement("a"); a.href = url; a.download = "peach-state-buy-clickers-" + new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" }) + ".csv"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  // ---------- Referrals (table public.referrals, owner-only; $5 per delivered feature) ----------
+  const RF_STATUS = [["pending", "Waiting"], ["approved", "To pay"], ["paid", "Paid"], ["void", "Void"]];
+  async function loadReferrals() {
+    const { data, error } = await sb.from("referrals").select("id,created_at,referrer_handle,buyer_handle,channel,amount_cents,status,paid_at,note,order_intake_id").order("created_at", { ascending: false }).limit(300);
+    if (error) { P.msg($("rfMsg"), "Couldn't load referrals: " + error.message, "err"); return; }
+    P.msg($("rfMsg"), "", "");
+    const rows = data || [], cents = (list) => "$" + (list.reduce((t, r) => t + (r.amount_cents || 0), 0) / 100).toFixed(0);
+    const owe = rows.filter(r => r.status === "approved" || r.status === "pending"), paid = rows.filter(r => r.status === "paid");
+    const kpi = (label, v, sub) => `<div class="kpi"><span>${esc(label)}</span><b>${esc(v)}</b><small>${esc(sub)}</small></div>`;
+    $("rfCount").textContent = rows.length ? `${owe.length} to pay` : "";
+    $("rfKpis").innerHTML = [kpi("To pay", cents(owe), `${owe.length} referral${owe.length === 1 ? "" : "s"}`), kpi("Paid", cents(paid), `${paid.length} referral${paid.length === 1 ? "" : "s"}`), kpi("All time", String(rows.length), "referrals recorded")].join("");
+    $("rfBody").innerHTML = rows.length ? rows.map(r => `<tr>
+        <td data-l="Time (ET)">${esc(faET(r.created_at))}</td>
+        <td data-l="Referrer"><b>@${esc(r.referrer_handle)}</b></td>
+        <td data-l="Friend">${r.buyer_handle ? `<a class="link" href="https://www.instagram.com/${encodeURIComponent(r.buyer_handle)}/" target="_blank" rel="noopener">@${esc(r.buyer_handle)}</a>` : '<span class="muted">Not given</span>'}</td>
+        <td data-l="Came from">${r.channel === "dm" ? "DM" : "Website"}${r.order_intake_id ? " order" : ""}</td>
+        <td data-l="Status"><select class="mini-select" data-rf="${esc(r.id)}" aria-label="Status for @${esc(r.referrer_handle)}">${RF_STATUS.map(([v, t]) => `<option value="${v}"${r.status === v ? " selected" : ""}>${t}</option>`).join("")}</select>${r.paid_at ? `<br><span class="muted small">Paid ${esc(faET(r.paid_at))}</span>` : ""}</td></tr>`).join("")
+      : `<tr><td colspan="5" class="muted">No referrals yet. They show up here when you mark a referred order Done.</td></tr>`;
+    $("rfBody").querySelectorAll("[data-rf]").forEach(sel => sel.onchange = async () => {
+      const status = sel.value;
+      const { error } = await sb.from("referrals").update({ status, paid_at: status === "paid" ? new Date().toISOString() : null }).eq("id", sel.dataset.rf);
+      window.PSR.toast(error ? "Couldn't update: " + error.message : "Updated"); loadReferrals();
+    });
+  }
+  $("rfRefresh").addEventListener("click", loadReferrals);
+  $("rfAdd").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const u = window.PSR.buyStep.normUsername($("rfUser").value), b = String($("rfBuyer").value || "").trim().replace(/^@+/, "").toLowerCase();
+    if (!u.ok) { P.msg($("rfMsg"), u.msg.replace("Enter their", "Enter the referrer's"), "err"); $("rfUser").focus(); return; }
+    if (b && !/^[a-z0-9._]{1,30}$/.test(b)) { P.msg($("rfMsg"), "That Instagram handle doesn't look right.", "err"); $("rfBuyer").focus(); return; }
+    if (b === u.handle) { P.msg($("rfMsg"), "Someone can't refer themselves.", "err"); return; }
+    const { error } = await sb.from("referrals").insert({ referrer_handle: u.handle, buyer_handle: b || null, channel: "dm", status: "approved", note: "Added by hand from the dashboard." });
+    if (error) { P.msg($("rfMsg"), /not a Peach State account/i.test(error.message) ? `@${u.handle} isn't a Peach State account username, so it can't earn a referral.` : "Couldn't add it: " + error.message, "err"); return; }
+    $("rfUser").value = ""; $("rfBuyer").value = ""; P.msg($("rfMsg"), "", ""); window.PSR.toast("Referral added"); loadReferrals();
   });
 
   // ---------- Account activity (admin-only RPCs: admin_account_activity, admin_feature_usage) ----------

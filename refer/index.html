@@ -51,6 +51,16 @@ label{display:block;font-weight:600;font-size:15px;margin:0 0 8px}
 .rules li{padding-left:18px;position:relative}
 .rules li::before{content:"";position:absolute;left:0;top:.6em;width:8px;height:8px;border-radius:2px;background:var(--peach)}
 .rules b{color:#fff}
+.stack{display:grid;gap:14px}
+.stack label{margin:0 0 6px}
+.field input[type=password],.field input[type=email]{font-weight:500}
+.pw-show{background:none;border:0;color:var(--on-2);font:600 14px var(--body);padding:8px 2px;min-height:44px;cursor:pointer;text-decoration:underline}
+.hint{font-size:13.5px;color:var(--on-3);margin:6px 0 0}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:14px;line-height:1.45;color:var(--on-2);margin:0;cursor:pointer}
+.check input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--peach)}
+.check a{color:#fff}
+.switch{background:none;border:0;color:#fff;font:600 15px var(--body);text-decoration:underline;padding:10px 0;min-height:44px;cursor:pointer}
+.alt{margin:6px 0 0;font-size:15px;color:var(--on-2);text-align:center}
 .unused-change{background:none;border:0;color:var(--on-2);text-decoration:underline;font:inherit;font-size:14px;padding:8px 0;cursor:pointer;min-height:44px}
 footer{padding:26px 0 calc(40px + env(safe-area-inset-bottom));text-align:center;font-size:13px;color:var(--on-3)}
 footer a{color:var(--on-2)}
@@ -72,10 +82,53 @@ footer a{color:var(--on-2)}
   <p class="card small" id="loading" style="margin-top:0">Checking your account...</p>
 
   <div class="card" id="signedOut" hidden>
-    <h2>Log in or create a free account to get your referral link</h2>
-    <a class="btn btn-peach" href="/my-recruiting.html#create" data-track="ref_link_made" data-track-detail="signup_click">Create a free account</a>
-    <a class="btn btn-line mt" href="/my-recruiting.html#signin">Log in</a>
-    <p class="small">Then come back to this page and your link will be here.</p>
+    <form class="stack" id="createForm" novalidate>
+      <div>
+        <h2 id="authH">Create a free account to get your link</h2>
+        <p class="small" style="margin:0">You need an account to refer. Your username is your referral code.</p>
+      </div>
+      <div>
+        <label for="cEmail">Email</label>
+        <div class="field" id="cEmailF"><input id="cEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" required></div>
+      </div>
+      <div>
+        <label for="cUser">Username</label>
+        <div class="field" id="cUserF"><span aria-hidden="true">@</span><input id="cUser" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="20" required aria-describedby="cUserHint"></div>
+        <p class="hint" id="cUserHint">3 to 20 letters, numbers, dots or underscores. Your link ends with it.</p>
+      </div>
+      <div>
+        <label for="cPw">Password</label>
+        <div class="field" id="cPwF"><input id="cPw" type="password" autocomplete="new-password" minlength="8" maxlength="72" required aria-describedby="cPwHint"><button class="pw-show" type="button" aria-controls="cPw" aria-pressed="false">Show</button></div>
+        <p class="hint" id="cPwHint">8 or more characters.</p>
+      </div>
+      <label class="check"><input type="checkbox" id="cOk" required><span>I'm 13 or older. If I'm under 18, my parent or guardian knows I'm using this. I agree to the <a href="/terms.html" target="_blank" rel="noopener">terms</a> and <a href="/privacy.html" target="_blank" rel="noopener">privacy policy</a>.</span></label>
+      <div>
+        <p class="err" id="cErr" role="alert" aria-live="polite" style="margin:0 0 8px"></p>
+        <button class="btn btn-peach" type="submit" id="cGo">Create account and get my link</button>
+      </div>
+      <p class="alt">Already have an account? <button class="switch" type="button" data-to="signin">Sign in</button></p>
+    </form>
+
+    <form class="stack" id="signinForm" novalidate hidden>
+      <div>
+        <h2>Sign in to get your link</h2>
+        <p class="small" style="margin:0">Use the account you made on Peach State Recruits.</p>
+      </div>
+      <div>
+        <label for="sId">Email or username</label>
+        <div class="field" id="sIdF"><input id="sId" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254" required></div>
+      </div>
+      <div>
+        <label for="sPw">Password</label>
+        <div class="field" id="sPwF"><input id="sPw" type="password" autocomplete="current-password" maxlength="72" required><button class="pw-show" type="button" aria-controls="sPw" aria-pressed="false">Show</button></div>
+      </div>
+      <div>
+        <p class="err" id="sErr" role="alert" aria-live="polite" style="margin:0 0 8px"></p>
+        <button class="btn btn-peach" type="submit" id="sGo">Sign in and get my link</button>
+      </div>
+      <p class="small" style="margin:0">Forgot your password? DM <a href="https://ig.me/m/peachstaterecruits" target="_blank" rel="noopener">@peachstaterecruits</a> on Instagram and we'll reset it.</p>
+      <p class="alt">New here? <button class="switch" type="button" data-to="create">Create a free account</button></p>
+    </form>
   </div>
 
   <form class="card" id="pickForm" novalidate hidden>
@@ -121,10 +174,12 @@ footer a{color:var(--on-2)}
 </footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/config.js?v=56"></script>
-<script src="/shared.js?v=79"></script>
+<script src="/shared.js?v=80"></script>
 <script>
 {
 /* The referral code is the signed-in account's username (public.usernames, readable only by its owner).
+   No account, no link: the link and the message are built only after a session and its username load.
+   Signing up or in happens right here, so the person lands back on this page with their own link.
    This page never sets psr_ref: only a ?ref= link does. */
 const $ = id => document.getElementById(id);
 const C = window.PSR_CONFIG || {}, SITE = "https://peachstaterecruits.com/";
@@ -132,6 +187,7 @@ const sb = (window.supabase && C.supabaseUrl && C.supabaseAnonKey) ? window.supa
 let link = "", text = "", session = null;
 const only = id => ["loading", "signedOut", "pickForm", "result"].forEach(x => { $(x).hidden = x !== id; });
 function show(u, how) {
+  if (!session || !u) return only("signedOut");
   link = SITE + "?ref=" + encodeURIComponent(u);
   text = "I got featured by Peach State Recruits. Get yours here: " + link;
   $("link").textContent = link; $("msg").textContent = text;
@@ -155,6 +211,93 @@ $("pickForm").addEventListener("submit", async e => {
   } catch (x) { err(x.message || "Couldn't save that username. Try again."); }
   go.disabled = false; go.textContent = "Save and get my link";
 });
+// ---- Sign up / sign in, on this page ----
+const fnUrl = () => C.supabaseUrl.replace(/\/$/, "") + "/functions/v1/account";
+async function accountCall(payload) {
+  let res;
+  try { res = await fetch(fnUrl(), { method: "POST", headers: { "Content-Type": "application/json", apikey: C.supabaseAnonKey, Authorization: "Bearer " + C.supabaseAnonKey }, body: JSON.stringify(payload) }); }
+  catch (_) { throw new Error("Couldn't reach the server. Check your connection and try again."); }
+  const body = await res.json().catch(() => ({}));
+  if (res.status === 202) return body;
+  if (!res.ok) throw new Error(body.error || "Something went wrong. Try again.");
+  return body;
+}
+function bad(form, id, m) { const f = $(id + "F"); if (f) f.classList.toggle("bad", !!m); const i = $(id); if (i) i.setAttribute("aria-invalid", m ? "true" : "false"); }
+function say(id, m) { $(id).textContent = m || ""; }
+function mode(to) {
+  $("createForm").hidden = to !== "create"; $("signinForm").hidden = to !== "signin";
+  const f = $(to === "signin" ? "sId" : "cEmail"); if (f) f.focus();
+}
+window.addEventListener("hashchange", () => { if (!$("signedOut").hidden && /^#(signin|create)$/.test(location.hash)) mode(location.hash.slice(1)); });
+document.querySelectorAll("[data-to]").forEach(b => b.addEventListener("click", () => mode(b.dataset.to)));
+document.querySelectorAll(".pw-show").forEach(b => b.addEventListener("click", () => {
+  const i = $(b.getAttribute("aria-controls")), on = i.type === "password";
+  i.type = on ? "text" : "password"; b.textContent = on ? "Hide" : "Show"; b.setAttribute("aria-pressed", String(on));
+}));
+["cEmail", "cUser", "cPw"].forEach(id => $(id).addEventListener("input", () => { bad(null, id, ""); say("cErr", ""); }));
+["sId", "sPw"].forEach(id => $(id).addEventListener("input", () => { bad(null, id, ""); say("sErr", ""); }));
+$("cOk").addEventListener("change", () => say("cErr", ""));
+// After a session is set: load the username and show the link (or ask for a username).
+async function afterSignIn(how, knownUser) {
+  const { data } = await sb.auth.getSession();
+  session = data && data.session;
+  if (!session) throw new Error("Sign-in failed. Try again.");
+  let u = knownUser || null;
+  if (!u) { const { data: row } = await sb.from("usernames").select("username").eq("user_id", session.user.id).maybeSingle(); u = row && row.username; }
+  if (u) show(u, how); else { only("pickForm"); $("u").focus(); }
+  window.scrollTo({ top: 0 });
+}
+$("createForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const email = $("cEmail").value.trim().toLowerCase(), pw = $("cPw").value, ur = PSR.buyStep.normUsername($("cUser").value);
+  let m = "", at = "";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { m = "Enter a valid email address."; at = "cEmail"; }
+  else if (!ur.ok) { m = $("cUser").value.trim() ? ur.msg : "Pick a username. Your link ends with it."; at = "cUser"; }
+  else if (pw.length < 8) { m = "Use a password with at least 8 characters."; at = "cPw"; }
+  else if (!$("cOk").checked) { m = "Check the box to agree to the terms."; at = "cOk"; }
+  if (m) { say("cErr", m); bad(null, at, m); $(at).focus(); return; }
+  const go = $("cGo"); if (go.disabled) return;
+  go.disabled = true; go.textContent = "Creating your account..."; say("cErr", "");
+  PSR.track("signup_start", "refer");
+  try {
+    const r = await accountCall({ action: "signup", email, username: ur.handle, password: pw, consent: true });
+    if (!r.session) {
+      PSR.track("signup_success", "refer");
+      mode("signin"); $("sId").value = ur.handle; say("sErr", r.error || "Your account was created. Sign in with your password."); $("sPw").focus();
+      return;
+    }
+    const { error } = await sb.auth.setSession(r.session);
+    if (error) throw new Error("Your account was created. Sign in to get your link.");
+    PSR.track("signup_success", "refer");
+    await afterSignIn("signup", r.username || ur.handle);
+  } catch (x) {
+    const msg = x.message || "Couldn't create the account. Try again.";
+    say("cErr", msg);
+    if (/username/i.test(msg)) { bad(null, "cUser", msg); $("cUser").focus(); }
+    else if (/email/i.test(msg)) { bad(null, "cEmail", msg); }
+  } finally { go.disabled = false; go.textContent = "Create account and get my link"; }
+});
+$("signinForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const ident = $("sId").value.trim(), pw = $("sPw").value;
+  if (!ident) { say("sErr", "Enter your email or username."); bad(null, "sId", "x"); $("sId").focus(); return; }
+  if (!pw) { say("sErr", "Enter your password."); bad(null, "sPw", "x"); $("sPw").focus(); return; }
+  const go = $("sGo"); if (go.disabled) return;
+  go.disabled = true; go.textContent = "Signing in..."; say("sErr", "");
+  try {
+    if (ident.includes("@")) {
+      const { error } = await sb.auth.signInWithPassword({ email: ident.toLowerCase(), password: pw });
+      if (error) throw new Error(/invalid login|credentials/i.test(error.message || "") ? "Wrong email or password." : (error.status === 429 ? "Too many tries. Wait a few minutes and try again." : "Sign-in failed. Try again."));
+    } else {
+      const r = await accountCall({ action: "login", username: ident.replace(/^@+/, "").toLowerCase(), password: pw });
+      const { error } = await sb.auth.setSession(r.session);
+      if (error) throw new Error("Sign-in failed. Try again.");
+    }
+    await afterSignIn("signin");
+  } catch (x) { say("sErr", x.message || "Sign-in failed. Try again."); bad(null, "sPw", "x"); }
+  finally { go.disabled = false; go.textContent = "Sign in and get my link"; }
+});
+
 $("copyLink").addEventListener("click", () => { PSR.copyText(link, "Link copied"); PSR.track("ref_link_copy", "link"); });
 $("copyMsg").addEventListener("click", () => { PSR.copyText(text, "Message copied"); PSR.track("ref_link_copy", "message"); });
 $("share").addEventListener("click", async () => {
@@ -167,7 +310,7 @@ $("share").addEventListener("click", async () => {
     if (!sb) throw new Error("no db");
     const { data } = await sb.auth.getSession();
     session = data && data.session;
-    if (!session) return only("signedOut");
+    if (!session) { only("signedOut"); if (/^#?signin$/.test(location.hash)) mode("signin"); return; }
     const { data: row, error } = await sb.from("usernames").select("username").eq("user_id", session.user.id).maybeSingle();
     if (error) throw error;
     if (row && row.username) show(row.username, "account"); else { only("pickForm"); }

@@ -66,18 +66,27 @@ Deno.serve(async (req) => {
   });
   if (dedupe.status === 409) return text(200, "duplicate");
 
-  // Referral ($5 to the family that sent this buyer; Dawson pays it by hand from the owner page). Never blocks the alert.
+  // Referral ($5 to the account that sent this buyer; Dawson pays it by hand). Only a real Peach State account username
+  // counts: the row records that account (referrer_user_id), and the database refuses any other code. Never blocks the alert.
   const referrer = referrerFromClientRef(s.client_reference_id);
   let refNote = "";
   if (referrer && referrer !== handle && !test) {
     try {
-      const r = await fetch(`${SB}/rest/v1/referrals?on_conflict=stripe_session_id`, {
-        method: "POST", headers: { ...admin, Prefer: "return=minimal,resolution=ignore-duplicates" },
-        body: JSON.stringify({ referrer_handle: referrer, buyer_handle: handle, channel: "site", stripe_session_id: s.id || null }),
-      });
-      if (!r.ok) console.error("referral insert failed", r.status, await r.text().catch(() => ""));
-      refNote = ` Referred by @${referrer}.`;
-    } catch (e) { console.error("referral insert error", e); }
+      const u = await fetch(`${SB}/rest/v1/usernames?select=user_id&username=eq.${encodeURIComponent(referrer)}`, { headers: admin });
+      const acct = u.ok ? ((await u.json().catch(() => []))[0]?.user_id || null) : null;
+      if (!u.ok) {
+        refNote = ` Referred by @${referrer}, but the account check failed. Add the referral by hand.`;
+      } else if (!acct) {
+        refNote = ` Referral code @${referrer} isn't a Peach State account, so no referral was recorded.`;
+      } else {
+        const r = await fetch(`${SB}/rest/v1/referrals?on_conflict=stripe_session_id`, {
+          method: "POST", headers: { ...admin, Prefer: "return=minimal,resolution=ignore-duplicates" },
+          body: JSON.stringify({ referrer_handle: referrer, referrer_user_id: acct, buyer_handle: handle, channel: "site", stripe_session_id: s.id || null }),
+        });
+        if (!r.ok) console.error("referral insert failed", r.status, await r.text().catch(() => ""));
+        refNote = r.ok ? ` Referred by @${referrer} ($5 referral recorded).` : ` Referred by @${referrer}, but the referral didn't save. Add it by hand.`;
+      }
+    } catch (e) { console.error("referral insert error", e); refNote = ` Referred by @${referrer}, but the referral didn't save. Add it by hand.`; }
   }
 
   const topic = Deno.env.get("NTFY_TOPIC") || (await setting("ntfy_topic"));

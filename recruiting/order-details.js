@@ -229,7 +229,9 @@
       position: v("position") || null, school: v("school") || null, team: v("team") || null, location: v("location") || null,
       height: v("height") || null, weight: v("weight") || null, player_instagram: v("player_instagram").replace(/^@/, "") || null,
       stats: mt.stats, metrics: mt.metrics, clip_links: null, notes: v("notes") || null,
-      parent_ok: !!fd.get("parent_ok"), source: "order_form"
+      parent_ok: !!fd.get("parent_ok"), source: "order_form",
+      // The friend's referral link this device arrived through (a real account username, checked again by the database).
+      ref_username: (P.buyStep && P.buyStep.currentRef(null)) || null
     };
     try {
       say("Saving your details… Keep this page open.");
