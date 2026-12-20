@@ -400,3 +400,18 @@ test("a paid buyer has a way back to the order form that never goes through chec
   const dirs = (fs.readFileSync(path.join(root, ".github/workflows/pages.yml"), "utf8").match(/SITE_DIRS="([^"]+)"/) || [])[1] || "";
   assert.ok(dirs.split(/\s+/).includes("order"), "the deploy publishes /order/");
 });
+
+test("the order form takes clips one per slot, like the upload pages, with no link box", () => {
+  const root = path.join(__dirname, "..");
+  const html = fs.readFileSync(path.join(root, "order-details.html"), "utf8");
+  const clipInputs = html.match(/<input type="file"[^>]*id="odClip\d+"[^>]*>/g) || [];
+  assert.equal(clipInputs.length, 15);
+  clipInputs.forEach(i => assert.doesNotMatch(i, /\bmultiple\b/));
+  assert.doesNotMatch(html, /name="clip_links"/);
+  assert.doesNotMatch(html, /Or paste links/);
+  assert.match(html, /id="odAddClip"/);
+  assert.match(html, /upload\/upload\.css/);
+  const js = fs.readFileSync(path.join(root, "recruiting/order-details.js"), "utf8");
+  assert.match(js, /CLIP_CAP = \{ basic: 3, pro: 8, elite: 15/);
+  assert.doesNotMatch(js, /odFiles|paste a link/);
+});

@@ -1,6 +1,6 @@
 /* After-payment order form: the buyer lands here from the Stripe payment link (?pkg=basic|pro|elite)
    or comes back through /order/. Payment is remembered on the device and typed details are saved as they type.
-   and sends the player's info, clip links and uploads. Files go to the private "order-uploads" bucket.
+   and sends the player's info, cover photo and clips (one slot per clip). Files go to the private "order-uploads" bucket.
    The details are written to public.order_intake before the files finish, so a stopped upload is still
    listed and still notifies once. Later files update that same row. Visitors cannot read the row.
    v2: one required cover photo (order_intake.cover_file) and structured, optional metrics (order_intake.metrics).
@@ -9,8 +9,12 @@
   "use strict";
   const C = window.PSR_CONFIG || {}, form = document.getElementById("odForm");
   if (!form) return;
-  const $ = id => document.getElementById(id), status = $("odStatus"), list = $("odList"), filesIn = $("odFiles");
-  const MAX_FILES = 15, MAX_BYTES = 50 * 1024 * 1024;
+  const $ = id => document.getElementById(id), status = $("odStatus");
+  const MAX_BYTES = 50 * 1024 * 1024;
+  // Clips per package: Basic up to 3, Pro up to 8, Elite (unlimited) and anything else up to 15 on this form.
+  const CLIP_CAP = { basic: 3, pro: 8, elite: 15, other: 15 };
+  const PKG_NAME = { basic: "The Basic Feature", pro: "The Pro Feature", elite: "The Elite Recruiting Kit" };
+  const SIZE_MSG = "This clip is over 50 MB. Trim it to just the play (under 1 minute) and pick it again.";
   const params = new URLSearchParams(location.search), PKGS = ["basic", "pro", "elite"];
   const P = window.PSR || {};
   // Arriving from Stripe (or with its session id) means this device has paid: remember it, so a reload, a closed
@@ -112,13 +116,56 @@
     box.hidden = false; say("");
   });
 
-  function picked() {
-    const files = Array.from(filesIn.files || []);
-    list.innerHTML = files.map(f => `<li>${esc(f.name)} · ${mb(f.size)}${f.size > MAX_BYTES ? " · <b>too big: share a link instead</b>" : ""}</li>`).join("");
-    if (files.length > MAX_FILES) say(`Pick up to ${MAX_FILES} files. Share the rest as links.`, true); else say("");
-    return files;
-  }
-  filesIn.addEventListener("change", picked);
+  // One slot per clip (Clip 1, 2, 3…), one video each: many phones and computers hand back only one file
+  // from a multi-pick. Three show at first; Pro and Elite get "Add another clip" up to their limit.
+  const slots = Array.from(form.querySelectorAll(".up-slot")).map((box, i) => ({
+    n: i + 1, file: null, bad: false, box, input: box.querySelector("input[type=file]"),
+    t: box.querySelector(".up-drop-t"), s: box.querySelector(".up-drop-s"), rm: box.querySelector(".up-rm") }));
+  const countEl = $("odClipCount"), addBtn = $("odAddClip"), pkgSel = $("odPkg");
+  const cap = () => CLIP_CAP[pkgSel.value] || 15;
+  const chosenSlots = () => slots.filter(x => x.file);
+  const tooBig = x => x.file && (x.file.size > MAX_BYTES || x.bad);
+  const anyBig = () => slots.some(tooBig);
+  const layoutSlots = () => {
+    const c = cap(), first = Math.min(3, c);
+    slots.forEach(x => { if (x.n <= first || x.file) x.box.hidden = false; else if (x.n > c) x.box.hidden = true; });
+    addBtn.hidden = !slots.some(x => x.box.hidden && x.n <= c);
+    $("odClipLead").textContent = c === 3
+      ? "Add your three best clips, one in each slot."
+      : `Add your best clips, one in each slot (up to ${c}).`;
+  };
+  const renderClips = () => {
+    slots.forEach(x => {
+      const f = x.file, big = tooBig(x);
+      x.box.classList.toggle("has-file", !!f); x.box.classList.toggle("bad", !!big);
+      x.t.textContent = f ? `Clip ${x.n}: ${f.name}` : `Clip ${x.n}`;
+      x.s.textContent = !f ? "Tap to pick a video" : big ? `${mb(f.size)} · ${SIZE_MSG}` : `${mb(f.size)} · tap to change`;
+      x.rm.hidden = !f; x.rm.setAttribute("aria-label", `Remove clip ${x.n}`);
+    });
+    const n = chosenSlots().length, c = cap();
+    countEl.textContent = n ? (c === 3 ? `${n} of 3 clips added.` : `${n} clip${n === 1 ? "" : "s"} added (up to ${c}).`) : "No clips chosen yet.";
+  };
+  addBtn.addEventListener("click", () => {
+    const next = slots.find(x => x.box.hidden && x.n <= cap());
+    if (next) { next.box.hidden = false; next.input.focus(); }
+    layoutSlots();
+  });
+  slots.forEach(x => {
+    x.input.addEventListener("change", () => {
+      const f = x.input.files && x.input.files[0];
+      x.input.value = ""; // so the same file can be picked again after removing it
+      if (!f) return;
+      x.file = f; x.bad = false;
+      renderClips();
+      if (anyBig()) say(SIZE_MSG, true); else say("");
+    });
+    x.rm.addEventListener("click", () => {
+      x.file = null; x.bad = false;
+      layoutSlots(); renderClips(); if (!anyBig()) say("");
+      (x.box.hidden ? slots[Math.min(3, cap()) - 1] : x).input.focus();
+    });
+  });
+  pkgSel.addEventListener("change", () => { layoutSlots(); renderClips(); });
 
   const sessionKey = "psr-intake-order", draftKey = "psr-draft-order";
   // The draft lives on the device (localStorage), is saved as the buyer types and is kept 14 days.
@@ -143,6 +190,7 @@
   if (draft && draft.restore()) $("odBack").hidden = false;
   if (draft) window.PSR_INTAKE.autoSaveDraft(form, draft, window);
   if (pkg) $("odPkg").value = pkg;
+  layoutSlots(); renderClips();
   let active = null;
   const sbUrl = String(C.supabaseUrl || "").replace(/\/+$/, "");
   window.addEventListener("pagehide", () => {
@@ -159,12 +207,18 @@
     if (cover.size > MAX_COVER) return say("The cover photo is over 15 MB. Pick a smaller photo.", true);
     if (cover.type && !/^image\/(jpeg|png|heic|heif|webp)$/.test(cover.type)) return say("The cover photo must be a JPG, PNG, HEIC or WebP image.", true);
     if (!sb) return say("The form couldn't connect. DM @peachstaterecruits on Instagram with your details instead.", true);
-    const files = picked();
-    if (files.length > MAX_FILES) return;
-    const big = files.filter(f => f.size > MAX_BYTES);
-    if (big.length) return say(`${big.length} file${big.length > 1 ? "s are" : " is"} over 50 MB. Remove ${big.length > 1 ? "them" : "it"} and paste a Google Drive or YouTube link instead.`, true);
+    const chosen = chosenSlots(), files = chosen.map(x => x.file);
+    if (!files.length) {
+      slots[0].box.scrollIntoView({ block: "center", behavior: "smooth" });
+      return say("Add at least one clip. Tap Clip 1 to pick a video.", true);
+    }
+    const big = chosen.find(tooBig);
+    if (big) { renderClips(); big.box.scrollIntoView({ block: "center", behavior: "smooth" }); return say(`Clip ${big.n}: ${SIZE_MSG}`, true); }
+    if (files.length > cap()) {
+      const extra = files.length - cap();
+      return say(`${PKG_NAME[pkgSel.value] || "This package"} includes up to ${cap()} clips. Remove ${extra} clip${extra === 1 ? "" : "s"}.`, true);
+    }
     const fd = new FormData(form), v = k => String(fd.get(k) || "").trim();
-    if (!files.length && !v("clip_links")) return say("Add at least one clip: upload a file or paste a link.", true);
     if (!window.PSR_INTAKE) return say("The form couldn't connect. DM @peachstaterecruits on Instagram with your details instead.", true);
     const btn = $("odSubmit"); btn.disabled = true;
     if (draft) draft.save();
@@ -174,7 +228,7 @@
       buyer_phone: v("buyer_phone") || null, player_name: v("player_name"), grad_year: Number(v("grad_year")) || null,
       position: v("position") || null, school: v("school") || null, team: v("team") || null, location: v("location") || null,
       height: v("height") || null, weight: v("weight") || null, player_instagram: v("player_instagram").replace(/^@/, "") || null,
-      stats: mt.stats, metrics: mt.metrics, clip_links: v("clip_links") || null, notes: v("notes") || null,
+      stats: mt.stats, metrics: mt.metrics, clip_links: null, notes: v("notes") || null,
       parent_ok: !!fd.get("parent_ok"), source: "order_form"
     };
     try {
@@ -211,7 +265,10 @@
       btn.disabled = false;
       let msg = err && err.message || "Something went wrong.";
       if (err && err.step === "cover" && !/cover photo/i.test(msg)) msg = `Couldn't upload the cover photo: ${msg}`;
-      if (err && err.step === "clip" && !/Couldn't upload/i.test(msg)) msg = `Couldn't upload clip ${err.clipNumber}: ${msg}`;
+      // Files upload in order (1, 2, 3…); point the message at the slot the buyer used.
+      const slot = err && err.clipNumber ? chosen[err.clipNumber - 1] : null;
+      if (slot) { slot.box.scrollIntoView({ block: "center", behavior: "smooth" }); }
+      if (err && err.step === "clip" && !/Couldn't upload/i.test(msg)) msg = `Couldn't upload clip ${slot ? slot.n : err.clipNumber}: ${msg}`;
       const saved = active ? " Your details are saved." : "";
       say(`${msg}${saved} Try again, or DM @peachstaterecruits on Instagram.`, true);
     }

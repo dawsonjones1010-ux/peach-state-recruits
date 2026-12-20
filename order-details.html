@@ -17,6 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&family=Inter:wght@400;500;600;700;800&display=swap"><link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="styles.css?v=114">
+<link rel="stylesheet" href="upload/upload.css?v=11">
 <link rel="stylesheet" href="recruiting/rec.css?v=63">
 
 </head>
@@ -90,10 +91,87 @@
       <label>Cover photo (required)<input type="file" id="odCover" name="cover" required accept="image/jpeg,image/png,image/heic,image/heif,image/webp"><span class="od-hint">Use a clear vertical action or portrait photo of the player. JPG, PNG, HEIC or WebP, one photo, up to 15 MB.</span></label>
       <div class="od-cover" id="odCoverBox" hidden><img id="odCoverImg" alt="Your cover photo preview" width="96" height="128"><span id="odCoverName"></span></div>
     </fieldset>
-    <fieldset><legend>Clips</legend>
-      <label>Upload clips<input type="file" id="odFiles" multiple accept="video/mp4,video/quicktime,video/x-m4v,video/webm"><span class="od-hint">Up to 15 videos, 50 MB each. Bigger videos: share a link below instead.</span></label>
-      <ul class="od-files" id="odList"></ul>
-      <label>Or paste links (YouTube, Hudl, Google Drive, iCloud)<textarea name="clip_links" rows="3" maxlength="3000" placeholder="One link per line. Make sure they open without a sign-in."></textarea></label>
+    <fieldset class="up-page od-clips"><legend>Clips</legend>
+      <p class="od-hint" id="odClipHint"><span id="odClipLead">Add your best clips, one in each slot.</span> Choose the original videos, not ones saved from a message or app, so the quality stays full. Each clip up to 50 MB.</p>
+      <div class="up-slots">
+        <div class="up-slot" id="odSlot1">
+          <input type="file" class="up-hide" id="odClip1" accept="video/mp4,video/quicktime,video/x-m4v,video/webm" aria-describedby="odClipCount">
+          <label class="up-drop" for="odClip1"><span class="up-drop-ic" aria-hidden="true">1</span><span class="up-drop-t">Clip 1</span><span class="up-drop-s">Tap to pick a video</span></label>
+          <button type="button" class="up-rm" hidden>Remove</button>
+        </div>
+        <div class="up-slot" id="odSlot2">
+          <input type="file" class="up-hide" id="odClip2" accept="video/mp4,video/quicktime,video/x-m4v,video/webm" aria-describedby="odClipCount">
+          <label class="up-drop" for="odClip2"><span class="up-drop-ic" aria-hidden="true">2</span><span class="up-drop-t">Clip 2</span><span class="up-drop-s">Tap to pick a video</span></label>
+          <button type="button" class="up-rm" hidden>Remove</button>
+        </div>
+        <div class="up-slot" id="odSlot3">
+          <input type="file" class="up-hide" id="odClip3" accept="video/mp4,video/quicktime,video/x-m4v,video/webm" aria-describedby="odClipCount">
+          <label class="up-drop" for="odClip3"><span class="up-drop-ic" aria-hidden="true">3</span><span class="up-drop-t">Clip 3</span><span class="up-drop-s">Tap to pick a video</span></label>
+          <button type="button" class="up-rm" hidden>Remove</button>
+        </div>
+        <div class="up-slot" id="odSlot4" hidden>
+          <input type="file" class="up-hide" id="odClip4" accept="video/mp4,video/quicktime,video/x-m4v,video/webm" aria-describedby="odClipCount">
+          <label class="up-drop" for="odClip4"><span class="up-drop-ic" aria-hidden="true">4</span><span class="up-drop-t">Clip 4</span><span class="up-drop-s">Tap to pick a video</span></label>
+          <button type="button" class="up-rm" hidden>Remove</button>
+        </div>
+        <div class="up-slot" id="odSlot5" hidden>
+          <input type="file" class="up-hide" id="odClip5" accept="video/mp4,video/quicktime,video/x-m4v,video/webm" aria-describedby="odClipCount">
+          <label class="up-drop" for="odClip5"><span class="up-drop-ic" aria-hidden="true">5</span><span class="up-drop-t">Clip 5</span><span class="up-drop-s">Tap to pick a video</span></label>
+          <button type="button" class="up-rm" hidden>Remove</button>
+        </div>
+        <div class="up-slot" id="odSlot6" hidden>
+          <input type="file" class="up-hide" id="odClip6" accept="video/mp4,video/quicktime,video/x-m4v,video/webm" aria-describedby="odClipCount">
+          <label class="up-drop" for="odClip6"><span class="up-drop-ic" aria-hidden="true">6</span><span class="up-drop-t">Clip 6</span><span class="up-drop-s">Tap to pick a video</span></label>
+          <button type="button" class="up-rm" hidden>Remove</button>
+        </div>
+        <div class="up-slot" id="odSlot7" hidden>
+          <input type="file" class="up-hide" id="odClip7" accept="video/mp4,video/quicktime,video/x-m4v,video/webm" aria-describedby="odClipCount">
+          <label class="up-drop" for="odClip7"><span class="up-drop-ic" aria-hidden="true">7</span><span class="up-drop-t">Clip 7</span><span class="up-drop-s">Tap to pick a video</span></label>
+          <button type="button" class="up-rm" hidden>Remove</button>
+        </div>
+        <div class="up-slot" id="odSlot8" hidden>
+          <input type="file" class="up-hide" id="odClip8" accept="video/mp4,video/quicktime,video/x-m4v,video/webm" aria-describedby="odClipCount">
+          <label class="up-drop" for="odClip8"><span class="up-drop-ic" aria-hidden="true">8</span><span class="up-drop-t">Clip 8</span><span class="up-drop-s">Tap to pick a video</span></label>
+          <button type="button" class="up-rm" hidden>Remove</button>
+        </div>
+        <div class="up-slot" id="odSlot9" hidden>
+          <input type="file" class="up-hide" id="odClip9" accept="video/mp4,video/quicktime,video/x-m4v,video/webm" aria-describedby="odClipCount">
+          <label class="up-drop" for="odClip9"><span class="up-drop-ic" aria-hidden="true">9</span><span class="up-drop-t">Clip 9</span><span class="up-drop-s">Tap to pick a video</span></label>
+          <button type="button" class="up-rm" hidden>Remove</button>
+        </div>
+        <div class="up-slot" id="odSlot10" hidden>
+          <input type="file" class="up-hide" id="odClip10" accept="video/mp4,video/quicktime,video/x-m4v,video/webm" aria-describedby="odClipCount">
+          <label class="up-drop" for="odClip10"><span class="up-drop-ic" aria-hidden="true">10</span><span class="up-drop-t">Clip 10</span><span class="up-drop-s">Tap to pick a video</span></label>
+          <button type="button" class="up-rm" hidden>Remove</button>
+        </div>
+        <div class="up-slot" id="odSlot11" hidden>
+          <input type="file" class="up-hide" id="odClip11" accept="video/mp4,video/quicktime,video/x-m4v,video/webm" aria-describedby="odClipCount">
+          <label class="up-drop" for="odClip11"><span class="up-drop-ic" aria-hidden="true">11</span><span class="up-drop-t">Clip 11</span><span class="up-drop-s">Tap to pick a video</span></label>
+          <button type="button" class="up-rm" hidden>Remove</button>
+        </div>
+        <div class="up-slot" id="odSlot12" hidden>
+          <input type="file" class="up-hide" id="odClip12" accept="video/mp4,video/quicktime,video/x-m4v,video/webm" aria-describedby="odClipCount">
+          <label class="up-drop" for="odClip12"><span class="up-drop-ic" aria-hidden="true">12</span><span class="up-drop-t">Clip 12</span><span class="up-drop-s">Tap to pick a video</span></label>
+          <button type="button" class="up-rm" hidden>Remove</button>
+        </div>
+        <div class="up-slot" id="odSlot13" hidden>
+          <input type="file" class="up-hide" id="odClip13" accept="video/mp4,video/quicktime,video/x-m4v,video/webm" aria-describedby="odClipCount">
+          <label class="up-drop" for="odClip13"><span class="up-drop-ic" aria-hidden="true">13</span><span class="up-drop-t">Clip 13</span><span class="up-drop-s">Tap to pick a video</span></label>
+          <button type="button" class="up-rm" hidden>Remove</button>
+        </div>
+        <div class="up-slot" id="odSlot14" hidden>
+          <input type="file" class="up-hide" id="odClip14" accept="video/mp4,video/quicktime,video/x-m4v,video/webm" aria-describedby="odClipCount">
+          <label class="up-drop" for="odClip14"><span class="up-drop-ic" aria-hidden="true">14</span><span class="up-drop-t">Clip 14</span><span class="up-drop-s">Tap to pick a video</span></label>
+          <button type="button" class="up-rm" hidden>Remove</button>
+        </div>
+        <div class="up-slot" id="odSlot15" hidden>
+          <input type="file" class="up-hide" id="odClip15" accept="video/mp4,video/quicktime,video/x-m4v,video/webm" aria-describedby="odClipCount">
+          <label class="up-drop" for="odClip15"><span class="up-drop-ic" aria-hidden="true">15</span><span class="up-drop-t">Clip 15</span><span class="up-drop-s">Tap to pick a video</span></label>
+          <button type="button" class="up-rm" hidden>Remove</button>
+        </div>
+      </div>
+      <button type="button" class="btn btn-line btn-block up-add" id="odAddClip" hidden>Add another clip</button>
+      <p class="up-count" id="odClipCount" aria-live="polite">No clips chosen yet.</p>
     </fieldset>
     <fieldset><legend>Anything else</legend>
       <label>Notes (optional)<textarea name="notes" rows="3" maxlength="3000" placeholder="Awards, accomplishments, anything you want highlighted, or a deadline."></textarea></label>
@@ -142,7 +220,7 @@
 <script src="config.js?v=56"></script>
 <script src="shared.js?v=79"></script>
 <script src="upload/intake-flow.js?v=3"></script>
-<script src="recruiting/order-details.js?v=4"></script>
+<script src="recruiting/order-details.js?v=5"></script>
 
 <script>document.getElementById("copy").textContent = "\u00a9 " + new Date().getFullYear() + " Peach State Recruits"; try { window.PSR.logoMark(window.PSR_CONFIG || {}); window.PSR.initNav(); } catch (e) {}</script>
 </body>
