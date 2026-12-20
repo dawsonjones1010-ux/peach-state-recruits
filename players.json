@@ -1,5 +1,68 @@
 [
   {
+    "slug": "joshua-rosenblatt",
+    "active": true,
+    "name": "Joshua Rosenblatt",
+    "sport": "Baseball",
+    "position": "INF/RHP",
+    "gradYear": 2028,
+    "school": "Smithtown West",
+    "team": "",
+    "location": "New York",
+    "coverImage": "images/players/joshua-rosenblatt.jpg",
+    "headline": "JOSHUA ROSENBLATT IS A TWO WAY FORCE💪📈",
+    "playerInstagram": [
+      "josh_rosenblatt"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "6'1\""
+      },
+      {
+        "label": "Weight",
+        "value": "175 lb"
+      },
+      {
+        "label": "Position",
+        "value": "INF/RHP"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Joshua Rosenblatt | INF/RHP | 2028 | 6’1 | 175 | Smithtown West\n\n💪 Joshua Rosenblatt is a 2028 two-way prospect out of New York with a 6’1, 175-pound frame, infield versatility and a right-handed arm. The Smithtown West standout brings production at the plate and on the mound.\n\n🔥 At the plate, Rosenblatt is a dangerous hitter who gets on base and drives the ball with authority. He owns a .446 batting average, a .556 on-base percentage and a 1.221 OPS, making him a tough out and a threat in the lineup.\n\n🎯 On the mound, the right-hander has been tough to square up, working 26.2 innings with 38 strikeouts and a 1.2 ERA.\n\n🧤 In the infield, Rosenblatt adds defensive value and another way to help his team.\n\nWith a productive bat, an effective right arm and infield value, Rosenblatt is a 2028 New York prospect to follow. 👀📈",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/joshua-rosenblatt/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/joshua-rosenblatt/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/joshua-rosenblatt/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2028 INF/RHP from New York. Smithtown West. 6'1\", 175 lb.\nHitting: At the plate, Rosenblatt is a dangerous hitter who gets on base and drives the ball with authority. He owns a .446 batting average, a .556 on-base percentage and a 1.221 OPS, making him a tough out and a threat in the lineup.\nPitching: On the mound, the right-hander has been tough to square up, working 26.2 innings with 38 strikeouts and a 1.2 ERA.",
+    "featuredRank": null,
+    "featureDate": "2026-12-19"
+  },
+  {
     "slug": "mason-matos",
     "active": true,
     "name": "Mason Matos",
