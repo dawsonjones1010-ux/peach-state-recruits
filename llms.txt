@@ -53,7 +53,7 @@ Every featured player has a public profile with film, metrics and a scouting wri
 
 ## Player profiles
 
-61 profiles, by graduation class.
+62 profiles, by graduation class.
 
 - [Beck Hoover](https://peachstaterecruits.com/player/beck-hoover/): SS / OF, Class of 2027, Myers Park High School
 - [Collin Vaughan](https://peachstaterecruits.com/player/collin-vaughan/): RHP, Class of 2027, Walnut Grove High School
@@ -64,6 +64,7 @@ Every featured player has a public profile with film, metrics and a scouting wri
 - [Cole Corey](https://peachstaterecruits.com/player/cole-corey/): LHP / 1B, Class of 2028, Locust Valley High School
 - [Eduardo Vázquez](https://peachstaterecruits.com/player/eduardo-vazquez/): UTL, Class of 2028
 - [Gunnar Johnson](https://peachstaterecruits.com/player/gunnar-johnson/): SS/3B/RHP, Class of 2028, Alexander Central High School
+- [Joshua Rosenblatt](https://peachstaterecruits.com/player/joshua-rosenblatt/): INF/RHP, Class of 2028, Smithtown West
 - [Juan Duque](https://peachstaterecruits.com/player/juan-duque/): RHP, Class of 2028, Bishop Moore Catholic High School
 - [Manase Paulino](https://peachstaterecruits.com/player/manase-paulino/): 1B, Class of 2028, John F. Kennedy
 - [Peike Franco Diaz](https://peachstaterecruits.com/player/peike-franco-diaz/): OF, Class of 2028, Fannie Lou Hamer Freedom High School
