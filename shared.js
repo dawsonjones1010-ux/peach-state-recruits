@@ -948,6 +948,32 @@
   // and is appended to the SAME payment link as ?client_reference_id=ig_<handle> so the payment itself carries it.
   const STRIPE_HOST_RE = /^https:\/\/buy\.stripe\.com\//i;
   const BUY_PKGS = ["basic", "pro", "elite"];
+  // ---- Paid order pass: a buyer who reached /order-details.html from Stripe is remembered on this device for 30 days,
+  // so a reload, a closed tab or a trip back to the site never sends them to pay again. Removed once the details are sent.
+  const PAID_KEY = "psr_paid_order", PAID_MS = 30 * 24 * 3600 * 1000;
+  function paidPass() {
+    try {
+      const p = JSON.parse(localStorage.getItem(PAID_KEY) || "null");
+      if (!p || typeof p.at !== "number" || Date.now() - p.at > PAID_MS) return null;
+      return { pkg: BUY_PKGS.includes(p.pkg) ? p.pkg : "", session: typeof p.session === "string" ? p.session.slice(0, 200) : "", at: p.at };
+    } catch (e) { return null; }
+  }
+  function markPaid(info) {
+    try {
+      const old = paidPass();
+      const pkg = BUY_PKGS.includes(info && info.pkg) ? info.pkg : (old && old.pkg) || "";
+      const session = String((info && info.session) || (old && old.session) || "").slice(0, 200);
+      localStorage.setItem(PAID_KEY, JSON.stringify({ pkg, session, at: old ? old.at : Date.now() }));
+    } catch (e) {}
+  }
+  function markPaidDone() { try { localStorage.removeItem(PAID_KEY); } catch (e) {} }
+  function paidOrderLink(p) {
+    const q = new URLSearchParams();
+    if (p && p.pkg) q.set("pkg", p.pkg);
+    if (p && p.session) q.set("session_id", p.session);
+    const qs = q.toString();
+    return "/order-details.html" + (qs ? "?" + qs : "");
+  }
   function normHandle(raw) {
     let h = String(raw == null ? "" : raw).trim();
     h = h.replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i, "").replace(/[/?#].*$/, "").replace(/^@+/, "").toLowerCase();
@@ -1042,6 +1068,11 @@
     el.innerHTML = `<div class="buy-step-card" role="dialog" aria-modal="true" aria-labelledby="buyStepT">
       <button class="buy-step-x" type="button" aria-label="Close" data-buy-close>&times;</button>
       <p class="buy-step-pkg" id="buyStepPkg"></p>
+      <div class="buy-step-paid" id="buyStepPaid" hidden>
+        <p><b>You already paid<span id="buyStepPaidPkg"></span>.</b> Finish your order here. You won't be charged again.</p>
+        <a class="btn btn-peach btn-block" id="buyStepPaidGo" href="/order-details.html">Finish my order</a>
+        <p class="buy-step-paid-or">Buying another feature? Keep going below.</p>
+      </div>
       <div class="buy-step-title" id="buyStepT">What's your Instagram?</div>
       <p class="buy-step-sub">We use it to follow up on your order. Player or parent handle both work.</p>
       <form id="buyStepForm" novalidate>
@@ -1066,7 +1097,7 @@
     el.addEventListener("keydown", e => {
       if (e.key === "Escape") { closeBuyStep(); return; }
       if (e.key !== "Tab") return;
-      const f = [...el.querySelectorAll("button, input")].filter(x => !x.disabled && x.offsetParent !== null);
+      const f = [...el.querySelectorAll("button, input, a[href]")].filter(x => !x.disabled && x.offsetParent !== null);
       if (!f.length) return;
       const first = f[0], last = f[f.length - 1];
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
@@ -1102,6 +1133,13 @@
     buyCtx = { a, id, tag };
     buyReturnFocus = document.activeElement;
     el.querySelector("#buyStepPkg").textContent = p ? `${p.name}, $${p.price}` : "Your package";
+    const paid = paidPass(), paidBox = el.querySelector("#buyStepPaid");
+    paidBox.hidden = !paid;
+    if (paid) {
+      const pp = ((C().packages) || []).find(x => x.id === paid.pkg);
+      el.querySelector("#buyStepPaidPkg").textContent = pp ? ` for the ${pp.name}` : "";
+      el.querySelector("#buyStepPaidGo").href = paidOrderLink(paid);
+    }
     let last = ""; try { last = localStorage.getItem("psr_buy_ig") || ""; } catch (e) {}
     inp.value = last; setBuyErr("");
     // A friend's referral link (?ref=, kept 30 days) fills in "Who sent you?"; the buyer can change or clear it.
@@ -1117,7 +1155,7 @@
           if (h && buyCtx && !inp.value && normHandle(h).ok) inp.value = h;
         }).catch(() => {});
     }
-    setTimeout(() => { try { inp.focus(); inp.select(); } catch (e) {} }, 60);
+    setTimeout(() => { try { if (paid) el.querySelector("#buyStepPaidGo").focus(); else { inp.focus(); inp.select(); } } catch (e) {} }, 60);
   }
   function submitBuyStep() {
     if (!buyCtx) return;
@@ -1336,6 +1374,7 @@ html.has-getbar body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 window.PSR = { track, pageKey, renderAccountNav, loadPlayerOfWeek, renderPlayerOfWeek, weekLabel, findPotwPlayer, isPotwPlayer, featuredForHome, esc, LOGO, logoMark, cover, coverOrImage, photoFrame, photoFallback, photoSrc, photoVariants, cardPhotoUrl, publicAssetUrl, hydratePhotos, preloadCardPhotos, initials, PHOTO_SIZES, IMAGE_ACCEPT, prepareImageFile, isHeicFile, isImageFile, payLink, checkoutEnabled, checkoutDmHref, checkoutCtaLabel, applyCheckoutCopy, basicFeatureProof, toast, loadPlayers, loadPlayersProgressive, countView, recordLinkOpen, recentFromPlayers, fromRow, hasDb, PLAYER_COLS, profileUrl, siteBase, shareProfileUrl, displayUrl,
     ICON, initNav, reveal, fitVideo, playIg, igPermalink, copyText, shareLink, qrSvg, reducedMotion, parseVideo, videoHtml, VIDEO_LABEL };
   window.PSR.buyStep = { normHandle, normUsername, igRefId, clientRefId, currentRef };
+  Object.assign(window.PSR, { paidPass, markPaid, markPaidDone, paidOrderLink });
   window.PSR.ownPlayerSlug = ownPlayerSlug;
   captureRef();
 })();

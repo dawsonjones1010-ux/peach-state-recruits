@@ -91,9 +91,12 @@
   if (igHint && window.PSR_UPLOAD && window.PSR_UPLOAD.inInstagram && window.PSR_UPLOAD.inInstagram()) igHint.hidden = false;
 
   const sessionKey = "psr-intake-dm-" + PKG, draftKey = "psr-draft-dm-" + PKG;
-  const draft = window.PSR_INTAKE && window.sessionStorage
-    ? window.PSR_INTAKE.bindDraft(form, window.sessionStorage, draftKey) : null;
-  if (draft) draft.restore();
+  // Typed details are kept on the device as they type (14 days), so an Instagram reload or a closed tab loses nothing.
+  const draftStore = window.PSR_INTAKE ? window.PSR_INTAKE.deviceStorage(window) : null;
+  const draft = window.PSR_INTAKE && draftStore
+    ? window.PSR_INTAKE.bindDraft(form, draftStore, draftKey, { maxAgeMs: window.PSR_INTAKE.DRAFT_MAX_AGE_MS }) : null;
+  if (draft && draft.restore() && $("upBack")) $("upBack").hidden = false;
+  if (draft) window.PSR_INTAKE.autoSaveDraft(form, draft, window);
   let active = null;
   window.addEventListener("pagehide", () => {
     if (!active || active.done) return;
@@ -175,6 +178,9 @@
       if (active) active.done = true;
       setBar(100); pmeta.textContent = "Upload finished.";
       window.removeEventListener("beforeunload", guard); prog.hidden = true;
+      if (draft) { draft.stop(); draft.clear(); }
+      if (window.PSR && window.PSR.markPaidDone) window.PSR.markPaidDone();
+      if ($("upBack")) $("upBack").hidden = true;
       form.hidden = true; $("upDone").hidden = false; $("upLead").hidden = true; $("upDone").focus();
       window.PSR_INTAKE.clearSaved(window.sessionStorage, sessionKey, draftKey);
       window.scrollTo({ top: 0, behavior: "smooth" });

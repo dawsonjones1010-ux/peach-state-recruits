@@ -449,6 +449,11 @@ html.buy-step-open{overflow:hidden}
 .buy-step-go[disabled]{opacity:.7;cursor:progress}
 .buy-step-cancel{display:block;width:100%;min-height:48px;margin-top:4px;border:0;background:transparent;font:600 15px var(--font-body);color:var(--color-ink-2);cursor:pointer}
 .buy-step-note{margin:4px 0 0;text-align:center;font-size:12px;color:var(--color-muted)}
+.buy-step-paid{margin:6px 0 18px;padding:14px;border:2px solid var(--color-peach);border-radius:var(--radius);background:#fff7f0}
+.buy-step-paid[hidden]{display:none}
+.buy-step-paid p{margin:0 0 10px;font-size:15px;line-height:1.4;color:var(--color-ink)}
+.buy-step-paid .btn{min-height:52px;font-size:17px}
+.buy-step-paid .buy-step-paid-or{margin:10px 0 0;font-size:13px;color:var(--color-ink-2)}
 @media (min-width:600px){.buy-step{align-items:center;padding:24px}.buy-step-card{border-radius:16px}}
 
 /* ================= Revamp: the baseball card ================= */

@@ -1,4 +1,5 @@
 /* After-payment order form: the buyer lands here from the Stripe payment link (?pkg=basic|pro|elite)
+   or comes back through /order/. Payment is remembered on the device and typed details are saved as they type.
    and sends the player's info, clip links and uploads. Files go to the private "order-uploads" bucket.
    The details are written to public.order_intake before the files finish, so a stopped upload is still
    listed and still notifies once. Later files update that same row. Visitors cannot read the row.
@@ -10,8 +11,16 @@
   if (!form) return;
   const $ = id => document.getElementById(id), status = $("odStatus"), list = $("odList"), filesIn = $("odFiles");
   const MAX_FILES = 15, MAX_BYTES = 50 * 1024 * 1024;
-  const pkg = new URLSearchParams(location.search).get("pkg");
-  if (["basic", "pro", "elite"].includes(pkg)) $("odPkg").value = pkg;
+  const params = new URLSearchParams(location.search), PKGS = ["basic", "pro", "elite"];
+  const P = window.PSR || {};
+  // Arriving from Stripe (or with its session id) means this device has paid: remember it, so a reload, a closed
+  // tab or a later visit to the site leads back here instead of to checkout. The link /order/ comes back here too.
+  const fromStripe = /^https:\/\/(buy|checkout)\.stripe\.com\//i.test(document.referrer || "") || params.has("session_id");
+  if (fromStripe && P.markPaid) P.markPaid({ pkg: params.get("pkg"), session: params.get("session_id") || "" });
+  const pass = P.paidPass ? P.paidPass() : null;
+  const pkg = PKGS.includes(params.get("pkg")) ? params.get("pkg") : (pass && pass.pkg) || "";
+  if (pkg) $("odPkg").value = pkg;
+  if (/Instagram|FBAN|FBAV/i.test(navigator.userAgent || "")) $("odIg").hidden = false;
   const key = C.supabasePublishableKey || C.supabaseAnonKey;
   const sb = window.supabase && C.supabaseUrl && key ? (window.PSR_SB || (window.PSR_SB = window.supabase.createClient(C.supabaseUrl, key))) : null;
   const say = (t, err) => { status.textContent = t; status.classList.toggle("err", !!err); };
@@ -112,7 +121,9 @@
   filesIn.addEventListener("change", picked);
 
   const sessionKey = "psr-intake-order", draftKey = "psr-draft-order";
-  const draft = window.PSR_INTAKE && window.sessionStorage ? window.PSR_INTAKE.bindDraft(form, window.sessionStorage, draftKey, {
+  // The draft lives on the device (localStorage), is saved as the buyer types and is kept 14 days.
+  const draftStore = window.PSR_INTAKE ? window.PSR_INTAKE.deviceStorage(window) : null;
+  const draft = window.PSR_INTAKE && draftStore ? window.PSR_INTAKE.bindDraft(form, draftStore, draftKey, {
     read() {
       const metrics = {};
       if (!metricsBox) return { metrics: metrics };
@@ -128,9 +139,10 @@
       });
       metricCounts();
     }
-  }) : null;
-  if (draft) draft.restore();
-  if (["basic", "pro", "elite"].includes(pkg)) $("odPkg").value = pkg;
+  }, { maxAgeMs: window.PSR_INTAKE.DRAFT_MAX_AGE_MS }) : null;
+  if (draft && draft.restore()) $("odBack").hidden = false;
+  if (draft) window.PSR_INTAKE.autoSaveDraft(form, draft, window);
+  if (pkg) $("odPkg").value = pkg;
   let active = null;
   const sbUrl = String(C.supabaseUrl || "").replace(/\/+$/, "");
   window.addEventListener("pagehide", () => {
@@ -189,7 +201,10 @@
       });
       if (active) active.done = true;
       try { window.PSR && window.PSR.track && window.PSR.track("order_details_sent", row.package); } catch (_) {}
-      form.hidden = true; $("odDone").hidden = false; $("odDone").focus();
+      if (draft) { draft.stop(); draft.clear(); }
+      if (P.markPaidDone) P.markPaidDone();
+      form.hidden = true; $("odBack").hidden = true; $("odIg").hidden = true; $("odKeep").hidden = true;
+      $("odDone").hidden = false; $("odDone").focus();
       window.PSR_INTAKE.clearSaved(window.sessionStorage, sessionKey, draftKey);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err) {

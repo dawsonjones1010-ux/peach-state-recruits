@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Finish your order | Peach State Recruits</title>
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href="https://peachstaterecruits.com/order-details.html">
+  <noscript><meta http-equiv="refresh" content="0;url=/order-details.html"></noscript>
+  <script>
+    // The way back in after paying: goes to the order form, keeping the package and Stripe session this phone paid with.
+    (function () {
+      var q = new URLSearchParams(location.search);
+      try {
+        var p = JSON.parse(localStorage.getItem("psr_paid_order") || "null");
+        if (p && typeof p.at === "number" && Date.now() - p.at < 30 * 24 * 3600 * 1000) {
+          if (!q.get("pkg") && /^(basic|pro|elite)$/.test(p.pkg || "")) q.set("pkg", p.pkg);
+          if (!q.get("session_id") && typeof p.session === "string" && p.session) q.set("session_id", p.session.slice(0, 200));
+        }
+      } catch (e) {}
+      var qs = q.toString();
+      location.replace("/order-details.html" + (qs ? "?" + qs : "") + location.hash);
+    })();
+  </script>
+</head>
+<body>
+  <p>Your order form is at <a href="/order-details.html">peachstaterecruits.com/order-details.html</a>. You won't be asked to pay again.</p>
+</body>
+</html>

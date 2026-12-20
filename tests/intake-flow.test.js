@@ -323,3 +323,80 @@ test("both upload pages ask for optional height and weight and send them", () =>
   assert.match(src, /playerSize\(v\("height_ft"\), v\("height_in"\), v\("weight"\)\)/);
   assert.match(src, /height: size\.height, weight: size\.weight/);
 });
+
+test("a draft is kept on the device, expires after its age, and stops saving after a send", () => {
+  const els = [
+    { name: "player_name", type: "text", tagName: "INPUT", value: "" },
+    { name: "package", type: "select-one", tagName: "SELECT", value: "basic" },
+    { name: "parent_ok", type: "checkbox", tagName: "INPUT", checked: true },
+    { name: "cover", type: "file", tagName: "INPUT", value: "" }
+  ];
+  const form = { querySelectorAll: () => els, addEventListener() {} };
+  const storage = memStorage();
+  const draft = flow.bindDraft(form, storage, "d", null, { maxAgeMs: 1000 });
+  // A package picked from the menu or a ticked box alone is not saved as typed details.
+  draft.save();
+  assert.equal(storage.getItem("d"), null);
+  els[0].value = "Avery Cole";
+  draft.save();
+  const saved = JSON.parse(storage.getItem("d"));
+  assert.equal(saved.player_name, "Avery Cole");
+  assert.equal(typeof saved._at, "number");
+  els[0].value = "";
+  assert.equal(draft.restore(), true);
+  assert.equal(els[0].value, "Avery Cole");
+  // An old draft is dropped instead of restored.
+  storage.setItem("d", JSON.stringify(Object.assign({}, saved, { _at: Date.now() - 5000 })));
+  els[0].value = "";
+  assert.equal(draft.restore(), false);
+  assert.equal(els[0].value, "");
+  assert.equal(storage.getItem("d"), null);
+  // After a successful send, closing the page can't write the draft back.
+  els[0].value = "Avery Cole";
+  draft.stop(); draft.clear(); draft.save();
+  assert.equal(storage.getItem("d"), null);
+});
+
+test("autoSaveDraft saves as the buyer types and when the page is hidden", async () => {
+  const handlers = {}, winHandlers = {}, docHandlers = {};
+  const form = { addEventListener: (t, f) => { handlers[t] = f; } };
+  const doc = { visibilityState: "visible", addEventListener: (t, f) => { docHandlers[t] = f; } };
+  const win = { document: doc, addEventListener: (t, f) => { winHandlers[t] = f; } };
+  let saves = 0;
+  flow.autoSaveDraft(form, { save: () => { saves++; } }, win);
+  handlers.input(); handlers.input(); handlers.change();
+  await new Promise(r => setTimeout(r, 320));
+  assert.equal(saves, 1);
+  winHandlers.pagehide();
+  assert.equal(saves, 2);
+  doc.visibilityState = "hidden"; docHandlers.visibilitychange();
+  assert.equal(saves, 3);
+});
+
+test("deviceStorage prefers localStorage and falls back when it can't be written", () => {
+  const local = memStorage(), session = memStorage();
+  assert.equal(flow.deviceStorage({ localStorage: local, sessionStorage: session }), local);
+  const broken = { setItem() { throw new Error("quota"); }, getItem: () => null, removeItem() {} };
+  assert.equal(flow.deviceStorage({ localStorage: broken, sessionStorage: session }), session);
+  assert.ok(flow.DRAFT_MAX_AGE_MS >= 7 * 24 * 3600 * 1000);
+});
+
+test("a paid buyer has a way back to the order form that never goes through checkout", () => {
+  const root = path.join(__dirname, "..");
+  const order = fs.readFileSync(path.join(root, "order/index.html"), "utf8");
+  assert.match(order, /location\.replace\("\/order-details\.html"/);
+  assert.match(order, /noindex/);
+  assert.doesNotMatch(order, /stripe\.com/);
+  const details = fs.readFileSync(path.join(root, "order-details.html"), "utf8");
+  assert.match(details, /href="\/order\/"/);
+  const js = fs.readFileSync(path.join(root, "recruiting/order-details.js"), "utf8");
+  assert.match(js, /markPaid\(/);
+  assert.match(js, /deviceStorage\(window\)/);
+  assert.match(js, /autoSaveDraft\(/);
+  assert.match(js, /markPaidDone\(\)/);
+  const shared = fs.readFileSync(path.join(root, "shared.js"), "utf8");
+  assert.match(shared, /id="buyStepPaidGo"/);
+  assert.match(fs.readFileSync(path.join(root, "index.html"), "utf8"), /href="\/order\/"/);
+  const dirs = (fs.readFileSync(path.join(root, ".github/workflows/pages.yml"), "utf8").match(/SITE_DIRS="([^"]+)"/) || [])[1] || "";
+  assert.ok(dirs.split(/\s+/).includes("order"), "the deploy publishes /order/");
+});

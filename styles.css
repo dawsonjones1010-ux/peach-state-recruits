@@ -1972,6 +1972,10 @@ footer .legal a:hover{text-decoration:underline}
 .od-form .od-check{display:flex;gap:10px;align-items:flex-start;font-weight:500}.od-form .od-check input{width:22px;height:22px;flex:none;margin-top:2px}
 .od-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.od-grid{grid-template-columns:1fr}}
 .od-hint{font-weight:400;font-size:14px;color:var(--text-2)}
+.od-keep{margin-top:10px;padding:10px 12px;border-left:4px solid var(--peach);background:rgba(242,128,63,.1);border-radius:8px;font-size:15px;line-height:1.45}
+.od-keep a{font-weight:700;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
+.od-note{margin:0 0 14px;padding:12px 14px;border:1.5px solid var(--peach);border-radius:12px;background:#fff7f0;font-size:15px;line-height:1.45;font-weight:600;color:var(--ink)}
+.od-note[hidden]{display:none}
 .od-files{list-style:none;padding:0;margin:0;font-size:14px;color:var(--text-2)}
 .od-status{font-weight:700}.od-status.err{color:#b42318}
 .od-done{border:1.5px solid var(--peach);border-radius:14px;padding:20px;background:#fff;max-width:640px}
@@ -2180,6 +2184,11 @@ html.buy-step-open{overflow:hidden}
 .buy-step-go[disabled]{opacity:.7;cursor:progress}
 .buy-step-cancel{display:block;width:100%;min-height:48px;margin-top:4px;border:0;background:transparent;font:600 15px var(--body);color:var(--text-2);cursor:pointer}
 .buy-step-note{margin:4px 0 0;text-align:center;font-size:12px;line-height:1.4;color:var(--text-3)}
+.buy-step-paid{margin:6px 0 18px;padding:14px;border:2px solid var(--peach);border-radius:14px;background:#fff7f0}
+.buy-step-paid[hidden]{display:none}
+.buy-step-paid p{margin:0 0 10px;font-size:15px;line-height:1.4;color:var(--text)}
+.buy-step-paid .btn{min-height:52px;font-size:17px}
+.buy-step-paid .buy-step-paid-or{margin:10px 0 0;font-size:13px;color:var(--text-2)}
 @media (min-width:600px){.buy-step{align-items:center;padding:24px}.buy-step-card{border-radius:22px;padding-bottom:22px}}
 
 /* Admin: buy-button clickers list stacks as cards on phones */

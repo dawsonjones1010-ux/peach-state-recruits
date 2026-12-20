@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&family=Inter:wght@400;500;600;700;800&display=swap"><link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="styles.css?v=113">
+<link rel="stylesheet" href="styles.css?v=114">
 <link rel="stylesheet" href="recruiting/rec.css?v=63">
 
 </head>
@@ -51,9 +51,12 @@
   <div class="rc-wrap">
     <h1>Thanks for your order</h1>
     <p id="odLead">Now send us what we need to build the feature. It takes about 5 minutes. You'll get a reply from @peachstaterecruits or by email once we start.</p>
+    <p class="od-keep" id="odKeep">If this page closes or resets, come back at <a href="/order/">peachstaterecruits.com/order</a>. You won't pay again, and what you type stays saved on this phone.</p>
   </div>
 </section>
 <div class="rc-wrap rc-body">
+  <p class="od-note" id="odBack" role="status" hidden>Your details are back. Add the cover photo and clips again, then send.</p>
+  <p class="od-note" id="odIg" hidden>You're in the Instagram browser, which can reload this page while you pick videos. What you type is saved. For big videos, tap ••• and choose Open in Safari or Open in browser.</p>
   <form id="odForm" class="od-form" novalidate>
     <fieldset><legend>Your order</legend>
       <label>Package<select name="package" id="odPkg" required><option value="basic">Basic Feature ($25)</option><option value="pro">Pro Feature ($49.99)</option><option value="elite">Elite Recruiting Kit ($99.99)</option><option value="other">Something else</option></select></label>
@@ -137,9 +140,9 @@
 </footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js?v=56"></script>
-<script src="shared.js?v=78"></script>
-<script src="upload/intake-flow.js?v=2"></script>
-<script src="recruiting/order-details.js?v=3"></script>
+<script src="shared.js?v=79"></script>
+<script src="upload/intake-flow.js?v=3"></script>
+<script src="recruiting/order-details.js?v=4"></script>
 
 <script>document.getElementById("copy").textContent = "\u00a9 " + new Date().getFullYear() + " Peach State Recruits"; try { window.PSR.logoMark(window.PSR_CONFIG || {}); window.PSR.initNav(); } catch (e) {}</script>
 </body>

@@ -279,7 +279,10 @@
     });
   }
 
-  function bindDraft(form, storage, key, hooks) {
+  // Typed fields saved on the device. opts.maxAgeMs drops a draft older than that.
+  // restore() returns true when it put back at least one typed value.
+  function bindDraft(form, storage, key, hooks, opts) {
+    const maxAge = opts && opts.maxAgeMs;
     const fields = () => Array.prototype.slice.call(form.querySelectorAll("input, textarea, select"));
     const read = () => {
       const data = collectDraft(fields());
@@ -289,24 +292,78 @@
       }
       return data;
     };
+    // Only typed text counts: a package or class picked from a menu, or a ticked box, is not worth a "your details are back".
+    const typedNames = () => {
+      const out = {};
+      fields().forEach(el => {
+        if (el.name && el.tagName !== "SELECT" && el.type !== "checkbox" && el.type !== "radio" && el.type !== "file") out[el.name] = true;
+      });
+      return out;
+    };
+    const hasTyped = data => {
+      const text = typedNames();
+      return Object.keys(data || {}).some(k => {
+        if (k === "_at") return false;
+        const v = data[k];
+        if (typeof v === "string") return !!text[k] && v.trim() !== "";
+        if (v && typeof v === "object") return Object.keys(v).length > 0;
+        return false;
+      });
+    };
+    let off = false;
     return {
       save() {
+        if (off) return;
         try {
-          const json = JSON.stringify(read());
+          const data = read();
+          if (!hasTyped(data)) return;
+          data._at = Date.now();
+          const json = JSON.stringify(data);
           if (json.length <= 30000) storage.setItem(key, json);
         } catch (_) {}
       },
       restore() {
         try {
           const raw = storage.getItem(key);
-          if (!raw) return;
+          if (!raw) return false;
           const data = JSON.parse(raw);
+          if (maxAge && data && typeof data._at === "number" && Date.now() - data._at > maxAge) {
+            storage.removeItem(key);
+            return false;
+          }
           applyDraft(fields(), data);
           if (hooks && hooks.write) hooks.write(data);
-        } catch (_) {}
+          return hasTyped(data);
+        } catch (_) { return false; }
       },
-      clear() { try { storage.removeItem(key); } catch (_) {} }
+      clear() { try { storage.removeItem(key); } catch (_) {} },
+      stop() { off = true; }
     };
+  }
+
+  // Saves the draft as the buyer types and when the page is hidden or closed, so a reload
+  // (the Instagram in-app browser can reload while photos or videos are picked) loses nothing typed.
+  function autoSaveDraft(form, draft, win) {
+    if (!form || !draft) return;
+    let t = null;
+    const later = () => { clearTimeout(t); t = setTimeout(() => draft.save(), 250); };
+    form.addEventListener("input", later);
+    form.addEventListener("change", later);
+    if (win && win.addEventListener) {
+      win.addEventListener("pagehide", () => draft.save());
+      if (win.document && win.document.addEventListener) {
+        win.document.addEventListener("visibilitychange", () => { if (win.document.visibilityState === "hidden") draft.save(); });
+      }
+    }
+  }
+
+  // localStorage keeps the draft if the tab is closed or the in-app browser starts over; sessionStorage if it can't.
+  function deviceStorage(win) {
+    try {
+      const ls = win && win.localStorage;
+      if (ls) { ls.setItem("psr_ls_test", "1"); ls.removeItem("psr_ls_test"); return ls; }
+    } catch (_) {}
+    try { return (win && win.sessionStorage) || null; } catch (_) { return null; }
   }
 
   return {
@@ -325,6 +382,9 @@
     keepalivePartial: keepalivePartial,
     collectDraft: collectDraft,
     applyDraft: applyDraft,
-    bindDraft: bindDraft
+    bindDraft: bindDraft,
+    autoSaveDraft: autoSaveDraft,
+    deviceStorage: deviceStorage,
+    DRAFT_MAX_AGE_MS: 14 * 24 * 3600 * 1000
   };
 });
