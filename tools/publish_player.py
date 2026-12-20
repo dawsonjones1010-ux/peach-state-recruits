@@ -204,7 +204,7 @@ def forbidden_fields(raw: dict) -> list[str]:
     return hits
 
 
-def validate_one(slug: str, root: Path | None = None) -> list[str]:
+def validate_one(slug: str, root: Path | None = None, allow_clip_override: bool = False) -> list[str]:
     problems = []
     if not SLUG_RE.fullmatch(slug or ""):
         problems.append(f"{slug or '(empty)'}: slug must be lowercase letters, numbers and dashes")
@@ -235,12 +235,12 @@ def validate_one(slug: str, root: Path | None = None) -> list[str]:
         problems.append(f"{slug}: missing cover image (expected cover.jpg or cover.png)")
     limit = clip_limit(pkg) if pkg in CLIP_LIMITS else None
     n = len(src["clips"])
-    if limit is not None and n > limit:
+    if not allow_clip_override and limit is not None and n > limit:
         problems.append(f"{slug}: {pkg} allows at most {limit} clip(s); found {n}")
     return problems
 
 
-def validate_slugs(slugs: list[str], root: Path | None = None) -> list[str]:
+def validate_slugs(slugs: list[str], root: Path | None = None, allow_clip_override: bool = False) -> list[str]:
     problems = []
     seen = set()
     if not slugs:
@@ -250,7 +250,7 @@ def validate_slugs(slugs: list[str], root: Path | None = None) -> list[str]:
             problems.append(f"{slug}: listed more than once")
             continue
         seen.add(slug)
-        problems.extend(validate_one(slug, root))
+        problems.extend(validate_one(slug, root, allow_clip_override=allow_clip_override))
     return problems
 
 
@@ -669,18 +669,29 @@ def write_jobs_file(jobs: list[dict], path: Path) -> int:
 
 
 def cmd_gate(args) -> int:
-    problems = validate_slugs(args.slugs, Path(args.players_in) if args.players_in else None)
+    allow_clip_override = bool(getattr(args, "allow_clip_override", False))
+    problems = validate_slugs(
+        args.slugs,
+        Path(args.players_in) if args.players_in else None,
+        allow_clip_override=allow_clip_override,
+    )
     if problems:
         print("Publish gate failed:", file=sys.stderr)
         for p in problems:
             print(f"  - {p}", file=sys.stderr)
         return 1
     print("Gate OK:", ", ".join(args.slugs))
+    if allow_clip_override:
+        print("NOTE: clip limit override is active (--allow-clip-override); package max-clip checks are skipped.")
     for slug in args.slugs:
         src = load_input(slug, Path(args.players_in) if args.players_in else None)
         limit = clip_limit(src["meta"]["package"])
         limit_s = "unlimited" if limit is None else str(limit)
-        print(f"  {slug}: {src['meta']['package']} ({len(src['clips'])} clip(s), max {limit_s}); cover {src['cover'].name}")
+        n = len(src["clips"])
+        extra = ""
+        if allow_clip_override and limit is not None and n > limit:
+            extra = f"; override active, {n} clip(s) exceeds max {limit_s}"
+        print(f"  {slug}: {src['meta']['package']} ({n} clip(s), max {limit_s}); cover {src['cover'].name}{extra}")
     return 0
 
 
@@ -782,7 +793,12 @@ def add_slug_args(p):
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    add_slug_args(sub.add_parser("gate", help="Validate input folders and package clip limits"))
+    gate = add_slug_args(sub.add_parser("gate", help="Validate input folders and package clip limits"))
+    gate.add_argument(
+        "--allow-clip-override",
+        action="store_true",
+        help="Skip only the max-clips-per-package check (explicit owner-approved overrides).",
+    )
     p = add_slug_args(sub.add_parser("prepare-media"))
     p.add_argument("--jobs-file", required=True)
     p.add_argument("--manifest", required=True)

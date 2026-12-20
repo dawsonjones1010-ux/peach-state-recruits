@@ -59,6 +59,8 @@ bin/add-player.sh colin-lopez                    # or several slugs at once
 bin/add-player.sh --resume-after-sql colin-lopez # after applying the emitted SQL
 ```
 
+`--allow-clip-override` skips only the package clip-cap check, for explicit owner-approved overrides only; default runs stay gated (Basic/Free 3, Pro 8, Elite unlimited).
+
 `$PSR_PLAYERS_IN` overrides the input folder (default `players-in/`).
 
 ### Steps (and timings)

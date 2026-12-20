@@ -1,19 +1,22 @@
 #!/usr/bin/env bash
 # Publish one or more owner-approved player features to the Peach State Recruits site.
-# Usage: bin/add-player.sh [--dry-run] [--resume-after-sql] <slug> [<slug>...]
+# Usage: bin/add-player.sh [--dry-run] [--resume-after-sql] [--allow-clip-override] <slug> [<slug>...]
 set -euo pipefail
 
 usage() {
   cat <<'USAGE'
-Usage: bin/add-player.sh [--dry-run] [--resume-after-sql] <slug> [<slug>...]
+Usage: bin/add-player.sh [--dry-run] [--resume-after-sql] [--allow-clip-override] <slug> [<slug>...]
 
 Publish owner-approved player features from players-in/<slug>/.
 
-  --dry-run            Validate, compress (to cache), build a staging site, emit
-                       SQL, and run the targeted Playwright check. Does not write
-                       to the repo, Supabase, git, or the live site.
-  --resume-after-sql   After you have applied the emitted SQL via the Supabase MCP
-                       (or psql), commit, push, and wait for the live profile.
+  --dry-run              Validate, compress (to cache), build a staging site, emit
+                         SQL, and run the targeted Playwright check. Does not write
+                         to the repo, Supabase, git, or the live site.
+  --resume-after-sql     After you have applied the emitted SQL via the Supabase MCP
+                         (or psql), commit, push, and wait for the live profile.
+  --allow-clip-override  Skip only the max-clips-per-package check. Use only for
+                         an explicit owner-approved override. Default runs stay
+                         gated (basic/free 3, pro 8, elite unlimited).
 
 If PSR_SUPABASE_DB_URL or DATABASE_URL is set, the script applies the SQL itself
 with psql. The anon REST key is never used for writes.
@@ -29,12 +32,14 @@ export PSR_ROOT="${PSR_ROOT:-$ROOT}"
 
 DRY=0
 RESUME=0
+ALLOW_CLIP_OVERRIDE=0
 SLUGS=()
 while [[ $# -gt 0 ]]; do
   case "$1" in
     -h|--help) usage; exit 0 ;;
     --dry-run) DRY=1; shift ;;
     --resume-after-sql) RESUME=1; shift ;;
+    --allow-clip-override) ALLOW_CLIP_OVERRIDE=1; shift ;;
     --) shift; SLUGS+=("$@"); break ;;
     -*)
       echo "Unknown flag: $1" >&2
@@ -184,7 +189,11 @@ if [[ $RESUME -eq 1 ]]; then
 fi
 
 do_gate() {
-  python3 "$PY" gate --players-in "$PLAYERS_IN" "${SLUGS[@]}"
+  local extra=()
+  if [[ $ALLOW_CLIP_OVERRIDE -eq 1 ]]; then
+    extra+=(--allow-clip-override)
+  fi
+  python3 "$PY" gate --players-in "$PLAYERS_IN" "${extra[@]}" "${SLUGS[@]}"
 }
 
 FFMPEG_ONE() {

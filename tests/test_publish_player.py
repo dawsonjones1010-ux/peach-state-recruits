@@ -63,6 +63,27 @@ class GateTests(unittest.TestCase):
         problems = pp.validate_slugs(["test-player"], self.tmp)
         self.assertTrue(any("at most 3" in p for p in problems), problems)
 
+    def test_clip_override_allows_basic_over_limit(self):
+        _write_input(self.tmp, "test-player", _meta(package="basic"), clips=5)
+        self.assertTrue(any("at most 3" in p for p in pp.validate_slugs(["test-player"], self.tmp)))
+        self.assertEqual(pp.validate_slugs(["test-player"], self.tmp, allow_clip_override=True), [])
+        self.assertEqual(pp.CLIP_LIMITS, {"basic": 3, "pro": 8, "elite": None, "free": 3})
+
+    def test_clip_override_still_enforces_other_gates(self):
+        _write_input(self.tmp, "kid-player", _meta(package="basic", phone="555-0100"), clips=5, cover=False)
+        problems = pp.validate_slugs(["kid-player"], self.tmp, allow_clip_override=True)
+        joined = " ".join(problems)
+        self.assertNotIn("at most 3", joined)
+        self.assertIn("cover", joined)
+        self.assertTrue(any("phone" in p for p in problems), problems)
+
+    def test_gate_cli_clip_override_flag(self):
+        _write_input(self.tmp, "test-player", _meta(package="basic"), clips=5)
+        blocked = pp.main(["gate", "--players-in", str(self.tmp), "test-player"])
+        self.assertEqual(blocked, 1)
+        allowed = pp.main(["gate", "--players-in", str(self.tmp), "--allow-clip-override", "test-player"])
+        self.assertEqual(allowed, 0)
+
     def test_pro_allows_eight_rejects_nine(self):
         _write_input(self.tmp, "pro-player", _meta(package="Pro $49"), clips=8)
         self.assertEqual(pp.validate_slugs(["pro-player"], self.tmp), [])
