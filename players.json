@@ -1,5 +1,78 @@
 [
   {
+    "slug": "brayden-moore",
+    "active": true,
+    "name": "Brayden Moore",
+    "sport": "Baseball",
+    "position": "OF/3B",
+    "gradYear": 2028,
+    "school": "Our Lady of Lourdes",
+    "team": "ZT NY",
+    "location": "Wingdale, NY",
+    "coverImage": "images/players/brayden-moore.jpg",
+    "headline": "BRAYDEN MOORE BRINGS BIG-TIME POWER💪📈",
+    "playerInstagram": [
+      "brayden.moore28"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "6'0\""
+      },
+      {
+        "label": "Weight",
+        "value": "215 lb"
+      },
+      {
+        "label": "Position",
+        "value": "OF/3B"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Brayden Moore | OF/3B | 2028 | 6’0 | 215 | Our Lady of Lourdes\n\n🔥 Brayden Moore is a physical 2028 New York prospect with a strong 6’0, 215-pound frame and real power. The ZT NY standout brings present strength and drives the ball with authority.\n\n💥 At the plate, Moore is a dangerous hitter. He owns a 99 mph max exit velocity, a .417 average, a .422 on-base percentage and a .503 slugging percentage over 76 plate appearances, with 12 walks. He can do damage and still work the strike zone, with gap power and upside ahead.\n\n⚡️ In the field, Moore handles the outfield and third base. His arm has reached 80 mph from the outfield and 78 mph from the infield, with 6.9-second 60-yard dash speed and a 4.18-second 30-yard sprint.\n\nWith a productive bat, a strong frame and versatility in the outfield and at third, Moore is a 2028 New York prospect to follow. 👀📈",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/brayden-moore/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/brayden-moore/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/brayden-moore/clip3.mp4",
+        "title": "Highlight clip 3"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/brayden-moore/clip4.mp4",
+        "title": "Highlight clip 4"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/brayden-moore/clip5.mp4",
+        "title": "Highlight clip 5"
+      }
+    ],
+    "coachReport": "Profile: 2028 OF/3B from Wingdale, NY. Our Lady of Lourdes; ZT NY. 6'0\", 215 lb.\nHitting: At the plate, Moore is a dangerous hitter. He owns a 99 mph max exit velocity, a .417 average, a .422 on-base percentage and a .503 slugging percentage over 76 plate appearances, with 12 walks. He can do damage and still work the strike zone, with gap power and upside ahead.",
+    "featuredRank": null,
+    "featureDate": "2026-12-20"
+  },
+  {
     "slug": "joshua-rosenblatt",
     "active": true,
     "name": "Joshua Rosenblatt",
