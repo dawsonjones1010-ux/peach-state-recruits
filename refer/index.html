@@ -101,7 +101,7 @@ footer a{color:var(--on-2)}
         <div class="field" id="cPwF"><input id="cPw" type="password" autocomplete="new-password" minlength="8" maxlength="72" required aria-describedby="cPwHint"><button class="pw-show" type="button" aria-controls="cPw" aria-pressed="false">Show</button></div>
         <p class="hint" id="cPwHint">8 or more characters.</p>
       </div>
-      <label class="check"><input type="checkbox" id="cOk" required><span>I'm 13 or older. If I'm under 18, my parent or guardian knows I'm using this. I agree to the <a href="/terms.html" target="_blank" rel="noopener">terms</a> and <a href="/privacy.html" target="_blank" rel="noopener">privacy policy</a>.</span></label>
+      <label class="check"><input type="checkbox" id="cOk" required><span>I'm 13 or older, and if I'm under 18, my parent or guardian is enrolling me. I agree to the <a href="/refer/terms/" target="_blank" rel="noopener">referral program terms</a>, <a href="/terms.html" target="_blank" rel="noopener">terms of use</a> and <a href="/privacy.html" target="_blank" rel="noopener">privacy policy</a>.</span></label>
       <div>
         <p class="err" id="cErr" role="alert" aria-live="polite" style="margin:0 0 8px"></p>
         <button class="btn btn-peach" type="submit" id="cGo">Create account and get my link</button>
@@ -126,6 +126,7 @@ footer a{color:var(--on-2)}
         <p class="err" id="sErr" role="alert" aria-live="polite" style="margin:0 0 8px"></p>
         <button class="btn btn-peach" type="submit" id="sGo">Sign in and get my link</button>
       </div>
+      <p class="small" style="margin:0">Getting a link means you agree to the <a href="/refer/terms/">referral program terms</a>.</p>
       <p class="small" style="margin:0">Forgot your password? DM <a href="https://ig.me/m/peachstaterecruits" target="_blank" rel="noopener">@peachstaterecruits</a> on Instagram and we'll reset it.</p>
       <p class="alt">New here? <button class="switch" type="button" data-to="create">Create a free account</button></p>
     </form>
@@ -145,6 +146,7 @@ footer a{color:var(--on-2)}
     <div class="card" aria-labelledby="linkH">
       <h2 id="linkH">Your referral link</h2>
       <p class="out" id="link"></p>
+      <p class="small" style="margin:0 0 2px">When you share it, tell friends you get $5 if they order through your link. <a href="/refer/terms/">Referral program terms</a></p>
       <div class="row">
         <button class="btn btn-peach" type="button" id="copyLink">Copy link</button>
         <button class="btn btn-line" type="button" id="share">Share</button>
@@ -161,12 +163,12 @@ footer a{color:var(--on-2)}
     <h2 id="rulesH">How it works</h2>
     <ul class="rules">
       <li>With a free account, you get <b>$5 by Venmo or Cash App</b> for every friend who pays for a feature through your link, or who DMs <a href="https://ig.me/m/peachstaterecruits" target="_blank" rel="noopener">@peachstaterecruits</a> with your username.</li>
-      <li>You're paid once their feature is delivered.</li>
+      <li>You're paid within 7 days after their feature is delivered and you've sent us your Venmo or Cash App.</li>
       <li>No limit on how many friends you refer.</li>
       <li>You can't refer yourself.</li>
       <li>To get paid, DM <a href="https://ig.me/m/peachstaterecruits" target="_blank" rel="noopener">@peachstaterecruits</a> your username and your Venmo or Cash App.</li>
     </ul>
-    <p class="small">Your friend pays the normal price. No offers or scholarships promised.</p>
+    <p class="small">Your friend pays the normal price. No offers or scholarships promised. Read the <a href="/refer/terms/">referral program terms</a>.</p>
   </section>
 </main>
 <footer class="in">
@@ -189,7 +191,7 @@ const only = id => ["loading", "signedOut", "pickForm", "result"].forEach(x => {
 function show(u, how) {
   if (!session || !u) return only("signedOut");
   link = SITE + "?ref=" + encodeURIComponent(u);
-  text = "I got featured by Peach State Recruits. Get yours here: " + link;
+  text = "I got featured by Peach State Recruits. Get yours here: " + link + " (I get $5 if you order through my link.)";
   $("link").textContent = link; $("msg").textContent = text;
   only("result");
   if (how) PSR.track("ref_link_made", how);

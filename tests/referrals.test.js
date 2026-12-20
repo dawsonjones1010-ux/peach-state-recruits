@@ -55,3 +55,24 @@ test("the owner dashboard lists referrals and shows who referred each order", ()
   assert.match(html, /row\("Referred by"/);
   assert.match(html, /from\("referrals"\)\.update\(\{ status, paid_at/);
 });
+
+test("Referral Program Terms page covers each rule and is linked where people refer", () => {
+  const html = read("refer/terms/index.html");
+  const text = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+  assert.match(text, /You don't have to buy anything to join or to earn/);
+  assert.match(text, /13 to 17: a parent or guardian must enroll you/);
+  assert.match(text, /Under 13: you can't join on your own/);
+  assert.match(text, /say that you get \$5 if they order through it/);
+  assert.match(text, /Spam/); assert.match(text, /fraudulent purchases/); assert.match(text, /Referring yourself/);
+  assert.match(text, /Refunded or disputed orders/);
+  assert.match(text, /within 7 days after your friend's feature is delivered/);
+  assert.match(text, /eligibility rules that apply to you/);
+  assert.match(text, /don't guarantee scholarships, offers/);
+  assert.match(text, /Your friend pays the normal price/);
+  assert.doesNotMatch(html, /__PAYOUT__/);
+  const refer = read("refer/index.html");
+  assert.match(refer, /<label class="check">[\s\S]*?href="\/refer\/terms\/"[\s\S]*?<\/label>/, "the sign-up box links the referral terms");
+  assert.match(refer, /\(I get \$5 if you order through my link\.\)/, "the ready-to-send message discloses the $5");
+  assert.match(read("account.html"), /href="refer\/terms\/"/);
+  assert.match(read("terms.html"), /href="\/refer\/terms\/"/);
+});

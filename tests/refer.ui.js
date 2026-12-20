@@ -133,6 +133,13 @@ const ref = p => p.evaluate(() => JSON.parse(localStorage.getItem("psr_ref") || 
   const click = calls.find(c => /buy_clicks/.test(c.url || "") && c.body && c.body.ref_handle);
   ok(!click || click.body.ref_handle === "realfriend", "checkout start records the referrer");
 
+  // 7) Referral Program Terms page at phone width
+  await p.goto(BASE + "refer/terms/"); await p.locator("h1").waitFor();
+  ok(/Referral program terms/i.test(await p.locator("h1").innerText()), "terms page loads");
+  ok(await p.evaluate(() => document.documentElement.scrollWidth <= 390), "terms page: no sideways scroll at phone width");
+  ok(await p.locator(".doc h2").count() >= 8, "terms page: one heading per rule");
+  if (process.env.SHOT_DIR) await p.screenshot({ path: process.env.SHOT_DIR + "/refer-terms.png", fullPage: true });
+
   await b.close();
   console.log(fails ? `${fails} failed` : "all passed");
   process.exit(fails ? 1 : 0);
