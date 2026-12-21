@@ -658,14 +658,20 @@ html.buy-step-open{overflow:hidden}
 .parent-lines li{display:flex;gap:var(--space-xs);align-items:flex-start}
 .parent-lines svg{flex:none;width:18px;height:18px;margin-top:.2em;color:var(--color-ink-2)}
 .parent-lines + .plans-note--pay{margin-top:var(--space-md)}
-/* Dec 17: one-row Basic offer under the hero buttons and proof strip (Order Basic opens the Instagram-handle step). */
+/* Dec 17: one-row Basic offer (Order Basic opens the Instagram-handle step). Dec 21: moved up under the hero buttons
+   so the $25 order button is on the first screen of a phone; on phones it's one compact row. */
 .hero-offer { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm) var(--space-lg); margin-top: var(--space-lg); padding: var(--space-sm) var(--space-sm) var(--space-sm) var(--space-lg); background: var(--color-navy); border: 2px solid var(--color-navy-2); }
 .hero-offer p { margin: 0; max-width: none; font-size: 1rem; line-height: 1.4; color: var(--color-on-navy-2); }
 .hero-offer b { color: var(--color-on-navy); font-weight: 600; }
 .hero-offer .btn { flex: 0 0 auto; }
+.hero-copy .hero-offer { max-width: 40rem; }
+.hero-top > .deck { align-self: start; } /* keeps the cards clear of the hero buttons now that the copy column is taller */
 @media (max-width: 640px) {
-  .hero-offer { flex-direction: column; align-items: stretch; padding: var(--space-md); }
-  .hero-offer .btn { width: 100%; justify-content: center; }
+  .hero { padding-top: var(--space-md); }
+  .hero-copy > p, .hero-copy .hero-cta { margin-top: var(--space-md); }
+  .hero-copy .hero-offer { margin-top: var(--space-sm); padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-md); }
+  .hero-offer-more { display: none; }
+  .hero-offer p { font-size: 0.9375rem; }
 }
 
 /* Dec 18: Pro and Elite feature lists fold behind "What's included" (Basic stays open) */

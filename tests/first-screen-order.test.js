@@ -1,0 +1,41 @@
+// Dec 21 funnel fixes: the $25 Basic order is on the first screen of the homepage and of every player profile,
+// and the homepage "Get featured" taps are counted again (home_route), as they were before the Dec 11 redesign.
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const root = path.join(__dirname, "..");
+const read = f => fs.readFileSync(path.join(root, f), "utf8");
+const BASIC = "https://buy.stripe.com/28E5kvbo47GKdqq7EYf7i00";
+
+test("homepage: the Basic order sits in the hero copy, right under the hero buttons", () => {
+  const html = read("index.html");
+  const copy = html.slice(html.indexOf('<div class="hero-copy">'), html.indexOf('<div class="deck"'));
+  assert.ok(copy.length > 0, "hero copy found");
+  assert.match(copy, /<div class="hero-cta">[\s\S]*?<\/div>\s*<div class="hero-offer">/);
+  assert.match(copy, new RegExp(`href="${BASIC}" data-pkg="basic" data-buy-src="home_top"`));
+  // only one home_top order button on the page
+  assert.equal(html.split('data-buy-src="home_top"').length - 1, 1);
+});
+
+test("homepage: every Get featured link is tracked as home_route", () => {
+  const html = read("index.html");
+  assert.match(html, /href="#packages" data-track="home_route" data-track-detail="feature">Get featured/);
+  assert.match(html, /href="#level" data-track="home_route" data-track-detail="fml">Find your level free/);
+  for (const d of ["feature_nav", "feature_menu", "feature_bar", "feature_closing"]) assert.match(html, new RegExp(`data-track="home_route" data-track-detail="${d}"`), d);
+  assert.match(read("shared.js"), /"home_route"/);
+});
+
+test("player profiles: a Basic order strip on the first screen, in player.html and every built profile", () => {
+  const files = ["player.html", ...fs.readdirSync(path.join(root, "player"), { withFileTypes: true })
+    .filter(d => d.isDirectory() && fs.existsSync(path.join(root, "player", d.name, "index.html")))
+    .map(d => `player/${d.name}/index.html`)];
+  assert.ok(files.length > 10);
+  for (const f of files) {
+    const html = read(f);
+    assert.match(html, /const topBuy = basicLink \? `<div class="pf-topbuy no-print">[^`]*\$\{orderAttrs\("player_top"\)\}>Order<\/a><\/div>` : "";/, f);
+    assert.match(html, /\$\{topBuy\}\s*\$\{pfp\}/, f);
+    assert.match(html, /app\.querySelector\("\.pf-topbuy"\)/, f); // hidden in the player's own (owner) view
+  }
+  assert.match(read("styles.css"), /\.pf-topbuy\{/);
+});

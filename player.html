@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&family=Inter:wght@400;500;600;700;800&display=swap"><link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="styles.css?v=114">
+<link rel="stylesheet" href="styles.css?v=115">
 </head>
 <body>
 <a class="skip" href="#app">Skip to profile</a>
@@ -256,6 +256,8 @@
     const buyCard = `<section class="cta-mini pf-buy no-print" aria-labelledby="buyT"><h3 id="buyT">Get your player featured like ${esc(first)}</h3>
         <p>$${esc(basicPk.price)} one time. Ready within an hour of getting your clips, and a parent approves it before it posts.</p>
         <div class="pf-buy-row"><a class="btn btn-peach btn-lg" ${orderAttrs("player_card")}>Order Basic, $${esc(basicPk.price)}</a><a class="pf-buy-more" href="/#packages">Compare packages</a></div></section>`;
+    // Dec 21: the same Basic order on the first screen (phone included), above the player's photo. Detail basic.player_top.
+    const topBuy = basicLink ? `<div class="pf-topbuy no-print"><p>Get featured like ${esc(first)}, <b>$${esc(basicPk.price)}</b></p><a class="btn btn-peach btn-sm" ${orderAttrs("player_top")}>Order</a></div>` : "";
     const stickyBuy = `<p class="p-sticky-t">Get featured like ${esc(first)}, <b>from $${esc(fromPrice)}</b></p><a class="btn btn-peach" ${orderAttrs("player_sticky")}>Order</a>`;
     const contactNote = `No family contact listed yet. Messages go to @${esc(dm)} on Instagram and we pass them along.`;
 
@@ -306,6 +308,7 @@
         ${p.coverImage ? `<div class="pf-bg" style="background-image:url('${esc(smallCover)}')"></div>` : ""}
         <div class="wrap">
           <div class="pf-top no-print"><a class="pf-back" href="${base}players.html">${ICON.arrow}All players</a><button class="btn btn-line btn-sm pf-sharebtn" id="pfShare" type="button">${ICON.share}<span id="pfShareT">Share this page</span></button></div>
+          ${topBuy}
           ${pfp}
           <div class="p-kicker">${isPotw ? `<span class="potw-chip">Player of the Week</span>` : ""}${cls ? `<span class="hot">${esc(cls)}</span>` : ""}</div>
           <h1 class="pf-name" id="pName">${esc(p.name)}</h1>
@@ -364,7 +367,7 @@
     const setSticky = (show) => { const on = !!(show && !footerInView && !ownerView); ps.classList.toggle("show", on); ps.setAttribute("aria-hidden", String(!on)); ps.querySelectorAll("a,button").forEach(b => b.tabIndex = on ? 0 : -1); };
     setSticky(false);
     // The profile's own player (signed in) doesn't get asked to buy on their own page.
-    if (PSR.ownPlayerSlug) PSR.ownPlayerSlug().then(s => { if (s && s === p.slug) { ownerView = true; const st = document.getElementById("pfShareT"); if (st) st.textContent = "Share your page"; const c = app.querySelector(".pf-buy"); if (c) c.remove(); setSticky(false); } }).catch(() => {});
+    if (PSR.ownPlayerSlug) PSR.ownPlayerSlug().then(s => { if (s && s === p.slug) { ownerView = true; const st = document.getElementById("pfShareT"); if (st) st.textContent = "Share your page"; const c = app.querySelector(".pf-buy"); if (c) c.remove(); const tb = app.querySelector(".pf-topbuy"); if (tb) tb.remove(); setSticky(false); } }).catch(() => {});
     if ("IntersectionObserver" in window) {
       stickyIO = new IntersectionObserver(es => {
         es.forEach(e => { if (e.target === filmEl) pastFilm = !e.isIntersecting && e.boundingClientRect.top < 0; else if (e.target === cardEl) cardInView = e.isIntersecting; });
