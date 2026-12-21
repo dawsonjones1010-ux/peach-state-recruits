@@ -82,6 +82,22 @@ test("Referral Program Terms page covers each rule and is linked where people re
   const refer = read("refer/index.html");
   assert.match(refer, /<label class="check">[\s\S]*?href="\/refer\/terms\/"[\s\S]*?<\/label>/, "the sign-up box links the referral terms");
   assert.match(refer, /\(I get \$5 if you order through my link\.\)/, "the ready-to-send message discloses the $5");
+  assert.match(refer, /text = "Check out Peach State Recruits\. Get yours here: "/, "the message is true for any referrer");
+  assert.doesNotMatch(refer, /I got featured by Peach State Recruits/);
   assert.match(read("account.html"), /href="refer\/terms\/"/);
   assert.match(read("terms.html"), /href="\/refer\/terms\/"/);
+});
+
+test("referrals are logged from the order sheet: waiting on submit, payable when the order is done", () => {
+  const sql = read("supabase/migrations/20261221_referrals_logged_from_order_sheet.sql");
+  assert.match(sql, /create trigger order_intake_referral_logged after insert on public\.order_intake/);
+  assert.match(sql, /'pending',\s*'Logged from the order sheet/);
+  assert.match(sql, /update public\.referrals set status = 'approved'/);
+  assert.match(sql, /new\.referrer_user_id = auth\.uid\(\)/, "a signed-in buyer can't name their own account");
+  const admin = read("admin.html");
+  assert.match(admin, /\["pending", "Waiting for delivery"\]/);
+  assert.match(admin, /set its referral to Void/);
+  const shared = read("shared.js");
+  assert.match(shared, /async function checkRefField\(raw, buyer\)/);
+  assert.match(shared, /if \(ok === true\) saveRef\(rr\.handle\);/, "a referrer typed at checkout carries to the order form");
 });

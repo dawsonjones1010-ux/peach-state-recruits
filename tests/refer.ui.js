@@ -133,7 +133,27 @@ const ref = p => p.evaluate(() => JSON.parse(localStorage.getItem("psr_ref") || 
   const click = calls.find(c => /buy_clicks/.test(c.url || "") && c.body && c.body.ref_handle);
   ok(!click || click.body.ref_handle === "realfriend", "checkout start records the referrer");
 
-  // 7) Referral Program Terms page at phone width
+  // 7) "Who referred you?" on the order sheet after payment
+  await p.evaluate(() => localStorage.setItem("psr_ref", JSON.stringify({ handle: "realfriend", at: Date.now(), ok: true })));
+  for (const [path, id] of [["upload/", "#upRef"], ["order-details.html", "#odRef"]]) {
+    await p.goto(BASE + path); await p.locator(id).waitFor({ state: "attached" });
+    ok((await p.locator(id).inputValue()) === "realfriend", path + ": Who referred you? starts with the friend from the link");
+    ok(await p.evaluate(() => document.documentElement.scrollWidth <= 390), path + ": no sideways scroll at phone width");
+  }
+  const chk = await p.evaluate(async () => {
+    const f = window.PSR.buyStep.checkRefField;
+    return { blank: await f("", "kid"), fake: await f("nobodyhere", "kid"), real: await f("@RealFriend", "kid"), self: await f("kid", "kid"), bad: await f("a", "kid") };
+  });
+  ok(chk.blank.ok && chk.blank.handle === null, "blank referrer is fine");
+  ok(!chk.fake.ok && /can't find/.test(chk.fake.msg), "unknown username is refused");
+  ok(chk.real.ok && chk.real.handle === "realfriend", "real username is accepted, lowercased");
+  ok(!chk.self.ok && /yourself/.test(chk.self.msg), "buyer can't name themselves");
+  ok(!chk.bad.ok, "malformed username is refused");
+  await p.goto(BASE + "upload/"); await p.locator("#upRef").waitFor({ state: "attached" });
+  await p.locator("#upRef").scrollIntoViewIfNeeded();
+  if (process.env.SHOT_DIR) await p.locator("#upRef").evaluate(el => el.closest("label").scrollIntoView({ block: "center" })), await p.screenshot({ path: process.env.SHOT_DIR + "/upload-ref.png" });
+
+  // 8) Referral Program Terms page at phone width
   await p.goto(BASE + "refer/terms/"); await p.locator("h1").waitFor();
   ok(/Referral program terms/i.test(await p.locator("h1").innerText()), "terms page loads");
   ok(await p.evaluate(() => document.documentElement.scrollWidth <= 390), "terms page: no sideways scroll at phone width");

@@ -255,7 +255,7 @@
         <h2>Referrals <span class="muted small" id="rfCount"></span></h2>
         <div class="portal-actions"><button class="btn btn-line btn-sm" id="rfRefresh" type="button">Refresh</button></div>
       </div>
-      <p class="muted small">$5 for each friend whose feature you deliver. Only real Peach State account usernames count. A referral is added here by itself when you mark an order Done that came through someone's link or "Who sent you?". The referrer DMs you their Venmo or Cash App (the <a class="link" href="/refer/terms/" target="_blank" rel="noopener">referral terms</a> promise payment within 7 days after delivery and their DM; under 18, pay the parent or guardian). Once you've paid them, set it to Paid. Times are Eastern.</p>
+      <p class="muted small">$5 for each friend whose feature you deliver. Only real Peach State account usernames count. A referral shows up here as soon as a paid buyer sends their order details with a username in "Who referred you?" (it fills in from the friend's link). It waits until you mark the order Done, then moves to To pay. If an order is refunded or disputed, set its referral to Void. The referrer DMs you their Venmo or Cash App (the <a class="link" href="/refer/terms/" target="_blank" rel="noopener">referral terms</a> promise payment within 7 days after delivery and their DM; under 18, pay the parent or guardian). Once you've paid them, set it to Paid. Times are Eastern.</p>
       <div class="kpis fa-kpis" id="rfKpis"></div>
       <div class="fa-scroll"><table class="fa-table bc-table"><thead><tr>
         <th scope="col">Time (ET)</th><th scope="col">Referrer</th><th scope="col">Friend</th><th scope="col">Came from</th><th scope="col">Status</th>
@@ -433,7 +433,7 @@
 <div class="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js?v=56"></script>
-<script src="shared.js?v=80"></script>
+<script src="shared.js?v=81"></script>
 <script src="portal.js?v=28"></script>
 <script>
 (async function () {
@@ -609,7 +609,7 @@
     list.querySelectorAll("[data-intake]").forEach(sel => sel.onchange = async () => {
       const { error } = await sb.from("order_intake").update({ status: sel.value }).eq("id", sel.dataset.intake);
       window.PSR.toast(error ? "Couldn't update: " + error.message : "Updated"); loadIntake();
-      if (!error && sel.value === "done") setTimeout(loadReferrals, 600); // marking Done can add a referral
+      if (!error && sel.value === "done") setTimeout(loadReferrals, 600); // marking Done makes a waiting referral payable
     });
   }
 
@@ -849,23 +849,24 @@
   });
 
   // ---------- Referrals (table public.referrals, owner-only; $5 per delivered feature) ----------
-  const RF_STATUS = [["pending", "Waiting"], ["approved", "To pay"], ["paid", "Paid"], ["void", "Void"]];
+  const RF_STATUS = [["pending", "Waiting for delivery"], ["approved", "To pay"], ["paid", "Paid"], ["void", "Void"]];
+  const rfFrom = r => r.order_intake_id ? (r.channel === "dm" ? "Upload page" : "Order form") : (r.channel === "dm" ? "DM (added by hand)" : "Checkout");
   async function loadReferrals() {
     const { data, error } = await sb.from("referrals").select("id,created_at,referrer_handle,buyer_handle,channel,amount_cents,status,paid_at,note,order_intake_id").order("created_at", { ascending: false }).limit(300);
     if (error) { P.msg($("rfMsg"), "Couldn't load referrals: " + error.message, "err"); return; }
     P.msg($("rfMsg"), "", "");
     const rows = data || [], cents = (list) => "$" + (list.reduce((t, r) => t + (r.amount_cents || 0), 0) / 100).toFixed(0);
-    const owe = rows.filter(r => r.status === "approved" || r.status === "pending"), paid = rows.filter(r => r.status === "paid");
+    const wait = rows.filter(r => r.status === "pending"), owe = rows.filter(r => r.status === "approved"), paid = rows.filter(r => r.status === "paid");
     const kpi = (label, v, sub) => `<div class="kpi"><span>${esc(label)}</span><b>${esc(v)}</b><small>${esc(sub)}</small></div>`;
     $("rfCount").textContent = rows.length ? `${owe.length} to pay` : "";
-    $("rfKpis").innerHTML = [kpi("To pay", cents(owe), `${owe.length} referral${owe.length === 1 ? "" : "s"}`), kpi("Paid", cents(paid), `${paid.length} referral${paid.length === 1 ? "" : "s"}`), kpi("All time", String(rows.length), "referrals recorded")].join("");
+    $("rfKpis").innerHTML = [kpi("To pay", cents(owe), `${owe.length} referral${owe.length === 1 ? "" : "s"}`), kpi("Paid", cents(paid), `${paid.length} referral${paid.length === 1 ? "" : "s"}`), kpi("Waiting for delivery", cents(wait), `${wait.length} order${wait.length === 1 ? "" : "s"} not done yet`)].join("");
     $("rfBody").innerHTML = rows.length ? rows.map(r => `<tr>
         <td data-l="Time (ET)">${esc(faET(r.created_at))}</td>
         <td data-l="Referrer"><b>@${esc(r.referrer_handle)}</b></td>
         <td data-l="Friend">${r.buyer_handle ? `<a class="link" href="https://www.instagram.com/${encodeURIComponent(r.buyer_handle)}/" target="_blank" rel="noopener">@${esc(r.buyer_handle)}</a>` : '<span class="muted">Not given</span>'}</td>
-        <td data-l="Came from">${r.channel === "dm" ? "DM" : "Website"}${r.order_intake_id ? " order" : ""}</td>
+        <td data-l="Came from">${esc(rfFrom(r))}</td>
         <td data-l="Status"><select class="mini-select" data-rf="${esc(r.id)}" aria-label="Status for @${esc(r.referrer_handle)}">${RF_STATUS.map(([v, t]) => `<option value="${v}"${r.status === v ? " selected" : ""}>${t}</option>`).join("")}</select>${r.paid_at ? `<br><span class="muted small">Paid ${esc(faET(r.paid_at))}</span>` : ""}</td></tr>`).join("")
-      : `<tr><td colspan="5" class="muted">No referrals yet. They show up here when you mark a referred order Done.</td></tr>`;
+      : `<tr><td colspan="5" class="muted">No referrals yet. They show up here when a paid buyer names a referrer on their order.</td></tr>`;
     $("rfBody").querySelectorAll("[data-rf]").forEach(sel => sel.onchange = async () => {
       const status = sel.value;
       const { error } = await sb.from("referrals").update({ status, paid_at: status === "paid" ? new Date().toISOString() : null }).eq("id", sel.dataset.rf);

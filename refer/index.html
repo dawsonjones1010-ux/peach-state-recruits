@@ -162,7 +162,7 @@ footer a{color:var(--on-2)}
   <section class="card" aria-labelledby="rulesH" style="margin-top:14px">
     <h2 id="rulesH">How it works</h2>
     <ul class="rules">
-      <li>With a free account, you get <b>$5 by Venmo or Cash App</b> for every friend who pays for a feature through your link, or who DMs <a href="https://ig.me/m/peachstaterecruits" target="_blank" rel="noopener">@peachstaterecruits</a> with your username.</li>
+      <li>With a free account, you get <b>$5 by Venmo or Cash App</b> for every friend who pays for a feature through your link or puts your username in "Who referred you?" on their order, or who DMs <a href="https://ig.me/m/peachstaterecruits" target="_blank" rel="noopener">@peachstaterecruits</a> with your username.</li>
       <li>You're paid within 7 days after their feature is delivered and you've sent us your Venmo or Cash App.</li>
       <li>No limit on how many friends you refer.</li>
       <li>You can't refer yourself.</li>
@@ -176,7 +176,7 @@ footer a{color:var(--on-2)}
 </footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/config.js?v=56"></script>
-<script src="/shared.js?v=80"></script>
+<script src="/shared.js?v=81"></script>
 <script>
 {
 /* The referral code is the signed-in account's username (public.usernames, readable only by its owner).
@@ -191,7 +191,7 @@ const only = id => ["loading", "signedOut", "pickForm", "result"].forEach(x => {
 function show(u, how) {
   if (!session || !u) return only("signedOut");
   link = SITE + "?ref=" + encodeURIComponent(u);
-  text = "I got featured by Peach State Recruits. Get yours here: " + link + " (I get $5 if you order through my link.)";
+  text = "Check out Peach State Recruits. Get yours here: " + link + " (I get $5 if you order through my link.)";
   $("link").textContent = link; $("msg").textContent = text;
   only("result");
   if (how) PSR.track("ref_link_made", how);
