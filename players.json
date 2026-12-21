@@ -1,5 +1,68 @@
 [
   {
+    "slug": "bryce-larimore",
+    "active": true,
+    "name": "Bryce Larimore",
+    "sport": "Baseball",
+    "position": "MIF/3B",
+    "gradYear": 2029,
+    "school": "Gatewood",
+    "team": "",
+    "location": "Eatonton, GA",
+    "coverImage": "images/players/bryce-larimore.jpg",
+    "headline": "BRYCE LARIMORE IS A LEFT-HANDED MIDDLE INFIELDER📈",
+    "playerInstagram": [
+      "brycelarimore13"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "5'9\""
+      },
+      {
+        "label": "Weight",
+        "value": "165 lb"
+      },
+      {
+        "label": "Position",
+        "value": "MIF/3B"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Bryce Larimore | MIF/3B | 2029 | 5’9 | 165 | Gatewood\n\n🔥 Bryce Larimore is a 2029 middle infielder and third baseman out of Georgia with a left-handed bat and tools on both sides of the ball. The Gatewood standout was named Rookie of the Year as a freshman.\n\n💥 From the left side, Larimore is a dangerous hitter who drives the ball with authority and shows real gap power. His 90 mph max exit velocity backs that up, and 7.0-second 60-yard dash speed plays once the ball is in play. More strength ahead gives him exciting offensive upside.\n\n⚡️ Defensively, Larimore handles the middle infield and third base with a strong arm, showing 79 mph infield throwing velocity across the diamond.\n\nWith a left-handed bat, infield versatility and early freshman recognition, Larimore is a 2029 Georgia prospect worth following. 👀📈",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/bryce-larimore/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/bryce-larimore/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/bryce-larimore/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2029 MIF/3B from Eatonton, GA. Gatewood. 5'9\", 165 lb.\nHitting: From the left side, Larimore is a dangerous hitter who drives the ball with authority and shows real gap power. His 90 mph max exit velocity backs that up, and 7.0-second 60-yard dash speed plays once the ball is in play. More strength ahead gives him exciting offensive upside.\nDefense: Defensively, Larimore handles the middle infield and third base with a strong arm, showing 79 mph infield throwing velocity across the diamond.",
+    "featuredRank": null,
+    "featureDate": "2026-12-20"
+  },
+  {
     "slug": "brayden-moore",
     "active": true,
     "name": "Brayden Moore",
