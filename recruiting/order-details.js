@@ -189,6 +189,7 @@
   }, { maxAgeMs: window.PSR_INTAKE.DRAFT_MAX_AGE_MS }) : null;
   if (draft && draft.restore()) $("odBack").hidden = false;
   if (draft) window.PSR_INTAKE.autoSaveDraft(form, draft, window);
+  if (P.buyStep) P.buyStep.refField($("odRef"));
   if (pkg) $("odPkg").value = pkg;
   layoutSlots(); renderClips();
   let active = null;
@@ -221,6 +222,9 @@
     const fd = new FormData(form), v = k => String(fd.get(k) || "").trim();
     if (!window.PSR_INTAKE) return say("The form couldn't connect. DM @peachstaterecruits on Instagram with your details instead.", true);
     const btn = $("odSubmit"); btn.disabled = true;
+    // "Who referred you?": blank, or a real Peach State username (the database checks it again).
+    const refR = P.buyStep ? await P.buyStep.checkRefField(v("ref_username"), v("player_instagram")) : { ok: true, handle: null };
+    if (!refR.ok) { btn.disabled = false; $("odRef").setAttribute("aria-invalid", "true"); $("odRef").focus(); return say(refR.msg, true); }
     if (draft) draft.save();
     const mt = readMetrics(v("other_metrics"));
     const row = {
@@ -230,8 +234,8 @@
       height: v("height") || null, weight: v("weight") || null, player_instagram: v("player_instagram").replace(/^@/, "") || null,
       stats: mt.stats, metrics: mt.metrics, clip_links: null, notes: v("notes") || null,
       parent_ok: !!fd.get("parent_ok"), source: "order_form",
-      // The friend's referral link this device arrived through (a real account username, checked again by the database).
-      ref_username: (P.buyStep && P.buyStep.currentRef(null)) || null
+      // "Who referred you?" (filled from a friend's referral link; a real account username, checked again by the database).
+      ref_username: refR.handle || null
     };
     try {
       say("Saving your details… Keep this page open.");

@@ -97,6 +97,7 @@
     ? window.PSR_INTAKE.bindDraft(form, draftStore, draftKey, { maxAgeMs: window.PSR_INTAKE.DRAFT_MAX_AGE_MS }) : null;
   if (draft && draft.restore() && $("upBack")) $("upBack").hidden = false;
   if (draft) window.PSR_INTAKE.autoSaveDraft(form, draft, window);
+  if (window.PSR && window.PSR.buyStep) window.PSR.buyStep.refField($("upRef"));
   let active = null;
   window.addEventListener("pagehide", () => {
     if (!active || active.done) return;
@@ -138,6 +139,9 @@
       return say(size.error, true);
     }
     const btn = $("upSubmit"); btn.disabled = true;
+    // "Who referred you?": blank, or a real Peach State username (the database checks it again).
+    const refR = window.PSR && window.PSR.buyStep ? await window.PSR.buyStep.checkRefField(v("ref_username"), ig) : { ok: true, handle: null };
+    if (!refR.ok) { btn.disabled = false; if ($("upRef")) { $("upRef").setAttribute("aria-invalid", "true"); $("upRef").focus(); } return say(refR.msg, true); }
     const total = photo.size + clips.reduce((a, c) => a + c.size, 0); let done = 0;
     if (draft) draft.save();
     window.addEventListener("beforeunload", guard);
@@ -151,7 +155,7 @@
         sb, storage: window.sessionStorage, sessionKey,
         row: {
           source: "dm_upload", package: PKG,
-          ref_username: (window.PSR && window.PSR.buyStep && window.PSR.buyStep.currentRef(null)) || null,
+          ref_username: refR.handle || null,
           buyer_name: v("player_name"),          // required by the table; reuses the player's name, no extra contact is collected
           player_name: v("player_name"), grad_year: year, position: v("position"), school: v("school"),
           height: size.height, weight: size.weight,

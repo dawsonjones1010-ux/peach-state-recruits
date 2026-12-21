@@ -1035,6 +1035,31 @@
       });
     } catch (e) {}
   }
+  // Keep a referrer the buyer chose (a checked real account) so the order form after payment starts with it.
+  function saveRef(handle) {
+    try { localStorage.setItem(REF_KEY, JSON.stringify({ handle, at: Date.now(), ok: true })); } catch (e) {}
+  }
+  // "Who referred you?" on the order form and the upload pages (after payment). Starts with the saved referral
+  // link's username; the buyer can change or clear it.
+  function refField(input) {
+    if (!input) return;
+    if (!input.value.trim()) { const r = currentRef(null); if (r) { input.value = r; if (refChecks[r] === undefined) refChecks[r] = true; } }
+    input.addEventListener("input", () => { if (/^\s*@/.test(input.value)) input.value = input.value.replace(/^\s*@+/, ""); input.removeAttribute("aria-invalid"); });
+    input.addEventListener("change", () => { const v = input.value.trim(); if (v) refCodeOk(v); });
+  }
+  // Blank is fine: { ok: true, handle: null }. A real account: { ok: true, handle }. Otherwise { ok: false, msg }.
+  // If the check can't run (offline), the username goes through and the database checks it again.
+  async function checkRefField(raw, buyer) {
+    const t = String(raw == null ? "" : raw).trim();
+    if (!t) return { ok: true, handle: null };
+    const r = normUsername(t);
+    if (!r.ok) return { ok: false, msg: "Who referred you: " + r.msg + " Or leave it blank." };
+    if (buyer && r.handle === String(buyer).trim().replace(/^@+/, "").toLowerCase()) return { ok: false, msg: "You can't refer yourself. Leave \"Who referred you?\" blank or enter the friend who sent you." };
+    const ok = await refCodeOk(r.handle);
+    if (ok === false) return { ok: false, msg: "We can't find that Peach State username. Check the spelling, or leave \"Who referred you?\" blank." };
+    if (ok === true) saveRef(r.handle);
+    return { ok: true, handle: r.handle };
+  }
   function currentRef(buyer) {
     try {
       const v = JSON.parse(localStorage.getItem(REF_KEY) || "null");
@@ -1211,6 +1236,7 @@
       }
       if (ok === false) { setRefErr("We can't find that username. Check the spelling, or leave this blank."); refInp.focus(); return; }
       setRefErr(""); refInp.value = rr.handle; ref = rr.handle;
+      if (ok === true) saveRef(rr.handle);
     }
     // Checkout started: the handle passed and the payment page is about to open (detail: package id).
     track("checkout_start", buyCtx.tag || buyCtx.id);
@@ -1413,7 +1439,7 @@ html.has-getbar body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 
 window.PSR = { track, pageKey, renderAccountNav, loadPlayerOfWeek, renderPlayerOfWeek, weekLabel, findPotwPlayer, isPotwPlayer, featuredForHome, esc, LOGO, logoMark, cover, coverOrImage, photoFrame, photoFallback, photoSrc, photoVariants, cardPhotoUrl, publicAssetUrl, hydratePhotos, preloadCardPhotos, initials, PHOTO_SIZES, IMAGE_ACCEPT, prepareImageFile, isHeicFile, isImageFile, payLink, checkoutEnabled, checkoutDmHref, checkoutCtaLabel, applyCheckoutCopy, basicFeatureProof, toast, loadPlayers, loadPlayersProgressive, countView, recordLinkOpen, recentFromPlayers, fromRow, hasDb, PLAYER_COLS, profileUrl, siteBase, shareProfileUrl, displayUrl,
     ICON, initNav, reveal, fitVideo, playIg, igPermalink, copyText, shareLink, qrSvg, reducedMotion, parseVideo, videoHtml, VIDEO_LABEL };
-  window.PSR.buyStep = { normHandle, normUsername, igRefId, clientRefId, currentRef, refCodeOk };
+  window.PSR.buyStep = { normHandle, normUsername, igRefId, clientRefId, currentRef, refCodeOk, refField, checkRefField };
   Object.assign(window.PSR, { paidPass, markPaid, markPaidDone, paidOrderLink });
   window.PSR.ownPlayerSlug = ownPlayerSlug;
   captureRef();

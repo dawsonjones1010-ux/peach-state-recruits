@@ -296,7 +296,7 @@
     const typedNames = () => {
       const out = {};
       fields().forEach(el => {
-        if (el.name && el.tagName !== "SELECT" && el.type !== "checkbox" && el.type !== "radio" && el.type !== "file") out[el.name] = true;
+        if (el.name && el.tagName !== "SELECT" && el.type !== "checkbox" && el.type !== "radio" && el.type !== "file" && !(el.hasAttribute && el.hasAttribute("data-not-typed"))) out[el.name] = true;
       });
       return out;
     };

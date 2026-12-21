@@ -32,8 +32,17 @@ test("paid orders carry the referral code so the database can record the referre
   const { DETAIL_KEYS } = require("../upload/intake-flow.js");
   if (DETAIL_KEYS) assert.ok(DETAIL_KEYS.includes("ref_username"));
   else assert.match(read("upload/intake-flow.js"), /"ref_username"/);
-  assert.match(read("recruiting/order-details.js"), /ref_username: \(P\.buyStep && P\.buyStep\.currentRef\(null\)\) \|\| null/);
-  assert.match(read("upload/upload.js"), /ref_username: \(window\.PSR && window\.PSR\.buyStep && window\.PSR\.buyStep\.currentRef\(null\)\) \|\| null/);
+  // "Who referred you?" on the order sheet after payment: prefilled from a saved link, checked, sent with the order.
+  const od = read("recruiting/order-details.js"), up = read("upload/upload.js");
+  assert.match(od, /P\.buyStep\.refField\(\$\("odRef"\)\)/);
+  assert.match(od, /checkRefField\(v\("ref_username"\), v\("player_instagram"\)\)/);
+  assert.match(od, /ref_username: refR\.handle \|\| null/);
+  assert.match(up, /buyStep\.refField\(\$\("upRef"\)\)/);
+  assert.match(up, /checkRefField\(v\("ref_username"\), ig\)/);
+  assert.match(up, /ref_username: refR\.handle \|\| null/);
+  for (const f of ["order-details.html", "upload/index.html", "upload/pro/index.html"]) {
+    assert.match(read(f), /Who referred you\? \(optional\)<input name="ref_username"[^>]*data-not-typed/, f);
+  }
 });
 
 test("the database refuses referral codes that aren't accounts and records the account on orders and payouts", () => {
