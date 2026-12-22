@@ -45,16 +45,22 @@ print(json.dumps(out))`;
   assert.match(read("tools/build_rec_pages.py"), /from site_nav import site_header/);
 });
 
-test("the header: logo, Players, Packages, a Free tools dropdown with five tools, Log in, Get featured; all tagged", () => {
+test("the header: logo, Players, Packages, a Free tools dropdown, Log in, Get featured; the phone menu has the full set; all tagged", () => {
   const h = header(read("colleges.html"));
   assert.match(h, /<a class="sn-logo" href="\/" id="logo"[^>]*><img class="logo-mark"/); // 97 pages' scripts use #logo
   const bar = h.slice(0, h.indexOf('<nav class="sn-menu"'));
   const tools = [...bar.matchAll(/<li><a href="([^"]+)"[^>]*data-track-detail="tools\.[a-z]+"><b>([^<]+)<\/b>/g)].map(m => m[2]);
-  assert.deepEqual(tools, ["Find My Level", "College Finder", "Camp Finder", "Email Coach", "My Recruiting"]);
+  assert.deepEqual(tools, ["Start here", "Find My Level", "College Finder", "Camp Finder", "Email Coach", "My Recruiting"]);
   assert.match(bar, /<details class="sn-tools" data-current><summary class="sn-link">Free tools/);
   assert.match(bar, /href="\/colleges.html" aria-current="page"/);
   const menu = h.slice(h.indexOf('<nav class="sn-menu"'));
-  assert.equal((menu.match(/data-track-detail="menu\.(fml|colleges|camps|email|myrec)"/g) || []).length, 5);
+  // Phone menu, in order: Players, Packages, the six free tools, FAQ, About, Get featured, Log in. No empty rows.
+  const items = [...menu.matchAll(/<a [^>]*>([\s\S]*?)<\/a>/g)].map(m => m[1].replace(/<[^>]+>/g, "").trim());
+  assert.deepEqual(items, ["Players", "Packages", "Start here", "Find My Level", "College Finder", "Camp Finder", "Email Coach", "My Recruiting", "FAQ", "About", "Get featured from $25", "Log in"]);
+  assert.doesNotMatch(menu, /<li>\s*<\/li>|<ul[^>]*>\s*<\/ul>|<hr/);
+  assert.match(menu, /href="\/faq\/" data-track="nav_click" data-track-detail="menu\.faq"/);
+  assert.match(menu, /href="\/about\.html" data-track="nav_click" data-track-detail="menu\.about"/);
+  assert.match(menu, /href="\/recruiting-roadmap\.html" data-track="nav_click" data-track-detail="menu\.start"/);
   // Every link in the header is tagged.
   for (const a of h.match(/<a [^>]*>/g)) assert.match(a, /data-track="(nav_click|home_route)"/, a);
   assert.match(read("shared.js"), /"guide_click", "nav_click"\]/);
