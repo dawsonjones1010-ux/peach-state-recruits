@@ -9,7 +9,6 @@ dallas-baptist-university
 dartmouth-college
 delaware-state-university
 florida-a-and-m-university
-gardner-webb-university
 grambling-state-university
 indiana-state-university
 jackson-state-university
@@ -20,7 +19,6 @@ long-island-university
 mercyhurst-university
 mississippi-valley-state-university
 monmouth-university
-north-carolina-state-university
 northwestern-state-university
 oklahoma-state-university
 prairie-view-a-and-m-university
@@ -31,15 +29,12 @@ southern-illinois-university-carbondale
 southern-university
 stonehill-college
 tarleton-state-university
-tennessee-tech-university
 texas-a-and-m-university
 texas-southern-university
 uc-riverside
 unc-greensboro
 university-of-alabama
-university-of-arizona
 university-of-arkansas
-university-of-illinois-urbana-champaign
 university-of-louisville
 university-of-new-haven
 university-of-north-alabama
@@ -47,7 +42,6 @@ university-of-notre-dame
 university-of-oregon
 university-of-portland
 university-of-richmond
-university-of-texas-rio-grande-valley
 university-of-the-pacific
 vanderbilt-university
 wagner-college
