@@ -1367,12 +1367,12 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", pageLongLists); else pageLongLists();
 
-  // Phone buy bar (Dec 18): the player-page bar on every public page for phone visitors, "Get featured, from $25"
-  // with an Order button for the Basic feature. Order goes through the same Instagram-handle step and Basic
-  // link as every other buy button, tracked as package_click "basic.site_bar". Not added on the home page or
-  // player profiles (they have their own bar), or on account, admin, order, upload and legal pages. It shows
-  // after a short scroll and steps aside while the page's own buy card, packages or a menu is on screen, and
-  // while someone is typing.
+  // Phone buy bar (Dec 18): on every public page for phone visitors, "Get featured, from $25" with an Order
+  // button for the Basic feature. Order goes through the same Instagram-handle step and Basic link as every
+  // other buy button, tracked as package_click "basic.site_bar". Not added on the home page (it has its own
+  // bar), on player profiles (players share them, so since Dec 22 they carry no order prompt at all), or on
+  // account, admin, order, upload and legal pages. It shows after a short scroll and steps aside while the
+  // page's own buy card, packages or a menu is on screen, and while someone is typing.
   function getBar() {
     try {
       if (document.getElementById("buybar") || document.getElementById("psrGetbar")) return;

@@ -34,5 +34,7 @@ test("player profiles carry no order boxes (players share them), in player.html 
     const html = read(f);
     assert.doesNotMatch(html, /class="pf-topbuy|class="cta-mini pf-buy|Get your player featured like|Compare packages/, f);
     assert.doesNotMatch(html, /\$\{topBuy\}|\$\{buyCard\}|player_top|player_card/, f);
+    assert.doesNotMatch(html, /p-sticky|stickyBuy|player_sticky|has-psticky/, f); // no phone Order bar either (Dec 22)
+    assert.match(html, /let ownerView = false;/, f); // the owner still sees "Share your page"
   }
 });

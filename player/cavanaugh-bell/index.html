@@ -161,7 +161,6 @@
     extrasBySlug[slug] = { sched: Array.isArray(s) ? s : [], acad: Array.isArray(a) && a[0] ? a[0] : null, quotes: Array.isArray(q) ? q : [], scout: Array.isArray(l) ? l : [] };
   }
   await Promise.all([loadMetrics(currentSlug()), loadExtras(currentSlug())]);
-  let stickyIO;
 
   // The prerendered cover carries the photo's real size; keep it so the drawn page reserves the same box.
   let coverDims = [];
@@ -171,8 +170,6 @@
     const stImg = app && app.querySelector(".pf-static img[width][height]");
     if (stImg) coverDims = [stImg.getAttribute("width"), stImg.getAttribute("height")];
     const p = players.find(x => x.slug === slug && x.active !== false);
-    if (stickyIO) stickyIO.disconnect();
-    document.querySelectorAll(".p-sticky").forEach(e => e.remove());
     if (!p) {
       app.innerHTML = `<div class="wrap notfound"><h1>Profile not found</h1>
         <p class="lead" style="margin:16px auto 28px">This profile is private or no longer active.</p>
@@ -259,15 +256,8 @@
     const dm = p.contactInstagram || p.account || C.instagram;
     const contactHref = `https://ig.me/m/${esc(dm)}`;
     const contactBtn = `<a class="btn btn-line btn-lg" href="${contactHref}" ${ext$}>${ICON.ig}Contact via Peach State</a>`;
-    // Dec 22: no order boxes on the profile itself (players share this page, so it carries no ad). The Dec 17 box
-    // under the film and the Dec 21 strip above the photo were removed. What's left is the phone bar after the film,
-    // which orders Basic through the Instagram-handle step (shared.js); detail basic.player_sticky.
-    const first = String(p.name || "").trim().split(/\s+/)[0] || "this player";
-    const basicPk = (C.packages || []).find(x => x.id === "basic") || { price: 25 };
-    const basicLink = C.checkoutEnabled !== false && C.paymentLinks && C.paymentLinks.basic || "";
-    const fromPrice = Math.min(...(C.packages || []).map(x => +x.price).filter(n => n > 0).concat([+basicPk.price]));
-    const orderAttrs = (src) => basicLink ? `href="${esc(basicLink)}" data-pkg="basic" data-buy-src="${src}" rel="noopener"` : `href="/#packages"`;
-    const stickyBuy = `<p class="p-sticky-t">Get featured like ${esc(first)}, <b>from $${esc(fromPrice)}</b></p><a class="btn btn-peach" ${orderAttrs("player_sticky")}>Order</a>`;
+    // Dec 22: no order prompts on the profile itself: players share this page, so it carries no ad. Removed the strip
+    // above the photo, the box after the film and the phone Order bar. (shared.js adds no site bar on /player/ pages.)
     const contactNote = `No family contact listed yet. Messages go to @${esc(dm)} on Instagram and we pass them along.`;
 
     const handles = (p.playerInstagram || []).map(h => String(h).replace(/^@/, "")).filter(h => /^[\w.]{1,30}$/.test(h));
@@ -362,38 +352,9 @@
     const igBox = app.querySelector(".pf-ig");
     if (igBox) igBox.querySelector(".pf-ig-play").addEventListener("click", () => { const box = document.createElement("div"); box.className = "pf-ig-embed"; igBox.replaceWith(box); PSR.playIg(box, igBox.dataset.ig); });
 
-    // Mobile sticky actions
-    document.body.insertAdjacentHTML("beforeend", `<div class="p-sticky p-sticky-buy" id="pSticky" aria-hidden="true">${stickyBuy}</div>`);
-    document.body.classList.add("has-psticky");
-    const ps = document.getElementById("pSticky");
-    let footerInView = false, ownerView = false, pastFilm = false, cardInView = false;
-    const filmEl = document.getElementById("highlights") || document.querySelector(".p-actions");
-    const cardEl = app.querySelector(".pf-buy");
-    const inViewport = (el) => { if (!el) return false; const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
-    const pastActions = () => !!(filmEl && filmEl.getBoundingClientRect().bottom < 0) && !inViewport(cardEl);
-    const setSticky = (show) => { const on = !!(show && !footerInView && !ownerView); ps.classList.toggle("show", on); ps.setAttribute("aria-hidden", String(!on)); ps.querySelectorAll("a,button").forEach(b => b.tabIndex = on ? 0 : -1); };
-    setSticky(false);
-    // The profile's own player (signed in) doesn't get asked to buy on their own page.
-    if (PSR.ownPlayerSlug) PSR.ownPlayerSlug().then(s => { if (s && s === p.slug) { ownerView = true; const st = document.getElementById("pfShareT"); if (st) st.textContent = "Share your page"; const c = app.querySelector(".pf-buy"); if (c) c.remove(); const tb = app.querySelector(".pf-topbuy"); if (tb) tb.remove(); setSticky(false); } }).catch(() => {});
-    if ("IntersectionObserver" in window) {
-      stickyIO = new IntersectionObserver(es => {
-        es.forEach(e => { if (e.target === filmEl) pastFilm = !e.isIntersecting && e.boundingClientRect.top < 0; else if (e.target === cardEl) cardInView = e.isIntersecting; });
-        setSticky(pastFilm && !cardInView);
-      });
-      if (filmEl) stickyIO.observe(filmEl);
-      if (cardEl) stickyIO.observe(cardEl);
-      const foot = document.querySelector("footer");
-      if (foot) {
-        const footIO = new IntersectionObserver(([e]) => { footerInView = e.isIntersecting; setSticky(pastFilm && !cardInView); });
-        footIO.observe(foot);
-      }
-    } else {
-      // No IntersectionObserver: fall back to showing once the film is off-screen.
-      const onScroll = () => setSticky(pastActions());
-      addEventListener("scroll", onScroll, { passive: true });
-      addEventListener("resize", onScroll);
-      onScroll();
-    }
+    // The profile's own player (signed in) sees "Share your page"; share_click is tagged owner or visitor.
+    let ownerView = false;
+    if (PSR.ownPlayerSlug) PSR.ownPlayerSlug().then(s => { if (s && s === p.slug) { ownerView = true; const st = document.getElementById("pfShareT"); if (st) st.textContent = "Share your page"; } }).catch(() => {});
 
     // One-tap share near the top: phones open the share sheet, computers copy the link.
     document.getElementById("pfShare").addEventListener("click", async () => {
