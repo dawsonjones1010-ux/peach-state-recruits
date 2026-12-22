@@ -8,21 +8,20 @@ const root = path.join(__dirname, "..");
 const read = f => fs.readFileSync(path.join(root, f), "utf8");
 const BASIC = "https://buy.stripe.com/28E5kvbo47GKdqq7EYf7i00";
 
-test("homepage: the Basic order sits in the hero copy, right under the hero buttons", () => {
+test("homepage: one main hero button, Get featured $25, opens the Basic order step; Pro and Elite are a link", () => {
   const html = read("index.html");
   const copy = html.slice(html.indexOf('<div class="hero-copy">'), html.indexOf('<div class="deck"'));
   assert.ok(copy.length > 0, "hero copy found");
-  assert.match(copy, /<div class="hero-cta">[\s\S]*?<\/div>\s*<div class="hero-offer">/);
-  assert.match(copy, new RegExp(`href="${BASIC}" data-pkg="basic" data-buy-src="home_top"`));
-  // only one home_top order button on the page
+  assert.match(copy, new RegExp(`<a class="btn btn--primary btn--lg" href="${BASIC}" data-pkg="basic" data-buy-src="home_top" rel="noopener" data-track="home_route" data-track-detail="feature">Get featured, <span class="btn-price">\\$25</span></a>`));
+  assert.match(copy, /href="#level" data-track="home_route" data-track-detail="fml">Find your level free/);
+  assert.match(copy, /<p class="hero-more"><a href="#packages" data-track="home_route" data-track-detail="compare">See Pro and Elite<\/a><\/p>/);
+  assert.doesNotMatch(html, /hero-offer/); // the separate Basic row is gone
   assert.equal(html.split('data-buy-src="home_top"').length - 1, 1);
 });
 
 test("homepage: every Get featured link is tracked as home_route", () => {
   const html = read("index.html");
-  assert.match(html, /href="#packages" data-track="home_route" data-track-detail="feature">Get featured/);
-  assert.match(html, /href="#level" data-track="home_route" data-track-detail="fml">Find your level free/);
-  for (const d of ["feature_nav", "feature_menu", "feature_bar", "feature_closing"]) assert.match(html, new RegExp(`data-track="home_route" data-track-detail="${d}"`), d);
+  for (const d of ["feature", "fml", "compare", "feature_nav", "feature_menu", "feature_bar", "feature_closing"]) assert.match(html, new RegExp(`data-track="home_route" data-track-detail="${d}"`), d);
   assert.match(read("shared.js"), /"home_route"/);
 });
 
