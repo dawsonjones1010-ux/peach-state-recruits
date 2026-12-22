@@ -54,12 +54,13 @@ test("the header: logo, Players, Packages, a Free tools dropdown, Log in, Get fe
   assert.match(bar, /<details class="sn-tools" data-current><summary class="sn-link">Free tools/);
   assert.match(bar, /href="\/colleges.html" aria-current="page"/);
   const menu = h.slice(h.indexOf('<nav class="sn-menu"'));
-  // Phone menu, in order: Players, Packages, the six free tools, FAQ, About, Get featured, Log in. No empty rows.
+  // Phone menu, in order: Players, Packages, the six free tools, FAQ, About, Refer a friend, Get featured, Log in. No empty rows.
   const items = [...menu.matchAll(/<a [^>]*>([\s\S]*?)<\/a>/g)].map(m => m[1].replace(/<[^>]+>/g, "").trim());
-  assert.deepEqual(items, ["Players", "Packages", "Start here", "Find My Level", "College Finder", "Camp Finder", "Email Coach", "My Recruiting", "FAQ", "About", "Get featured from $25", "Log in"]);
+  assert.deepEqual(items, ["Players", "Packages", "Start here", "Find My Level", "College Finder", "Camp Finder", "Email Coach", "My Recruiting", "FAQ", "About", "Refer a friend, earn $5", "Get featured from $25", "Log in"]);
   assert.doesNotMatch(menu, /<li>\s*<\/li>|<ul[^>]*>\s*<\/ul>|<hr/);
   assert.match(menu, /href="\/faq\/" data-track="nav_click" data-track-detail="menu\.faq"/);
   assert.match(menu, /href="\/about\.html" data-track="nav_click" data-track-detail="menu\.about"/);
+  assert.match(menu, /<li class="sn-menu-wide"><a href="\/refer\/" data-track="nav_click" data-track-detail="menu\.refer">Refer a friend, earn \$5<\/a><\/li>/);
   assert.match(menu, /href="\/recruiting-roadmap\.html" data-track="nav_click" data-track-detail="menu\.start"/);
   // Every link in the header is tagged.
   for (const a of h.match(/<a [^>]*>/g)) assert.match(a, /data-track="(nav_click|home_route)"/, a);

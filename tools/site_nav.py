@@ -3,7 +3,8 @@
 
   Desktop: logo, Players, Packages, Free tools (a dropdown), Log in, Get featured.
   Phone:   logo on the left, the orange Get featured button and the menu button on the right.
-           The menu holds Players, Packages, the free tools (Start here first), FAQ, About, Get featured and Log in.
+           The menu holds Players, Packages, the free tools (Start here first), FAQ, About,
+           Refer a friend, Get featured and Log in.
 
 The dropdown is a <details> element, so it opens by tap, click and keyboard with no script;
 shared.js adds closing on an outside tap, on Escape and when the other menu opens.
@@ -75,7 +76,8 @@ def site_header(current="", home=False, indent=""):
         f'{i2}<p class="sn-menu-label">Free tools</p>',
         f'{i2}<ul class="sn-menu-tools">{mtools}</ul>',
         f'{i2}<ul class="sn-menu-tools sn-menu-more"><li><a href="/faq/"{here("faq/")}{tag("menu.faq")}>FAQ</a></li>'
-        f'<li><a href="/about.html"{here("about.html")}{tag("menu.about")}>About</a></li></ul>',
+        f'<li><a href="/about.html"{here("about.html")}{tag("menu.about")}>About</a></li>'
+        f'<li class="sn-menu-wide"><a href="/refer/"{here("refer/")}{tag("menu.refer")}>Refer a friend, earn $5</a></li></ul>',
         f'{i2}<div class="sn-menu-foot"><a class="sn-cta sn-cta--block" href="{pk}"{feat_menu}>Get featured <span>from $25</span></a>'
         f'<a class="sn-menu-login mm-login" href="/account.html" rel="nofollow"{tag("menu.login")}>Log in</a></div>',
         f'{i1}</nav>',

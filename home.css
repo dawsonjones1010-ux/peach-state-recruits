@@ -903,6 +903,7 @@ header.nav,header.nav.is-scrolled{position:sticky;top:0;z-index:50;height:auto;p
 .sn-menu-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}
 .sn-menu-tools a{display:block;padding:9px 0;color:#3d4352;font-family:"Barlow",system-ui,sans-serif;font-weight:600;font-size:1rem;line-height:1.35;text-decoration:none}
 .sn-menu-more{margin-top:8px;padding-top:4px;border-top:1px solid #d8dee7}
+.sn-menu-wide{grid-column:1/-1}
 .sn-menu a[aria-current="page"]{color:#a84a12}
 .sn-menu-foot{display:grid;gap:4px;margin-top:16px;padding-top:16px;border-top:1px solid #d8dee7}
 .sn-cta--block{display:flex;width:100%;min-height:52px;font-size:1.375rem}
