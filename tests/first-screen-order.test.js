@@ -25,16 +25,14 @@ test("homepage: every Get featured link is tracked as home_route", () => {
   assert.match(read("shared.js"), /"home_route"/);
 });
 
-test("player profiles: a Basic order strip on the first screen, in player.html and every built profile", () => {
+test("player profiles carry no order boxes (players share them), in player.html and every built profile", () => {
   const files = ["player.html", ...fs.readdirSync(path.join(root, "player"), { withFileTypes: true })
     .filter(d => d.isDirectory() && fs.existsSync(path.join(root, "player", d.name, "index.html")))
     .map(d => `player/${d.name}/index.html`)];
   assert.ok(files.length > 10);
   for (const f of files) {
     const html = read(f);
-    assert.match(html, /const topBuy = basicLink \? `<div class="pf-topbuy no-print">[^`]*\$\{orderAttrs\("player_top"\)\}>Order<\/a><\/div>` : "";/, f);
-    assert.match(html, /\$\{topBuy\}\s*\$\{pfp\}/, f);
-    assert.match(html, /app\.querySelector\("\.pf-topbuy"\)/, f); // hidden in the player's own (owner) view
+    assert.doesNotMatch(html, /class="pf-topbuy|class="cta-mini pf-buy|Get your player featured like|Compare packages/, f);
+    assert.doesNotMatch(html, /\$\{topBuy\}|\$\{buyCard\}|player_top|player_card/, f);
   }
-  assert.match(read("styles.css"), /\.pf-topbuy\{/);
 });

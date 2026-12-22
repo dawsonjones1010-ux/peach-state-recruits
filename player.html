@@ -246,18 +246,14 @@
     const dm = p.contactInstagram || p.account || C.instagram;
     const contactHref = `https://ig.me/m/${esc(dm)}`;
     const contactBtn = `<a class="btn btn-line btn-lg" href="${contactHref}" ${ext$}>${ICON.ig}Contact via Peach State</a>`;
-    // Dec 17: one buy block right under the film, plus the phone bar after the film. Both order Basic through the
-    // Instagram-handle step (shared.js); package_click / checkout_start detail basic.player_card or basic.player_sticky.
+    // Dec 22: no order boxes on the profile itself (players share this page, so it carries no ad). The Dec 17 box
+    // under the film and the Dec 21 strip above the photo were removed. What's left is the phone bar after the film,
+    // which orders Basic through the Instagram-handle step (shared.js); detail basic.player_sticky.
     const first = String(p.name || "").trim().split(/\s+/)[0] || "this player";
     const basicPk = (C.packages || []).find(x => x.id === "basic") || { price: 25 };
     const basicLink = C.checkoutEnabled !== false && C.paymentLinks && C.paymentLinks.basic || "";
     const fromPrice = Math.min(...(C.packages || []).map(x => +x.price).filter(n => n > 0).concat([+basicPk.price]));
     const orderAttrs = (src) => basicLink ? `href="${esc(basicLink)}" data-pkg="basic" data-buy-src="${src}" rel="noopener"` : `href="/#packages"`;
-    const buyCard = `<section class="cta-mini pf-buy no-print" aria-labelledby="buyT"><h3 id="buyT">Get your player featured like ${esc(first)}</h3>
-        <p>$${esc(basicPk.price)} one time. Ready within an hour of getting your clips, and a parent approves it before it posts.</p>
-        <div class="pf-buy-row"><a class="btn btn-peach btn-lg" ${orderAttrs("player_card")}>Order Basic, $${esc(basicPk.price)}</a><a class="pf-buy-more" href="/#packages">Compare packages</a></div></section>`;
-    // Dec 21: the same Basic order on the first screen (phone included), above the player's photo. Detail basic.player_top.
-    const topBuy = basicLink ? `<div class="pf-topbuy no-print"><p>Get featured like ${esc(first)}, <b>$${esc(basicPk.price)}</b></p><a class="btn btn-peach btn-sm" ${orderAttrs("player_top")}>Order</a></div>` : "";
     const stickyBuy = `<p class="p-sticky-t">Get featured like ${esc(first)}, <b>from $${esc(fromPrice)}</b></p><a class="btn btn-peach" ${orderAttrs("player_sticky")}>Order</a>`;
     const contactNote = `No family contact listed yet. Messages go to @${esc(dm)} on Instagram and we pass them along.`;
 
@@ -308,7 +304,6 @@
         ${p.coverImage ? `<div class="pf-bg" style="background-image:url('${esc(smallCover)}')"></div>` : ""}
         <div class="wrap">
           <div class="pf-top no-print"><a class="pf-back" href="${base}players.html">${ICON.arrow}All players</a><button class="btn btn-line btn-sm pf-sharebtn" id="pfShare" type="button">${ICON.share}<span id="pfShareT">Share this page</span></button></div>
-          ${topBuy}
           ${pfp}
           <div class="p-kicker">${isPotw ? `<span class="potw-chip">Player of the Week</span>` : ""}${cls ? `<span class="hot">${esc(cls)}</span>` : ""}</div>
           <h1 class="pf-name" id="pName">${esc(p.name)}</h1>
@@ -341,7 +336,6 @@
               ${video}
               ${highlightLinks.length ? `<div class="links">${highlightLinks.map(h => `<a href="${esc(h.url)}" ${ext$}>${esc(h.title)}<span aria-hidden="true">↗</span></a>`).join("")}</div>` : ""}
             </section>
-            ${buyCard}
             ${coachHtml || fullHtml ? `<section class="pf-sec" aria-labelledby="rpT"><div class="pf-sec-h"><i>${num()}</i><h2 id="rpT">${coachHtml ? "Coach summary" : "Scouting report"}</h2></div>
               ${coachHtml || fullHtml}
               ${coachHtml && fullHtml ? `<details class="pf-full no-print"><summary>Read full feature write-up</summary>${fullHtml}</details>` : ""}
