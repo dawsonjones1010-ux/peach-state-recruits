@@ -662,7 +662,7 @@
     const email = signedInEmail(), base = siteBase();
     const href = base + "/my-recruiting.html" + (email ? "" : "#signin");
     // One header control: the "Player login" text link (pages carry it in their HTML). Signed in, it opens My Recruiting.
-    const right = document.querySelector(".nav-right");
+    const right = document.querySelector(".sn-right, .nav-right");
     if (right) {
       const old = right.querySelector(".nav-acct"); if (old) old.remove();
       let a = right.querySelector(".nav-login");
@@ -675,7 +675,7 @@
     if (login) {
       // Compact menu: one quiet text link at the bottom, no account card.
       login.href = email ? href : base + "/account.html";
-      login.textContent = email ? "My account" : "Player log in";
+      login.textContent = email ? "My account" : (login.classList.contains("sn-menu-login") ? "Log in" : "Player log in");
       if (email) { login.removeAttribute("rel"); login.setAttribute("aria-label", `My account, signed in as ${email}`); }
       else { login.rel = "nofollow"; login.removeAttribute("aria-label"); }
     } else if (menu) {
@@ -689,18 +689,45 @@
     }
   }
 
+  let navReady = false;
   function initNav() {
+    // Runs once per page: shared.js starts it on every page (Dec 22); pages that still call PSR.initNav() are no-ops.
+    if (navReady) return; navReady = true;
     document.documentElement.classList.add("js");
     renderAccountNav();
     const navEl = document.querySelector(".nav");
     if (navEl) { const onS = () => navEl.classList.toggle("is-scrolled", window.scrollY > 8); onS(); window.addEventListener("scroll", onS, { passive: true }); }
+    // Free tools dropdown (site header, a <details>): opens by tap, click or keyboard on its own; this closes it
+    // on an outside tap, on Escape, when focus leaves it, and logs nav_click "bar.tools" when it opens.
+    document.querySelectorAll(".sn-tools").forEach(d => {
+      d.addEventListener("toggle", () => { if (d.open) track("nav_click", "bar.tools"); });
+      d.addEventListener("focusout", e => { if (d.open && e.relatedTarget && !d.contains(e.relatedTarget)) d.open = false; });
+      d.addEventListener("click", e => { if (e.target.closest("a")) d.open = false; });
+    });
+    document.addEventListener("click", e => { document.querySelectorAll(".sn-tools[open]").forEach(d => { if (!d.contains(e.target)) d.open = false; }); });
+    document.addEventListener("keydown", e => {
+      if (e.key !== "Escape") return;
+      document.querySelectorAll(".sn-tools[open]").forEach(d => { d.open = false; const s = d.querySelector("summary"); if (s) s.focus(); });
+    });
     const btn = document.getElementById("menuBtn"), menu = document.getElementById("mobileMenu");
     if (!btn || !menu) return;
-    const set = (open) => { btn.setAttribute("aria-expanded", String(open)); menu.classList.toggle("open", open); };
-    btn.addEventListener("click", () => set(btn.getAttribute("aria-expanded") !== "true"));
+    let closing = 0;
+    const isOpen = () => btn.getAttribute("aria-expanded") === "true";
+    const set = (open) => {
+      if (open === isOpen()) return;
+      btn.setAttribute("aria-expanded", String(open));
+      clearTimeout(closing); menu.removeAttribute("data-closing");
+      if (open) { menu.classList.add("open"); track("nav_click", "menu.open"); return; }
+      // A short fade on close (the new header); straight away for reduced motion and the older menus.
+      if (reducedMotion() || !menu.classList.contains("sn-menu")) { menu.classList.remove("open"); return; }
+      menu.setAttribute("data-closing", "");
+      closing = setTimeout(() => { menu.classList.remove("open"); menu.removeAttribute("data-closing"); }, 140);
+    };
+    btn.addEventListener("click", () => set(!isOpen()));
     menu.addEventListener("click", (e) => { if (e.target.closest("a")) set(false); });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && menu.classList.contains("open")) { set(false); btn.focus(); } });
-    window.addEventListener("resize", () => { if (window.innerWidth > 960) set(false); });
+    document.addEventListener("click", (e) => { if (isOpen() && !menu.contains(e.target) && !btn.contains(e.target)) set(false); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && isOpen()) { set(false); btn.focus(); } });
+    window.addEventListener("resize", () => { if (window.innerWidth >= 896) set(false); });
   }
 
   // Fade-up on scroll for elements with .reveal (skipped for reduced motion).
@@ -855,7 +882,7 @@
     path = path.replace(/^(\/player\/[^/]+)(\/index\.html|\/)?$/, "$1/");
     return path === "/" ? "/index.html" : path;
   }
-  const ACTIONS = ["fml_result", "fml_share", "fml_offer_click", "college_email_click", "email_handoff", "email_drafted", "email_opened", "package_click", "camp_click", "fml_unlock_click", "fml_getfeatured_dm", "fml_getfeatured_order", "home_route", "mr_next_click", "fml_share_open", "fml_share_done", "home_fml_start", "fml_list_click", "fml_link_copy", "fml_link_open", "profile_fml_click", "return_panel_click", "return_banner_click", "fml_start", "fml_step", "signup_start", "signup_success", "pkg_section_view", "fml_save_prompt", "fml_save_click", "weekly_plan_view", "weekly_plan_item_done", "weekly_plan_item_click", "account_dm_click", "fml_journey_click", "fml_retest_reminder", "evidence_view", "evidence_me_set", "evidence_email_click", "email_fact_added", "getbar_click", "bio_click", "ref_land", "ref_link_made", "ref_link_copy", "checkout_start", "share_click", "guide_click"];
+  const ACTIONS = ["fml_result", "fml_share", "fml_offer_click", "college_email_click", "email_handoff", "email_drafted", "email_opened", "package_click", "camp_click", "fml_unlock_click", "fml_getfeatured_dm", "fml_getfeatured_order", "home_route", "mr_next_click", "fml_share_open", "fml_share_done", "home_fml_start", "fml_list_click", "fml_link_copy", "fml_link_open", "profile_fml_click", "return_panel_click", "return_banner_click", "fml_start", "fml_step", "signup_start", "signup_success", "pkg_section_view", "fml_save_prompt", "fml_save_click", "weekly_plan_view", "weekly_plan_item_done", "weekly_plan_item_click", "account_dm_click", "fml_journey_click", "fml_retest_reminder", "evidence_view", "evidence_me_set", "evidence_email_click", "email_fact_added", "getbar_click", "bio_click", "ref_land", "ref_link_made", "ref_link_copy", "checkout_start", "share_click", "guide_click", "nav_click"];
   // Counts a key action (finished result, drafted email, package click). Same rules as page views:
   // no player data, no personal info; detail is a short code such as a level band or package id.
   function registerOwnerVisitor() {
@@ -1371,7 +1398,7 @@
   // button for the Basic feature. Order goes through the same Instagram-handle step and Basic link as every
   // other buy button, tracked as package_click "basic.site_bar". Not added on the home page (it has its own
   // bar), on player profiles (players share them, so since Dec 22 they carry no order prompt at all), or on
-  // account, admin, order, upload and legal pages. It shows after a short scroll and steps aside while the
+  // account, admin, order, upload and legal pages. It shows after a short scroll and steps aside while the footer, the
   // page's own buy card, packages or a menu is on screen, and while someone is typing.
   function getBar() {
     try {
@@ -1405,7 +1432,7 @@ html.has-getbar body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
       const btn = bar.querySelector("a");
       const inView = new Set();
       let typing = false, scrolled = false;
-      const menuOpen = () => !!document.querySelector(".mobile-menu.open, .menu[data-open], html.buy-step-open");
+      const menuOpen = () => !!document.querySelector(".mobile-menu.open, .sn-menu.open, .menu[data-open], html.buy-step-open");
       const paint = () => {
         const on = scrolled && !inView.size && !typing && !menuOpen() && !document.querySelector(".p-sticky");
         if (bar.classList.contains("is-on") === on) return;
@@ -1422,7 +1449,7 @@ html.has-getbar body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
       };
       window.addEventListener("scroll", onScroll, { passive: true });
       // The page's own buy cards and packages: any other buy link, plus the known card and section blocks.
-      const OWN = "#packages, [data-pkg-section], .plans, .lvl-getfeat, .pf-buy, .cta-mini, .feat, a[href*='buy.stripe.com']";
+      const OWN = "#packages, [data-pkg-section], .plans, .lvl-getfeat, .pf-buy, .cta-mini, .feat, a[href*='buy.stripe.com'], footer, .footer";
       let io = null, rescan = 0;
       const watch = () => {
         rescan = 0;
@@ -1445,6 +1472,50 @@ html.has-getbar body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
     } catch (e) {}
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", getBar, { once: true }); else getBar();
+  // The site header (menu, Free tools dropdown, Log in) on every page, including those that never called PSR.initNav().
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initNav, { once: true }); else initNav();
+
+  // Light motion on scroll (Dec 22): sections below the first screen fade and rise 12px into place as they come into
+  // view; on the homepage the package cards, steps and questions come in one after another. Transform and
+  // opacity only, so nothing moves the layout. Only blocks still below the first screen when the page loads are touched,
+  // so nothing on screen blinks; off for reduced motion and in print; with no script nothing is ever hidden.
+  function scrollMotion() {
+    try {
+      if (reducedMotion() || !("IntersectionObserver" in window)) return;
+      const main = document.querySelector("main"); if (!main) return;
+      const GROUP = ".pk, .how-steps li, .faq-list details, .lp-ex li, .proof li";
+      const fold = window.innerHeight || 800, picked = [];
+      const below = el => el.getBoundingClientRect().top > fold;
+      main.querySelectorAll("section").forEach(sec => {
+        if (sec.parentElement && sec.parentElement.closest("main section")) return; // nested: its outer section decides
+        if (!sec.querySelector(GROUP)) { if (below(sec)) picked.push([sec, 0]); return; }
+        // A section of cards: its heading, then each card with a short stagger.
+        sec.querySelectorAll("h2").forEach(h => { if (below(h)) picked.push([h, 0]); });
+        sec.querySelectorAll(GROUP).forEach(el => {
+          if (!below(el)) return;
+          const i = [...el.parentElement.children].indexOf(el);
+          picked.push([el, Math.min(i, 4) * 60]);
+        });
+      });
+      if (!picked.length) return;
+      const css = document.createElement("style");
+      css.textContent = ".sn-rv{opacity:0;transform:translateY(12px)}.sn-rv.sn-in{opacity:1;transform:none;transition:opacity .45s cubic-bezier(.16,1,.3,1),transform .45s cubic-bezier(.16,1,.3,1);transition-delay:var(--sn-d,0ms)}@media print{.sn-rv{opacity:1!important;transform:none!important}}@media (prefers-reduced-motion:reduce){.sn-rv{opacity:1!important;transform:none!important;transition:none!important}}";
+      document.head.appendChild(css);
+      const io = new IntersectionObserver(es => es.forEach(e => {
+        if (!e.isIntersecting) return;
+        e.target.classList.add("sn-in"); io.unobserve(e.target);
+        // Hand the element back to its own styles once it has arrived (keeps hover and other transitions intact).
+        setTimeout(() => { e.target.classList.remove("sn-rv", "sn-in"); e.target.style.removeProperty("--sn-d"); }, 1200);
+      }), { threshold: 0 }); // any pixel in view: the last block on a short page still arrives
+      picked.forEach(([el, d]) => { el.classList.add("sn-rv"); if (d) el.style.setProperty("--sn-d", d + "ms"); io.observe(el); });
+      // Backup for pages that copy or move their own markup: anything still faded that is on screen arrives.
+      let raf = 0;
+      const sweep = () => { raf = 0; document.querySelectorAll(".sn-rv:not(.sn-in)").forEach(el => { const r = el.getBoundingClientRect(); if (r.height && r.top < innerHeight && r.bottom > 0) { el.classList.add("sn-in"); setTimeout(() => el.classList.remove("sn-rv", "sn-in"), 1200); } }); };
+      const later = () => { if (!raf) raf = requestAnimationFrame(sweep); };
+      addEventListener("scroll", later, { passive: true }); addEventListener("resize", later);
+    } catch (e) {}
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", scrollMotion, { once: true }); else scrollMotion();
 
 window.PSR = { track, pageKey, renderAccountNav, loadPlayerOfWeek, renderPlayerOfWeek, weekLabel, findPotwPlayer, isPotwPlayer, featuredForHome, esc, LOGO, logoMark, cover, coverOrImage, photoFrame, photoFallback, photoSrc, photoVariants, cardPhotoUrl, publicAssetUrl, hydratePhotos, preloadCardPhotos, initials, PHOTO_SIZES, IMAGE_ACCEPT, prepareImageFile, isHeicFile, isImageFile, payLink, checkoutEnabled, checkoutDmHref, checkoutCtaLabel, applyCheckoutCopy, basicFeatureProof, toast, loadPlayers, loadPlayersProgressive, countView, recordLinkOpen, recentFromPlayers, fromRow, hasDb, PLAYER_COLS, profileUrl, siteBase, shareProfileUrl, displayUrl,
     ICON, initNav, reveal, fitVideo, playIg, igPermalink, copyText, shareLink, qrSvg, reducedMotion, parseVideo, videoHtml, VIDEO_LABEL };

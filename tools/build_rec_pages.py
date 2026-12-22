@@ -3,7 +3,7 @@
 Run after editing: python3 tools/build_rec_pages.py"""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from mobile_menu import mobile_menu
+from site_nav import site_header
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CSS_V = "101"
 # Cache-bust versions for every asset these pages load: bump here (one place) when the file changes.
@@ -20,11 +20,10 @@ PAGE_V = {"colleges.html": {"recruiting/logic.js": "46"}, "camps.html": {"recrui
 OUT = os.environ.get("REC_OUT", ROOT)  # REC_OUT=/tmp/x for a dry run
 BASE = "https://peachstaterecruits.com/"
 
-NAV = [('players.html', 'Players'), ('recruiting-roadmap.html', 'Start Here'), ('find-my-level.html', 'Find My Level'), ('colleges.html', 'Colleges'), ('email-coach.html', 'Email Coach'), ('my-recruiting.html', 'My Recruiting'), ('index.html#packages', 'Packages')]
 
 def page(fname, title, desc, h1, lead, body, scripts, current, robots=False, sub=""):
     v = lambda a: PAGE_V.get(fname, {}).get(a, ASSET_V[a])
-    nav = "\n      ".join('<a href="{}"{}>{}</a>'.format(h, ' aria-current="page"' if h == current else "", t) for h, t in NAV)
+    header = site_header(current=current)
     extra_styles = f'<link rel="stylesheet" href="recruiting/email.css?v={v('recruiting/email.css')}">' if "recruiting/email-ui.js" in scripts else ""
     scripts = list(scripts)
     if "recruiting/colleges.js" in scripts: scripts.insert(0, "recruiting/roadmap.js")
@@ -53,27 +52,14 @@ def page(fname, title, desc, h1, lead, body, scripts, current, robots=False, sub
 <meta name="theme-color" content="#0c162c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&family=Inter:wght@400;500;600;700;800&display=swap"><link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Barlow:wght@400;500;600;700&display=swap"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="styles.css?v={CSS_V}">
 <link rel="stylesheet" href="recruiting/rec.css?v={v("recruiting/rec.css")}">
 {extra_styles}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="nav">
-  <div class="wrap">
-    <a class="logo" href="/" id="logo" aria-label="Peach State Recruits home"><img class="logo-mark" src="images/logo-88.webp" alt="" width="44" height="44" decoding="async"><span class="logo-text"><b>Peach State</b> Recruits</span></a>
-    <nav class="nav-links" aria-label="Main">
-      {nav}
-    </nav>
-    <div class="nav-right">
-      <a class="nav-login" href="account.html" rel="nofollow">Log in</a>
-      <a class="btn btn-peach btn-sm" href="/#packages">Get featured</a>
-      <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Menu"><span></span></button>
-    </div>
-  </div>
-{mobile_menu()}
-</header>
+{header}
 <main id="main" class="rc-page">
 <section class="rc-intro">
   <div class="rc-wrap">

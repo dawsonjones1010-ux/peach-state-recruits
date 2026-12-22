@@ -31,33 +31,30 @@
 <meta name="theme-color" content="#0c162c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&family=Inter:wght@400;500;600;700;800&display=swap"><link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="styles.css?v=117">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Barlow:wght@400;500;600;700&display=swap"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="styles.css?v=118">
 </head>
 <body>
 <a class="skip" href="#app">Skip to profile</a>
 <header class="nav">
-  <div class="wrap">
-    <a class="logo" href="/" id="logo" aria-label="Peach State Recruits home"><img class="logo-mark" src="images/logo-88.webp" alt="" width="44" height="44" decoding="async"><span class="logo-text"><b>Peach State</b> Recruits</span></a>
-    <nav class="nav-links" aria-label="Main">
-      <a href="players.html">Players</a>
-      <a href="recruiting-roadmap.html">Start Here</a>
-      <a href="find-my-level.html" class="nav-level">Find My Level</a>
-      <a href="colleges.html">Colleges</a>
-      <a href="email-coach.html">Email Coach</a>
-      <a href="/#packages">Packages</a>
+  <div class="sn-bar">
+    <a class="sn-logo" href="/" id="logo" aria-label="Peach State Recruits home" data-track="nav_click" data-track-detail="bar.logo"><img class="logo-mark" src="/images/logo-88.webp" alt="" width="44" height="44" decoding="async"><span>Peach State<br>Recruits</span></a>
+    <nav class="sn-links" aria-label="Main">
+      <a class="sn-link" href="/players.html" data-track="nav_click" data-track-detail="bar.players">Players</a>
+      <a class="sn-link" href="/#packages" data-track="nav_click" data-track-detail="bar.packages">Packages</a>
+      <details class="sn-tools"><summary class="sn-link">Free tools<svg class="sn-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></summary><div class="sn-drop"><ul><li><a href="/find-my-level.html" data-track="nav_click" data-track-detail="tools.fml"><b>Find My Level</b><span>D1 to JUCO, from your numbers</span></a></li><li><a href="/colleges.html" data-track="nav_click" data-track-detail="tools.colleges"><b>College Finder</b><span>1,600+ programs by state and level</span></a></li><li><a href="/camps.html" data-track="nav_click" data-track-detail="tools.camps"><b>Camp Finder</b><span>Upcoming college camps</span></a></li><li><a href="/email-coach.html" data-track="nav_click" data-track-detail="tools.email"><b>Email Coach</b><span>A short first email to a coach</span></a></li><li><a href="/my-recruiting.html" data-track="nav_click" data-track-detail="tools.myrec"><b>My Recruiting</b><span>Your list, your emails, your plan</span></a></li></ul></div></details>
     </nav>
-    <div class="nav-right">
-      <a class="nav-login" href="account.html" rel="nofollow">Log in</a>
-      <a class="btn btn-peach btn-sm" href="/#packages">Get featured</a>
-      <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Menu"><span></span></button>
+    <div class="sn-right">
+      <a class="sn-login nav-login" href="/account.html" rel="nofollow" data-track="nav_click" data-track-detail="bar.login">Log in</a>
+      <a class="sn-cta" href="/#packages" data-track="nav_click" data-track-detail="bar.get_featured">Get featured</a>
+      <button class="sn-menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Menu"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path class="sn-b1" d="M3 6h14"/><path class="sn-b2" d="M3 10h14"/><path class="sn-b3" d="M3 14h14"/></svg></button>
     </div>
   </div>
-  <nav class="mobile-menu mm-compact" id="mobileMenu" aria-label="Mobile">
-    <ul class="mm-main"><li><a href="players.html">Players</a></li><li><a href="/#packages">Packages</a></li><li><a href="find-my-level.html">Find my level</a></li><li><a href="/faq/">FAQ</a></li><li><a href="about.html">About</a></li></ul>
-    <p class="mm-label">Free tools</p>
-    <ul class="mm-tools"><li><a href="recruiting-roadmap.html">Start here</a></li><li><a href="colleges.html">College finder</a></li><li><a href="camps.html">Camp finder</a></li><li><a href="email-coach.html">Email coach</a></li><li><a href="my-recruiting.html">My recruiting</a></li></ul>
-    <div class="mm-foot"><a class="btn btn-peach btn-block" href="/#packages">Get featured <span class="mm-price">from $25</span></a><a class="mm-login" href="account.html" rel="nofollow">Player log in</a></div>
+  <nav class="sn-menu" id="mobileMenu" aria-label="Mobile">
+    <ul class="sn-menu-main"><li><a href="/players.html" data-track="nav_click" data-track-detail="menu.players">Players</a></li><li><a href="/#packages" data-track="nav_click" data-track-detail="menu.packages">Packages</a></li></ul>
+    <p class="sn-menu-label">Free tools</p>
+    <ul class="sn-menu-tools"><li><a href="/find-my-level.html" data-track="nav_click" data-track-detail="menu.fml">Find My Level</a></li><li><a href="/colleges.html" data-track="nav_click" data-track-detail="menu.colleges">College Finder</a></li><li><a href="/camps.html" data-track="nav_click" data-track-detail="menu.camps">Camp Finder</a></li><li><a href="/email-coach.html" data-track="nav_click" data-track-detail="menu.email">Email Coach</a></li><li><a href="/my-recruiting.html" data-track="nav_click" data-track-detail="menu.myrec">My Recruiting</a></li></ul>
+    <div class="sn-menu-foot"><a class="sn-cta sn-cta--block" href="/#packages" data-track="nav_click" data-track-detail="menu.get_featured">Get featured <span>from $25</span></a><a class="sn-menu-login mm-login" href="/account.html" rel="nofollow" data-track="nav_click" data-track-detail="menu.login">Log in</a></div>
   </nav>
 </header>
 <main id="app" tabindex="-1"><div class="pf-hero" style="padding:0;min-height:100svh"><div class="pf-bg" style="background-image:url('images/players/titus-marasco-480.jpg')"></div><div class="wrap pf-static" style="padding-bottom:32px"><nav class="pf-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="players.html">Players</a> / <span>Titus Marasco</span></nav><img src="images/players/titus-marasco-480.jpg" alt="Titus Marasco feature cover" width="480" height="753" loading="eager" fetchpriority="high"><h1>Titus Marasco</h1><p class="pf-static-facts">Baseball · SS/2B/OF · Class of 2029 · Blue Valley Southwest High School · Kansas City Royals Scout Team · Olathe, Kansas</p><p class="pf-static-hl">TITUS MARASCO</p></div></div><div class="wrap pf-static" style="padding-top:8px"><h2>Highlight film</h2><video src="https://peachstaterecruits.com/videos/titus-marasco/clip1.mp4" poster="images/players/titus-marasco-480.jpg" controls playsinline preload="none" width="360" height="640" style="display:block;width:min(100%,360px);height:auto;aspect-ratio:9/16;background:#000;border-radius:16px" aria-label="Titus Marasco highlight clip"></video><h2>Coach summary</h2><dl><dt>Profile</dt><dd>2029 shortstop, second baseman and outfielder from Olathe, Kansas. Blue Valley Southwest High School; Kansas City Royals Scout Team. 6&#x27;0&quot;, 165 lb.</dd><dt>Hitting</dt><dd>Left-handed bat. Direct path to the baseball and looks to do damage to his pull side. Hit .507 with a .619 on-base percentage and a 1.303 OPS in the summer.</dd><dt>Defense</dt><dd>Handles shortstop, second base and the outfield.</dd></dl><h2>Feature write-up</h2><p>Titus Marasco is a talented 2029 prospect out of Olathe, Kansas who pairs a productive left-handed bat with real versatility. The Kansas City Royals Scout Team standout has become a key bat in the heart of the order.</p><p>At the plate, Marasco takes a direct path to the baseball and looks to do damage to his pull side. That intent showed up all summer, as he hit .507 with a .619 on-base percentage and a 1.303 OPS. His mix of contact and pop makes him a tough out.</p><p>Defensively, Marasco offers the flexibility to handle shortstop, second base and the outfield for his team.</p><p>With a dangerous lefty bat and the ability to play all over the diamond, Marasco is a 2029 Kansas prospect who belongs on every follow list.</p><p><a href="players/class-of-2029/">More Class of 2029 players</a> · <a href="players.html">See all featured players</a> · <a href="/#packages">Get featured</a></p></div></main>
@@ -102,7 +99,7 @@
 </dialog>
 
 <script src="config.js?v=56"></script>
-<script src="shared.js?v=82"></script>
+<script src="shared.js?v=83"></script>
 <script>
 (async function () {
   const C = window.PSR_CONFIG, PSR = window.PSR, { esc, coverOrImage, photoFrame, photoSrc, toast, ICON } = PSR;

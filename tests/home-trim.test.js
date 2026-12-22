@@ -22,16 +22,17 @@ const section = id => { const i = html.indexOf(`id="${id}"`); return html.slice(
 const decode = s => s.replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">");
 const exists = rel => fs.existsSync(path.join(root, rel));
 
-test("nav: logo, Players, Packages, Log in, Get featured; the phone menu is the same", () => {
+test("nav: the shared site header, with the homepage's own Get featured tags; the footer keeps every link", () => {
   const nav = html.slice(html.indexOf('<header class="nav">'), html.indexOf("</header>"));
-  const main = nav.match(/<nav class="nav-links"[^>]*>([\s\S]*?)<\/nav>/)[1];
-  assert.deepEqual([...main.matchAll(/<a href="([^"]+)">([^<]+)<\/a>/g)].map(m => m[2]), ["Players", "Packages"]);
-  assert.match(nav, /class="login nav-login" href="account.html"[^>]*>Log in</);
-  assert.match(nav, /data-track-detail="feature_nav">Get featured</);
-  const menu = nav.slice(nav.indexOf('<nav class="menu"'));
-  assert.deepEqual([...menu.matchAll(/<li><a href="[^"]+">([^<]+)<\/a><\/li>/g)].map(m => m[1]), ["Players", "Packages"]);
-  assert.match(menu, /data-track-detail="feature_menu">Get featured/);
-  assert.match(menu, /class="menu-login" href="account.html"[^>]*>Log in</);
+  const main = nav.match(/<nav class="sn-links"[^>]*>([\s\S]*?)<\/nav>/)[1];
+  assert.deepEqual([...main.matchAll(/<a class="sn-link" href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map(m => [m[1], m[2]]), [["/players.html", "Players"], ["#packages", "Packages"]]);
+  assert.match(main, /<summary class="sn-link">Free tools/);
+  assert.match(nav, /class="sn-login nav-login" href="\/account.html"[^>]*>Log in</);
+  assert.match(nav, /<a class="sn-cta" href="#packages" data-track="home_route" data-track-detail="feature_nav">Get featured</);
+  const menu = nav.slice(nav.indexOf('<nav class="sn-menu"'));
+  assert.deepEqual([...menu.matchAll(/<ul class="sn-menu-main">(.*?)<\/ul>/g)][0][1].match(/>([^<]+)<\/a>/g).map(x => x.slice(1, -4)), ["Players", "Packages"]);
+  assert.match(menu, /data-track="home_route" data-track-detail="feature_menu">Get featured/);
+  assert.match(menu, /href="\/account.html"[^>]*>Log in</);
   // Everything that left the nav is in the footer
   const foot = html.slice(html.indexOf('<footer class="footer">'));
   for (const h of ["find-my-level.html", "colleges.html", "camps.html", "email-coach.html", "recruiting-roadmap.html", "my-recruiting.html", "faq/", "about.html", "refer/", "baseball-recruiting-video.html", "college-baseball-pitching-velocity.html", "how-to-get-my-son-seen-by-college-baseball-coaches.html"]) {

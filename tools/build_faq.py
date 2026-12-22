@@ -103,8 +103,8 @@ page = f'''<!DOCTYPE html>
 <meta name="theme-color" content="#0c162c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&family=Inter:wght@400;500;600;700;800&display=swap"><link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="/styles.css?v=117">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Barlow:wght@400;500;600;700&display=swap"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="/styles.css?v=118">
 <link rel="stylesheet" href="/recruiting/rec.css?v=63">
 <link rel="stylesheet" href="/faq/faq.css?v=2">
 {ld(faq_ld)}
@@ -130,7 +130,7 @@ page = f'''<!DOCTYPE html>
 </main>
 {footer}
 <script src="/config.js?v=56"></script>
-<script src="/shared.js?v=82"></script>
+<script src="/shared.js?v=83"></script>
 <script>document.getElementById("copy").textContent = "\\u00a9 " + new Date().getFullYear() + " Peach State Recruits"; try {{ window.PSR.logoMark(window.PSR_CONFIG || {{}}); window.PSR.initNav(); window.PSR.applyCheckoutCopy(window.PSR_CONFIG || {{}}); }} catch (e) {{}}</script>
 </body>
 </html>
