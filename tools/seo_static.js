@@ -3,7 +3,8 @@
    Run after changing prices or FAQ:  node tools/seo_static.js
    - index.html: the package cards (names, prices, what's included) inside #pricing, which the page
      script replaces on load; Offer + FAQPage structured data.
-   - baseball-player-features.html: the same package list and Offer data.
+   - baseball-player-features.html: the same package cards and Offer data.
+   It also rewrites llms.txt from an older template: restore llms.txt afterwards (tools/build_llms.py owns it).
    Everything comes from config.js and the FAQ already written in index.html, so nothing is invented. */
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const ROOT = path.resolve(__dirname, ".."), SITE = "https://peachstaterecruits.com";
@@ -35,6 +36,52 @@ const makeCards = (withTerms) => C.packages.map(p => {
     <article class="plan${p.highlight ? " featured" : ""}" id="plan-${esc(p.id)}"><h3>${esc(p.name)}</h3><p class="plan-tag">${esc(p.tagline)}</p>${bestFor(p)}<div class="price">$${p.price}<small>${esc(p.unit)}</small></div><ul class="ticks">${p.features.map(f => `<li>${esc(f)}</li>`).join("")}</ul><a class="btn ${p.highlight ? "btn-peach" : "btn-ink"} btn-block" href="${esc(href)}"${paid ? "" : ' target="_blank" rel="noopener"'}>${esc(label)}</a>${promiseHtml(p)}`
     + ((withTerms || !paid) ? `<p class="plan-terms">${esc(termsPay)}</p>` : "") + `</article>`;
 }).join("") + "\n    ";
+// Dec 22: package cards show what you get as pictures (real covers and a real profile page for Basic; icons for the
+// Pro and Elite files, which have no public sample), short labels, and the full list folded under "What's included".
+// The same markup goes on the homepage (home.css) and the features page (styles.css); only the button classes differ.
+const SVG = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICONS = {
+  ig: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>',
+  video: '<rect x="2.5" y="5.5" width="19" height="13" rx="2"/><path d="M10 9.5v5l4.5-2.5z"/>',
+  stat: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 7h7M8.5 17v-3M12 17v-6M15.5 17v-4.5"/>',
+  files: '<path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M12 10.5v5M9.75 13.25 12 15.5l2.25-2.25"/>',
+  pdf: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M8.5 13h7M8.5 16.5h5"/>',
+  calendar: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M7.5 13.5h1.5M11.25 13.5h1.5M15 13.5h1.5M7.5 16.5h1.5M11.25 16.5h1.5"/>',
+  mail: '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/>'
+};
+const SHOTS = {
+  basic: { items: [
+    { img: "images/players/collin-vaughan-480", w: 480, h: 720, label: "Cover" },
+    { img: "images/players/collin-vaughan-480", w: 480, h: 720, ig: true, label: "Collab post" },
+    { img: "images/deliverables/profile-page-480", w: 480, h: 600, label: "Profile page" }
+  ], note: "From Collin Vaughan’s feature" },
+  pro: { lead: "Everything in Basic, plus", items: [
+    { icon: "video", label: "60–90 sec coach video" }, { icon: "stat", label: "Stat card graphic" }, { icon: "files", label: "HD files" } ] },
+  elite: { lead: "Everything in Pro, plus", items: [
+    { icon: "pdf", label: "Recruiting PDF" }, { icon: "calendar", label: "Schedule graphic" }, { icon: "mail", label: "Coach intro email" } ] }
+};
+const shotHtml = x => x.img
+  ? `<li><span class="pk-shot${x.ig ? " pk-shot--ig" : ""}"><picture><source type="image/webp" srcset="${x.img}.webp"><img src="${x.img}.jpg" alt="" width="${x.w}" height="${x.h}" loading="lazy" decoding="async"></picture>${x.ig ? SVG(ICONS.ig) : ""}</span>${esc(x.label)}</li>`
+  : `<li><span class="pk-shot pk-shot--icon">${SVG(ICONS[x.icon])}</span>${esc(x.label)}</li>`;
+const pictureCards = (variant) => C.packages.map(p => {
+  const paid = checkoutOn && C.paymentLinks && C.paymentLinks[p.id];
+  const href = paid ? C.paymentLinks[p.id] : dmHref;
+  const sh = SHOTS[p.id] || { items: [] };
+  const r = (C.compare || []).find(x => x.label === "Best for");
+  const best = r && r[p.id] ? r[p.id] : "";
+  const tick = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>';
+  const lines = [p.clips, ...p.features, `${C.terms.revisions} included`].map(f => `<li>${tick}<span>${esc(f)}</span></li>`).join("");
+  const btnCls = variant === "home" ? (p.highlight ? "btn btn--primary" : "btn btn--secondary") : (p.highlight ? "btn btn-peach btn-block" : "btn btn-ink btn-block");
+  const label = paid ? `Order ${esc(p.name.split(" ")[0])}, $${p.price}` : esc(dmLabel);
+  const chev = '<svg class="plan-more-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>';
+  return `<article class="pk${p.highlight ? " pk--lead" : ""}" id="plan-${esc(p.id)}" aria-labelledby="plan-${esc(p.id)}-t">
+  ${sh.lead ? `<p class="pk-plus">${esc(sh.lead)}</p>` : ""}<ul class="pk-shots" aria-label="What you get">${sh.items.map(shotHtml).join("")}</ul>${sh.note ? `<p class="pk-note">${esc(sh.note)}</p>` : ""}
+  <div class="pk-head"><h3 id="plan-${esc(p.id)}-t">${esc(p.name)}</h3>${p.highlight ? '<span class="pk-flag">Most complete</span>' : ""}</div>
+  <p class="pk-price">$${p.price}<small>${esc(p.unit)}</small></p>${best ? `<p class="pk-best">Best for ${esc(best.charAt(0).toLowerCase() + best.slice(1))}</p>` : ""}
+  <a class="${btnCls}" href="${esc(href)}" data-pkg="${esc(p.id)}" rel="noopener"${paid ? "" : ' target="_blank"'}>${label}</a>
+  <details class="plan-more"><summary>What’s included${chev}</summary><ul>${lines}</ul></details>
+</article>`;
+}).join("");
 const cards = makeCards(false), lpCards = makeCards(true);
 const offers = {
   "@context": "https://schema.org", "@type": "Service", name: "Baseball player features and recruiting media",
@@ -48,27 +95,10 @@ const offers = {
 let idx = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 let qa;
 if (idx.includes("<!--seo:plans-->")) {
-  // Current homepage (Dec 11, 2026 design): plan cards are plain HTML between markers, FAQ is a grid of h3 + p.
-  const tick = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>';
-  const best = p => { const r = (C.compare || []).find(x => x.label === "Best for"); return r && r[p.id] ? r[p.id] : ""; };
-  const short = p => p.name.split(" ")[0];
-  // Dec 18: Basic shows its list; Pro and Elite fold theirs behind "What's included".
-  const chev = '<svg class="plan-more-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>';
-  const plans = C.packages.map(p => {
-    const paid = checkoutOn && C.paymentLinks && C.paymentLinks[p.id];
-    const href = paid ? C.paymentLinks[p.id] : dmHref;
-    const lines = [p.clips, ...p.features].map(f => `<li>${tick}<span>${esc(f)}</span></li>`).join("");
-    return `<article class="plan${p.highlight ? " plan--lead" : ""}" id="plan-${esc(p.id)}" aria-labelledby="plan-${esc(p.id)}-t">
-  <div class="plan-head"><h3 id="plan-${esc(p.id)}-t">${esc(p.name)}</h3>${p.highlight ? '<span class="plan-flag">Most complete</span>' : ""}</div>
-${best(p) ? `  <p class="plan-best">Best for: ${esc(best(p))}</p>\n` : ""}  <p class="plan-price">$${p.price}<small>${esc(p.unit)}</small></p>
-  <p class="plan-tagline">${esc(p.tagline)}</p>
-${p.id === "basic" ? `  <ul>${lines}</ul>` : `  <details class="plan-more"><summary>What’s included${chev}</summary><ul>${lines}</ul></details>`}
-  <a class="btn ${p.highlight ? "btn--primary" : "btn--secondary"}" href="${esc(href)}" data-pkg="${esc(p.id)}" rel="noopener"${paid ? "" : ' target="_blank"'}>${paid ? "Order " + esc(short(p)) : esc(dmLabel)}</a>
-</article>`;
-  }).join("");
-  idx = between(idx, "<!--seo:plans-->", "<!--/seo:plans-->", plans);
-  const faqSec = idx.slice(idx.indexOf('<section class="section" id="faq"'), idx.indexOf("</section>", idx.indexOf('id="faq"')));
-  qa = [...faqSec.matchAll(/<div><h3>([\s\S]*?)<\/h3><p>([\s\S]*?)<\/p><\/div>/g)].map(m => ({
+  // Current homepage (Dec 22, 2026 trim): picture cards between markers; FAQ is a list of details/summary in #faq.
+  idx = between(idx, "<!--seo:plans-->", "<!--/seo:plans-->", pictureCards("home"));
+  const faqSec = idx.slice(idx.indexOf('id="faq"'), idx.indexOf("</section>", idx.indexOf('id="faq"')));
+  qa = [...faqSec.matchAll(/<details><summary>([\s\S]*?)<\/summary>\s*<p>([\s\S]*?)<\/p><\/details>/g)].map(m => ({
     "@type": "Question", name: strip(m[1]), acceptedAnswer: { "@type": "Answer", text: strip(m[2]) } }));
 } else {
   idx = between(idx, '<div class="pricing" id="pricing">', "</div>\n    <p class=\"pay-note\"", cards);
@@ -89,7 +119,7 @@ fs.writeFileSync(path.join(ROOT, "index.html"), idx);
 const lp = path.join(ROOT, "baseball-player-features.html");
 if (fs.existsSync(lp)) {
   let h = fs.readFileSync(lp, "utf8");
-  h = between(h, '<div class="pricing" id="pricing">', "</div><!--/pricing-->", lpCards);
+  h = between(h, '<div class="pricing pk-grid" id="pricing">', "</div><!--/pricing-->", "\n    " + pictureCards("lp") + "\n    ");
   h = between(h, "<!--seo-static-->", "<!--/seo-static-->", "\n" + ld(offers) + "\n");
   fs.writeFileSync(lp, h);
 }

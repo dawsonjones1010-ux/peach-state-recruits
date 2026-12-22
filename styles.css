@@ -2743,3 +2743,49 @@ footer .ft-legal a,footer a[href*="privacy"],footer a[href*="terms"]{display:inl
 .ec-ex-cta{display:grid;gap:12px;justify-items:start;max-width:680px;margin:14px 0 0;padding:16px;border-radius:12px;background:var(--ink-3);color:rgba(255,255,255,.8);font-size:15px;line-height:1.5}
 .ec-ex-cta p{margin:0}
 .ec-ex-cta b{color:#fff}
+/* Dec 22: package cards that show what you get as pictures (features page; the homepage has the same cards in home.css).
+   Built by tools/seo_static.js. Short labels, prices, the order button, and the full list folded under "What's included". */
+.lp .pricing.pk-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px}
+.pk{display:flex;flex-direction:column;gap:12px;min-width:0;padding:20px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);color:var(--text-2)}
+.pk--lead{background:var(--ink-2);border-color:var(--ink-2);color:var(--on-ink-2)}
+.pk-plus{margin:0;font-size:13px;font-weight:600;color:var(--text-3)}
+.pk--lead .pk-plus{color:var(--on-ink-2)}
+.pk-shots{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;font-size:12.5px;line-height:1.25;font-weight:600;color:var(--text)}
+.pk--lead .pk-shots{color:var(--on-ink)}
+.pk-shots li{display:grid;gap:6px;align-content:start;min-width:0;margin:0}
+.pk-shot{position:relative;display:block;aspect-ratio:4/5;overflow:hidden;border-radius:var(--r-sm);background:var(--paper-2)}
+.pk-shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:left top}
+.pk-shot--ig{background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.pk-shot--ig img{inset:22% 7% 7%;width:86%;height:71%;border-radius:3px}
+.pk-shot--ig svg{position:absolute;top:5%;left:7%;width:13%;min-width:14px;height:auto;color:var(--text)}
+.pk-shot--icon{display:grid;place-items:center;aspect-ratio:1;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink-2)}
+.pk--lead .pk-shot--icon{background:var(--ink-3);box-shadow:none;color:var(--on-ink)}
+.pk-shot--icon svg{width:42%;height:auto}
+.pk-note{margin:-4px 0 0;font-size:12.5px;color:var(--text-3)}
+.pk-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:6px}
+.pk h3{margin:0;font-family:var(--display);font-weight:800;font-style:italic;text-transform:uppercase;font-size:26px;line-height:1;color:var(--text)}
+.pk--lead h3{color:var(--on-ink)}
+.pk-flag{font-size:13px;font-weight:600;color:var(--on-ink);white-space:nowrap}
+.pk-price{margin:0;font-family:var(--display);font-weight:800;font-style:italic;font-size:44px;line-height:.95;color:var(--text);font-variant-numeric:tabular-nums lining-nums}
+.pk--lead .pk-price{color:var(--on-ink)}
+.pk-price small{margin-left:8px;font-family:var(--body);font-style:normal;font-weight:500;font-size:15px;color:var(--text-3)}
+.pk--lead .pk-price small{color:var(--on-ink-2)}
+.pk-best{margin:0;font-size:14px;color:var(--text-3)}
+.pk--lead .pk-best{color:var(--on-ink-2)}
+.pk .btn{margin-top:auto}
+.pk .plan-more{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.pk--lead .plan-more{border-color:rgba(255,255,255,.2)}
+.pk .plan-more summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px;cursor:pointer;list-style:none;font-weight:600;font-size:15px;color:var(--text)}
+.pk .plan-more summary::-webkit-details-marker{display:none}
+.pk--lead .plan-more summary{color:var(--on-ink)}
+.pk .plan-more-chev{width:18px;height:18px;flex:none;transition:transform .2s var(--ease)}
+.pk .plan-more[open] .plan-more-chev{transform:rotate(180deg)}
+.pk .plan-more ul{list-style:none;margin:0;padding:0 0 12px;display:grid;gap:6px;font-size:14px}
+.pk .plan-more li{display:grid;grid-template-columns:16px minmax(0,1fr);gap:8px;margin:0}
+.pk .plan-more li svg{width:16px;height:16px;margin-top:3px;color:var(--ink-2)}
+.pk--lead .plan-more li svg{color:var(--on-ink-2)}
+.lp-steps--short{list-style:none;padding:0;counter-reset:s}
+.lp-steps--short li{counter-increment:s;display:flex;gap:10px;align-items:baseline}
+.lp-steps--short li::before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;background:var(--ink-2);color:#fff;font-weight:700;font-size:14px}
+@media (max-width:860px){.lp .pricing.pk-grid{grid-template-columns:minmax(0,1fr);max-width:520px}}
+@media (prefers-reduced-motion:reduce){.pk .plan-more-chev{transition:none}}

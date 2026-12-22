@@ -10,11 +10,11 @@ const BASIC = "https://buy.stripe.com/28E5kvbo47GKdqq7EYf7i00";
 
 test("homepage: one main hero button, Get featured $25, opens the Basic order step; Pro and Elite are a link", () => {
   const html = read("index.html");
-  const copy = html.slice(html.indexOf('<div class="hero-copy">'), html.indexOf('<div class="deck"'));
+  const copy = html.slice(html.indexOf('<div class="hero-copy">'), html.indexOf('<div class="feats"'));
   assert.ok(copy.length > 0, "hero copy found");
   assert.match(copy, new RegExp(`<a class="btn btn--primary btn--lg" href="${BASIC}" data-pkg="basic" data-buy-src="home_top" rel="noopener" data-track="home_route" data-track-detail="feature">Get featured, <span class="btn-price">\\$25</span></a>`));
-  assert.match(copy, /href="#level" data-track="home_route" data-track-detail="fml">Find your level free/);
-  assert.match(copy, /<p class="hero-more"><a href="#packages" data-track="home_route" data-track-detail="compare">See Pro and Elite<\/a><\/p>/);
+  // Dec 22 trim: Find your level is a small text link under the hero, beside See Pro and Elite
+  assert.match(copy, /<p class="hero-more"><a href="#packages" data-track="home_route" data-track-detail="compare">See Pro and Elite<\/a><a href="find-my-level.html" data-track="home_route" data-track-detail="fml">Find your level free<\/a><\/p>/);
   assert.doesNotMatch(html, /hero-offer/); // the separate Basic row is gone
   assert.equal(html.split('data-buy-src="home_top"').length - 1, 1);
 });

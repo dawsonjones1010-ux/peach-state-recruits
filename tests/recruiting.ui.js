@@ -162,8 +162,9 @@ async function submitDialog(page, formId, fill) {
     await shot(m, "mobile-" + p.split(".")[0]);
   }
   await go(m, "index.html");
-  const links = await m.$$eval("#mobileMenu a, #menu a", as => as.map(a => a.getAttribute("href")));
-  ok(["colleges.html", "camps.html", "my-recruiting.html"].every(h => links.includes(h)), "home page mobile menu links the new tools");
+  // Dec 22: the home page menu is Players, Packages, Get featured and Log in; the tools moved to the footer and a row below the packages
+  const links = await m.$$eval("footer a", as => as.map(a => a.getAttribute("href")));
+  ok(["colleges.html", "camps.html", "my-recruiting.html"].every(h => links.includes(h)), "home page footer links the tools");
 
   ok(errors.length === 0, `no page errors (${errors.slice(0, 3).join(" | ")})`);
   await browser.close();
