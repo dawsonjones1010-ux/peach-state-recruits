@@ -855,7 +855,7 @@
     path = path.replace(/^(\/player\/[^/]+)(\/index\.html|\/)?$/, "$1/");
     return path === "/" ? "/index.html" : path;
   }
-  const ACTIONS = ["fml_result", "fml_share", "fml_offer_click", "college_email_click", "email_handoff", "email_drafted", "email_opened", "package_click", "camp_click", "fml_unlock_click", "fml_getfeatured_dm", "fml_getfeatured_order", "home_route", "mr_next_click", "fml_share_open", "fml_share_done", "home_fml_start", "fml_list_click", "fml_link_copy", "fml_link_open", "profile_fml_click", "return_panel_click", "return_banner_click", "fml_start", "fml_step", "signup_start", "signup_success", "pkg_section_view", "fml_save_prompt", "fml_save_click", "weekly_plan_view", "weekly_plan_item_done", "weekly_plan_item_click", "account_dm_click", "fml_journey_click", "fml_retest_reminder", "evidence_view", "evidence_me_set", "evidence_email_click", "email_fact_added", "getbar_click", "bio_click", "ref_land", "ref_link_made", "ref_link_copy", "checkout_start", "share_click"];
+  const ACTIONS = ["fml_result", "fml_share", "fml_offer_click", "college_email_click", "email_handoff", "email_drafted", "email_opened", "package_click", "camp_click", "fml_unlock_click", "fml_getfeatured_dm", "fml_getfeatured_order", "home_route", "mr_next_click", "fml_share_open", "fml_share_done", "home_fml_start", "fml_list_click", "fml_link_copy", "fml_link_open", "profile_fml_click", "return_panel_click", "return_banner_click", "fml_start", "fml_step", "signup_start", "signup_success", "pkg_section_view", "fml_save_prompt", "fml_save_click", "weekly_plan_view", "weekly_plan_item_done", "weekly_plan_item_click", "account_dm_click", "fml_journey_click", "fml_retest_reminder", "evidence_view", "evidence_me_set", "evidence_email_click", "email_fact_added", "getbar_click", "bio_click", "ref_land", "ref_link_made", "ref_link_copy", "checkout_start", "share_click", "guide_click"];
   // Counts a key action (finished result, drafted email, package click). Same rules as page views:
   // no player data, no personal info; detail is a short code such as a level band or package id.
   function registerOwnerVisitor() {
@@ -1257,6 +1257,15 @@
   }
   // Package buttons anywhere on the site: <a data-pkg="pro"> (or any link to a Stripe payment link).
   // Any element: <a data-track="camp_click" data-track-detail="d1">.
+  // "Send to a parent" (guide pages): the phone share sheet, else copy the message. Without JavaScript the link is a mailto.
+  document.addEventListener("click", e => {
+    const a = e.target.closest ? e.target.closest("[data-share-parent]") : null;
+    if (!a) return;
+    const text = a.dataset.shareText || "", url = a.dataset.shareUrl || location.href;
+    e.preventDefault();
+    if (navigator.share) { navigator.share({ title: "Peach State Recruits", text, url }).catch(() => {}); return; }
+    copyText(text + " " + url, "Copied. Paste it in a text or email to a parent.");
+  });
   document.addEventListener("click", e => {
     if (!e.target.closest) return;
     const buy = buyTarget(e);

@@ -22,7 +22,8 @@ SITE = "https://peachstaterecruits.com"
 ET = ZoneInfo("America/New_York")
 CORE = ["", "players.html", "find-my-level.html", "recruiting-roadmap.html", "colleges.html", "camps.html",
         "email-coach.html", "baseball-player-features.html", "faq/", "about.html",
-        "how-to-get-my-son-seen-by-college-baseball-coaches.html"]
+        "how-to-get-my-son-seen-by-college-baseball-coaches.html", "college-baseball-pitching-velocity.html",
+        "baseball-recruiting-video.html"]
 CORE_FILE = {"": "index.html", "faq/": "faq/index.html"}
 
 e = lambda t: html.escape(str(t if t is not None else ""), quote=True)

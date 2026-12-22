@@ -112,6 +112,8 @@ def build(players=None):
 
     L.append("## Guides\n")
     L.append(f"- [How to get my son seen by college baseball coaches]({SITE}/how-to-get-my-son-seen-by-college-baseball-coaches.html): a guide for parents: short film, honest numbers and a personal email")
+    L.append(f"- [College pitching velocity by level]({SITE}/college-baseball-pitching-velocity.html): published fastball guidelines for D1, D2, D3, NAIA and JUCO (NCSA), with college averages (Rapsodo)")
+    L.append(f"- [How to make a baseball recruiting video]({SITE}/baseball-recruiting-video.html): length, camera setup and what to film at each position, plus coach film vs a social feature")
     L.append("")
 
     L.append("## Featured players\n")
