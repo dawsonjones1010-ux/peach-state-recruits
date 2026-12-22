@@ -31,7 +31,7 @@
     :'<div class="ec-account-actions"><button type="button" class="ec-button" id="ecSaveLocal">Save draft on this device</button><button type="button" class="ec-button" id="ecRestore">Restore device draft</button><button type="button" class="ec-button" id="ecClear">Clear device draft</button></div><p class="ec-help">Device drafts are optional and readable by anyone using this browser. For account-based drafts and reminders, use <a href="my-recruiting.html#emails">My Recruiting</a>.</p>');
   // Standalone: 3-step wizard. My Recruiting (not standalone) keeps the full form visible.
   root.innerHTML=`<div class="ec-workspace${standalone?' ec-is-wizard':''}">
-   <div class="ec-topline"><div><span class="ec-kicker">WRITE WITH A PURPOSE</span><h2>Email Coach</h2><p>A personal message. Your real details. A clear next step.</p></div><a href="find-my-level.html">Compare my metrics</a></div>
+   <div class="ec-topline"><div><span class="ec-kicker">Write with a purpose</span><h2>Email Coach</h2><p>A personal message. Your real details. A clear next step.</p></div><a href="find-my-level.html">Compare my metrics</a></div>
    ${imported?'<p class="ec-notice" role="status">Your Find My Level measurements were brought over on this device. No assigned-level claim was added. Add your name, school and video below.</p>':''}
    ${standalone?`<div class="ec-progress" id="ecProgress" aria-label="Form progress"><ol><li data-ec-dot="1">School</li><li data-ec-dot="2">You</li><li data-ec-dot="3">Purpose</li></ol><p class="ec-progress-label" id="ecProgressLabel"></p></div>`:''}
    <div class="ec-layout"><div class="ec-context"><form id="emailContext" autocomplete="off">
@@ -69,7 +69,7 @@
     </section>
     ${standalone?`<div class="ec-step-nav" id="ecStepNav"><button type="button" class="ec-button" id="ecBack">Back</button><button type="button" class="ec-button primary" id="ecNext">Continue</button></div>`:''}
     </form></div>
-   <div class="ec-output" data-ec-step="out"><section class="ec-panel ec-editor"><div class="ec-editor-heading"><div><span class="ec-kicker">YOUR MESSAGE</span><h3>Make it sound like you.</h3></div><span id="ecEdited" class="ec-tag">Template draft</span></div>
+   <div class="ec-output" data-ec-step="out"><section class="ec-panel ec-editor"><div class="ec-editor-heading"><div><span class="ec-kicker">Your message</span><h3>Make it sound like you.</h3></div><span id="ecEdited" class="ec-tag">Template draft</span></div>
     <div id="ecCommunication" class="ec-communication"></div>
     <label class="ec-field">Subject<input id="ecSubject" name="subject" maxlength="240" value="${esc(subject)}"><small>Grad year, position, school or team, and one strong metric. Example: "2028 C/OF | Your High School | Pop time 2.0".</small></label>
     <div id="ecSubjectOptions" class="ec-subject-options"></div>
