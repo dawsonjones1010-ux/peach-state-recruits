@@ -2890,7 +2890,7 @@ html body :is(.pf-back,.p-kicker .hot,.pf-keys.keys span,.pf-facts dt,.pf-coach 
 .pf-back{font-weight:600;font-size:15px}
 .pf-keys.keys span,.pf-facts dt,.pc-stats small{font-weight:500}
 .lvl-steps li{font-weight:600;font-size:15px}
-p.lvl-eyebrow{font-family:var(--body);font-size:15px!important;font-weight:600;letter-spacing:0;text-transform:none}
+html body p.lvl-eyebrow{font-family:var(--body);font-size:15px!important;font-weight:600;letter-spacing:0;text-transform:none}
 .pf-full-hl{font-family:var(--display);font-style:italic;font-weight:800;font-size:20px;letter-spacing:0;line-height:1.1}
 /* Footer: the homepage's footer voice (sentence-case column heads, italic wordmark). */
 footer h2.ft-h,footer .ft-h{font-family:var(--body);font-style:normal;font-weight:600;font-size:16px;letter-spacing:0;text-transform:none;line-height:1.3}
@@ -2899,4 +2899,10 @@ footer .logo-text,footer .logo-text b{font-family:var(--display);font-style:ital
 .pc{border-radius:14px}
 .pc:hover{transform:translateY(-2px)}
 .pc:active{transform:scale(.99)}
+/* Anton came in one weight, so older rules set display text to 400 or upright; in Barlow Condensed that reads thin.
+   Every display line takes the homepage's voice: heavy condensed italic. */
+html body :is(.lvl-q,.lvl-form h2,.lp-in h1,.lp-in h2,.panel-box h2,.cta-mini h3,.pf-coverbox h3,h1 em,h2 em,.pf-keys.keys b,.pc-class,.pc-stats b,.pf-sec-h i,.lp-offer-price b,.photo-frame-ph,.grid-form legend,.logo-text,.logo-text b){font-weight:800;font-style:italic}
+html body .lp-kick{font-family:var(--body);font-style:normal;font-weight:600;letter-spacing:0;text-transform:none}
+/* Headings the tools set in the body face stay upright: that face's italic is not loaded, and the slant belongs to the display face. */
+html body :is(.pro-actions h4,.pro-cross-grid h4,.pro-section-head h3,.pro-actions h3,.ec-panel h3,.ec-topline h2,.rc-card h3,.rc-task h3,.rm-fold summary h2,.rm-fold summary h3,.rm-grade-block h2,.ec-howto-n,.lvl-getfeat h3,.rg-steps h3,.rg-grades h3,.rm-film h2){font-style:normal}
 /* brand:end */

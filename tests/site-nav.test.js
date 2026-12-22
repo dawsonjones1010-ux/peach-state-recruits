@@ -112,5 +112,9 @@ test("one brand look: Barlow and Barlow Condensed everywhere, no Anton or Inter 
   assert.match(brand, /h1,h2,h3,h4,\.disp\{font-family:var\(--display\);font-weight:800;font-style:italic;text-transform:uppercase/);
   assert.match(brand, /\.eyebrow\{[^}]*letter-spacing:0;text-transform:none/);
   assert.match(brand, /\.btn\{border-radius:4px\}/);
+  // Anton had one weight, so older rules ask for 400 or upright: display lines take the homepage's heavy italic instead,
+  // and headings the tools set in the body face stay upright (that face's italic is not loaded).
+  assert.match(brand, /html body :is\(\.lvl-q,[^)]*\.pf-keys\.keys b,\.pc-class,\.pc-stats b[^)]*\)\{font-weight:800;font-style:italic\}/);
+  assert.match(brand, /html body :is\(\.pro-actions h4,[^)]*\.rc-card h3[^)]*\)\{font-style:normal\}/);
   assert.match(read("find-my-level.html"), /<p class="lvl-eyebrow">Find My Level\. Your tools, your options, your next move\.<\/p>/);
 });
