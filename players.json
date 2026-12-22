@@ -1,5 +1,68 @@
 [
   {
+    "slug": "caiden-oliver",
+    "active": true,
+    "name": "Caiden Oliver",
+    "sport": "Baseball",
+    "position": "3B",
+    "gradYear": 2031,
+    "school": "McQuaid Jesuit",
+    "team": "",
+    "location": "",
+    "coverImage": "images/players/caiden-oliver.jpg",
+    "headline": "CAIDEN OLIVER BRINGS POWER TO THE HOT CORNER💪📈",
+    "playerInstagram": [
+      "caiden_oliver11"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "5'8\""
+      },
+      {
+        "label": "Weight",
+        "value": "170 lb"
+      },
+      {
+        "label": "Position",
+        "value": "3B"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Caiden Oliver | 3B | 2031 | 5’8 | 170 | McQuaid Jesuit\n\n🔥 Caiden Oliver is a physical 2031 third baseman with a sturdy 5’8, 170-pound frame and a bat that brings real thump to the lineup. The McQuaid Jesuit prospect has the size and strength to be a problem for opposing pitchers.\n\n💪 At the plate, Oliver is a dangerous hitter who can punish mistakes and drive the ball hard to all parts of the field. His strong build translates into power potential, and there is plenty of room for that bat to grow as he matures.\n\n🧤 Defensively, Oliver brings a solid, physical presence to third base, a demanding spot on the left side of the infield where he continues to develop his game.\n\nWith a strong frame, a powerful bat and a future at third base, Oliver is a 2031 prospect to keep an eye on. 👀📈",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/caiden-oliver/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/caiden-oliver/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/caiden-oliver/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2031 3B. McQuaid Jesuit. 5'8\", 170 lb.\nHitting: At the plate, Oliver is a dangerous hitter who can punish mistakes and drive the ball hard to all parts of the field. His strong build translates into power potential, and there is plenty of room for that bat to grow as he matures.\nDefense: Defensively, Oliver brings a solid, physical presence to third base, a demanding spot on the left side of the infield where he continues to develop his game.",
+    "featuredRank": null,
+    "featureDate": "2026-12-21"
+  },
+  {
     "slug": "bryce-larimore",
     "active": true,
     "name": "Bryce Larimore",
