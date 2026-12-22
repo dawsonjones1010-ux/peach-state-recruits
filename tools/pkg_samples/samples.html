@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Package samples (design samples, made-up player)</title>
+<!-- Source for the Pro and Elite card pictures on the homepage and /baseball-player-features.html.
+     Every piece is a labeled design sample for a made-up player ("Sample Player"): no real player's face, photo or stats.
+     Render with: python3 tools/build_pkg_samples.py   (writes images/samples/*.jpg and *.webp)
+     To use a real piece later, replace the image files at the same paths. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800&family=Barlow:wght@500;600;700&display=block" rel="stylesheet">
+<style>
+:root{
+  --night:#0c162c; --navy:#14213d; --navy-2:#26375e; --on-navy:#f6f7f9; --on-navy-2:#c9cfdc;
+  --peach:#f2803f; --peach-ink:#a84a12; --paper:#f6f7f9; --cream:#e8ecf2; --ink:#121620; --ink-2:#3d4352; --muted:#646a76; --rule:#d8dee7;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif; --body:"Barlow",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#888;font-family:var(--body);padding:24px;display:grid;gap:24px;justify-items:start}
+.art{position:relative;overflow:hidden}
+.disp{font-family:var(--display);font-style:italic;font-weight:800;text-transform:uppercase;line-height:.92;letter-spacing:-.005em}
+.tag{position:absolute;z-index:5;top:18px;left:18px;font:700 22px/1 var(--body);color:var(--night);background:var(--peach);border-radius:4px;padding:6px 10px 7px}
+.logo{position:absolute;z-index:5;top:16px;right:18px;width:64px;height:64px}
+#video .logo{right:52px;top:20px}
+#video .tag{left:52px;top:22px}
+
+/* Pro: one frame of a horizontal coach video */
+#video{width:960px;height:540px;background:var(--night)}
+#video .scene{position:absolute;inset:-6px;filter:blur(1.6px) saturate(.9)}
+#video .sky{position:absolute;inset:0 0 58% 0;background:linear-gradient(#22345a,#4a6390)}
+#video .wall{position:absolute;left:0;right:0;top:38%;height:11%;background:linear-gradient(#1c3a2c,#16301f);border-top:4px solid #e9c84a}
+#video .wall i{position:absolute;top:22%;height:50%;width:120px;border-radius:2px;background:#26375e;opacity:.9}
+#video .track{position:absolute;left:0;right:0;top:49%;height:5%;background:#8c6446}
+#video .grass{position:absolute;left:0;right:0;top:54%;bottom:0;background:repeating-linear-gradient(100deg,#3c7437 0 70px,#4a8744 70px 140px)}
+#video .dirt{position:absolute;left:12%;right:12%;top:72%;height:70%;border-radius:50%;background:#a8744c}
+#video .grass2{position:absolute;left:30%;right:30%;top:80%;height:60%;border-radius:50%;background:#447f3f}
+#video .mound{position:absolute;left:44%;width:12%;top:66%;height:9%;border-radius:50%;background:#b5815a}
+#video .rubber{position:absolute;left:48.6%;width:2.8%;top:69.5%;height:1.2%;background:#f3efe6}
+#video .vig{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(6,10,20,.55))}
+#video .play{position:absolute;z-index:4;left:50%;top:40%;width:128px;height:128px;margin:-64px 0 0 -64px;border-radius:50%;background:rgba(246,247,249,.94);box-shadow:0 10px 30px rgba(0,0,0,.35);display:grid;place-items:center}
+#video .play svg{width:52px;height:52px;margin-left:10px}
+#video .lower{position:absolute;z-index:4;left:56px;bottom:78px;display:flex;align-items:stretch;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+#video .lower b{width:12px;background:var(--peach)}
+#video .lower>div{background:rgba(12,22,44,.94);padding:14px 24px 16px 20px}
+#video .lower .disp{font-size:56px;color:#fff}
+#video .lower p{font:600 22px/1.2 var(--body);color:var(--on-navy-2);margin-top:6px}
+#video .bar{position:absolute;z-index:4;left:0;right:0;bottom:0;height:62px;background:linear-gradient(transparent,rgba(6,10,20,.75));display:flex;align-items:center;gap:18px;padding:0 52px}
+#video .bar .t{font:600 19px/1 var(--body);color:#fff;white-space:nowrap}
+#video .bar .track2{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.35);overflow:hidden}
+#video .bar .track2 i{display:block;width:21%;height:100%;background:var(--peach)}
+#video .bar .hd{font:700 15px/1 var(--body);color:#fff;border:2px solid #fff;border-radius:3px;padding:3px 5px}
+
+/* Pro: stat card graphic */
+#stat{width:480px;height:600px;background:linear-gradient(160deg,var(--navy) 0%,var(--night) 70%);color:#fff;padding:108px 28px 26px}
+#stat::before{content:"";position:absolute;right:-80px;top:-40px;width:220px;height:760px;background:var(--peach);opacity:.10;transform:rotate(18deg)}
+#stat .who{position:relative;display:flex;gap:18px;align-items:center}
+#stat .init{flex:none;width:88px;height:88px;border-radius:50%;border:4px solid var(--peach);background:var(--navy-2);display:grid;place-items:center}
+#stat .init span{font-size:42px}
+#stat .name{font-size:44px}
+#stat .who p{font:600 17px/1.25 var(--body);color:var(--on-navy-2);margin-top:6px}
+#stat .grid{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:20px}
+#stat .grid>div{background:rgba(38,55,94,.85);border-radius:8px;padding:10px 14px 11px}
+#stat .grid .disp{font-size:34px;line-height:1}
+#stat .grid small{display:block;font:600 15px/1.2 var(--body);color:var(--on-navy-2);margin-top:3px}
+#stat .foot{position:absolute;left:28px;right:28px;bottom:20px;font:600 15px/1 var(--body);color:var(--peach)}
+
+/* Elite: one-page recruiting PDF */
+#pdf{width:480px;height:600px;background:var(--cream)}
+#pdf .page{position:absolute;left:56px;top:100px;width:368px;height:476px;background:#fff;border-radius:3px;box-shadow:0 2px 4px rgba(18,22,32,.08),0 14px 34px rgba(18,22,32,.18);overflow:hidden;color:var(--ink)}
+#pdf .ph{background:var(--night);color:#fff;padding:16px 18px 14px;position:relative}
+#pdf .ph .disp{font-size:30px}
+#pdf .ph p{font:600 10.5px/1.3 var(--body);color:var(--on-navy-2);margin-top:4px}
+#pdf .ph img{position:absolute;right:14px;top:12px;width:44px;height:44px}
+#pdf .ph::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--peach)}
+#pdf .body{display:grid;grid-template-columns:112px 1fr;gap:14px;padding:14px 18px}
+#pdf .pic{height:132px;border-radius:4px;background:var(--navy-2);display:grid;place-items:center;color:#fff}
+#pdf .pic span{font-size:40px}
+#pdf h4{font:700 10.5px/1 var(--body);color:var(--peach-ink);margin:12px 0 5px}
+#pdf .col1 h4:first-of-type{margin-top:12px}
+#pdf .film{display:flex;gap:6px;align-items:center;font:600 10px/1.2 var(--body);color:#1f5fd1;text-decoration:underline}
+#pdf .film i{flex:none;width:16px;height:16px;border-radius:50%;background:var(--peach);display:grid;place-items:center}
+#pdf .film i::after{content:"";border-left:6px solid #fff;border-top:4px solid transparent;border-bottom:4px solid transparent;margin-left:2px}
+#pdf .line{font:500 9.5px/1.45 var(--body);color:var(--ink-2)}
+#pdf table{width:100%;border-collapse:collapse;font:500 10px/1.2 var(--body);color:var(--ink-2)}
+#pdf td{padding:4px 0;border-bottom:1px solid var(--rule)}
+#pdf td:last-child{text-align:right;font-weight:700;color:var(--ink)}
+#pdf .col2 h4:first-child{margin-top:0}
+#pdf .pf{position:absolute;left:18px;right:18px;bottom:12px;display:flex;justify-content:space-between;font:600 8.5px/1 var(--body);color:var(--muted);border-top:1px solid var(--rule);padding-top:8px}
+
+/* Elite: schedule graphic */
+#sched{width:480px;height:600px;background:linear-gradient(170deg,var(--navy) 0%,var(--night) 65%);color:#fff;padding:106px 28px 24px}
+#sched .h{font-size:50px}
+#sched .h span{color:var(--peach)}
+#sched .sub{font:600 16px/1.25 var(--body);color:var(--on-navy-2);margin-top:6px}
+#sched ol{list-style:none;margin-top:16px;display:grid;gap:6px}
+#sched li{display:grid;grid-template-columns:72px 1fr;gap:14px;align-items:center;background:rgba(38,55,94,.8);border-radius:8px;padding:6px 14px 6px 8px}
+#sched .d{text-align:center;border-right:2px solid rgba(242,128,63,.55);padding-right:10px}
+#sched .d small{display:block;font:700 13px/1 var(--body);color:var(--peach)}
+#sched .d .disp{font-size:24px;line-height:1;margin-top:2px;white-space:nowrap}
+#sched li b{display:block;font:700 17px/1.15 var(--body)}
+#sched li em{display:block;font:500 14px/1.2 var(--body);font-style:normal;color:var(--on-navy-2);margin-top:1px}
+#sched .foot{position:absolute;left:28px;right:28px;bottom:18px;font:600 15px/1 var(--body);color:var(--peach)}
+</style>
+</head>
+<body>
+
+<div class="art" id="video">
+  <div class="scene" aria-hidden="true">
+    <div class="sky"></div>
+    <div class="wall"><i style="left:8%"></i><i style="left:34%"></i><i style="left:60%"></i><i style="left:84%"></i></div>
+    <div class="track"></div><div class="grass"></div><div class="dirt"></div><div class="grass2"></div><div class="mound"></div><div class="rubber"></div>
+  </div>
+  <div class="vig"></div>
+  <span class="tag">Sample</span>
+  <img class="logo" src="../../images/logo.png" alt="">
+  <div class="play"><svg viewBox="0 0 24 24"><path d="M5 3.5v17l15-8.5z" fill="#14213d"/></svg></div>
+  <div class="lower"><b></b><div><div class="disp">Sample Player</div><p>RHP | Class of 2027 | Sample High School</p></div></div>
+  <div class="bar"><span class="t">0:15 / 1:12</span><span class="track2"><i></i></span><span class="hd">HD</span></div>
+</div>
+
+<div class="art" id="stat">
+  <span class="tag">Sample</span>
+  <img class="logo" src="../../images/logo.png" alt="">
+  <div class="who">
+    <div class="init"><span class="disp">SP</span></div>
+    <div><div class="disp name">Sample<br>Player</div><p>RHP | Class of 2027<br>Sample High School</p></div>
+  </div>
+  <div class="grid">
+    <div><div class="disp">86 mph</div><small>Fastball</small></div>
+    <div><div class="disp">2,250</div><small>Fastball spin, rpm</small></div>
+    <div><div class="disp">77 mph</div><small>Changeup</small></div>
+    <div><div class="disp">73 mph</div><small>Curveball</small></div>
+    <div><div class="disp">6'1"</div><small>Height</small></div>
+    <div><div class="disp">185 lb</div><small>Weight</small></div>
+  </div>
+  <div class="foot">peachstaterecruits.com</div>
+</div>
+
+<div class="art" id="pdf">
+  <span class="tag">Sample</span>
+  <div class="page">
+    <div class="ph"><div class="disp">Sample Player</div><p>RHP | Class of 2027 | Sample High School, Georgia</p><img src="../../images/logo.png" alt=""></div>
+    <div class="body">
+      <div class="col1">
+        <div class="pic"><span class="disp">SP</span></div>
+        <h4>Film</h4>
+        <div class="film"><i></i>Highlight video</div>
+        <h4>Contact</h4>
+        <div class="line">player@example.com<br>Coach: coach@example.com</div>
+        <h4>Academics</h4>
+        <div class="line">GPA 3.6<br>Class rank: top 25%</div>
+      </div>
+      <div class="col2">
+        <h4>Metrics</h4>
+        <table><tr><td>Fastball</td><td>86 mph</td></tr><tr><td>Fastball spin</td><td>2,250 rpm</td></tr><tr><td>Changeup</td><td>77 mph</td></tr><tr><td>Curveball</td><td>73 mph</td></tr><tr><td>Height, weight</td><td>6'1", 185 lb</td></tr></table>
+        <h4>2027 season</h4>
+        <table><tr><td>Innings</td><td>48.1</td></tr><tr><td>ERA</td><td>2.18</td></tr><tr><td>Strikeouts</td><td>61</td></tr><tr><td>Walks</td><td>14</td></tr></table>
+        <h4>Summer team</h4>
+        <div class="line">Sample Travel Baseball, 17U</div>
+      </div>
+    </div>
+    <div class="pf"><span>Peach State Recruits</span><span>Design sample</span></div>
+  </div>
+</div>
+
+<div class="art" id="sched">
+  <span class="tag">Sample</span>
+  <img class="logo" src="../../images/logo.png" alt="">
+  <div class="disp h"><span>Summer 2027</span><br>Schedule</div>
+  <p class="sub">Sample Player | RHP | Class of 2027</p>
+  <ol>
+    <li><div class="d"><small>Jun</small><div class="disp">6–8</div></div><div><b>Summer showcase</b><em>Atlanta, GA</em></div></li>
+    <li><div class="d"><small>Jun</small><div class="disp">20–23</div></div><div><b>Wood bat tournament</b><em>Birmingham, AL</em></div></li>
+    <li><div class="d"><small>Jul</small><div class="disp">1</div></div><div><b>College prospect camp</b><em>Macon, GA</em></div></li>
+    <li><div class="d"><small>Jul</small><div class="disp">11–14</div></div><div><b>Travel ball tournament</b><em>Chattanooga, TN</em></div></li>
+    <li><div class="d"><small>Jul</small><div class="disp">26–28</div></div><div><b>Elite showcase</b><em>Charlotte, NC</em></div></li>
+  </ol>
+  <div class="foot">peachstaterecruits.com</div>
+</div>
+
+</body>
+</html>

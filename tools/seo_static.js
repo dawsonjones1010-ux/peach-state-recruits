@@ -36,8 +36,10 @@ const makeCards = (withTerms) => C.packages.map(p => {
     <article class="plan${p.highlight ? " featured" : ""}" id="plan-${esc(p.id)}"><h3>${esc(p.name)}</h3><p class="plan-tag">${esc(p.tagline)}</p>${bestFor(p)}<div class="price">$${p.price}<small>${esc(p.unit)}</small></div><ul class="ticks">${p.features.map(f => `<li>${esc(f)}</li>`).join("")}</ul><a class="btn ${p.highlight ? "btn-peach" : "btn-ink"} btn-block" href="${esc(href)}"${paid ? "" : ' target="_blank" rel="noopener"'}>${esc(label)}</a>${promiseHtml(p)}`
     + ((withTerms || !paid) ? `<p class="plan-terms">${esc(termsPay)}</p>` : "") + `</article>`;
 }).join("") + "\n    ";
-// Dec 22: package cards show what you get as pictures (real covers and a real profile page for Basic; icons for the
-// Pro and Elite files, which have no public sample), short labels, and the full list folded under "What's included".
+// Dec 22: package cards show what you get as pictures, short labels, and the full list folded under "What's included".
+// Basic: Collin Vaughan's real cover, his real collab post (the full, uncropped Instagram screenshot; tap opens it full
+// size) and a real profile page. Pro and Elite: labeled design samples for a made-up player ("Sample Player"), rendered
+// by tools/build_pkg_samples.py; to show a real piece later, replace the files in images/samples/ at the same paths.
 // The same markup goes on the homepage (home.css) and the features page (styles.css); only the button classes differ.
 const SVG = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICONS = {
@@ -52,16 +54,27 @@ const ICONS = {
 const SHOTS = {
   basic: { items: [
     { img: "images/players/collin-vaughan-480", w: 480, h: 720, label: "Cover" },
-    { img: "images/players/collin-vaughan-480", w: 480, h: 720, ig: true, label: "Collab post" },
+    { img: "images/proof/collin-vaughan-collab-ig-480", w: 480, h: 815, proof: "images/proof/collin-vaughan-collab-ig-1080.jpg",
+      alt: "Collin Vaughan’s collab post on Instagram", label: "Collab post" },
     { img: "images/deliverables/profile-page-480", w: 480, h: 600, label: "Profile page" }
   ], note: "From Collin Vaughan’s feature" },
   pro: { lead: "Everything in Basic, plus", items: [
-    { icon: "video", label: "60–90 sec coach video" }, { icon: "stat", label: "Stat card graphic" }, { icon: "files", label: "HD files" } ] },
+    { img: "images/samples/pro-coach-video-960", w: 960, h: 540, wide: true, sample: true, alt: "Sample coach video frame for a made-up player", label: "60–90 sec coach video" },
+    { img: "images/samples/pro-stat-card-480", w: 480, h: 600, sample: true, alt: "Sample stat card graphic for a made-up player", label: "Stat card graphic" }
+  ], note: "Samples with a made-up player" },
   elite: { lead: "Everything in Pro, plus", items: [
-    { icon: "pdf", label: "Recruiting PDF" }, { icon: "calendar", label: "Schedule graphic" }, { icon: "mail", label: "Coach intro email" } ] }
+    { img: "images/samples/elite-recruiting-pdf-480", w: 480, h: 600, sample: true, alt: "Sample one-page recruiting PDF for a made-up player", label: "Recruiting PDF" },
+    { img: "images/samples/elite-schedule-480", w: 480, h: 600, sample: true, alt: "Sample schedule graphic for a made-up player", label: "Schedule graphic" },
+    { icon: "mail", label: "Coach intro email" }
+  ], note: "Samples with a made-up player" }
 };
-const shotHtml = x => x.img
-  ? `<li><span class="pk-shot${x.ig ? " pk-shot--ig" : ""}"><picture><source type="image/webp" srcset="${x.img}.webp"><img src="${x.img}.jpg" alt="" width="${x.w}" height="${x.h}" loading="lazy" decoding="async"></picture>${x.ig ? SVG(ICONS.ig) : ""}</span>${esc(x.label)}</li>`
+// The collab picture opens full size; tagged per page (homepage route tags, features page guide tags).
+const PROOF_TAG = { home: 'data-track="home_route" data-track-detail="collab_proof"', lp: 'data-track="guide_click" data-track-detail="features.collab_proof"' };
+const pic = x => `<picture><source type="image/webp" srcset="${x.img}.webp"><img src="${x.img}.jpg" alt="${esc(x.alt || "")}" width="${x.w}" height="${x.h}" loading="lazy" decoding="async"></picture>`;
+const shotHtml = (x, variant) => x.proof
+  ? `<li><a class="pk-shot pk-shot--proof" href="${x.proof}" target="_blank" rel="noopener" ${PROOF_TAG[variant]}>${pic(x)}</a>${esc(x.label)}</li>`
+  : x.img
+  ? `<li${x.wide ? ' class="pk-wide"' : ""}><span class="pk-shot${x.sample ? " pk-shot--sample" : ""}${x.wide ? " pk-shot--wide" : ""}">${pic(x)}${x.sample ? '<span class="pk-sample" aria-hidden="true">Sample</span>' : ""}</span>${esc(x.label)}</li>`
   : `<li><span class="pk-shot pk-shot--icon">${SVG(ICONS[x.icon])}</span>${esc(x.label)}</li>`;
 const pictureCards = (variant) => C.packages.map(p => {
   const paid = checkoutOn && C.paymentLinks && C.paymentLinks[p.id];
@@ -75,7 +88,7 @@ const pictureCards = (variant) => C.packages.map(p => {
   const label = paid ? `Order ${esc(p.name.split(" ")[0])}, $${p.price}` : esc(dmLabel);
   const chev = '<svg class="plan-more-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>';
   return `<article class="pk${p.highlight ? " pk--lead" : ""}" id="plan-${esc(p.id)}" aria-labelledby="plan-${esc(p.id)}-t">
-  ${sh.lead ? `<p class="pk-plus">${esc(sh.lead)}</p>` : ""}<ul class="pk-shots" aria-label="What you get">${sh.items.map(shotHtml).join("")}</ul>${sh.note ? `<p class="pk-note">${esc(sh.note)}</p>` : ""}
+  ${sh.lead ? `<p class="pk-plus">${esc(sh.lead)}</p>` : ""}<ul class="pk-shots" aria-label="What you get">${sh.items.map(x => shotHtml(x, variant)).join("")}</ul>${sh.note ? `<p class="pk-note">${esc(sh.note)}</p>` : ""}
   <div class="pk-head"><h3 id="plan-${esc(p.id)}-t">${esc(p.name)}</h3>${p.highlight ? '<span class="pk-flag">Most complete</span>' : ""}</div>
   <p class="pk-price">$${p.price}<small>${esc(p.unit)}</small></p>${best ? `<p class="pk-best">Best for ${esc(best.charAt(0).toLowerCase() + best.slice(1))}</p>` : ""}
   <a class="${btnCls}" href="${esc(href)}" data-pkg="${esc(p.id)}" rel="noopener"${paid ? "" : ' target="_blank"'}>${label}</a>

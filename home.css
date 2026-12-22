@@ -752,10 +752,24 @@ html.buy-step-open{overflow:hidden}
 .pk-shot--ig { background: var(--color-card); box-shadow: inset 0 0 0 1px var(--color-rule); }
 .pk-shot--ig img { inset: 22% 7% 7%; width: 86%; height: 71%; border-radius: 3px; }
 .pk-shot--ig svg { position: absolute; top: 5%; left: 7%; width: 13%; min-width: 14px; height: auto; color: var(--color-ink); }
-.pk-shot--icon { display: grid; place-items: center; aspect-ratio: 1; background: var(--color-cream); box-shadow: inset 0 0 0 1px var(--color-rule); color: var(--color-navy); }
+.pk-shot--icon { display: grid; place-items: center; aspect-ratio: 4 / 5; background: var(--color-cream); box-shadow: inset 0 0 0 1px var(--color-rule); color: var(--color-navy); }
 .pk--lead .pk-shot--icon { background: var(--color-navy-2); box-shadow: none; color: var(--color-on-navy); }
 .pk-shot--icon svg { width: 42%; height: auto; }
+/* Basic's collab post: the whole Instagram screenshot, never cropped; it opens full size */
+.pk-shot--proof { background: #0c0f14; transition: transform .14s cubic-bezier(.2,.8,.2,1); }
+.pk-shot--proof img { object-fit: contain; object-position: center; }
+.pk-shot--proof:active { transform: scale(.98); }
+/* Pro and Elite design samples (made-up player), each tagged */
+.pk-shot--sample img { object-position: center; }
+.pk-sample { position: absolute; top: 4px; left: 4px; font: 700 11px/1 var(--font-body, "Barlow", system-ui, sans-serif); color: var(--color-night); background: var(--color-peach); border-radius: 4px; padding: 3px 5px 4px; }
+/* The 16:9 coach-video frame spans two tiles at the same height as one 4:5 tile */
+.pk-shots { --pk-gap: var(--space-sm); container-type: inline-size; }
+.pk-shots .pk-wide { grid-column: span 2; }
+.pk-shot--wide { aspect-ratio: 16 / 9; }
+@supports (height: 1cqi) { .pk-shot--wide { aspect-ratio: auto; height: calc((100cqi - 2 * var(--pk-gap)) / 3 * 1.25); } }
+@media (prefers-reduced-motion: reduce) { .pk-shot--proof { transition: none; } .pk-shot--proof:active { transform: none; } }
 .pk-note { font-size: 0.8125rem; color: var(--color-muted); margin-top: -4px; }
+.pk--lead .pk-note { color: var(--color-on-navy-2); }
 .pk-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-sm); margin-top: var(--space-xs); }
 .pk h3 { font-size: 1.875rem; }
 .pk--lead h3 { color: var(--color-on-navy); }
@@ -825,7 +839,7 @@ html.buy-step-open{overflow:hidden}
   .how-steps span { font-size: 0.9375rem; }
   .pk-top { margin-bottom: var(--space-lg); }
   .pk { padding: var(--space-md); }
-  .pk-shots { gap: var(--space-xs); }
+  .pk-shots { gap: var(--space-xs); --pk-gap: var(--space-xs); }
   .free-row { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: calc(-1 * var(--gutter)); padding: 0 var(--gutter) 4px; scroll-padding-inline: var(--gutter); }
   .free-row::-webkit-scrollbar { display: none; }
   .free-row li { flex: 0 0 62%; scroll-snap-align: start; }

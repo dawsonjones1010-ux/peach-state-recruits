@@ -80,7 +80,7 @@ test("package cards: pictures of what you get, same prices, Stripe links and con
     assert.match(card, new RegExp(`<p class="pk-price">\\$${PRICES[p.id].replace(".", "\\.")}<small>one time</small></p>`), p.id);
     assert.match(card, new RegExp(`href="${LINKS[p.id]}" data-pkg="${p.id}"`), p.id);
     assert.match(card, /<ul class="pk-shots" aria-label="What you get">/);
-    assert.ok((card.match(/<li><span class="pk-shot/g) || []).length >= 3, `${p.id} shows three pictures`);
+    assert.ok((card.match(/class="pk-shot[ "]/g) || []).length >= 2, `${p.id} shows its pictures`); // Pro's 16:9 video frame spans two tiles
     assert.match(card, /<details class="plan-more"><summary>What’s included/);
     for (const f of [p.clips, ...p.features]) assert.ok(decode(card).includes(`<span>${f}</span>`), `${p.id}: ${f}`);
     for (const m of card.matchAll(/srcset="([^"]+)"/g)) assert.ok(exists(m[1]), m[1]);
