@@ -1,5 +1,68 @@
 [
   {
+    "slug": "jake-lay",
+    "active": true,
+    "name": "Jake Lay",
+    "sport": "Baseball",
+    "position": "1B/RHP",
+    "gradYear": 2030,
+    "school": "McQuaid Jesuit",
+    "team": "",
+    "location": "",
+    "coverImage": "images/players/jake-lay.jpg",
+    "headline": "JAKE LAY BRINGS A TWO WAY PRESENCE📈",
+    "playerInstagram": [
+      "jake_lay12"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "5'10\""
+      },
+      {
+        "label": "Weight",
+        "value": "185 lb"
+      },
+      {
+        "label": "Position",
+        "value": "1B/RHP"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Jake Lay | 1B/RHP | 2030 | 5’10 | 185 | McQuaid Jesuit\n\n🔥 Jake Lay is a 2030 two-way prospect who can make an impact from the batter’s box and from the mound. The McQuaid Jesuit standout brings a strong 5’10, 185-pound frame and two ways to affect a game.\n\n💥 At the plate, Lay is a dangerous hitter with the strength to drive the baseball and do damage. His power potential gives him real offensive upside as he continues to develop.\n\n🎯 On the mound, the right-hander adds another layer to his game, giving his team a second way to compete and making his two-way profile one to watch.\n\n⚡️ Defensively, Lay handles first base, where his size fits the corner and lets him contribute with the glove.\n\nWith a dangerous bat, right-handed mound ability and a home at first base, Lay is a 2030 prospect to follow. 👀📈",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/jake-lay/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/jake-lay/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/jake-lay/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2030 1B/RHP. McQuaid Jesuit. 5'10\", 185 lb.\nHitting: At the plate, Lay is a dangerous hitter with the strength to drive the baseball and do damage. His power potential gives him real offensive upside as he continues to develop.\nPitching: On the mound, the right-hander adds another layer to his game, giving his team a second way to compete and making his two-way profile one to watch.\nDefense: Defensively, Lay handles first base, where his size fits the corner and lets him contribute with the glove.",
+    "featuredRank": null,
+    "featureDate": "2026-12-22"
+  },
+  {
     "slug": "caiden-oliver",
     "active": true,
     "name": "Caiden Oliver",
