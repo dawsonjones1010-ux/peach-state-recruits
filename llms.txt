@@ -23,7 +23,7 @@ One-time prices in US dollars. Pay by card on the website (Stripe), or start by 
 
 ## How a feature works
 
-- [Get featured](https://peachstaterecruits.com/baseball-player-features.html): baseball highlight video editing and a player spotlight, what a feature includes, a real example and prices
+- [Baseball player features](https://peachstaterecruits.com/baseball-player-features.html): what a feature includes, examples and prices
 - [FAQ](https://peachstaterecruits.com/faq/): packages, payment, what to send, timing, the profile page and how to ask for a change
 - [About](https://peachstaterecruits.com/about.html): what Peach State Recruits does and how a feature is made
 
@@ -55,7 +55,7 @@ Every featured player has a public profile with film, metrics and a scouting wri
 
 ## Player profiles
 
-65 profiles, by graduation class.
+66 profiles, by graduation class.
 
 - [Beck Hoover](https://peachstaterecruits.com/player/beck-hoover/): SS / OF, Class of 2027, Myers Park High School
 - [Collin Vaughan](https://peachstaterecruits.com/player/collin-vaughan/): RHP, Class of 2027, Walnut Grove High School
@@ -101,6 +101,7 @@ Every featured player has a public profile with film, metrics and a scouting wri
 - [Colin Lopez](https://peachstaterecruits.com/player/colin-lopez/): C/3B, Class of 2030, Lemont High School
 - [Connor Smith](https://peachstaterecruits.com/player/connor-smith/): RHP/1B/3B, Class of 2030, Gordon Lee High School
 - [Dominic Musico](https://peachstaterecruits.com/player/dominic-musico/): 1B/RHP/OF, Class of 2030, Long Beach High School
+- [Jake Lay](https://peachstaterecruits.com/player/jake-lay/): 1B/RHP, Class of 2030, McQuaid Jesuit
 - [Jaxon Cohen](https://peachstaterecruits.com/player/jaxon-cohen/): MIF/OF/RHP/UTIL, Class of 2030, Chaminade High School
 - [Jeffery Crawford](https://peachstaterecruits.com/player/jeffery-crawford/): 2B, Class of 2030, McEachern High School
 - [Liam Stewart](https://peachstaterecruits.com/player/liam-stewart/): RHP/1B, Class of 2030, The Bennett School
