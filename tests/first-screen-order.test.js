@@ -13,15 +13,18 @@ test("homepage: one main hero button, Get featured $25, opens the Basic order st
   const copy = html.slice(html.indexOf('<div class="hero-copy">'), html.indexOf('<div class="feats"'));
   assert.ok(copy.length > 0, "hero copy found");
   assert.match(copy, new RegExp(`<a class="btn btn--primary btn--lg" href="${BASIC}" data-pkg="basic" data-buy-src="home_top" rel="noopener" data-track="home_route" data-track-detail="feature">Get featured, <span class="btn-price">\\$25</span></a>`));
-  // Dec 22 trim: Find your level is a small text link under the hero, beside See Pro and Elite
-  assert.match(copy, /<p class="hero-more"><a href="#packages" data-track="home_route" data-track-detail="compare">See Pro and Elite<\/a><a href="find-my-level.html" data-track="home_route" data-track-detail="fml">Find your level free<\/a><\/p>/);
+  // Dec 23: the small link opens one real $25 feature (Collin Vaughan) instead of "See Pro and Elite"; Find your level stays beside it
+  assert.match(copy, /<p class="hero-more"><a href="player\/collin-vaughan\/" data-track="home_route" data-track-detail="example_hero">See a finished feature<\/a><a href="find-my-level.html" data-track="home_route" data-track-detail="fml">Find your level free<\/a><\/p>/);
+  assert.doesNotMatch(copy, /See Pro and Elite/);
+  assert.match(html, /id="plan-pro"/); // Pro and Elite stay in Packages
+  assert.match(html, /id="plan-elite"/);
   assert.doesNotMatch(html, /hero-offer/); // the separate Basic row is gone
   assert.equal(html.split('data-buy-src="home_top"').length - 1, 1);
 });
 
 test("homepage: every Get featured link is tracked as home_route", () => {
   const html = read("index.html");
-  for (const d of ["feature", "fml", "compare", "feature_nav", "feature_menu", "feature_bar", "feature_closing"]) assert.match(html, new RegExp(`data-track="home_route" data-track-detail="${d}"`), d);
+  for (const d of ["feature", "fml", "example_hero", "feature_nav", "feature_menu", "feature_bar", "feature_closing"]) assert.match(html, new RegExp(`data-track="home_route" data-track-detail="${d}"`), d);
   assert.match(read("shared.js"), /"home_route"/);
 });
 
