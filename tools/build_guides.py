@@ -53,6 +53,7 @@ def page(path, title, desc, h1, crumb, intro, body, faq, script=""):
     """Write one guide: the batch 1 shell with this page's head, breadcrumb, main and FAQ."""
     assert len(desc) <= 158, (path, len(desc))
     s = open(os.path.join(ROOT, SHELL), encoding="utf-8").read()
+    s = re.sub(r'<script type="application/ld\+json" id="ld-article">.*?</script>\n?', "", s, flags=re.S)  # the shell's own Article block
     url = f"{SITE}/{path}"
     ld = [
         {"@context": "https://schema.org", "@type": "WebPage", "name": strip(h1), "url": url, "description": desc,
@@ -82,7 +83,9 @@ def page(path, title, desc, h1, crumb, intro, body, faq, script=""):
     for x in (title, desc, url):
         assert x in s or e(x) in s, x
     open(os.path.join(ROOT, path), "w", encoding="utf-8").write(s)
-    return s
+    import build_article_ld  # Article JSON-LD: headline from the H1, first-commit and content dates
+    build_article_ld.update([path])
+    return open(os.path.join(ROOT, path), encoding="utf-8").read()
 
 
 # ------------------------------------------------------------------ 1. email templates

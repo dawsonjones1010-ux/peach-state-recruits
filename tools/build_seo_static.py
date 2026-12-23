@@ -144,6 +144,7 @@ def content_key(text):
         b = body.group(0) if body else text
         parts[2] = re.sub(r"<header\b.*?</header>|<footer\b.*?</footer>", "", b, flags=re.S)
     norm = re.sub(r"\?v=\d+", "", "\n".join(parts))
+    norm = re.sub(r'href="(?:\.\./)*/?index\.html(#[^"]*)?"', r'href="/\1"', norm)  # "index.html" and "/" are the same home link
     norm = re.sub(r"\s+", " ", norm).strip()
     return hashlib.sha1(norm.encode("utf-8")).hexdigest()[:16]
 
@@ -293,6 +294,11 @@ def build_sitemap(players, lists=()):
     xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(rows) + "\n</urlset>\n"
     open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8").write(xml)
     save_page_dates()
+    try:  # the guides' Article JSON-LD carries the same content dates (tools/build_article_ld.py)
+        import build_article_ld
+        build_article_ld.update()
+    except Exception as ex:
+        print("article json-ld unchanged:", ex, file=sys.stderr)
     return len(players)
 
 

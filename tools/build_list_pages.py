@@ -129,7 +129,7 @@ def render(path, kind, y, g, plist, pl, pages, shell_parts, lastmod):
     else:
         sections = [("Browse by class", classes), ("Other positions", [x for x in groups if x[1] != path])]
     sec_html = "".join(f'<h2 class="lp-h">{e(t)}</h2><nav class="lp-chips" aria-label="{e(t)}">{chips(items, path)}</nav>' for t, items in sections if items)
-    crumbs = [("Home", "index.html"), ("Players", "players.html")]
+    crumbs = [("Home", "/"), ("Players", "players.html")]
     if kind in ("class", "combo"):
         crumbs.append((f"Class of {y}", f"players/class-of-{y}/"))
     if kind == "group":
@@ -142,7 +142,7 @@ def render(path, kind, y, g, plist, pl, pages, shell_parts, lastmod):
           "isPartOf": {"@type": "WebSite", "name": "Peach State Recruits", "url": SITE + "/"},
           "mainEntity": {"@type": "ItemList", "numberOfItems": len(plist), "itemListElement": ld_items}}
     bc = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
-        {"@type": "ListItem", "position": i + 1, "name": t, "item": f"{SITE}/{h if h != 'index.html' else ''}"} for i, (t, h) in enumerate(crumbs)]}
+        {"@type": "ListItem", "position": i + 1, "name": t, "item": f"{SITE}/{h.lstrip('/')}"} for i, (t, h) in enumerate(crumbs)]}
     js = lambda d: '<script type="application/ld+json">' + json.dumps(d, ensure_ascii=False).replace("</", "<\\/") + "</script>"
     cards = "".join(S.player_card(p, i) for i, p in enumerate(plist))
     return f'''<!DOCTYPE html>

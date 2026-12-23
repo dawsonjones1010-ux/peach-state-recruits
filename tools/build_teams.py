@@ -68,7 +68,7 @@ def page(path, title, desc, h1, eyebrow, intro, body, crumbs, ld_extra, parts):
     url = f"{SITE}/{path}"
     crumb_html = " / ".join(f'<a href="{e(h)}">{e(t)}</a>' if i < len(crumbs) - 1 else f"<span>{e(t)}</span>" for i, (t, h) in enumerate(crumbs))
     bc = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
-        {"@type": "ListItem", "position": i + 1, "name": t, "item": f"{SITE}/{h if h != 'index.html' else ''}"} for i, (t, h) in enumerate(crumbs)]}
+        {"@type": "ListItem", "position": i + 1, "name": t, "item": f"{SITE}/{h.lstrip('/')}"} for i, (t, h) in enumerate(crumbs)]}
     js = lambda d: '<script type="application/ld+json">' + json.dumps(d, ensure_ascii=False).replace("</", "<\\/") + "</script>"
     return f'''<!DOCTYPE html>
 <html lang="en">
@@ -154,7 +154,7 @@ def team_page(t, parts):
           "isPartOf": {"@type": "WebSite", "name": "Peach State Recruits", "url": SITE + "/"},
           "mainEntity": {"@type": "ItemList", "numberOfItems": n, "itemListElement": [
               {"@type": "ListItem", "position": i + 1, "url": f"{SITE}/player/{p['slug']}/", "name": p["name"]} for i, p in enumerate(t["players"])]}}
-    crumbs = [("Home", "index.html"), ("Teams", "teams/"), (t["name"], path)]
+    crumbs = [("Home", "/"), ("Teams", "teams/"), (t["name"], path)]
     return path, page(path, title, desc, t["name"], "Team page", f"{n} players from {t['name']} featured by Peach State Recruits.", body, crumbs, ld, parts)
 
 
@@ -169,7 +169,7 @@ def hub_page(teams, parts):
     <p class="lp-note">A team page lists players whose own public profiles name that club or travel team. It doesn't mean the team is a partner.</p>'''
     ld = {"@context": "https://schema.org", "@type": "CollectionPage", "name": "Team and club packages", "url": f"{SITE}/{path}", "description": desc,
           "isPartOf": {"@type": "WebSite", "name": "Peach State Recruits", "url": SITE + "/"}}
-    crumbs = [("Home", "index.html"), ("Teams", path)]
+    crumbs = [("Home", "/"), ("Teams", path)]
     return path, page(path, title, desc, "Team and club packages", "Teams", "Get your whole team or club featured, with a team page that links every player's profile.", body, crumbs, ld, parts)
 
 

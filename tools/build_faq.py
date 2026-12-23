@@ -12,9 +12,9 @@ IG = "https://ig.me/m/peachstaterecruits"
 # (question, answer html). Plain text for JSON-LD is the answer with tags removed.
 QA = [
  ("How do I get started?",
-  f'Send a direct message to <a href="{IG}" target="_blank" rel="noopener">@peachstaterecruits</a> on Instagram, or choose a package and check out on the <a href="/index.html#packages">Packages</a> section of this site. After that, you send us the photo and clips.'),
+  f'Send a direct message to <a href="{IG}" target="_blank" rel="noopener">@peachstaterecruits</a> on Instagram, or choose a package and check out on the <a href="/#packages">Packages</a> section of this site. After that, you send us the photo and clips.'),
  ("What packages do you offer?",
-  'There are three one-time packages, with no contracts or subscriptions: Basic for $25, Pro for $49.99 and Elite for $99.99. Every package includes one free remake. <a href="/index.html#packages">See the full package details</a>.'),
+  'There are three one-time packages, with no contracts or subscriptions: Basic for $25, Pro for $49.99 and Elite for $99.99. Every package includes one free remake. <a href="/#packages">See the full package details</a>.'),
  ("What does the Basic package include?",
   'Basic is $25. It includes a custom cover graphic, a 3-clip highlight edit, a scouting-style write-up, an Instagram collab post and a player profile page on our site, with up to 3 clips.'),
  ("What does the Pro package include?",
@@ -58,12 +58,13 @@ def absolutize(block):
     def fix(m):
         h = m.group(2)
         if re.match(r"(https?:|mailto:|tel:|/|#)", h): return m.group(0)
+        if re.match(r"index\.html(#|$)", h): return f'{m.group(1)}="/{h[10:]}"'  # the home page is "/", never "/index.html"
         return f'{m.group(1)}="/{h}"'
     return re.sub(r'\b(href|src)="([^"]*)"', fix, block)
 
 header, footer = absolutize(header), absolutize(footer)
 if 'href="/faq/"' not in footer:
-    footer = footer.replace('<a href="/index.html#faq">FAQ</a>', '<a href="/index.html#faq">FAQ</a>\n      <a href="/faq/">How a feature works</a>', 1)
+    footer = footer.replace('<a href="/#faq">FAQ</a>', '<a href="/#faq">FAQ</a>\n      <a href="/faq/">How a feature works</a>', 1)
 
 TITLE = "How a Player Feature Works: FAQ | Peach State Recruits"
 DESC = "How a Peach State Recruits baseball player feature works, start to finish: packages, payment, what to send, timing, your profile page and what to do if you need a change."
@@ -116,10 +117,10 @@ page = f'''<!DOCTYPE html>
 <main id="main" class="rc-page lp faq-page">
 <section class="rc-intro">
   <div class="rc-wrap">
-    <nav class="pf-crumbs lp-crumbs" aria-label="Breadcrumb"><a href="/index.html">Home</a> / <span>How a Player Feature Works</span></nav>
+    <nav class="pf-crumbs lp-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <span>How a Player Feature Works</span></nav>
     <h1>How a feature works</h1>
     <p>From your first message to your live profile page, here is how a Peach State Recruits baseball player feature works. Questions that are not covered here? Message <a class="rc-link" href="{IG}" target="_blank" rel="noopener">@peachstaterecruits</a> on Instagram.</p>
-    <p class="lp-cta"><a class="btn btn-peach" href="/index.html#packages">See packages</a> <a class="btn btn-line" href="/players.html">See featured players</a></p>
+    <p class="lp-cta"><a class="btn btn-peach" href="/#packages">See packages</a> <a class="btn btn-line" href="/players.html">See featured players</a></p>
   </div>
 </section>
 <div class="rc-wrap rc-body lp-body">
