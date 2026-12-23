@@ -355,7 +355,7 @@ section{padding:var(--sec) 0}
 
 /* ===== Footer ===== */
 footer{background:#0c162c;color:var(--on-ink-2);padding:64px 0 calc(32px + env(safe-area-inset-bottom));font-size:15px}
-footer .wrap{display:grid;grid-template-columns:2fr 1fr 1fr;gap:36px}
+footer .wrap{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:36px}
 footer .logo{font-size:26px;margin-bottom:14px}
 footer h5{margin:0 0 14px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#fff}
 footer a{display:block;text-decoration:none;padding:4px 0;color:var(--on-ink-2)}
@@ -1865,7 +1865,7 @@ footer .legal a:hover{text-decoration:underline}
 @media (max-width:560px){
   footer .wrap{grid-template-columns:1fr;gap:28px}
   footer .wrap>div:not(:first-child):not(.legal){display:grid;grid-template-columns:1fr 1fr;column-gap:20px}
-  footer .wrap>div:not(:first-child):not(.legal)>h5,footer .wrap>div:not(:first-child):not(.legal)>div{grid-column:1/-1}
+  footer .wrap>div:not(:first-child):not(.legal)>h5,footer .wrap>div:not(:first-child):not(.legal)>.ft-h,footer .wrap>div:not(:first-child):not(.legal)>div{grid-column:1/-1}
   footer .legal{flex-direction:column;gap:10px}
 }
 @media (max-width:560px){
@@ -2712,6 +2712,19 @@ footer .ft-legal a,footer a[href*="privacy"],footer a[href*="terms"]{display:inl
 .guide-page .rc-body .guide-offer a:not(.btn){color:var(--peach)}
 .guide-page .rc-body .guide-offer .guide-offer-more{font-size:15px}
 .guide-feature{margin-top:2em;padding-top:1.2em;border-top:1px solid var(--line)}
+/* Dec 23: copy-and-paste email templates and wide standards tables on guide pages */
+.tpl{display:grid;gap:10px;justify-items:start;margin:8px 0 6px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--paper)}
+.guide-page .rc-body .tpl-text{margin:0;max-width:62ch;white-space:pre-wrap;overflow-wrap:anywhere;font:400 16px/1.55 var(--body);color:var(--text)}
+.guide-page .rc-body .tpl-copy{margin:0;min-height:44px;padding:10px 18px;--bd:var(--text);--fg:var(--text);color:var(--text)}
+.guide-page .rc-body .tpl-copy:active{transform:scale(.98)}
+.guide-page .rc-body .tpl-formula{font-size:18px}
+.guide-scroll{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:4px 0 10px}
+.guide-scroll .guide-table{margin:0;min-width:100%}
+.guide-table--grid th,.guide-table--grid td{padding:10px 8px;white-space:nowrap}
+.guide-table--grid td{text-align:right}
+.guide-table--grid thead th:not(:first-child){text-align:right}
+@media (max-width:480px){.guide-table--grid{font-size:15px}.guide-table--grid th,.guide-table--grid td{padding:10px 6px}}
+@media (prefers-reduced-motion:reduce){.guide-page .rc-body .tpl-copy:active{transform:none}}
 @media (max-width:420px){.guide-table th,.guide-table td{padding:10px 6px}.guide-table--2 td,.guide-table--2 th{font-size:14px}}
 /* Dec 22: roadmap class jump links (hero) and the static film checklist (#video) */
 .rm-hero .rm-jump{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;font-size:15px}

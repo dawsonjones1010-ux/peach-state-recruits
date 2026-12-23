@@ -23,7 +23,7 @@ class NicknameSurvivesRebuild(unittest.TestCase):
             out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True,
                                  env={**os.environ, "PSR_ROOT": str(tmp)}, timeout=60).stdout.splitlines()
             self.assertEqual(out[0], "Cav")
-            self.assertEqual(out[1], 'Cavanaugh "Cav" Bell | 2032 C/1B Baseball Profile | Peach State Recruits')
+            self.assertEqual(out[1], 'Cavanaugh "Cav" Bell | 2032 C/1B Baseball Highlights | Peach State Recruits')
         finally:
             shutil.rmtree(tmp)
 

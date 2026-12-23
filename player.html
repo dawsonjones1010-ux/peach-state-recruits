@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Barlow:wght@400;500;600;700&display=swap"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="styles.css?v=123">
+<link rel="stylesheet" href="styles.css?v=124">
 </head>
 <body>
 <a class="skip" href="#app">Skip to profile</a>
@@ -180,10 +180,11 @@
       const metric = (pitcherFirst ? [fbM && mNum(fbM) + " mph FB", evM && mNum(evM) + " mph exit velo"] : [evM && mNum(evM) + " mph exit velo", fbM && mNum(fbM) + " mph FB"]).filter(Boolean)[0] || "";
       const pos2 = String(p.position || "").split(/[\/,|]/).map(s => s.trim()).filter(Boolean).slice(0, 2).join("/");
       // Same rules as tools/build_stubs.py search_title and search_description: name, year and position first;
-      // then the school, the best two numbers on the page and what the page is.
-      const ttl = (document.querySelector('meta[name="psr-fixed-title"]') || {}).content || `${p.name} | ${[p.gradYear, pos2].filter(Boolean).concat("Baseball Profile").join(" ")} | Peach State Recruits`;
+      // then the class, position, school, the best two numbers on the page and what the page is.
+      const ttl = (document.querySelector('meta[name="psr-fixed-title"]') || {}).content || `${p.name} | ${[p.gradYear, pos2].filter(Boolean).concat("Baseball Highlights").join(" ")} | Peach State Recruits`;
       const nums = [metric.replace("mph FB", "mph fastball"), p.height, p.weight].filter(Boolean).slice(0, 2).join(", ");
-      const dsc = [[school, p.location].filter(Boolean).join(", "), nums].filter(Boolean).map(x => x + ".").concat(`${p.name}'s highlight film and scouting report on Peach State Recruits.`).join(" ");
+      const who = [[cls, pos2].filter(Boolean).join(" "), school].filter(Boolean).join(", ");
+      const dsc = [`Watch ${p.name}'s baseball highlight film.`].concat([who, nums].filter(Boolean).map(x => x + "."), "Scouting report.").join(" ");
       document.title = ttl;
       const setMeta = (sel, attr, key, val) => { let m = document.querySelector(sel); if (!m) { m = document.createElement("meta"); m.setAttribute(attr, key); document.head.appendChild(m); } m.setAttribute("content", val); };
       setMeta('meta[name="description"]', "name", "description", dsc);

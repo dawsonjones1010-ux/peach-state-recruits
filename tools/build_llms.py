@@ -114,6 +114,9 @@ def build(players=None):
     L.append(f"- [How to get my son seen by college baseball coaches]({SITE}/how-to-get-my-son-seen-by-college-baseball-coaches.html): a guide for parents: short film, honest numbers and a personal email")
     L.append(f"- [College pitching velocity by level]({SITE}/college-baseball-pitching-velocity.html): published fastball guidelines for D1, D2, D3, NAIA and JUCO (NCSA), with college averages (Rapsodo)")
     L.append(f"- [How to make a baseball recruiting video]({SITE}/baseball-recruiting-video.html): length, camera setup and what to film at each position, plus coach film vs a social feature")
+    L.append(f"- [College baseball recruiting email templates]({SITE}/baseball-recruiting-email-templates.html): a subject line formula and 5 copy-and-paste emails to college coaches, each under 150 words, plus what goes in a signature (PBR)")
+    L.append(f"- [College baseball recruiting standards by position]({SITE}/college-baseball-recruiting-standards.html): exit velocity, 60-yard dash, infield and outfield velocity and pop time by level, Power 4 to JUCO, the same marks Find My Level uses (NextCommit, checked against PBR commit data)")
+    L.append(f"- [Middle school baseball recruiting]({SITE}/middle-school-baseball-recruiting.html): when college coaches can contact players by level, what to do in 6th to 8th grade and the summer before 9th, and when NCAA core courses start to count")
     L.append("")
 
     L.append("## Featured players\n")

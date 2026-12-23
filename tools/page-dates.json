@@ -1,0 +1,434 @@
+{
+"about.html": {
+"date": "2026-12-15",
+"key": "19811a3430e23d1b"
+},
+"baseball-player-features.html": {
+"date": "2026-12-22",
+"key": "fca9236e16dda766"
+},
+"baseball-recruiting-email-templates.html": {
+"date": "2026-12-23",
+"key": "93555ca254919cb5"
+},
+"baseball-recruiting-video.html": {
+"date": "2026-12-23",
+"key": "71a486ad4e48f3a7"
+},
+"camps.html": {
+"date": "2026-12-22",
+"key": "f815daea2d050f27"
+},
+"college-baseball-pitching-velocity.html": {
+"date": "2026-12-23",
+"key": "ec43ac1ce793a59a"
+},
+"college-baseball-recruiting-standards.html": {
+"date": "2026-12-23",
+"key": "7b0ed25b7e4a31b1"
+},
+"colleges.html": {
+"date": "2026-12-18",
+"key": "7b5ed7225299eb8f"
+},
+"email-coach.html": {
+"date": "2026-12-23",
+"key": "3f1658efd88a1e1a"
+},
+"faq/index.html": {
+"date": "2026-12-17",
+"key": "29b69c914f753750"
+},
+"find-my-level.html": {
+"date": "2026-12-23",
+"key": "167768cf05b52622"
+},
+"how-to-get-my-son-seen-by-college-baseball-coaches.html": {
+"date": "2026-12-23",
+"key": "37f4beda40503b2b"
+},
+"index.html": {
+"date": "2026-12-22",
+"key": "9364d6f96ff99c11"
+},
+"middle-school-baseball-recruiting.html": {
+"date": "2026-12-23",
+"key": "6a82ff77acffde06"
+},
+"player/adrian-lopez/index.html": {
+"date": "2026-12-23",
+"key": "0ad56cc10a4bc2e8"
+},
+"player/andrew-campon/index.html": {
+"date": "2026-12-23",
+"key": "39efcf7046ef165f"
+},
+"player/anthony-russo/index.html": {
+"date": "2026-12-23",
+"key": "87de38730f4bd79d"
+},
+"player/ashton-martin/index.html": {
+"date": "2026-12-23",
+"key": "c6a3274161eff477"
+},
+"player/austin-moore/index.html": {
+"date": "2026-12-23",
+"key": "e199645c205791ac"
+},
+"player/beau-bryan/index.html": {
+"date": "2026-12-23",
+"key": "b9ca1de519f6aa01"
+},
+"player/beck-hoover/index.html": {
+"date": "2026-12-23",
+"key": "25797d5025088b47"
+},
+"player/blake-pierson/index.html": {
+"date": "2026-12-23",
+"key": "2baa0e8191d4e04d"
+},
+"player/brayden-moore/index.html": {
+"date": "2026-12-23",
+"key": "ee0873665d3b84a4"
+},
+"player/brooks-gunter/index.html": {
+"date": "2026-12-23",
+"key": "ee192e5dd5b03d4f"
+},
+"player/bryce-larimore/index.html": {
+"date": "2026-12-23",
+"key": "748555017c35593c"
+},
+"player/caiden-oliver/index.html": {
+"date": "2026-12-23",
+"key": "2ffc06c8db5a96a1"
+},
+"player/cannon-casey/index.html": {
+"date": "2026-12-23",
+"key": "eb26dc03ce9a8d0b"
+},
+"player/carter-costello/index.html": {
+"date": "2026-12-23",
+"key": "66bb5502b2757aa7"
+},
+"player/cavanaugh-bell/index.html": {
+"date": "2026-12-23",
+"key": "03cc3c89874780f4"
+},
+"player/chase-doyle/index.html": {
+"date": "2026-12-23",
+"key": "e1d9fbe97bd3acb6"
+},
+"player/cj-castillo/index.html": {
+"date": "2026-12-23",
+"key": "de5cf4d30f89cbc3"
+},
+"player/cole-corey/index.html": {
+"date": "2026-12-23",
+"key": "73d9d7cfe91fb6e6"
+},
+"player/colin-lopez/index.html": {
+"date": "2026-12-23",
+"key": "01f2748c442774f6"
+},
+"player/collin-vaughan/index.html": {
+"date": "2026-12-23",
+"key": "2411477048a053eb"
+},
+"player/connor-smith/index.html": {
+"date": "2026-12-23",
+"key": "2556437914c04451"
+},
+"player/cross-rodriguez/index.html": {
+"date": "2026-12-23",
+"key": "be690405bca1967f"
+},
+"player/danny-castro/index.html": {
+"date": "2026-12-23",
+"key": "ee7f67ce68969236"
+},
+"player/dominic-musico/index.html": {
+"date": "2026-12-23",
+"key": "1ac1ade622804bab"
+},
+"player/dylan-gooch/index.html": {
+"date": "2026-12-23",
+"key": "9bfaeaf7a7b40b76"
+},
+"player/dylan-herbert/index.html": {
+"date": "2026-12-23",
+"key": "1de5ee82ddf5a376"
+},
+"player/eduardo-vazquez/index.html": {
+"date": "2026-12-23",
+"key": "e5726f5949f320e8"
+},
+"player/ethan-hughes/index.html": {
+"date": "2026-12-23",
+"key": "f52ea0cbb8939be4"
+},
+"player/frankie-fasone/index.html": {
+"date": "2026-12-23",
+"key": "23d204a26bb91ac5"
+},
+"player/gunnar-johnson/index.html": {
+"date": "2026-12-23",
+"key": "e4628ff7462adb2a"
+},
+"player/jackson-banks/index.html": {
+"date": "2026-12-23",
+"key": "57dec976dc67e889"
+},
+"player/jahaziel-caba/index.html": {
+"date": "2026-12-23",
+"key": "bac8913635ae5d47"
+},
+"player/jake-lay/index.html": {
+"date": "2026-12-23",
+"key": "4e836518e5f270aa"
+},
+"player/jake-marasco/index.html": {
+"date": "2026-12-23",
+"key": "bd166f2b29f73724"
+},
+"player/jaxon-cohen/index.html": {
+"date": "2026-12-23",
+"key": "6358c9e9d4b8d2db"
+},
+"player/jeffery-crawford/index.html": {
+"date": "2026-12-23",
+"key": "13ba9896d5fec040"
+},
+"player/john-papaemmanuel/index.html": {
+"date": "2026-12-23",
+"key": "ffe31d239c785ec7"
+},
+"player/joshua-rosenblatt/index.html": {
+"date": "2026-12-23",
+"key": "96cc79226122a96c"
+},
+"player/juan-duque/index.html": {
+"date": "2026-12-23",
+"key": "8c8b99263ff7a26e"
+},
+"player/jud-witt/index.html": {
+"date": "2026-12-23",
+"key": "b9aa1f6e34135887"
+},
+"player/judd-pearson/index.html": {
+"date": "2026-12-23",
+"key": "470a548af4af74bb"
+},
+"player/landon-schmeelk/index.html": {
+"date": "2026-12-23",
+"key": "f31d85b73ddf0ed3"
+},
+"player/liam-neville/index.html": {
+"date": "2026-12-23",
+"key": "9859237e4eb8fa02"
+},
+"player/liam-stewart/index.html": {
+"date": "2026-12-23",
+"key": "9f090963d555ffc2"
+},
+"player/lionel-forero/index.html": {
+"date": "2026-12-23",
+"key": "b8522490b050e6c6"
+},
+"player/logan-winter/index.html": {
+"date": "2026-12-23",
+"key": "1fafe8c8c0e4fb76"
+},
+"player/manase-paulino/index.html": {
+"date": "2026-12-23",
+"key": "f4cfda83699fd8c2"
+},
+"player/marc-lee-jr/index.html": {
+"date": "2026-12-23",
+"key": "f070702a3aa73945"
+},
+"player/mason-matos/index.html": {
+"date": "2026-12-23",
+"key": "a02afbd43453b966"
+},
+"player/mason-montanez/index.html": {
+"date": "2026-12-23",
+"key": "75c1b6d5543e30d7"
+},
+"player/mason-waxman/index.html": {
+"date": "2026-12-23",
+"key": "3c4c0a5fe0df90b2"
+},
+"player/michael-coticchio/index.html": {
+"date": "2026-12-23",
+"key": "208302a5f8a4db3a"
+},
+"player/michael-smith/index.html": {
+"date": "2026-12-23",
+"key": "65feb97dd3ee961d"
+},
+"player/michael-zaros/index.html": {
+"date": "2026-12-23",
+"key": "b3e78098af0ca88e"
+},
+"player/miguel-santana-gray/index.html": {
+"date": "2026-12-23",
+"key": "8747934e312c19bb"
+},
+"player/noah-baskin/index.html": {
+"date": "2026-12-23",
+"key": "3bfd762e4c261bf8"
+},
+"player/oliver-zehr/index.html": {
+"date": "2026-12-23",
+"key": "0fcbb1efa77339a5"
+},
+"player/peike-franco-diaz/index.html": {
+"date": "2026-12-23",
+"key": "1a2fe43e784b0f5c"
+},
+"player/romeo-briones/index.html": {
+"date": "2026-12-23",
+"key": "343ccae12aa80ac8"
+},
+"player/ryne-profita/index.html": {
+"date": "2026-12-23",
+"key": "3b8b3cf77a2b3ba1"
+},
+"player/shaun-munger/index.html": {
+"date": "2026-12-23",
+"key": "efb23e534be58028"
+},
+"player/teagan-leach/index.html": {
+"date": "2026-12-23",
+"key": "2f48a187a94ade1c"
+},
+"player/thomas-terravecchia/index.html": {
+"date": "2026-12-23",
+"key": "91d58680600181cf"
+},
+"player/tim-ressegger/index.html": {
+"date": "2026-12-23",
+"key": "b96bf6c1eade1ed7"
+},
+"player/titus-marasco/index.html": {
+"date": "2026-12-23",
+"key": "05aa5509092f89f4"
+},
+"player/triston-bardi/index.html": {
+"date": "2026-12-23",
+"key": "d8eb49d4f17c45e3"
+},
+"players.html": {
+"date": "2026-12-22",
+"key": "befac20574876470"
+},
+"players/catchers/index.html": {
+"date": "2026-12-16",
+"key": "5796e03d12ef5129"
+},
+"players/class-of-2027/index.html": {
+"date": "2026-12-16",
+"key": "41b6c95ee43b6991"
+},
+"players/class-of-2027/pitchers/index.html": {
+"date": "2026-12-16",
+"key": "30aab48d3fbd59c0"
+},
+"players/class-of-2028/index.html": {
+"date": "2026-12-20",
+"key": "5713a2c48afe009b"
+},
+"players/class-of-2028/infielders/index.html": {
+"date": "2026-12-20",
+"key": "026299e67b3d37cb"
+},
+"players/class-of-2028/outfielders/index.html": {
+"date": "2026-12-20",
+"key": "8d8688f0ceef5c4d"
+},
+"players/class-of-2028/pitchers/index.html": {
+"date": "2026-12-20",
+"key": "5975ba86bf1b4443"
+},
+"players/class-of-2029/index.html": {
+"date": "2026-12-21",
+"key": "653cf7da720fae42"
+},
+"players/class-of-2029/infielders/index.html": {
+"date": "2026-12-21",
+"key": "ca0ace58e11478cc"
+},
+"players/class-of-2029/outfielders/index.html": {
+"date": "2026-12-16",
+"key": "d02f6046d0617d86"
+},
+"players/class-of-2029/pitchers/index.html": {
+"date": "2026-12-16",
+"key": "50b64c5b097b8a17"
+},
+"players/class-of-2030/index.html": {
+"date": "2026-12-22",
+"key": "e40393583b47fd10"
+},
+"players/class-of-2030/infielders/index.html": {
+"date": "2026-12-22",
+"key": "e78252469106e368"
+},
+"players/class-of-2030/outfielders/index.html": {
+"date": "2026-12-10",
+"key": "b41f8ee40aeb7285"
+},
+"players/class-of-2030/pitchers/index.html": {
+"date": "2026-12-22",
+"key": "22b5dd7f47150942"
+},
+"players/class-of-2031/index.html": {
+"date": "2026-12-22",
+"key": "cefdc0d526f3158f"
+},
+"players/class-of-2031/infielders/index.html": {
+"date": "2026-12-22",
+"key": "c0eae4d05fd2fe48"
+},
+"players/class-of-2031/outfielders/index.html": {
+"date": "2026-12-10",
+"key": "3da4a86ee7efde67"
+},
+"players/class-of-2031/pitchers/index.html": {
+"date": "2026-12-10",
+"key": "5ee80d32966a4d89"
+},
+"players/class-of-2032/index.html": {
+"date": "2026-12-16",
+"key": "8112f3ebb02d0d48"
+},
+"players/index.html": {
+"date": "2026-12-22",
+"key": "4be4795d405bea56"
+},
+"players/infielders/index.html": {
+"date": "2026-12-22",
+"key": "e7dd498f5b260db5"
+},
+"players/outfielders/index.html": {
+"date": "2026-12-20",
+"key": "e0f4faa3b5f2bcc3"
+},
+"players/pitchers/index.html": {
+"date": "2026-12-22",
+"key": "e839e2cbcbaaa62f"
+},
+"recruiting-roadmap.html": {
+"date": "2026-12-23",
+"key": "46ec857463b5311e"
+},
+"teams/index.html": {
+"date": "2026-12-10",
+"key": "5d003014460f845f"
+},
+"teams/next-level/index.html": {
+"date": "2026-12-10",
+"key": "6935a5e5e8478d48"
+}
+}

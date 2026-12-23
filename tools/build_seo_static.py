@@ -23,7 +23,8 @@ ET = ZoneInfo("America/New_York")
 CORE = ["", "players.html", "find-my-level.html", "recruiting-roadmap.html", "colleges.html", "camps.html",
         "email-coach.html", "baseball-player-features.html", "faq/", "about.html",
         "how-to-get-my-son-seen-by-college-baseball-coaches.html", "college-baseball-pitching-velocity.html",
-        "baseball-recruiting-video.html"]
+        "baseball-recruiting-video.html", "baseball-recruiting-email-templates.html", "college-baseball-recruiting-standards.html",
+        "middle-school-baseball-recruiting.html"]
 CORE_FILE = {"": "index.html", "faq/": "faq/index.html"}
 
 e = lambda t: html.escape(str(t if t is not None else ""), quote=True)
@@ -110,7 +111,7 @@ def et_datetime(iso):
 
 
 def file_lastmod(fname):
-    """Date this file last changed: today if it has uncommitted edits, else its last commit (ET)."""
+    """Date this file last changed in any way: today if it has uncommitted edits, else its last commit (ET)."""
     try:
         dirty = subprocess.run(["git", "status", "--porcelain", "--", fname], cwd=ROOT, capture_output=True, text=True).stdout.strip()
         if dirty:
@@ -119,6 +120,80 @@ def file_lastmod(fname):
         return et_date(ts) if ts else ""
     except Exception:
         return ""
+
+
+# ---------------------------------------------------------------- content lastmod (Dec 23)
+# A sitewide change (a stylesheet version bump, the header or the footer) touches every page but changes none
+# of their content, so the commit date alone gave every page the same <lastmod>. The sitemap now uses the
+# date a page's content last changed: its <title>, description and <main>, with ?v= version numbers ignored.
+# tools/page-dates.json remembers {page: {key, date}}; a new key is dated from git history (the commit
+# that first had that content), or today if the change isn't committed yet.
+PAGE_DATES = os.path.join(ROOT, "tools", "page-dates.json")
+_dates = None
+
+
+def content_key(text):
+    """Hash of what a reader or a search engine sees as the page's content."""
+    import hashlib
+    parts = [m.group(1) if m else "" for m in (
+        re.search(r"<title>(.*?)</title>", text, re.S),
+        re.search(r'<meta name="description" content="([^"]*)"', text),
+        re.search(r"(<main\b.*?</main>)", text, re.S))]
+    if not parts[2]:  # no <main>: the body without its header and footer
+        body = re.search(r"<body\b.*?</body>", text, re.S)
+        b = body.group(0) if body else text
+        parts[2] = re.sub(r"<header\b.*?</header>|<footer\b.*?</footer>", "", b, flags=re.S)
+    norm = re.sub(r"\?v=\d+", "", "\n".join(parts))
+    norm = re.sub(r"\s+", " ", norm).strip()
+    return hashlib.sha1(norm.encode("utf-8")).hexdigest()[:16]
+
+
+def _git(*args, text_out=True):
+    r = subprocess.run(["git", *args], cwd=ROOT, capture_output=True)
+    return r.stdout.decode("utf-8", "replace") if text_out else r.stdout
+
+
+def history_date(fname, key):
+    """ET date of the oldest commit in the newest unbroken run of commits whose version of fname has this key."""
+    log = [ln.split(" ", 1) for ln in _git("log", "--format=%H %cI", "--", fname).split("\n") if ln.strip()]
+    found = ""
+    for sha, when in log:
+        blob = _git("show", f"{sha}:{fname}")
+        if not blob or content_key(blob) != key:
+            break
+        found = et_date(when)
+    return found
+
+
+def page_lastmod(fname):
+    """Date fname's content last changed (see above). Falls back to file_lastmod when there is no git history."""
+    global _dates
+    path = os.path.join(ROOT, fname)
+    if not os.path.exists(path):
+        return ""
+    if _dates is None:
+        try:
+            _dates = json.load(open(PAGE_DATES, encoding="utf-8"))
+        except (OSError, ValueError):
+            _dates = {}
+    key = content_key(open(path, encoding="utf-8").read())
+    known = _dates.get(fname)
+    if known and known.get("key") == key and known.get("date"):
+        return known["date"]
+    committed = _git("show", f"HEAD:{fname}")
+    if committed and content_key(committed) == key:
+        date = history_date(fname, key) or file_lastmod(fname)
+    else:  # new or changed content that isn't committed yet
+        date = dt.datetime.now(ET).date().isoformat()
+    _dates[fname] = {"key": key, "date": date}
+    return date
+
+
+def save_page_dates():
+    if _dates is not None:
+        with open(PAGE_DATES, "w", encoding="utf-8") as f:
+            json.dump(dict(sorted(_dates.items())), f, indent=0, sort_keys=True)
+            f.write("\n")
 
 
 # ---------------------------------------------------------------- players
@@ -206,17 +281,18 @@ def build_players(players):
 def build_sitemap(players, lists=()):
     rows = []
     for path in CORE:
-        lm = file_lastmod(CORE_FILE.get(path, path))
+        lm = page_lastmod(CORE_FILE.get(path, path))
         rows.append(f"  <url><loc>{SITE}/{path}</loc>{f'<lastmod>{lm}</lastmod>' if lm else ''}</url>")
     for path, lm in lists:  # players/ list pages (tools/build_list_pages.py)
-        lm = max(lm or "", file_lastmod(path + "index.html"))
+        lm = max(lm or "", page_lastmod(path + "index.html"))
         rows.append(f"  <url><loc>{SITE}/{path}</loc>{f'<lastmod>{lm}</lastmod>' if lm else ''}</url>")
     for p in sorted(players, key=lambda p: p["slug"]):
         # Later of: the player's database update, and the last change to the built page itself
-        lm = max(et_date(p.get("updated")), file_lastmod(f"player/{p['slug']}/index.html"))
+        lm = max(et_date(p.get("updated")), page_lastmod(f"player/{p['slug']}/index.html"))
         rows.append(f"  <url><loc>{SITE}/player/{p['slug']}/</loc>{f'<lastmod>{lm}</lastmod>' if lm else ''}</url>")
     xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(rows) + "\n</urlset>\n"
     open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8").write(xml)
+    save_page_dates()
     return len(players)
 
 

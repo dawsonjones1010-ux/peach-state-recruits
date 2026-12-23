@@ -253,17 +253,18 @@ def school_or_team(p):
     return clean_school(p) or str(p.get("team") or "").strip()
 
 def search_title(p):
-    """'[Name] | [Year] [POS] Baseball Profile | Peach State Recruits': the name leads, then the class year and
+    """'[Name] | [Year] [POS] Baseball Highlights | Peach State Recruits': the name leads, then the class year and
     position from the profile (never invented; a missing one is left out). Example:
-    'Romeo Briones | 2028 1B/OF Baseball Profile | Peach State Recruits'. To stay near 70 characters it keeps
-    one position instead of two, then drops the nickname. The brand always stays."""
-    limit = 72
+    'Romeo Briones | 2028 1B/OF Baseball Highlights | Peach State Recruits'. To stay near 70 characters it keeps
+    one position instead of two, then drops the nickname. The brand always stays. The limit is 75, three more
+    than when the word was "Profile", so every title keeps the parts it had before."""
+    limit = 75
     yr = str(p.get("gradYear") or "")
     cands = []
     for name in (display_name(p), p["name"]):
         for pos in (title_pos(p), title_pos(p, 1)):
             mid = " ".join(x for x in [yr, pos] if x)
-            cands.append(f"{name} | {(mid + ' ') if mid else ''}Baseball Profile | Peach State Recruits")
+            cands.append(f"{name} | {(mid + ' ') if mid else ''}Baseball Highlights | Peach State Recruits")
     for t in cands:
         if len(t) <= limit:
             return t
@@ -310,24 +311,33 @@ def page_numbers(p, n=2):
     return out[:n]
 
 def search_description(p):
-    """Search snippet: the school (or team, or hometown), the player's best two numbers from the page, then
-    what the page is. Example: 'Helix High School, California. 82 mph fastball, 6'1". Romeo Briones's highlight
-    film, coach summary and scouting report on Peach State Recruits.' 158 characters at most."""
-    school = school_or_team(p)
+    """Search snippet, 158 characters at most, in this shape:
+    'Watch [Name]'s baseball highlight film. Class of [Year] [POS], [school or team], [location]. [2 numbers].
+    Coach summary and scouting report.' Example: 'Watch Romeo Briones's baseball highlight film. Class of 2028
+    1B/OF, Helix High School, El Cajon, CA. 82 mph fastball, 6'1". Coach summary and scouting report.'
+    Only what the profile has: a missing part is left out, and "Coach summary and" only when there is one.
+    To fit it drops, in order: the location, "Coach summary and", the second number; then the nickname and
+    the second position."""
+    yr = str(p.get("gradYear") or "")
+    team = school_or_team(p)
     loc = str(p.get("location") or "").strip()
-    nums = ", ".join(page_numbers(p))
-    name = display_name(p)
-    wheres = ([f"{school}, {loc}", school] if school and loc else [school or loc])
-    tails = ([f"{name}'s highlight film, coach summary and scouting report on Peach State Recruits."] if p.get("coachReport") else []) + [
-             f"{name}'s highlight film and scouting report on Peach State Recruits.",
-             f"{p['name']}'s highlight film and scouting report on Peach State Recruits.",
-             f"{p['name']}'s highlight film on Peach State Recruits."]
-    for tail in tails:  # the hometown goes before the line on what the page is
-        for where in wheres:
-            cand = " ".join(x for x in [f"{where}." if where else "", f"{nums}." if nums else "", tail] if x)
-            if len(cand) <= 158:
-                return cand
-    return cand[:158]
+    nums_all = page_numbers(p)
+    tails = (["Coach summary and scouting report."] if p.get("coachReport") else []) + ["Scouting report."]
+    def build(name, pos, with_loc, tail, n):
+        who = ", ".join(x for x in [" ".join(x for x in [f"Class of {yr}" if yr else "", pos] if x),
+                                    team, loc if with_loc and loc != team else ""] if x)
+        nums = ", ".join(nums_all[:n])
+        return " ".join(x for x in [f"Watch {name}'s baseball highlight film.", f"{who}." if who else "",
+                                    f"{nums}." if nums else "", tail] if x)
+    steps = [(True, tails[0], 2), (False, tails[0], 2), (False, tails[-1], 2), (False, tails[-1], 1)]
+    cand = ""
+    for name in (display_name(p), p["name"]):
+        for pos in (title_pos(p), title_pos(p, 1)):
+            for with_loc, tail, n in steps:
+                cand = build(name, pos, with_loc, tail, n)
+                if len(cand) <= 158:
+                    return cand
+    return cand[:157].rstrip() + "…"
 
 def person_jsonld(p, url, img):
     """schema.org ProfilePage about the player, so search engines read the profile as a person."""
