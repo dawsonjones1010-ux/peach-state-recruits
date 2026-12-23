@@ -347,3 +347,20 @@ dialog.rc-dialog::backdrop{background:rgba(12,22,44,.55)}
 .rc-btn{font-family:var(--cond,"Barlow Condensed","Arial Narrow",sans-serif);font-style:italic;font-weight:800;text-transform:uppercase;letter-spacing:0;font-size:17px}
 .rc-btn.sm{font-size:15px}
 .rc-btn{max-width:100%;white-space:normal;text-align:center}
+/* Dec 23: Camp Finder's one "Get featured" block in the camp list (recruiting/camps.js). The camp card's panel with a
+   light peach edge so it doesn't read as a camp; the site's peach button. Phones: cover and heading on one row, then text. */
+.rc-getfeat{display:grid;grid-template-columns:96px minmax(0,1fr) auto;grid-template-areas:"img h btn" "img p btn";gap:6px 20px;align-items:center;margin:0;border:1.5px solid #f5b98f}
+.rc-body .rc-panel.rc-getfeat{padding:16px 20px}  /* beats ".rc-body aside{padding:0}" at the top of this file */
+.rc-getfeat-img{grid-area:img;align-self:center}
+.rc-getfeat-img img{display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;border-radius:10px}
+.rc-panel.rc-getfeat h3{grid-area:h;align-self:end;margin:0;font-family:var(--body);font-weight:800;font-size:18px;line-height:1.3;letter-spacing:0;text-transform:none}
+.rc-getfeat p{grid-area:p;align-self:start;margin:0;max-width:62ch;font-size:15px;line-height:1.5;color:var(--text-2)}
+.rc-getfeat .btn{grid-area:btn;justify-self:end;font-family:var(--cond,"Barlow Condensed","Arial Narrow",sans-serif);font-style:italic;font-weight:800;font-size:20px;line-height:1;text-transform:uppercase;letter-spacing:0}
+.rc-getfeat .btn:focus-visible{outline:3px solid var(--text);outline-offset:2px}
+@media (max-width:720px){
+  .rc-getfeat{grid-template-columns:76px minmax(0,1fr);grid-template-areas:"img h" "p p" "btn btn";gap:12px 14px}
+  .rc-body .rc-panel.rc-getfeat{padding:14px 16px}
+  .rc-panel.rc-getfeat h3{align-self:center;font-size:17px}
+  .rc-getfeat p{font-size:14px;line-height:1.45;text-wrap:pretty}
+  .rc-getfeat .btn{justify-self:start;min-height:46px;padding:10px 20px}
+}

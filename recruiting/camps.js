@@ -73,6 +73,30 @@
       </div>
     </article>`;
   }
+  // Dec 23: one "Get featured" block in the list, after the 3rd camp (after the last one when fewer, none at 0 results).
+  // It is an <aside>, not an <article>, so "Show more" still counts camp cards by ".rc-list > article". The $25 button
+  // uses the same Basic checkout step as the Find My Level card (shared.js logs package_click basic.camp_finder), and
+  // the phone buy bar steps aside while it is on screen (it watches every buy.stripe.com link). Checkout off: /#packages.
+  const FEAT_AFTER = 3;
+  function featBlock() {
+    const C = window.PSR_CONFIG || {};
+    const on = !!(window.PSR && window.PSR.checkoutEnabled ? window.PSR.checkoutEnabled(C) : C.checkoutEnabled);
+    const link = on ? ((C.paymentLinks || {}).basic || "") : "";
+    const pk = (C.packages || []).find(p => p && p.id === "basic");
+    const price = "$" + ((pk && pk.price) || 25);
+    const href = link ? `href="${esc(link)}" data-pkg="basic" data-buy-src="camp_finder" target="_blank" rel="noopener"` : `href="/#packages"`;
+    return `<aside class="rc-panel rc-getfeat no-print" aria-labelledby="campFeatH">
+      <picture class="rc-getfeat-img"><source type="image/webp" srcset="/images/players/collin-vaughan-480.webp"><img src="/images/players/collin-vaughan-480.jpg" alt="Collin Vaughan feature cover" width="480" height="720" loading="lazy" decoding="async"></picture>
+      <h3 id="campFeatH">Going to a camp? Get featured first.</h3>
+      <p>Coaches see a lot of players in one day. Your feature puts your best clips, a cover graphic and a scout-style write-up on Instagram and your own player page, so they can look you up after. Baseball only.</p>
+      <a class="btn btn-peach" ${href}>Get featured, ${esc(price)}</a>
+    </aside>`;
+  }
+  function withFeat(cards) {
+    if (!cards.length) return cards.join("");
+    const at = Math.min(FEAT_AFTER, cards.length);
+    return cards.slice(0, at).join("") + featBlock() + cards.slice(at).join("");
+  }
   // Phones: a first batch, then "Show more" (143 camps at once is a very long page). Filters reset the batch.
   const PAGE = 20; let shown = PAGE, lastKey = "";
   function render() {
@@ -81,7 +105,7 @@
     $("#results").innerHTML = `<div class="rc-results-head"><p style="margin:0"><b>${res.length}</b> upcoming camp${res.length === 1 ? "" : "s"}</p>
       <div class="rc-row"><button class="rc-btn sm rc-filters-toggle" id="tf" type="button" aria-controls="filters" aria-expanded="${String(!$("#filters").classList.contains("collapsed"))}">Filters</button>${res.length ? `<button class="rc-btn sm" id="icsAll">Add these to calendar</button>` : ""}${user ? `<a class="rc-btn sm" href="my-recruiting.html#camps">My camps (${saved.size})</a>` : ""}</div></div>
       ${f.bands.length ? `<p class="rc-note">Showing camps hosted by ${esc(f.bands.map(x => L.BAND_LABELS[x]).join(" and "))} programs. Most camps are open to any player, so it's worth checking other levels too. <button class="rc-btn sm" id="allLv" type="button">Show every level</button></p>` : ""}
-      <div class="rc-list">${res.slice(0, shown).map(card).join("")}${res.length > shown ? `<button class="rc-btn rc-more" id="campMore" type="button">Show ${Math.min(PAGE, res.length - shown)} more camps (${res.length - shown} left)</button>` : ""}${res.length ? "" : `<div class="rc-empty">No upcoming camps match these filters. <button class="rc-btn sm" id="clearCampF" type="button">Clear filters</button><br>Many schools also post winter and summer camps on their own athletics site, so check the camps page of the schools on your list.</div>`}</div>`;
+      <div class="rc-list">${withFeat(res.slice(0, shown).map(card))}${res.length > shown ? `<button class="rc-btn rc-more" id="campMore" type="button">Show ${Math.min(PAGE, res.length - shown)} more camps (${res.length - shown} left)</button>` : ""}${res.length ? "" : `<div class="rc-empty">No upcoming camps match these filters. <button class="rc-btn sm" id="clearCampF" type="button">Clear filters</button><br>Many schools also post winter and summer camps on their own athletics site, so check the camps page of the schools on your list.</div>`}</div>`;
     $("#tf").onclick = e => {
       const f = $("#filters"); f.classList.toggle("collapsed");
       const open = !f.classList.contains("collapsed");
