@@ -1,5 +1,68 @@
 [
   {
+    "slug": "jaxon-bullington",
+    "active": true,
+    "name": "Jaxon Bullington",
+    "sport": "Baseball",
+    "position": "C/3B",
+    "gradYear": 2031,
+    "school": "Rockmart Middle School",
+    "team": "USA Scout National Red",
+    "location": "Rockmart, GA",
+    "coverImage": "images/players/jaxon-bullington.jpg",
+    "headline": "JAXON BULLINGTON IS A PHYSICAL BACKSTOP📈",
+    "playerInstagram": [
+      "jaxon.bullington"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "5'10\""
+      },
+      {
+        "label": "Weight",
+        "value": "195 lb"
+      },
+      {
+        "label": "Position",
+        "value": "C/3B"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Jaxon Bullington | C/3B | 2031 | 5’10 | 195 | Rockmart Middle School\n\n🔥 Jaxon Bullington is a physical 2031 catcher out of Georgia who brings a strong frame and the ability to impact the game at catcher and third base. The USA Scout National Red standout has plenty of room to keep developing.\n\n💥 At the plate, Bullington is a dangerous hitter who can drive the baseball with authority. His strength shows up in the box, and he has the power upside to punish mistakes and become a real run producer as he grows.\n\n⚡️ Defensively, Bullington adds value behind the plate and at the hot corner, two demanding spots that ask for toughness and awareness. That versatility gives him more than one way to help his team.\n\nWith a strong build, offensive upside and defensive versatility, Bullington is a 2031 Georgia prospect to watch. 👀📈",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/jaxon-bullington/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/jaxon-bullington/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/jaxon-bullington/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2031 C/3B from Rockmart, GA. Rockmart Middle School; USA Scout National Red. 5'10\", 195 lb.\nHitting: At the plate, Bullington is a dangerous hitter who can drive the baseball with authority. His strength shows up in the box, and he has the power upside to punish mistakes and become a real run producer as he grows.\nDefense: Defensively, Bullington adds value behind the plate and at the hot corner, two demanding spots that ask for toughness and awareness. That versatility gives him more than one way to help his team.",
+    "featuredRank": null,
+    "featureDate": "2026-12-23"
+  },
+  {
     "slug": "malachi-owens",
     "active": true,
     "name": "Malachi Owens",
