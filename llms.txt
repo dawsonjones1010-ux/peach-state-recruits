@@ -58,7 +58,7 @@ Every featured player has a public profile with film, metrics and a scouting wri
 
 ## Player profiles
 
-68 profiles, by graduation class.
+69 profiles, by graduation class.
 
 - [Beck Hoover](https://peachstaterecruits.com/player/beck-hoover/): SS / OF, Class of 2027, Myers Park High School
 - [Collin Vaughan](https://peachstaterecruits.com/player/collin-vaughan/): RHP, Class of 2027, Walnut Grove High School
@@ -98,6 +98,7 @@ Every featured player has a public profile with film, metrics and a scouting wri
 - [Michael Coticchio](https://peachstaterecruits.com/player/michael-coticchio/): OF, Class of 2029, St. Anthony's High School
 - [Michael Zaros](https://peachstaterecruits.com/player/michael-zaros/): SS/2B/RHP, Class of 2029, Mandarin High School
 - [Ryne Profita](https://peachstaterecruits.com/player/ryne-profita/): SS/3B/P, Class of 2029, Walnut Grove High School
+- [Sawyer Norton](https://peachstaterecruits.com/player/sawyer-norton/): SS/RHP, Class of 2029, Rome High School
 - [Thomas Terravecchia](https://peachstaterecruits.com/player/thomas-terravecchia/): RHP, Class of 2029, Wantagh High School
 - [Tim Ressegger](https://peachstaterecruits.com/player/tim-ressegger/): RHP / C / 1B / OF, Class of 2029, Kellenberg Memorial High School
 - [Titus Marasco](https://peachstaterecruits.com/player/titus-marasco/): SS/2B/OF, Class of 2029, Blue Valley Southwest High School
