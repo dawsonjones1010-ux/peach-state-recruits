@@ -1,5 +1,68 @@
 [
   {
+    "slug": "malachi-owens",
+    "active": true,
+    "name": "Malachi Owens",
+    "sport": "Baseball",
+    "position": "3B/C/MIF",
+    "gradYear": 2029,
+    "school": "Maynard Jackson High School",
+    "team": "643 DP Jaguars 16U",
+    "location": "Georgia",
+    "coverImage": "images/players/malachi-owens.jpg",
+    "headline": "MALACHI OWENS IS A RANKED GEORGIA VERSATILE THREAT⚾️📈",
+    "playerInstagram": [
+      "malachi_.03"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "5'11\""
+      },
+      {
+        "label": "Weight",
+        "value": "155 lb"
+      },
+      {
+        "label": "Position",
+        "value": "3B/C/MIF"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Malachi Owens | 3B/C/MIF | 2029 | 5’11 | 155 | Maynard Jackson High School\n\n⚾️ Malachi Owens is a ranked 2029 prospect out of Georgia, checking in at No. 82 in the state, who pairs a confident right-handed bat with impact at several spots on the diamond. The Maynard Jackson High School standout suits up for 643 DP Jaguars 16U.\n\n💥 Offensively, Owens is a dangerous hitter with strong bat-to-ball skills and a knack for lacing line drives through the middle of the field. His mature at-bats and ability to barrel the ball up give him exciting offensive upside as he adds strength.\n\n🧤 Defensively, Owens brings real value behind the plate, at third base and in the middle infield, backed by above-average arm strength for a catcher and athletic actions in the dirt.\n\nA ranked Georgia prospect with a polished bat and defensive versatility, Owens is a 2029 name to follow. 👀📈",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/malachi-owens/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/malachi-owens/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/malachi-owens/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2029 3B/C/MIF from Georgia. Maynard Jackson High School; 643 DP Jaguars 16U. 5'11\", 155 lb.\nHitting: Offensively, Owens is a dangerous hitter with strong bat-to-ball skills and a knack for lacing line drives through the middle of the field. His mature at-bats and ability to barrel the ball up give him exciting offensive upside as he adds strength.\nDefense: Defensively, Owens brings real value behind the plate, at third base and in the middle infield, backed by above-average arm strength for a catcher and athletic actions in the dirt.",
+    "featuredRank": null,
+    "featureDate": "2026-12-23"
+  },
+  {
     "slug": "jake-lay",
     "active": true,
     "name": "Jake Lay",
