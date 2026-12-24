@@ -58,7 +58,7 @@ Every featured player has a public profile with film, metrics and a scouting wri
 
 ## Player profiles
 
-66 profiles, by graduation class.
+67 profiles, by graduation class.
 
 - [Beck Hoover](https://peachstaterecruits.com/player/beck-hoover/): SS / OF, Class of 2027, Myers Park High School
 - [Collin Vaughan](https://peachstaterecruits.com/player/collin-vaughan/): RHP, Class of 2027, Walnut Grove High School
@@ -93,6 +93,7 @@ Every featured player has a public profile with film, metrics and a scouting wri
 - [Landon Schmeelk](https://peachstaterecruits.com/player/landon-schmeelk/): SS/UTL, Class of 2029, Walton High School
 - [Liam Neville](https://peachstaterecruits.com/player/liam-neville/): LHP/1B, Class of 2029, Saint Anthony's High School
 - [Lionel Forero](https://peachstaterecruits.com/player/lionel-forero/): RHP, Class of 2029, St. John's Preparatory
+- [Malachi Owens](https://peachstaterecruits.com/player/malachi-owens/): 3B/C/MIF, Class of 2029, Maynard Jackson High School
 - [Mason Montanez](https://peachstaterecruits.com/player/mason-montanez/): SS / 2B, Class of 2029, Oceanside High School
 - [Michael Coticchio](https://peachstaterecruits.com/player/michael-coticchio/): OF, Class of 2029, St. Anthony's High School
 - [Michael Zaros](https://peachstaterecruits.com/player/michael-zaros/): SS/2B/RHP, Class of 2029, Mandarin High School
