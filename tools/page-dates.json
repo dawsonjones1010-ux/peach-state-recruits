@@ -16,8 +16,8 @@
 "key": "71a486ad4e48f3a7"
 },
 "camps.html": {
-"date": "2026-12-22",
-"key": "f815daea2d050f27"
+"date": "2026-12-23",
+"key": "23e4fca6a46f6980"
 },
 "college-baseball-pitching-velocity.html": {
 "date": "2026-12-23",
@@ -48,8 +48,8 @@
 "key": "37f4beda40503b2b"
 },
 "index.html": {
-"date": "2026-12-22",
-"key": "9364d6f96ff99c11"
+"date": "2026-12-23",
+"key": "b800ab0d01274d95"
 },
 "middle-school-baseball-recruiting.html": {
 "date": "2026-12-23",
@@ -57,7 +57,7 @@
 },
 "player/adrian-lopez/index.html": {
 "date": "2026-12-23",
-"key": "0ad56cc10a4bc2e8"
+"key": "63d063b2ebc7036b"
 },
 "player/andrew-campon/index.html": {
 "date": "2026-12-23",
@@ -93,7 +93,7 @@
 },
 "player/brooks-gunter/index.html": {
 "date": "2026-12-23",
-"key": "ee192e5dd5b03d4f"
+"key": "02d2e720bc24939f"
 },
 "player/bryce-larimore/index.html": {
 "date": "2026-12-23",
@@ -113,7 +113,7 @@
 },
 "player/cavanaugh-bell/index.html": {
 "date": "2026-12-23",
-"key": "03cc3c89874780f4"
+"key": "b86b7e11c4e55235"
 },
 "player/chase-doyle/index.html": {
 "date": "2026-12-23",
@@ -137,7 +137,7 @@
 },
 "player/connor-smith/index.html": {
 "date": "2026-12-23",
-"key": "2556437914c04451"
+"key": "e02ce03e297d03d7"
 },
 "player/cross-rodriguez/index.html": {
 "date": "2026-12-23",
@@ -165,7 +165,7 @@
 },
 "player/ethan-hughes/index.html": {
 "date": "2026-12-23",
-"key": "f52ea0cbb8939be4"
+"key": "6d431098ed84c470"
 },
 "player/frankie-fasone/index.html": {
 "date": "2026-12-23",
@@ -191,13 +191,17 @@
 "date": "2026-12-23",
 "key": "bd166f2b29f73724"
 },
+"player/jaxon-bullington/index.html": {
+"date": "2026-12-23",
+"key": "8a095a52b2d841b3"
+},
 "player/jaxon-cohen/index.html": {
 "date": "2026-12-23",
 "key": "6358c9e9d4b8d2db"
 },
 "player/jeffery-crawford/index.html": {
 "date": "2026-12-23",
-"key": "13ba9896d5fec040"
+"key": "5c3753624b1f75ef"
 },
 "player/john-papaemmanuel/index.html": {
 "date": "2026-12-23",
@@ -225,7 +229,7 @@
 },
 "player/liam-neville/index.html": {
 "date": "2026-12-23",
-"key": "9859237e4eb8fa02"
+"key": "1df7b12abab35871"
 },
 "player/liam-stewart/index.html": {
 "date": "2026-12-23",
@@ -238,6 +242,10 @@
 "player/logan-winter/index.html": {
 "date": "2026-12-23",
 "key": "1fafe8c8c0e4fb76"
+},
+"player/malachi-owens/index.html": {
+"date": "2026-12-23",
+"key": "39579b8d2e707979"
 },
 "player/manase-paulino/index.html": {
 "date": "2026-12-23",
@@ -265,7 +273,7 @@
 },
 "player/michael-smith/index.html": {
 "date": "2026-12-23",
-"key": "65feb97dd3ee961d"
+"key": "de585f8172a9af30"
 },
 "player/michael-zaros/index.html": {
 "date": "2026-12-23",
@@ -273,7 +281,7 @@
 },
 "player/miguel-santana-gray/index.html": {
 "date": "2026-12-23",
-"key": "8747934e312c19bb"
+"key": "901a2b469048f703"
 },
 "player/noah-baskin/index.html": {
 "date": "2026-12-23",
@@ -285,7 +293,7 @@
 },
 "player/peike-franco-diaz/index.html": {
 "date": "2026-12-23",
-"key": "1a2fe43e784b0f5c"
+"key": "6e521a8eae69aaca"
 },
 "player/romeo-briones/index.html": {
 "date": "2026-12-23",
@@ -297,7 +305,7 @@
 },
 "player/shaun-munger/index.html": {
 "date": "2026-12-23",
-"key": "efb23e534be58028"
+"key": "d6fcd818eeea0ec3"
 },
 "player/teagan-leach/index.html": {
 "date": "2026-12-23",
@@ -320,12 +328,12 @@
 "key": "d8eb49d4f17c45e3"
 },
 "players.html": {
-"date": "2026-12-22",
-"key": "befac20574876470"
+"date": "2026-12-23",
+"key": "c70b821a820d02ce"
 },
 "players/catchers/index.html": {
-"date": "2026-12-16",
-"key": "9172dd78145e916c"
+"date": "2026-12-23",
+"key": "17e10aef7ab21776"
 },
 "players/class-of-2027/index.html": {
 "date": "2026-12-16",
@@ -351,73 +359,81 @@
 "date": "2026-12-20",
 "key": "3ec96d138b95dbdd"
 },
+"players/class-of-2029/catchers/index.html": {
+"date": "2026-12-23",
+"key": "431fb2f8c1f6b143"
+},
 "players/class-of-2029/index.html": {
-"date": "2026-12-21",
-"key": "7a803fdd8e65bbe9"
+"date": "2026-12-23",
+"key": "aec1ab4610187ee2"
 },
 "players/class-of-2029/infielders/index.html": {
-"date": "2026-12-21",
-"key": "d2774cc76f617b6d"
+"date": "2026-12-23",
+"key": "8a0d47b94ca1641f"
 },
 "players/class-of-2029/outfielders/index.html": {
-"date": "2026-12-16",
-"key": "ac8d3bc6d656121f"
+"date": "2026-12-23",
+"key": "424a2c3de6b8eefe"
 },
 "players/class-of-2029/pitchers/index.html": {
-"date": "2026-12-16",
-"key": "ef75bb639df242e1"
+"date": "2026-12-23",
+"key": "7d004d39cbf98b79"
 },
 "players/class-of-2030/index.html": {
-"date": "2026-12-22",
-"key": "2c15911bf01a5fa7"
+"date": "2026-12-23",
+"key": "cab0f24277091de3"
 },
 "players/class-of-2030/infielders/index.html": {
-"date": "2026-12-22",
-"key": "314acf7be0159d96"
+"date": "2026-12-23",
+"key": "1a9bbf77aad5ade5"
 },
 "players/class-of-2030/outfielders/index.html": {
 "date": "2026-12-10",
 "key": "3252910f420c222a"
 },
 "players/class-of-2030/pitchers/index.html": {
-"date": "2026-12-22",
-"key": "4d49da528b02fdb7"
+"date": "2026-12-23",
+"key": "0b5fb73f0b378f3f"
+},
+"players/class-of-2031/catchers/index.html": {
+"date": "2026-12-23",
+"key": "9803aedfc7a8cd7c"
 },
 "players/class-of-2031/index.html": {
-"date": "2026-12-22",
-"key": "afa105a986bffbd2"
+"date": "2026-12-23",
+"key": "61dce02513a2158e"
 },
 "players/class-of-2031/infielders/index.html": {
-"date": "2026-12-22",
-"key": "ec8885f9da3d0bf3"
+"date": "2026-12-23",
+"key": "9a735ee0d7d19eec"
 },
 "players/class-of-2031/outfielders/index.html": {
-"date": "2026-12-10",
-"key": "84eac711c9957d36"
+"date": "2026-12-23",
+"key": "b0a6bcc1eb626554"
 },
 "players/class-of-2031/pitchers/index.html": {
-"date": "2026-12-10",
-"key": "cf670179272c88f8"
+"date": "2026-12-23",
+"key": "92fb323f7325ffcb"
 },
 "players/class-of-2032/index.html": {
 "date": "2026-12-16",
 "key": "63cf32858b251b3d"
 },
 "players/index.html": {
-"date": "2026-12-22",
-"key": "4be4795d405bea56"
+"date": "2026-12-23",
+"key": "1628a437370c6221"
 },
 "players/infielders/index.html": {
-"date": "2026-12-22",
-"key": "cfb545573c9b546d"
+"date": "2026-12-23",
+"key": "fcb3bf5eeed383c0"
 },
 "players/outfielders/index.html": {
 "date": "2026-12-20",
 "key": "5aa549662c4270a1"
 },
 "players/pitchers/index.html": {
-"date": "2026-12-22",
-"key": "4bd1c6fb70d4ee32"
+"date": "2026-12-23",
+"key": "c7ba08cd9bf70a0f"
 },
 "recruiting-roadmap.html": {
 "date": "2026-12-23",
