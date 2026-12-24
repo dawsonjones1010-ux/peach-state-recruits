@@ -1,5 +1,68 @@
 [
   {
+    "slug": "matteo-la-monica",
+    "active": true,
+    "name": "Matteo La Monica",
+    "sport": "Baseball",
+    "position": "MIF/OF",
+    "gradYear": 2031,
+    "school": "Pelham",
+    "team": "East Coast Lumberjacks / Nor East Clippers",
+    "location": "Westchester, NY",
+    "coverImage": "images/players/matteo-la-monica.jpg",
+    "headline": "MATTEO LA MONICA CAN IMPACT THE GAME ALL OVER THE FIELD📈",
+    "playerInstagram": [
+      "matteolamonica27"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "5'3\""
+      },
+      {
+        "label": "Weight",
+        "value": "114 lb"
+      },
+      {
+        "label": "Position",
+        "value": "MIF/OF"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Matteo La Monica | MIF/OF | 2031 | 5’3 | 114 | Pelham\n\n🔥 Matteo La Monica is a 2031 prospect out of New York with the versatility to impact the game from the middle infield and the outfield. The East Coast Lumberjacks and Nor East Clippers player brings an athletic presence and plenty of room to keep growing.\n\n💥 In the batter’s box, La Monica can drive the baseball and put pressure on the defense. His bat carries real offensive upside, and added strength should make him an even tougher out as he moves up.\n\n🧤 With the glove, La Monica offers experience in the middle infield and in the outfield, giving him multiple ways to help his team.\n\nWith a promising bat and range up the middle and in the outfield, La Monica is a 2031 New York prospect to keep on the radar. 👀📈",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/matteo-la-monica/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/matteo-la-monica/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/matteo-la-monica/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2031 MIF/OF from Westchester, NY. Pelham; East Coast Lumberjacks / Nor East Clippers. 5'3\", 114 lb.\nDefense: With the glove, La Monica offers experience in the middle infield and in the outfield, giving him multiple ways to help his team.",
+    "featuredRank": null,
+    "featureDate": "2026-12-24"
+  },
+  {
     "slug": "sawyer-norton",
     "active": true,
     "name": "Sawyer Norton",
