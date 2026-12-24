@@ -1,5 +1,68 @@
 [
   {
+    "slug": "sawyer-norton",
+    "active": true,
+    "name": "Sawyer Norton",
+    "sport": "Baseball",
+    "position": "SS/RHP",
+    "gradYear": 2029,
+    "school": "Rome High School",
+    "team": "",
+    "location": "Rome, GA",
+    "coverImage": "images/players/sawyer-norton.jpg",
+    "headline": "SAWYER NORTON IS A SMOOTH TWO WAY SHORTSTOP📈",
+    "playerInstagram": [
+      "Sawyer_norton11"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "6'2\""
+      },
+      {
+        "label": "Weight",
+        "value": "170 lb"
+      },
+      {
+        "label": "Position",
+        "value": "SS/RHP"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Sawyer Norton | SS/RHP | 2029 | 6’2 | 170 | Rome High School\n\n⚾️ Sawyer Norton is a 2029 two-way prospect out of Georgia with 6.6-second 60-yard speed, clean hands and feet, and the ability to impact the game at shortstop and on the mound. The Rome High School standout has a projectable 6’2 frame.\n\n💥 At the plate, Norton is a dangerous hitter who can drive the baseball and pressure the defense. As he adds strength, his power upside gives him a chance to become a real run producer.\n\n🎯 On the mound, Norton is an easy operator with a low heartbeat and a repeatable delivery. The right-hander attacks the zone with his fastball and shows feel for a changeup, with room to add velocity.\n\n🧤 At shortstop, his clean hands and feet show up in his actions up the middle.\n\nWith speed, a confident bat and a calm mound presence, Norton is a 2029 Georgia two-way prospect to watch. 👀📈",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/sawyer-norton/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/sawyer-norton/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/sawyer-norton/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2029 SS/RHP from Rome, GA. Rome High School. 6'2\", 170 lb.\nHitting: At the plate, Norton is a dangerous hitter who can drive the baseball and pressure the defense. As he adds strength, his power upside gives him a chance to become a real run producer.\nPitching: On the mound, Norton is an easy operator with a low heartbeat and a repeatable delivery. The right-hander attacks the zone with his fastball and shows feel for a changeup, with room to add velocity.\nDefense: At shortstop, his clean hands and feet show up in his actions up the middle.",
+    "featuredRank": null,
+    "featureDate": "2026-12-24"
+  },
+  {
     "slug": "jaxon-bullington",
     "active": true,
     "name": "Jaxon Bullington",
