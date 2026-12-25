@@ -7,7 +7,6 @@ university-of-alabama
 texas-a-and-m-university
 vanderbilt-university
 florida-state-university
-university-of-virginia
 virginia-tech
 duke-university
 stanford-university
@@ -35,3 +34,4 @@ clemson-university
 university-of-miami
 university-of-north-carolina-at-chapel-hill
 wake-forest-university
+university-of-virginia
