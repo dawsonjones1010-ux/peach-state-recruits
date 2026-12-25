@@ -1,5 +1,63 @@
 [
   {
+    "slug": "silas-fabian",
+    "active": true,
+    "name": "Silas Fabian",
+    "sport": "Baseball",
+    "position": "1B/OF",
+    "gradYear": 2030,
+    "school": "Moore Catholic",
+    "team": "",
+    "location": "",
+    "coverImage": "images/players/silas-fabian.jpg",
+    "headline": "SILAS FABIAN CAN IMPACT THE GAME AT FIRST AND IN THE OUTFIELD📈",
+    "playerInstagram": [
+      "prince_silass"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "5'6\""
+      },
+      {
+        "label": "Weight",
+        "value": "154 lb"
+      },
+      {
+        "label": "Position",
+        "value": "1B/OF"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Silas Fabian | 1B/OF | 2030 | 5’6 | 154 | Moore Catholic\n\n⚾️ Silas Fabian is a 2030 prospect from Moore Catholic who can impact the game at first base and in the outfield. He brings a sturdy 5’6, 154-pound frame and the versatility to help his team in more than one spot.\n\n💥 At the plate, Fabian has the strength to drive the baseball and punish pitches in the zone. His bat shows promising power, and there is exciting offensive upside as he continues to develop.\n\n🧤 Defensively, Fabian gives his team coverage at first base and in the outfield, two spots where steady play and awareness matter.\n\nWith a strong bat, useful versatility and room to keep growing, Fabian is a 2030 name worth following. 👀📈",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/silas-fabian/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/silas-fabian/clip2.mp4",
+        "title": "Highlight clip 2"
+      }
+    ],
+    "coachReport": "Profile: 2030 1B/OF. Moore Catholic. 5'6\", 154 lb.\nHitting: At the plate, Fabian has the strength to drive the baseball and punish pitches in the zone. His bat shows promising power, and there is exciting offensive upside as he continues to develop.\nDefense: Defensively, Fabian gives his team coverage at first base and in the outfield, two spots where steady play and awareness matter.",
+    "featuredRank": null,
+    "featureDate": "2026-12-24"
+  },
+  {
     "slug": "raymond-downs-iii",
     "active": true,
     "name": "Raymond Downs III",
