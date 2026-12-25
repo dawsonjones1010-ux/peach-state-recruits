@@ -299,6 +299,10 @@
 "date": "2026-12-23",
 "key": "6e521a8eae69aaca"
 },
+"player/raymond-downs-iii/index.html": {
+"date": "2026-12-24",
+"key": "ea0b5b4bd30d81e7"
+},
 "player/romeo-briones/index.html": {
 "date": "2026-12-23",
 "key": "343ccae12aa80ac8"
@@ -314,6 +318,10 @@
 "player/shaun-munger/index.html": {
 "date": "2026-12-23",
 "key": "d6fcd818eeea0ec3"
+},
+"player/silas-fabian/index.html": {
+"date": "2026-12-24",
+"key": "4d44274cf780897e"
 },
 "player/teagan-leach/index.html": {
 "date": "2026-12-23",
@@ -337,7 +345,7 @@
 },
 "players.html": {
 "date": "2026-12-24",
-"key": "2aeab01f6c3604c3"
+"key": "c25c0ef491dfe7fa"
 },
 "players/catchers/index.html": {
 "date": "2026-12-24",
@@ -388,16 +396,16 @@
 "key": "01cc62c37d397b7e"
 },
 "players/class-of-2030/index.html": {
-"date": "2026-12-23",
-"key": "cab0f24277091de3"
+"date": "2026-12-24",
+"key": "6f55c8b3c0c9e93d"
 },
 "players/class-of-2030/infielders/index.html": {
-"date": "2026-12-23",
-"key": "1a9bbf77aad5ade5"
+"date": "2026-12-24",
+"key": "d8c32e0b48e1c665"
 },
 "players/class-of-2030/outfielders/index.html": {
-"date": "2026-12-10",
-"key": "3252910f420c222a"
+"date": "2026-12-24",
+"key": "cd6a561f6518447d"
 },
 "players/class-of-2030/pitchers/index.html": {
 "date": "2026-12-23",
@@ -409,39 +417,39 @@
 },
 "players/class-of-2031/index.html": {
 "date": "2026-12-24",
-"key": "25aa5596da6bcfa8"
+"key": "3d372d7a10875f20"
 },
 "players/class-of-2031/infielders/index.html": {
 "date": "2026-12-24",
-"key": "1d1e79324f224055"
+"key": "bdcd8bff321eed3f"
 },
 "players/class-of-2031/outfielders/index.html": {
 "date": "2026-12-24",
-"key": "7d60fe078d74a51c"
+"key": "85f1cdb8f780b428"
 },
 "players/class-of-2031/pitchers/index.html": {
 "date": "2026-12-23",
 "key": "92fb323f7325ffcb"
 },
 "players/class-of-2032/index.html": {
-"date": "2026-12-16",
-"key": "63cf32858b251b3d"
+"date": "2026-12-24",
+"key": "3353d99998f878a2"
 },
 "players/index.html": {
 "date": "2026-12-24",
-"key": "885f49e3cf523c2b"
+"key": "d51630cb29a1dff9"
 },
 "players/infielders/index.html": {
 "date": "2026-12-24",
-"key": "34f2e680aabfcf28"
+"key": "08d1bbedfd52ca17"
 },
 "players/outfielders/index.html": {
 "date": "2026-12-24",
-"key": "5cd5be4971931dcc"
+"key": "99e26b68f1b689ee"
 },
 "players/pitchers/index.html": {
 "date": "2026-12-24",
-"key": "5facdd8d06cfd242"
+"key": "bc40afb6a803b7f7"
 },
 "recruiting-roadmap.html": {
 "date": "2026-12-23",
