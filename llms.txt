@@ -58,7 +58,7 @@ Every featured player has a public profile with film, metrics and a scouting wri
 
 ## Player profiles
 
-70 profiles, by graduation class.
+71 profiles, by graduation class.
 
 - [Beck Hoover](https://peachstaterecruits.com/player/beck-hoover/): SS / OF, Class of 2027, Myers Park High School
 - [Collin Vaughan](https://peachstaterecruits.com/player/collin-vaughan/): RHP, Class of 2027, Walnut Grove High School
@@ -128,6 +128,7 @@ Every featured player has a public profile with film, metrics and a scouting wri
 - [Triston Bardi](https://peachstaterecruits.com/player/triston-bardi/): 1B/LHP/CF, Class of 2031
 - [Cavanaugh Bell](https://peachstaterecruits.com/player/cavanaugh-bell/): C/1B/3B, Class of 2032, PDG Academy
 - [Jackson Banks](https://peachstaterecruits.com/player/jackson-banks/): CF/2B/C, Class of 2032, Calvert Middle School
+- [Raymond Downs III](https://peachstaterecruits.com/player/raymond-downs-iii/): OF/P, Class of 2032, Pelham Middle School
 - [Adrian Lopez](https://peachstaterecruits.com/player/adrian-lopez/): SS/RHP/UTL, Lancaster High School
 - [Brooks Gunter](https://peachstaterecruits.com/player/brooks-gunter/): MIF/RHP, Cherokee High School
 

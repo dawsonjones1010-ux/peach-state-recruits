@@ -1,5 +1,68 @@
 [
   {
+    "slug": "raymond-downs-iii",
+    "active": true,
+    "name": "Raymond Downs III",
+    "sport": "Baseball",
+    "position": "OF/P",
+    "gradYear": 2032,
+    "school": "Pelham Middle School",
+    "team": "Pelham 13U Travel",
+    "location": "",
+    "coverImage": "images/players/raymond-downs-iii.jpg",
+    "headline": "RAYMOND DOWNS III BRINGS GAME CHANGING SPEED📈",
+    "playerInstagram": [
+      "rd3.baseball"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "4'10\""
+      },
+      {
+        "label": "Weight",
+        "value": "85 lb"
+      },
+      {
+        "label": "Position",
+        "value": "OF/P"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Raymond Downs III | OF/P | 2032 | 4’10 | 85 | Pelham Middle School\n\n🔥 Raymond Downs III is a 2032 two-way prospect with Pelham 13U Travel, bringing a strong hit tool, plate discipline and game-changing speed. A 12U Team USA roster selection, he impacts games from the outfield and the mound.\n\n💥 Downs III is a dangerous hitter who reaches base and drives in runs. He slashed .388/.504/.469 with a .973 OPS, with 38 hits, 40 runs and 21 RBI in 40 games, and stole 49 bases in 51 attempts (96%).\n\n🎯 On the mound, he went 8–1 with a 2.46 ERA and 51 strikeouts over 63⅓ innings, showing real pitchability.\n\n⚡️ Defensively, that speed plays in the outfield, where he can cover ground and stay involved.\n\nWith a productive bat, difference-making speed and a winning record on the mound, Downs III is a 2032 prospect to watch. 👀📈",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/raymond-downs-iii/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/raymond-downs-iii/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/raymond-downs-iii/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2032 OF/P. Pelham Middle School; Pelham 13U Travel. 4'10\", 85 lb.\nHitting: Downs III is a dangerous hitter who reaches base and drives in runs. He slashed .388/.504/.469 with a .973 OPS, with 38 hits, 40 runs and 21 RBI in 40 games, and stole 49 bases in 51 attempts (96%).\nPitching: On the mound, he went 8–1 with a 2.46 ERA and 51 strikeouts over 63⅓ innings, showing real pitchability.\nDefense: Defensively, that speed plays in the outfield, where he can cover ground and stay involved.",
+    "featuredRank": null,
+    "featureDate": "2026-12-24"
+  },
+  {
     "slug": "matteo-la-monica",
     "active": true,
     "name": "Matteo La Monica",
@@ -12,7 +75,7 @@
     "coverImage": "images/players/matteo-la-monica.jpg",
     "headline": "MATTEO LA MONICA CAN IMPACT THE GAME ALL OVER THE FIELD📈",
     "playerInstagram": [
-      "matteolamonica27"
+      "matteo_lamonica27"
     ],
     "measurables": [
       {
