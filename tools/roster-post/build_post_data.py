@@ -3,7 +3,7 @@
 import json,sys,re
 meta,rn,rl,st,outp=sys.argv[1:6]
 meta=json.load(open(meta));now=json.load(open(rn));last=json.load(open(rl));stats=json.load(open(st))
-AP={'ala':'AL','ariz':'AZ','ark':'AR','calif':'CA','colo':'CO','conn':'CT','del':'DE','fla':'FL','ga':'GA','ill':'IL','ind':'IN','kan':'KS','kans':'KS','ky':'KY','la':'LA','md':'MD','mass':'MA','mich':'MI','minn':'MN','miss':'MS','mo':'MO','mont':'MT','neb':'NE','nev':'NV','n.h':'NH','n.j':'NJ','n.m':'NM','n.y':'NY','n.c':'NC','n.d':'ND','okla':'OK','ore':'OR','pa':'PA','r.i':'RI','s.c':'SC','s.d':'SD','tenn':'TN','tex':'TX','vt':'VT','va':'VA','wash':'WA','w.va':'WV','wis':'WI','wyo':'WY','texas':'TX','ohio':'OH','iowa':'IA','utah':'UT','idaho':'ID','maine':'ME','alaska':'AK','hawaii':'HI','d.c':'DC'}
+AP={'ala':'AL','ariz':'AZ','ark':'AR','calif':'CA','colo':'CO','conn':'CT','del':'DE','fla':'FL','ga':'GA','ill':'IL','ind':'IN','kan':'KS','kans':'KS','ky':'KY','la':'LA','md':'MD','mass':'MA','mich':'MI','minn':'MN','miss':'MS','mo':'MO','mont':'MT','neb':'NE','nev':'NV','n.h':'NH','n.j':'NJ','n.m':'NM','n.y':'NY','n.c':'NC','n.d':'ND','okla':'OK','ore':'OR','pa':'PA','r.i':'RI','s.c':'SC','s.d':'SD','tenn':'TN','tex':'TX','vt':'VT','va':'VA','wash':'WA','w.va':'WV','wis':'WI','wisc':'WI','wyo':'WY','texas':'TX','ohio':'OH','iowa':'IA','utah':'UT','idaho':'ID','maine':'ME','alaska':'AK','hawaii':'HI','d.c':'DC'}
 POST=set(AP.values())
 def state(ht):
     if not ht: return '?'
