@@ -48,6 +48,14 @@ def writeup_html(headline, report):
     return html
 
 
+def clip_count(player):
+    videos = [v for v in (player.get("videos") or []) if (v or {}).get("url")]
+    if videos:
+        return len(videos)
+    highlights = [h for h in (player.get("highlights") or []) if h]
+    return len(highlights) or 1
+
+
 def first_clip(player):
     videos = player.get("videos") or []
     for v in videos:
@@ -107,22 +115,23 @@ def card(ex, player, first=False):
     vw, vh = mp4_size(os.path.join(ROOT, clip.lstrip("/")))
     poster = poster_path(slug)
     poster_attr = f'poster="{e(poster)}"' if first else f'data-poster="{e(poster)}"'
+    n = clip_count(player)
     return f"""<article class="feat-card" id="{e(ex['id'])}">
   <p class="feat-pos">{e(ex['label'])}</p>
   <h2>{e(name)}</h2>
   <p class="feat-meta">{e(meta)}</p>
-  <p class="feat-ig-post"><a href="{e(ex['instagram'])}" target="_blank" rel="noopener">{IG_ICON}<span>View feature on Instagram</span></a></p>
+  <p class="feat-ig-post"><a href="{e(ex['instagram'])}" target="_blank" rel="noopener" data-track="guide_click" data-track-detail="features.ig.{e(slug)}">{IG_ICON}<span>View feature on Instagram</span></a></p>
   <figure class="feat-film">
-    <video controls playsinline muted preload="none" {poster_attr} width="{vw}" height="{vh}" aria-label="{e(name)} highlight clip">
+    <video controls playsinline muted preload="none" {poster_attr} width="{vw}" height="{vh}" data-slug="{e(slug)}" aria-label="{e(name)} preview clip, 1 of {n}">
       <source src="{e(clip)}" type="video/mp4">
     </video>
-    <figcaption>Cover graphic + highlight clip</figcaption>
+    <figcaption>Preview clip (1 of {n}). <a href="/player/{e(slug)}/" data-track="guide_click" data-track-detail="features.profile.{e(slug)}">See all {n} clips on the full profile</a></figcaption>
   </figure>
   <div class="feat-write">
     <h3>Write-up</h3>
     {writeup_html(player.get("headline") or "", player.get("report") or "")}
   </div>
-  <p class="feat-actions"><a class="btn btn-ink" href="/player/{e(slug)}/">See {e(name)}'s full profile</a></p>
+  <p class="feat-actions"><a class="btn btn-ink" href="/player/{e(slug)}/" data-track="guide_click" data-track-detail="features.profile.{e(slug)}">See {e(name)}'s full profile</a></p>
 </article>"""
 
 
@@ -154,7 +163,7 @@ HEADER = r'''<!DOCTYPE html>
 <link rel="stylesheet" href="/styles.css?v=124">
 <link rel="stylesheet" href="/recruiting/rec.css?v=64">
 <link rel="preload" as="image" href="/images/players/cross-rodriguez-640.jpg" fetchpriority="high">
-<link rel="stylesheet" href="/features/features.css?v=4">
+<link rel="stylesheet" href="/features/features.css?v=5">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="See Real Features | Peach State Recruits">
 <meta name="twitter:description" content="See real completed Peach State Recruits features: highlight video, cover graphic, write-up and player profile for a pitcher, catcher, infielder, shortstop and outfielder.">
@@ -241,6 +250,13 @@ FOOTER = r'''<footer>
   }, { rootMargin: "240px 0px" });
   vids.forEach(function (v) { io.observe(v); });
 })();
+(function () {
+  document.querySelectorAll(".feat-film video[data-slug]").forEach(function (v) {
+    v.addEventListener("play", function () {
+      try { window.PSR.track("guide_click", "features.play." + v.getAttribute("data-slug")); } catch (e) {}
+    }, { once: true });
+  });
+})();
 </script>
 </body>
 </html>
@@ -252,17 +268,20 @@ def main():
     missing = [ex["slug"] for ex in EXAMPLES if ex["slug"] not in players]
     if missing:
         raise SystemExit("missing players: " + ", ".join(missing))
-    jumps = "".join(f'<li><a href="/features/#{e(ex["id"])}">{e(ex["label"])}</a></li>' for ex in EXAMPLES)
+    jumps = "".join(
+        f'<li><a href="/features/#{e(ex["id"])}" data-track="guide_click" data-track-detail="features.chip.{e(ex["id"])}">{e(ex["label"])}</a></li>'
+        for ex in EXAMPLES
+    )
     cards = "\n".join(card(ex, players[ex["slug"]], first=(i == 0)) for i, ex in enumerate(EXAMPLES))
     main_html = f'''<main id="main" class="rc-page feat-page">
 <section class="rc-intro">
   <div class="rc-wrap">
     <nav class="pf-crumbs lp-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <span>See Real Features</span></nav>
     <h1>See Real Features</h1>
-    <p>Real completed features: highlight video, cover graphic, write-up and player profile.</p>
+    <p>Real completed features from players we already posted.</p>
     <div class="feat-price">
-      <p>Features start at $25</p>
-      <a class="btn btn-peach btn-sm" href="/#packages">Get featured</a>
+      <p>Features start at $25: Instagram collab post, highlight video, cover graphic, write-up and player profile.</p>
+      <a class="btn btn-peach btn-sm" href="/#packages" data-track="guide_click" data-track-detail="features.get_featured">Get featured</a>
     </div>
     <ul class="feat-jumps" aria-label="Jump to a position">{jumps}</ul>
   </div>
@@ -273,8 +292,8 @@ def main():
   </div>
   <section class="feat-cta" aria-labelledby="ctaT">
     <h2 id="ctaT">Get your own feature</h2>
-    <p>A Basic feature is $25 once and includes a highlight video, cover graphic, write-up and player profile.</p>
-    <a class="btn btn-peach" href="/#packages">Get your own feature</a>
+    <p>A Basic feature is $25 once and includes an Instagram collab post on @peachstaterecruits, highlight video, cover graphic, write-up and player profile.</p>
+    <a class="btn btn-peach" href="/#packages" data-track="guide_click" data-track-detail="features.get_own">Get your own feature</a>
     <div><a class="feat-ig" href="https://www.instagram.com/peachstaterecruits/" target="_blank" rel="noopener">Instagram @peachstaterecruits</a></div>
   </section>
 </div>
