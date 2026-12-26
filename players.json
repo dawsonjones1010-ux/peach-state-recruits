@@ -1,5 +1,68 @@
 [
   {
+    "slug": "tristan-theobald",
+    "active": true,
+    "name": "Tristan Theobald",
+    "sport": "Baseball",
+    "position": "CF/C",
+    "gradYear": 2029,
+    "school": "Simi Valley High School",
+    "team": "",
+    "location": "California",
+    "coverImage": "images/players/tristan-theobald.jpg",
+    "headline": "TRISTAN THEOBALD IS A VERSATILE CALIFORNIA PROSPECT📈",
+    "playerInstagram": [
+      "tristantheobald2029"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "5'10\""
+      },
+      {
+        "label": "Weight",
+        "value": "160 lb"
+      },
+      {
+        "label": "Position",
+        "value": "CF/C"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Tristan Theobald | CF/C | 2029 | 5’10 | 160 | Simi Valley High School\n\n🔥 Tristan Theobald is a 2029 California prospect with an athletic presence and the versatility to impact the game in center field and behind the plate. The Simi Valley High School standout can contribute from two premium spots.\n\n💥 In the batter’s box, Theobald can drive the baseball and spray hard contact into the gaps. He brings a confident approach, and added strength should unlock even more power as he develops.\n\n⚡️ On defense, Theobald can handle center field and catcher, covering ground in the outfield and taking on the responsibility behind the plate.\n\nWith a promising bat, useful versatility and room to grow, Theobald is a 2029 California prospect to keep an eye on. 👀📈",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/tristan-theobald/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/tristan-theobald/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/tristan-theobald/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2029 CF/C from California. Simi Valley High School. 5'10\", 160 lb.\nDefense: On defense, Theobald can handle center field and catcher, covering ground in the outfield and taking on the responsibility behind the plate.",
+    "featuredRank": null,
+    "featureDate": "2026-12-25"
+  },
+  {
     "slug": "silas-fabian",
     "active": true,
     "name": "Silas Fabian",
