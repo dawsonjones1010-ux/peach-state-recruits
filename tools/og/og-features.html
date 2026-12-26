@@ -1,0 +1,37 @@
+<!-- Source for images/og-features.jpg (1200x630 link preview). Render: node tools/og/render-og.js tools/og/og-features.html images/og-features.jpg -->
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800&family=Barlow:wght@500;600;700&family=Kaushan+Script&display=block">
+<style>
+:root{--night:#0c162c;--navy:#14213d;--white:#f6f7f9;--muted:#c5cddb;--peach:#f2803f;--display:"Barlow Condensed",sans-serif;--body:"Barlow",sans-serif}
+*{box-sizing:border-box;margin:0}
+html,body{width:1200px;height:630px;overflow:hidden}
+body{background:var(--night);color:var(--white);font-family:var(--body);position:relative}
+.field{position:absolute;inset:0;background:
+  radial-gradient(circle at 600px 980px, transparent 0 520px, rgba(255,255,255,.05) 521px 523px, transparent 524px),
+  linear-gradient(180deg,var(--navy) 0%,var(--night) 100%)}
+.covers{position:absolute;inset:0;opacity:.28}
+.covers img{position:absolute;width:280px;height:420px;object-fit:cover;object-position:top;border-radius:12px}
+.covers .a{left:-40px;top:90px;transform:rotate(-8deg)}
+.covers .b{right:-50px;top:80px;transform:rotate(8deg)}
+.safe{position:absolute;left:285px;top:0;width:630px;height:630px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:36px 28px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{width:56px;height:56px;border-radius:50%}
+.brand span{font-family:"Kaushan Script",cursive;font-size:28px;color:var(--white)}
+h1{margin-top:28px;font-family:var(--display);font-weight:800;font-style:italic;text-transform:uppercase;font-size:86px;line-height:.88;letter-spacing:.005em}
+.lead{margin-top:16px;max-width:22ch;font-size:22px;line-height:1.35;font-weight:600;color:var(--muted)}
+.price{margin-top:28px;display:inline-flex;align-items:baseline;gap:10px;background:var(--peach);color:var(--night);border-radius:12px;padding:12px 22px 14px}
+.price b{font-family:var(--display);font-weight:800;font-style:italic;text-transform:uppercase;font-size:32px;line-height:1}
+.price span{font-weight:700;font-size:22px}
+</style></head><body>
+<div class="field"></div>
+<div class="covers">
+  <img class="a" src="../../images/players/jud-witt-640.jpg" alt="">
+  <img class="b" src="../../images/players/cross-rodriguez-640.jpg" alt="">
+</div>
+<div class="safe">
+  <div class="brand"><img src="../../images/logo-160.png" alt=""><span>Peach State Recruits</span></div>
+  <h1>See real<br>features</h1>
+  <p class="lead">Highlight video, cover graphic, write-up and profile.</p>
+  <div class="price"><b>Basic</b><span>$25 once</span></div>
+</div>
+</body></html>

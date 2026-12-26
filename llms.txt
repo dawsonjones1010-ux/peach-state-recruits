@@ -24,6 +24,7 @@ One-time prices in US dollars. Pay by card on the website (Stripe), or start by 
 ## How a feature works
 
 - [Baseball player features](https://peachstaterecruits.com/baseball-player-features.html): what a feature includes, examples and prices
+- [See Real Features](https://peachstaterecruits.com/features/): completed Basic examples with highlight video, cover graphic, write-up and player profile
 - [FAQ](https://peachstaterecruits.com/faq/): packages, payment, what to send, timing, the profile page and how to ask for a change
 - [About](https://peachstaterecruits.com/about.html): what Peach State Recruits does and how a feature is made
 
