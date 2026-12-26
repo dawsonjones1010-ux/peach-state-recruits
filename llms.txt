@@ -58,7 +58,7 @@ Every featured player has a public profile with film, metrics and a scouting wri
 
 ## Player profiles
 
-73 profiles, by graduation class.
+74 profiles, by graduation class.
 
 - [Beck Hoover](https://peachstaterecruits.com/player/beck-hoover/): SS / OF, Class of 2027, Myers Park High School
 - [Collin Vaughan](https://peachstaterecruits.com/player/collin-vaughan/): RHP, Class of 2027, Walnut Grove High School
@@ -127,6 +127,7 @@ Every featured player has a public profile with film, metrics and a scouting wri
 - [John Papaemmanuel](https://peachstaterecruits.com/player/john-papaemmanuel/): C/OF, Class of 2031, John F Kennedy High School
 - [Matteo La Monica](https://peachstaterecruits.com/player/matteo-la-monica/): MIF/OF, Class of 2031, Pelham
 - [Oliver Zehr](https://peachstaterecruits.com/player/oliver-zehr/): 3B/1B/RHP, Class of 2031, Magruder High School
+- [Tobi Oyesola](https://peachstaterecruits.com/player/tobi-oyesola/): 3B/C/RHP, Class of 2031, Gwynn Park Middle School
 - [Triston Bardi](https://peachstaterecruits.com/player/triston-bardi/): 1B/LHP/CF, Class of 2031
 - [Cavanaugh Bell](https://peachstaterecruits.com/player/cavanaugh-bell/): C/1B/3B, Class of 2032, PDG Academy
 - [Jackson Banks](https://peachstaterecruits.com/player/jackson-banks/): CF/2B/C, Class of 2032, Calvert Middle School
