@@ -15,12 +15,21 @@ SITE = "https://peachstaterecruits.com"
 e = lambda t: html.escape(str(t if t is not None else ""), quote=True)
 
 EXAMPLES = [
-    {"id": "pitcher", "label": "Pitcher", "slug": "cross-rodriguez"},
-    {"id": "catcher", "label": "Catcher", "slug": "jud-witt"},
-    {"id": "infielder", "label": "Infielder", "slug": "caiden-oliver"},
-    {"id": "shortstop", "label": "Shortstop / infielder", "slug": "beau-bryan"},
-    {"id": "outfielder", "label": "Outfielder", "slug": "peike-franco-diaz"},
+    {"id": "pitcher", "label": "Pitcher", "slug": "cross-rodriguez", "instagram": "https://www.instagram.com/p/Dg3eo_flDHr/"},
+    {"id": "catcher", "label": "Catcher", "slug": "jud-witt", "instagram": "https://www.instagram.com/p/DgShy47Iewn/"},
+    {"id": "infielder", "label": "Infielder", "slug": "caiden-oliver", "instagram": "https://www.instagram.com/p/DhO8u6uFO2Y/"},
+    {"id": "shortstop", "label": "Shortstop / infielder", "slug": "beau-bryan", "instagram": "https://www.instagram.com/p/DgyfWtrlPse/"},
+    {"id": "outfielder", "label": "Outfielder", "slug": "peike-franco-diaz", "instagram": "https://www.instagram.com/p/Dg7kmfPFI7t/"},
 ]
+
+IG_ICON = (
+    '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" '
+    'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
+    '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/>'
+    '<circle cx="12" cy="12" r="4"/>'
+    '<circle cx="17.2" cy="6.8" r="0.9" fill="currentColor" stroke="none"/>'
+    "</svg>"
+)
 
 
 def report_paras(text):
@@ -102,6 +111,7 @@ def card(ex, player, first=False):
   <p class="feat-pos">{e(ex['label'])}</p>
   <h2>{e(name)}</h2>
   <p class="feat-meta">{e(meta)}</p>
+  <p class="feat-ig-post"><a href="{e(ex['instagram'])}" target="_blank" rel="noopener">{IG_ICON}<span>View feature on Instagram</span></a></p>
   <figure class="feat-film">
     <video controls playsinline muted preload="none" {poster_attr} width="{vw}" height="{vh}" aria-label="{e(name)} highlight clip">
       <source src="{e(clip)}" type="video/mp4">
@@ -144,7 +154,7 @@ HEADER = r'''<!DOCTYPE html>
 <link rel="stylesheet" href="/styles.css?v=124">
 <link rel="stylesheet" href="/recruiting/rec.css?v=64">
 <link rel="preload" as="image" href="/images/players/cross-rodriguez-640.jpg" fetchpriority="high">
-<link rel="stylesheet" href="/features/features.css?v=2">
+<link rel="stylesheet" href="/features/features.css?v=4">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="See Real Features | Peach State Recruits">
 <meta name="twitter:description" content="See real completed Peach State Recruits features: highlight video, cover graphic, write-up and player profile for a pitcher, catcher, infielder, shortstop and outfielder.">
