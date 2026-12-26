@@ -1,32 +1,43 @@
 /* See Real Features: example cards for /features/. Tokens come from styles.css. */
-.feat-page .rc-intro p{max-width:68ch}
-.feat-jumps{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;padding:0;list-style:none}
-.feat-jumps a{display:inline-flex;align-items:center;min-height:40px;padding:6px 12px;border:1px solid var(--ink-line);border-radius:999px;color:#fff;font-weight:600;font-size:14px;text-decoration:none}
+.feat-page .rc-intro{padding:12px 0 14px}
+.feat-page .rc-intro h1{font-size:clamp(28px,8vw,56px);margin:0 0 6px;line-height:.95}
+.feat-page .rc-intro p{max-width:62ch;font-size:15px;line-height:1.4}
+.feat-page .rc-intro .lp-crumbs{margin:0 0 6px;font-size:13px}
+.feat-price{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0 0}
+.feat-price p{margin:0;color:#fff;font-weight:700;font-size:16px}
+.feat-price .btn{min-height:40px;padding:8px 14px;font-size:16px}
+.feat-jumps{display:flex;flex-wrap:nowrap;gap:8px;margin:10px 0 0;padding:0 0 2px;list-style:none;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.feat-jumps::-webkit-scrollbar{display:none}
+.feat-jumps a{display:inline-flex;align-items:center;flex:none;min-height:34px;padding:4px 10px;border:1px solid var(--ink-line);border-radius:999px;color:#fff;font-weight:600;font-size:13px;text-decoration:none;white-space:nowrap}
 .feat-jumps a:hover{border-color:var(--peach);color:#fff}
-.feat-list{display:grid;gap:22px}
-.feat-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 16px 20px;scroll-margin-top:calc(var(--nav-h) + 16px)}
-.feat-pos{margin:0 0 6px;font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--peach-ink)}
-.feat-card h2{margin:0;font-size:clamp(28px,7vw,40px);line-height:1.05}
-.feat-meta{margin:6px 0 14px;color:var(--text-2);font-size:16px}
-.feat-media{display:grid;gap:12px;margin:0 0 16px}
-.feat-cover{margin:0;background:var(--ink);border-radius:12px;overflow:hidden}
-.feat-cover img{width:100%;height:auto;display:block}
-.feat-film{margin:0}
+.feat-page .rc-body{padding-top:14px}
+.feat-list{display:grid;gap:16px}
+.feat-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 14px 16px;scroll-margin-top:calc(var(--nav-h) + 16px)}
+.feat-pos{margin:0 0 4px;font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--peach-ink)}
+.feat-card h2{margin:0;font-size:clamp(26px,7vw,36px);line-height:1.05}
+.feat-meta{margin:4px 0 10px;color:var(--text-2);font-size:15px}
+.feat-film{margin:0 0 12px}
 .feat-film video{width:100%;height:auto;background:#000;border-radius:12px}
-.feat-film figcaption,.feat-cover figcaption{margin-top:6px;font-size:13px;color:var(--text-3)}
-.feat-write h3{margin:0 0 8px;font-size:22px}
-.feat-hl{margin:0 0 10px;font-weight:700;color:var(--text);font-size:16px;line-height:1.45}
-.feat-write p{margin:0 0 10px;color:var(--text-2);font-size:16px;line-height:1.6}
+.feat-film figcaption{margin-top:6px;font-size:13px;color:var(--text-3)}
+.feat-write h3{margin:0 0 6px;font-size:20px}
+.feat-hl{margin:0 0 8px;font-weight:700;color:var(--text);font-size:15px;line-height:1.4}
+.feat-write p{margin:0 0 8px;color:var(--text-2);font-size:15px;line-height:1.55}
 .feat-write p:last-child{margin-bottom:0}
-.feat-actions{margin-top:16px}
+.feat-more{margin-top:8px}
+.feat-more summary{cursor:pointer;font-weight:700;color:var(--peach-ink);min-height:40px;display:flex;align-items:center}
+.feat-more[open] summary{margin-bottom:8px}
+.feat-actions{margin-top:12px}
 .feat-actions .btn{width:100%}
-.feat-cta{margin-top:28px;background:var(--ink);color:#fff;border-radius:16px;padding:22px 18px}
-.feat-cta h2{margin:0 0 8px;color:#fff;font-size:clamp(28px,7vw,40px)}
-.feat-cta p{margin:0 0 14px;color:var(--on-ink-2)}
+.feat-cta{margin-top:22px;background:var(--ink);color:#fff;border-radius:16px;padding:20px 16px}
+.feat-cta h2{margin:0 0 8px;color:#fff;font-size:clamp(26px,7vw,36px)}
+.feat-cta p{margin:0 0 12px;color:var(--on-ink-2)}
 .feat-cta .btn{width:100%}
 .feat-cta .feat-ig{display:inline-block;margin-top:12px;color:#fff;font-weight:600;text-underline-offset:3px}
 @media (min-width:720px){
-  .feat-card{padding:24px 24px 26px}
-  .feat-media{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+  .feat-page .rc-intro{padding:22px 0 24px}
+  .feat-page .rc-intro h1{font-size:clamp(40px,6vw,64px)}
+  .feat-page .rc-intro p{font-size:17px}
+  .feat-jumps{flex-wrap:wrap;overflow:visible}
+  .feat-card{padding:22px 22px 24px}
   .feat-actions .btn,.feat-cta .btn{width:auto}
 }

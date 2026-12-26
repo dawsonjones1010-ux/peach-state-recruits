@@ -9,7 +9,6 @@ players.json, player pages or player assets.
 import html
 import json
 import os
-import struct
 
 ROOT = os.path.abspath(os.environ.get("PSR_ROOT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SITE = "https://peachstaterecruits.com"
@@ -24,32 +23,20 @@ EXAMPLES = [
 ]
 
 
-def jpeg_size(path):
-    with open(path, "rb") as f:
-        if f.read(2) != b"\xff\xd8":
-            return None
-        while True:
-            b = f.read(1)
-            while b and b != b"\xff":
-                b = f.read(1)
-            if not b:
-                return None
-            marker = f.read(1)
-            while marker == b"\xff":
-                marker = f.read(1)
-            if marker in (b"\xc0", b"\xc1", b"\xc2"):
-                f.read(3)
-                h, w = struct.unpack(">HH", f.read(4))
-                return w, h
-            if marker in (b"\xd8", b"\xd9"):
-                continue
-            seglen = struct.unpack(">H", f.read(2))[0]
-            f.read(seglen - 2)
+def report_paras(text):
+    return [x.strip() for x in str(text or "").split("\n\n") if x.strip()]
 
 
-def paras(text):
-    bits = [x.strip() for x in str(text or "").split("\n\n")]
-    return "".join(f"<p>{e(x)}</p>" for x in bits if x)
+def writeup_html(headline, report):
+    paras = report_paras(report)
+    html = f'<p class="feat-hl">{e(headline)}</p>' if headline else ""
+    shown, rest = paras[:2], paras[2:]
+    html += "".join(f"<p>{e(x)}</p>" for x in shown)
+    if rest:
+        html += '<details class="feat-more"><summary>Read full write-up</summary>'
+        html += "".join(f"<p>{e(x)}</p>" for x in rest)
+        html += "</details>"
+    return html
 
 
 def first_clip(player):
@@ -90,53 +77,40 @@ def mp4_size(path):
         i = j + 4
 
 
-def cover_picture(slug, name):
-    jpg480 = os.path.join(ROOT, f"images/players/{slug}-480.jpg")
-    size = jpeg_size(jpg480) or (480, 720)
-    loading = 'loading="lazy"'
-    return (
-        f'<picture>'
-        f'<source type="image/webp" srcset="/images/players/{slug}-480.webp 480w, /images/players/{slug}-640.webp 640w" '
-        f'sizes="(max-width: 719px) calc(100vw - 72px), 520px">'
-        f'<img src="/images/players/{slug}-480.jpg" '
-        f'srcset="/images/players/{slug}-480.jpg 480w, /images/players/{slug}-640.jpg 640w" '
-        f'sizes="(max-width: 719px) calc(100vw - 72px), 520px" '
-        f'alt="{e(name)} feature cover" width="{size[0]}" height="{size[1]}" {loading} decoding="async">'
-        f"</picture>"
-    )
+def poster_path(slug):
+    # 640 is the smallest cover that stays sharp at 390 CSS px on a 2x phone.
+    webp = os.path.join(ROOT, f"images/players/{slug}-640.webp")
+    jpg = os.path.join(ROOT, f"images/players/{slug}-640.jpg")
+    if os.path.exists(jpg):
+        return f"/images/players/{slug}-640.jpg"
+    if os.path.exists(webp):
+        return f"/images/players/{slug}-640.webp"
+    return f"/images/players/{slug}-480.jpg"
 
 
-def card(ex, player):
+def card(ex, player, first=False):
     slug = player["slug"]
     name = player["name"]
     year = player.get("gradYear")
     school = player.get("school") or ""
     meta = " · ".join(x for x in [f"Class of {year}" if year else "", school] if x)
-    headline = player.get("headline") or ""
-    report = player.get("report") or ""
     clip = first_clip(player)
     vw, vh = mp4_size(os.path.join(ROOT, clip.lstrip("/")))
-    poster = f"/images/players/{slug}-480.jpg"
-    write = ""
-    if headline:
-        write += f'<p class="feat-hl">{e(headline)}</p>'
-    write += paras(report)
+    poster = poster_path(slug)
+    poster_attr = f'poster="{e(poster)}"' if first else f'data-poster="{e(poster)}"'
     return f"""<article class="feat-card" id="{e(ex['id'])}">
   <p class="feat-pos">{e(ex['label'])}</p>
   <h2>{e(name)}</h2>
   <p class="feat-meta">{e(meta)}</p>
-  <div class="feat-media">
-    <figure class="feat-cover">{cover_picture(slug, name)}<figcaption>Cover graphic</figcaption></figure>
-    <figure class="feat-film">
-      <video controls playsinline muted preload="none" poster="{e(poster)}" width="{vw}" height="{vh}" aria-label="{e(name)} highlight clip">
-        <source src="{e(clip)}" type="video/mp4">
-      </video>
-      <figcaption>Highlight clip</figcaption>
-    </figure>
-  </div>
+  <figure class="feat-film">
+    <video controls playsinline muted preload="none" {poster_attr} width="{vw}" height="{vh}" aria-label="{e(name)} highlight clip">
+      <source src="{e(clip)}" type="video/mp4">
+    </video>
+    <figcaption>Cover graphic + highlight clip</figcaption>
+  </figure>
   <div class="feat-write">
     <h3>Write-up</h3>
-    {write}
+    {writeup_html(player.get("headline") or "", player.get("report") or "")}
   </div>
   <p class="feat-actions"><a class="btn btn-ink" href="/player/{e(slug)}/">See {e(name)}'s full profile</a></p>
 </article>"""
@@ -146,6 +120,7 @@ HEADER = r'''<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<base href="/">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>See Real Features | Peach State Recruits</title>
 <meta name="description" content="See real completed Peach State Recruits features: highlight video, cover graphic, write-up and player profile for a pitcher, catcher, infielder, shortstop and outfielder.">
@@ -168,7 +143,8 @@ HEADER = r'''<!DOCTYPE html>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Barlow:wght@400;500;600;700&display=swap"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="/styles.css?v=124">
 <link rel="stylesheet" href="/recruiting/rec.css?v=64">
-<link rel="stylesheet" href="/features/features.css?v=1">
+<link rel="preload" as="image" href="/images/players/cross-rodriguez-640.jpg" fetchpriority="high">
+<link rel="stylesheet" href="/features/features.css?v=2">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="See Real Features | Peach State Recruits">
 <meta name="twitter:description" content="See real completed Peach State Recruits features: highlight video, cover graphic, write-up and player profile for a pitcher, catcher, infielder, shortstop and outfielder.">
@@ -204,7 +180,7 @@ HEADER = r'''<!DOCTYPE html>
 FOOTER = r'''<footer>
   <div class="wrap">
     <div>
-      <div class="logo" id="footLogo"><img class="logo-mark" src="/images/logo-88.webp" alt="" width="44" height="44" decoding="async"><span class="logo-text"><b>Peach State</b> Recruits</span></div>
+      <div class="logo" id="footLogo"><img class="logo-mark" src="/images/logo-88.webp" alt="" width="44" height="44" loading="lazy" decoding="async"><span class="logo-text"><b>Peach State</b> Recruits</span></div>
       <p>Player features, highlight videos and free recruiting tools.</p>
     </div>
     <div>
@@ -245,6 +221,17 @@ FOOTER = r'''<footer>
 <script src="/config.js?v=56"></script>
 <script src="/shared.js?v=83"></script>
 <script>document.getElementById("copy").textContent = "\u00a9 " + new Date().getFullYear() + " Peach State Recruits"; try { window.PSR.logoMark(window.PSR_CONFIG || {}); window.PSR.initNav(); window.PSR.applyCheckoutCopy(window.PSR_CONFIG || {}); } catch (e) {}</script>
+<script>
+(function () {
+  var vids = document.querySelectorAll("video[data-poster]");
+  function show(v) { if (!v.poster) v.poster = v.getAttribute("data-poster") || ""; }
+  if (!("IntersectionObserver" in window)) { vids.forEach(show); return; }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) { if (en.isIntersecting) { show(en.target); io.unobserve(en.target); } });
+  }, { rootMargin: "240px 0px" });
+  vids.forEach(function (v) { io.observe(v); });
+})();
+</script>
 </body>
 </html>
 '''
@@ -255,14 +242,18 @@ def main():
     missing = [ex["slug"] for ex in EXAMPLES if ex["slug"] not in players]
     if missing:
         raise SystemExit("missing players: " + ", ".join(missing))
-    jumps = "".join(f'<li><a href="#{e(ex["id"])}">{e(ex["label"])}</a></li>' for ex in EXAMPLES)
-    cards = "\n".join(card(ex, players[ex["slug"]]) for ex in EXAMPLES)
+    jumps = "".join(f'<li><a href="/features/#{e(ex["id"])}">{e(ex["label"])}</a></li>' for ex in EXAMPLES)
+    cards = "\n".join(card(ex, players[ex["slug"]], first=(i == 0)) for i, ex in enumerate(EXAMPLES))
     main_html = f'''<main id="main" class="rc-page feat-page">
 <section class="rc-intro">
   <div class="rc-wrap">
     <nav class="pf-crumbs lp-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <span>See Real Features</span></nav>
     <h1>See Real Features</h1>
-    <p>These are real completed Peach State Recruits features. Each one includes a highlight video, cover graphic, write-up and player profile.</p>
+    <p>Real completed features: highlight video, cover graphic, write-up and player profile.</p>
+    <div class="feat-price">
+      <p>Features start at $25</p>
+      <a class="btn btn-peach btn-sm" href="/#packages">Get featured</a>
+    </div>
     <ul class="feat-jumps" aria-label="Jump to a position">{jumps}</ul>
   </div>
 </section>
