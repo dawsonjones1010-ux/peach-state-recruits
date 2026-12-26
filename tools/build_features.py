@@ -144,7 +144,7 @@ HEADER = r'''<!DOCTYPE html>
 <link rel="stylesheet" href="/styles.css?v=124">
 <link rel="stylesheet" href="/recruiting/rec.css?v=64">
 <link rel="preload" as="image" href="/images/players/cross-rodriguez-640.jpg" fetchpriority="high">
-<link rel="stylesheet" href="/features/features.css?v=2">
+<link rel="stylesheet" href="/features/features.css?v=3">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="See Real Features | Peach State Recruits">
 <meta name="twitter:description" content="See real completed Peach State Recruits features: highlight video, cover graphic, write-up and player profile for a pitcher, catcher, infielder, shortstop and outfielder.">
