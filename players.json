@@ -1,5 +1,68 @@
 [
   {
+    "slug": "tobi-oyesola",
+    "active": true,
+    "name": "Tobi Oyesola",
+    "sport": "Baseball",
+    "position": "3B/C/RHP",
+    "gradYear": 2031,
+    "school": "Gwynn Park Middle School",
+    "team": "",
+    "location": "Maryland",
+    "coverImage": "images/players/tobi-oyesola.jpg",
+    "headline": "TOBI OYESOLA BRINGS THE BAT AND THE ARM📈",
+    "playerInstagram": [
+      "realtrooperr1"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "6'0\""
+      },
+      {
+        "label": "Weight",
+        "value": "164 lb"
+      },
+      {
+        "label": "Position",
+        "value": "3B/C/RHP"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Tobi Oyesola | 3B/C/RHP | 2031 | 6’0 | 164 | Gwynn Park Middle School\n\n⚡️ Third base, catcher, pitcher. Tobi Oyesola does it all. The 2031 Maryland prospect hit .500 this fall across middle school and travel ball, and his 6’0, 164-pound frame already looks the part.\n\n🏏 That .500 mark is no accident. Oyesola squares up pitches with authority, backed by a 94 mph exit velocity and a 370-foot farthest ball, and his bat can change an inning in a hurry.\n\n💨 The arm is real too. The right-hander topped out at 78 mph on the mound this summer.\n\n🛡️ Defensively, he owns a 73 mph catcher velocity and brings that arm to the hot corner, with 5.2-second 40-yard dash speed adding burst to his game.\n\nA .500 hitter who can catch, play third and take the ball. Tobi Oyesola is built for big moments in the 2031 class. 🌟",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/tobi-oyesola/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/tobi-oyesola/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/tobi-oyesola/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2031 3B/C/RHP from Maryland. Gwynn Park Middle School. 6'0\", 164 lb.\nHitting: That .500 mark is no accident. Oyesola squares up pitches with authority, backed by a 94 mph exit velocity and a 370-foot farthest ball, and his bat can change an inning in a hurry.\nPitching: The arm is real too. The right-hander topped out at 78 mph on the mound this summer.\nDefense: Defensively, he owns a 73 mph catcher velocity and brings that arm to the hot corner, with 5.2-second 40-yard dash speed adding burst to his game.",
+    "featuredRank": null,
+    "featureDate": "2026-12-25"
+  },
+  {
     "slug": "tristan-theobald",
     "active": true,
     "name": "Tristan Theobald",
