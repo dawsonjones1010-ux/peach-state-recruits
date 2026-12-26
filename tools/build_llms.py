@@ -96,6 +96,7 @@ def build(players=None):
 
     L.append("## How a feature works\n")
     L.append(f"- [Baseball player features]({SITE}/baseball-player-features.html): what a feature includes, examples and prices")
+    L.append(f"- [See Real Features]({SITE}/features/): completed Basic examples with highlight video, cover graphic, write-up and player profile")
     L.append(f"- [FAQ]({SITE}/faq/): packages, payment, what to send, timing, the profile page and how to ask for a change")
     L.append(f"- [About]({SITE}/about.html): what Peach State Recruits does and how a feature is made")
     L.append("")
