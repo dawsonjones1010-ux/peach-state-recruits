@@ -204,3 +204,33 @@ def save(im, path):
     rgb = im.convert('RGB')
     try: rgb.quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.FLOYDSTEINBERG).save(path, optimize=True)
     except AttributeError: rgb.save(path, optimize=True)   # older Pillow: full-color PNG
+
+def photo_panel(im, path, h, focus=(0.5, 0.5), fade=300, top_shade=230):
+    """Color photo across the top h px, lightly graded to sit in the house palette, fading into navy at its bottom
+    and darkened at the top so the brand bar stays readable. Returns the new image."""
+    from PIL import ImageEnhance, ImageOps
+    ph = Image.open(path).convert('RGB')
+    ph = ImageOps.fit(ph, (W, h), Image.LANCZOS, centering=focus)
+    ph = ImageEnhance.Color(ph).enhance(0.82)
+    ph = ImageEnhance.Contrast(ph).enhance(1.06)
+    ph = Image.blend(ph, Image.new('RGB', (W, h), NAVY[:3]), 0.18).convert('RGBA')
+    top_a = Image.new('L', (1, h), 0); keep = Image.new('L', (1, h), 255)
+    for y in range(h):
+        if y < top_shade: top_a.putpixel((0, y), int(215 * (1 - y / top_shade) ** 1.4))
+        if y > h - fade: keep.putpixel((0, y), max(0, 255 - min(255, int(255 * ((y - (h - fade)) / (fade - 40)) ** 1.1))))
+    shade = Image.new('RGBA', (W, h), NAVY); shade.putalpha(top_a.resize((W, h)))
+    ph = Image.alpha_composite(ph, shade); ph.putalpha(keep.resize((W, h)))
+    out = im.copy(); out.alpha_composite(ph, (0, 0)); return out
+
+def lum(c):
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+
+def on_color(c):
+    """Readable text color on background c."""
+    return INK if lum(c) > 150 else CREAM
+
+def text_shadow(im, x, y, s, font, radius=16, alpha=170, track=0.0):
+    """Soft dark glow behind text drawn later at the same spot, so it reads over a photo."""
+    lay = Image.new('L', im.size, 0); text(ImageDraw.Draw(lay), x, y, s, font, 255, track=track)
+    lay = lay.filter(ImageFilter.GaussianBlur(radius)).point(lambda v: min(255, int(v * alpha / 255 * 1.6)))
+    im.paste(Image.new('RGBA', im.size, NAVY), (0, 0), lay)

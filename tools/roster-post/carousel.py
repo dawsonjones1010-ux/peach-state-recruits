@@ -91,26 +91,30 @@ def src_line(dd, kind, s):
 
 # ---------- 1 cover ----------
 im = start('navy', 1)
-if FIELD:   # duotone: the field in navy and steel blue, fading to solid navy behind the text
-    ph = ImageOps.fit(Image.open(FIELD).convert('L'), (W, H), centering=(0.5, 0.5))
-    ph = ImageOps.autocontrast(ph, cutoff=1)
-    im = ImageOps.colorize(ph, black=NAVY[:3], white=(104, 118, 146)).convert('RGBA')
-    gr = Image.linear_gradient('L').resize((W, H))
-    mask = gr.point(lambda v: int(min(255, max(0, 150 - v * 1.4)) if v < 100 else min(255, max(0, (v - 100) * 2.2))))
-    im = Image.composite(Image.new('RGBA', (W, H), NAVY), im, mask)
+PH = 0
+if FIELD:   # the school's own field across the top, in color, fading into navy behind the text
+    PH = 780; im = photo_panel(im, FIELD, PH, focus=tuple(d.get('fieldFocus') or (0.5, 0.5)), fade=330)
 else:
     im = seam(im, 1330, 1210, 640, 160, 262, opacity=0.12)
 dd = head(im, 'navy', 1)
-kicker(dd, M, 250, f"{d.get('level', '')}{' · ' + d['conf'] if d.get('conf') else ''}", PEACH)
 lx = M; maxw = W - 2 * M
+nf, nl = fit_lines(SN, 'hd', 300 if not FIELD else 250, maxw, 1, minsize=170 if not FIELD else 150)
+if tw(nl[0], nf) > maxw or len(nl) > 1: nf, nl = fit_lines(SN, 'hd', 230 if not FIELD else 190, maxw, 2, minsize=90)
+NY = 290 if not FIELD else (PH - 300 - (len(nl) - 1) * nf.size * 0.88 * 0.5)
+kick = f"{d.get('level', '')}{' · ' + d['conf'] if d.get('conf') else ''}"
+if FIELD: text_shadow(im, M + 60, NY - 40, kick.upper(), F('labb', 28), radius=10, track=0.18)
+kicker(dd, M, NY - 40, kick, PEACH)
 if SLOGO:
-    sl = Image.open(SLOGO).convert('RGBA'); sl.thumbnail((150, 150), Image.LANCZOS); im.alpha_composite(sl, (M, 290)); lx = M + 176; maxw = W - M - lx
-nf, nl = fit_lines(SN, 'hd', 300, maxw, 1, minsize=170)
-if tw(nl[0], nf) > maxw or len(nl) > 1: nf, nl = fit_lines(SN, 'hd', 230, maxw, 2, minsize=90)
-y = 290 - top(nf)
-for k, l in enumerate(nl): text(dd, lx, y + k * nf.size * 0.88, l, nf, CREAM)
+    sl = Image.open(SLOGO).convert('RGBA'); sl.thumbnail((150, 150), Image.LANCZOS); im.alpha_composite(sl, (M, int(NY))); lx = M + 176; maxw = W - M - lx
+    nf, nl = fit_lines(SN, 'hd', nf.size, maxw, 2, minsize=90)
+y = NY - top(nf)
+for k, l in enumerate(nl):
+    if FIELD: text_shadow(im, lx, y + k * nf.size * 0.88, l, nf, radius=22, alpha=200)
+    text(dd, lx, y + k * nf.size * 0.88, l, nf, CREAM)
 y += (len(nl) - 1) * nf.size * 0.88 + 58
-label(dd, M, y, ' · '.join([x for x in (d.get('place'), f'{cl} roster') if x]), MU_NAVY, size=28)
+plc = ' · '.join([x for x in (d.get('place'), f'{cl} roster') if x])
+if FIELD: text_shadow(im, M, y, plc.upper(), F('labb', 28), radius=10, track=0.14)
+label(dd, M, y, plc, CREAM if FIELD else MU_NAVY, size=28)
 name_bottom = y + 10
 # bottom block, built upward from the footer
 th = int(36 * 1.75); tab_y = FOOT_Y - 52 - th; tab(im, W - M, tab_y, 'Swipe for the breakdown')
@@ -125,6 +129,8 @@ text(dd, M, yn, hook['num'], numf, PEACH)
 if hook['of']:
     of = F('num', int(nsz * 0.4)); x = M + tw(hook['num'], numf) + 26
     outline_text(im, x, yn, hook['of'].upper(), of, CREAM, 4)
+if FIELD and d.get('fieldCredit'):
+    text(dd, M, tab_y + th / 2 + 8, f"Field photo: {d['fieldCredit']}", F('bodym', 20), MU_NAVY)
 footer(im, 'navy'); gaps[1] = int(yn + top(numf) - name_bottom)
 save(finish(im, 'navy'), os.path.join(OUT, 'slide-1.png'))
 

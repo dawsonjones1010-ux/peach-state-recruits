@@ -1,8 +1,9 @@
 # Georgia commits roundup carousel, 1080x1350, in the Peach State house style (tools/design/HOUSE-STYLE.md). Pure Pillow.
 # python3 -I make_slides.py commits.json logo.png outdir  ->  01-cover.png, 02-<slug>.png ..., NN-follow.png
-# commits.json: tag, checked, range, range_note, optional sources_line, commits[{name, slug, college, grad, pos, hs, date_long, source}]
+# commits.json: tag, checked, range, range_note, optional sources_line,
+#   commits[{name, slug, college, grad, pos, hs, date_long, source, optional college_color, field, field_credit, field_focus}]
 import json, os, sys
-from PIL import ImageDraw
+from PIL import Image, ImageDraw
 here = os.path.dirname(os.path.abspath(__file__))
 for p in (os.environ.get('PSR_TOOLS') and os.path.join(os.environ['PSR_TOOLS'], 'design'), os.path.join(here, '..', 'design'), '/home/claude/live/repo/tools/design'):
     if p and os.path.exists(os.path.join(p, 'psr_style.py')): sys.path.insert(0, p); break
@@ -37,6 +38,7 @@ for i, c in enumerate(cs):
     text(d, M + 34, mid + 19, str(i + 1), F('num', 46), INK, anchor='ms')
     cf = fit(c['college'].upper(), 'labb', 30, 330, track=0.1)
     cw_ = text(d, W - M, mid + 11, c['college'].upper(), cf, BURNT, track=0.1, anchor='rs')
+    if c.get('college_color'): skew_rect(d, W - M - cw_ - 34, mid - 10, W - M - cw_ - 16, mid + 10, hexc(c['college_color'])); cw_ += 34
     nf = fit(c['name'].upper(), 'hd', 50, W - M - cw_ - 40 - (M + 92))
     text(d, M + 92, mid + 17, c['name'].upper(), nf, INK)
     y += rh
@@ -44,59 +46,74 @@ footer(im, 'cream'); gaps['01-cover.png'] = int(FOOT_Y - y)
 save(finish(im, 'cream'), os.path.join(OUT, '01-cover.png'))
 
 # ---------- one card per commit ----------
-def card_body(d, c, x0, fx1, y0):
-    # name, college and the stat strip; returns the bottom y
-    parts = c['name'].split(' ', 1); first, last = (parts[0], parts[1]) if len(parts) > 1 else ('', parts[0])
-    x = x0; y = y0
-    if first: ff = F('hdx', 84); text(d, x, y, first.upper(), ff, CREAM); y += 18
-    lf, ll = fit_lines(last.upper(), 'hd', 210, fx1 - 40 - x, 1, minsize=130)
-    if len(ll) > 1 or tw(ll[0], lf) > fx1 - 40 - x: lf, ll = fit_lines(last.upper(), 'hd', 180, fx1 - 40 - x, 2, minsize=80)
-    y += -top(lf)
-    for k, l in enumerate(ll): text(d, x, y + k * lf.size * 0.88, l, lf, CREAM)
-    y += (len(ll) - 1) * lf.size * 0.88 + 70
-    label(d, x, y, 'Committed to', PEACH, size=28); y += 16
-    colf, coll = fit_lines(c['college'].upper(), 'hd', 150, fx1 - 40 - x, 1, minsize=110)
-    if len(coll) > 1 or tw(coll[0], colf) > fx1 - 40 - x: colf, coll = fit_lines(c['college'].upper(), 'hd', 130, fx1 - 40 - x, 2, minsize=70)
-    y += -top(colf)
-    for k, l in enumerate(coll): text(d, x, y + k * colf.size * 0.88, l, colf, PEACH)
-    y += (len(coll) - 1) * colf.size * 0.88 + 56
-    # stat strip
-    cells = [('Class', c['grad']), ('Position', c['pos']), ('High school', c['hs'])]
-    widths = [0.24, 0.30, 0.46]; sx = x; sw = fx1 - 40 - x; sy = y
-    d.rectangle((x, sy, x + sw, sy + 3), fill=NAVY3)
-    for k, ((lab_, val), wfrac) in enumerate(zip(cells, widths)):
-        cx = sx + sum(widths[:k]) * sw
-        if k: d.rectangle((cx, sy + 26, cx + 2, sy + 136), fill=NAVY3)
-        px = cx + (24 if k else 0)
-        label(d, px, sy + 56, lab_, MU_NAVY, size=22)
-        vf = fit(str(val).upper(), 'num', 60, wfrac * sw - (34 if k else 10))
-        text(d, px, sy + 128, str(val).upper(), vf, CREAM)
-    y = sy + 150
-    return y
+# Personal touches: the college's own field photo across the top (official athletics site, "field" + "field_credit"),
+# the college's color ("college_color") on the top stripe and the college band. No usable photo: a college-color panel.
+def college_panel(im, col, h=640):
+    """Fallback when there is no official field photo: the college color, with slanted pinstripes, fading into navy."""
+    lay = Image.new('RGBA', (W, h), col[:3] + (255,)); ld = ImageDraw.Draw(lay)
+    dark = tuple(int(v * 0.78) for v in col[:3]) + (255,)
+    for x in range(-h, W + h, 46): ld.polygon([(x, h), (x + 14, h), (x + 14 + h * 0.36, 0), (x + h * 0.36, 0)], fill=dark)
+    keep = Image.new('L', (1, h), 255)
+    for y in range(h):
+        if y > h - 320: keep.putpixel((0, y), max(0, 255 - int(255 * ((y - (h - 320)) / 280) ** 1.1)))
+    sh = Image.new('L', (1, h), 0)
+    for y in range(min(190, h)): sh.putpixel((0, y), int(150 * (1 - y / 190) ** 1.6))
+    shade = Image.new('RGBA', (W, h), NAVY); shade.putalpha(sh.resize((W, h)))
+    lay = Image.alpha_composite(lay, shade); lay.putalpha(keep.resize((W, h)))
+    out = im.copy(); out.alpha_composite(lay, (0, 0)); return out
 
+no_photo = []
 for i, c in enumerate(cs):
     name = f"{i + 2:02d}-{c['slug']}.png"
-    im = canvas('navy'); im = seam(im, -160, 1480, 600, 268, 350, opacity=0.10)
-    d = ImageDraw.Draw(im); stripe(d, PEACH); brand(im, 'navy', LOGO, RIGHT, i + 2, TOTAL)
-    # card frame
-    fx0, fy0, fx1, fy1 = M - 20, 152, W - M + 20, FOOT_Y - 30
-    d.rectangle((fx0, fy0, fx1, fy1), outline=CREAM, width=4); d.rectangle((fx0 + 14, fy0 + 14, fx1 - 14, fy1 - 14), outline=NAVY3, width=2)
-    # position watermark
-    wf = fit(c['pos'], 'num', 330, fx1 - fx0 - 80)
-    text(d, fx1 - 40, fy0 + 40 - top(wf), c['pos'], wf, NAVY3, anchor='rs')
-    # corner tag
-    tg = f'COMMIT {i + 1} OF {n}'; tf = F('hdx', 30); tww = tw(tg, tf, 0.06)
-    skew_rect(d, fx0 + 40, fy0 - 26, fx0 + 40 + tww + 60, fy0 + 26, PEACH, k=0.22)
-    text(d, fx0 + 70 + 6, fy0 + 11, tg, tf, INK, track=0.06)
-    x = M + 20; by = fy1 - 50
-    from PIL import Image as _I
-    end = card_body(ImageDraw.Draw(_I.new('RGBA', (W, H))), c, x, fx1, 330)
-    off = max(0, int((by - 46 - 40 - end) * 0.45))
-    y = card_body(d, c, x, fx1, 330 + off)
-    # bottom of the card
-    text(d, x, by, f"Committed {c['date_long']} · per {c['source']}", F('bodym', 24), MU_NAVY)
-    text(d, x, by - 46, 'KNOW THIS PLAYER? TAG THEM BELOW.', F('hdx', 40), CREAM)
-    footer(im, 'navy'); gaps[name] = int(by - 46 - 40 - y)
+    col = hexc(c.get('college_color') or '#ff8a4c')
+    im = canvas('navy'); PH = 640
+    photo = c.get('field') if c.get('field') and os.path.exists(c.get('field')) else ''
+    im = photo_panel(im, photo, PH, focus=tuple(c.get('field_focus') or (0.5, 0.5)), fade=300) if photo else college_panel(im, col, PH)
+    if not photo: no_photo.append(c['name'])
+    d = ImageDraw.Draw(im); stripe(d, col); brand(im, 'navy', LOGO, RIGHT, i + 2, TOTAL)
+    x = M; mw = W - 2 * M
+    # name over the bottom of the photo
+    parts = c['name'].split(' ', 1); first, last = (parts[0], parts[1]) if len(parts) > 1 else ('', parts[0])
+    lf, ll = fit_lines(last.upper(), 'hd', 200, mw, 1, minsize=130)
+    if len(ll) > 1 or tw(ll[0], lf) > mw: lf, ll = fit_lines(last.upper(), 'hd', 170, mw, 2, minsize=80)
+    ff = F('hdx', 80)
+    yl = PH + 30 - (len(ll) - 1) * lf.size * 0.88          # baseline of the first last-name line
+    yf = yl + top(lf) - 22                                  # first name baseline, just above
+    # corner tag above the name
+    tg = f'COMMIT {i + 1} OF {n}'; tf = F('hdx', 30); tww = tw(tg, tf, 0.06); ty = yf + top(ff) - 78
+    skew_rect(d, M, ty, M + tww + 60, ty + 52, PEACH, k=0.22); text(d, M + 34, ty + 37, tg, tf, INK, track=0.06)
+    if first:
+        text_shadow(im, x, yf, first.upper(), ff, radius=16, alpha=190); text(d, x, yf, first.upper(), ff, CREAM)
+    for k, l in enumerate(ll):
+        text_shadow(im, x, yl + k * lf.size * 0.88, l, lf, radius=22, alpha=200); text(d, x, yl + k * lf.size * 0.88, l, lf, CREAM)
+    y = yl + (len(ll) - 1) * lf.size * 0.88 + 62
+    # college band in the college's color
+    label(d, x, y, 'Committed to', PEACH, size=28); y += 20
+    colf, coll = fit_lines(c['college'].upper(), 'hd', 130, mw - 90, 1, minsize=96)
+    if len(coll) > 1 or tw(coll[0], colf) > mw - 90: colf, coll = fit_lines(c['college'].upper(), 'hd', 110, mw - 90, 2, minsize=64)
+    bh = int(-top(colf) + (len(coll) - 1) * colf.size * 0.88 + 64)
+    skew_rect(d, x, y, W - M - 16, y + bh, col, k=0.12)
+    tc = on_color(col)
+    for k, l in enumerate(coll): text(d, x + 40, y + 32 - top(colf) + k * colf.size * 0.88, l, colf, tc)
+    y += bh + 40
+    # stat strip
+    cells = [('Class', c['grad']), ('Position', c['pos']), ('High school', c['hs'])]
+    widths = [0.24, 0.30, 0.46]; sw = mw; sy = y
+    d.rectangle((x, sy, x + sw, sy + 3), fill=NAVY3)
+    for k, ((lab_, val), wfrac) in enumerate(zip(cells, widths)):
+        cx = x + sum(widths[:k]) * sw
+        if k: d.rectangle((cx, sy + 24, cx + 2, sy + 124), fill=NAVY3)
+        px = cx + (24 if k else 0)
+        label(d, px, sy + 52, lab_, MU_NAVY, size=22)
+        vf = fit(str(val).upper(), 'num', 56, wfrac * sw - (34 if k else 10))
+        text(d, px, sy + 118, str(val).upper(), vf, CREAM)
+    y = sy + 136
+    # bottom lines
+    by = FOOT_Y - 26
+    credit = f" · Field photo: {c['field_credit']}" if photo and c.get('field_credit') else ''
+    text(d, x, by, f"Committed {c['date_long']} · per {c['source']}{credit}", fit(f"Committed {c['date_long']} · per {c['source']}{credit}", 'bodym', 22, mw), MU_NAVY)
+    text(d, x, by - 44, 'KNOW THIS PLAYER? TAG THEM BELOW.', F('hdx', 40), CREAM)
+    footer(im, 'navy'); gaps[name] = int(by - 44 - 36 - y)
     save(finish(im, 'navy'), os.path.join(OUT, name))
 
 # ---------- follow / send ----------
@@ -124,5 +141,5 @@ f = F('bodym', 22); ls = wrap(srcs, f, W - 2 * M); sy = FOOT_Y - 22 - (len(ls) -
 for k, l in enumerate(ls): text(d, M, sy + k * 29, l, f, MU_NAVY)
 footer(im, 'navy'); gaps[name] = int(sy - 40 - y)
 save(finish(im, 'navy'), os.path.join(OUT, name))
-print(json.dumps({'slides': sorted(gaps), 'gapAboveFooter': gaps}))
+print(json.dumps({'slides': sorted(gaps), 'gapAboveFooter': gaps, 'noFieldPhoto': no_photo}))
 if any(g < 0 for g in gaps.values()): print('OVERFLOW: a slide runs into its footer')

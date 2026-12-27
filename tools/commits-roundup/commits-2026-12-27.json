@@ -12,7 +12,8 @@
    "pos": "OF/LHP",
    "hs": "Grayson",
    "date_long": "Dec 21, 2026",
-   "source": "Prep Baseball Report profile"
+   "source": "Prep Baseball Report profile",
+   "college_color": "#C8102E"
   },
   {
    "name": "Brady Fountain",
@@ -22,7 +23,10 @@
    "pos": "SS/OF",
    "hs": "Oconee County",
    "date_long": "Dec 19, 2026",
-   "source": "Prep Baseball Report profile"
+   "source": "Prep Baseball Report profile",
+   "college_color": "#005DAA",
+   "field": "/mnt/project-files/peach-state/commits-roundup/photos/west-georgia-field.jpg",
+   "field_credit": "uwgathletics.com"
   },
   {
    "name": "David Pruitt",
@@ -32,7 +36,10 @@
    "pos": "1B/RHP",
    "hs": "Haralson County",
    "date_long": "Dec 19, 2026",
-   "source": "Prep Baseball Report profile"
+   "source": "Prep Baseball Report profile",
+   "college_color": "#FEB81A",
+   "field": "/mnt/project-files/peach-state/commits-roundup/photos/kennesaw-state-field.jpg",
+   "field_credit": "ksuowls.com"
   },
   {
    "name": "Braxton Chandler",
@@ -42,7 +49,10 @@
    "pos": "RHP/OF",
    "hs": "South Paulding",
    "date_long": "Dec 18, 2026",
-   "source": "Prep Baseball Report profile"
+   "source": "Prep Baseball Report profile",
+   "college_color": "#043985",
+   "field": "/mnt/project-files/peach-state/commits-roundup/photos/shorter-field.jpg",
+   "field_credit": "goshorterhawks.com"
   },
   {
    "name": "Jackson Bryan",
@@ -52,7 +62,10 @@
    "pos": "C/SS",
    "hs": "Denmark",
    "date_long": "Dec 17, 2026",
-   "source": "Prep Baseball Report profile"
+   "source": "Prep Baseball Report profile",
+   "college_color": "#522E90",
+   "field": "/mnt/project-files/peach-state/commits-roundup/photos/young-harris-field.jpg",
+   "field_credit": "yhcathletics.com"
   },
   {
    "name": "Rhian Moore",
@@ -62,7 +75,8 @@
    "pos": "OF/C",
    "hs": "North Gwinnett",
    "date_long": "Dec 14, 2026",
-   "source": "Prep Baseball Report profile"
+   "source": "Prep Baseball Report profile",
+   "college_color": "#0039A6"
   }
  ],
  "sources_line": "Sources: Prep Baseball Report player profiles (commit dates) and Perfect Game recent commitments. Checked Dec 27, 2026."
