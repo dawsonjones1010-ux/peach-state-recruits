@@ -1,5 +1,68 @@
 [
   {
+    "slug": "landen-snyder",
+    "active": true,
+    "name": "Landen Snyder",
+    "sport": "Baseball",
+    "position": "MIF",
+    "gradYear": 2030,
+    "school": "Frankfort High School",
+    "team": "Indiana Bulls",
+    "location": "Frankfort, Indiana",
+    "coverImage": "images/players/landen-snyder.jpg",
+    "headline": "LANDEN SNYDER BRINGS MIDDLE INFIELD UPSIDE📈",
+    "playerInstagram": [
+      "landensnyder2030"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "5'7\""
+      },
+      {
+        "label": "Weight",
+        "value": "148 lb"
+      },
+      {
+        "label": "Position",
+        "value": "MIF"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Landen Snyder | MIF | 2030 | 5’7 | 148 | Frankfort High School\n\n🎯 Landen Snyder is a 2030 middle infielder from Indiana who plays for the Indiana Bulls and represents Frankfort High School. His compact 5’7, 148-pound frame fits a game built around the middle of the diamond.\n\n💣 In the batter’s box, Snyder swings with intent and looks to put pressure on the defense. The bat shows promising pop, with real offensive upside as his strength continues to build.\n\n🧤 Up the middle, Snyder works the middle infield with quick actions and a steady glove, giving his team a dependable presence on the dirt.\n\nA middle-infield bat with upside and a glove that fits the position make Snyder a 2030 Indiana player with a bright path ahead. 📈",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/landen-snyder/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/landen-snyder/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/landen-snyder/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2030 MIF from Frankfort, Indiana. Frankfort High School; Indiana Bulls. 5'7\", 148 lb.\nHitting: In the batter’s box, Snyder swings with intent and looks to put pressure on the defense. The bat shows promising pop, with real offensive upside as his strength continues to build.\nDefense: Up the middle, Snyder works the middle infield with quick actions and a steady glove, giving his team a dependable presence on the dirt.",
+    "featuredRank": null,
+    "featureDate": "2026-12-26"
+  },
+  {
     "slug": "tobi-oyesola",
     "active": true,
     "name": "Tobi Oyesola",
