@@ -245,7 +245,7 @@
       <h3>${rec.season} roster breakdown</h3>
       <p class="rc-small" style="margin:0 0 10px">Where the roster came from, size by position, class by position, whether freshmen play, and who is in their final season. From the official roster and stats.</p>
       <a href="${src}.jpg" target="_blank" rel="noopener"><picture><source type="image/webp" srcset="${src}.webp"><img src="${src}.jpg" width="1080" height="1350" loading="lazy" decoding="async" alt="${esc(p.name)} ${rec.season} baseball roster breakdown: origins, size and class by position, freshman playing time and final-season players."></picture></a>
-      <div class="rc-row" style="margin-top:10px"><a class="rc-btn sm" href="${src}.jpg" download data-track="evidence_view" data-track-detail="breakdown:${esc(p.slug)}">Download image</a></div>
+      <div class="rc-row" style="margin-top:10px"><a class="rc-btn sm" href="rosters/${encodeURIComponent(p.slug)}/" data-track="evidence_view" data-track-detail="rosterpage:${esc(p.slug)}">Open the full page</a><a class="rc-btn sm" href="${src}.jpg" download data-track="evidence_view" data-track-detail="breakdown:${esc(p.slug)}">Download image</a></div>
     </section>`;
   }
 

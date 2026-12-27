@@ -9,6 +9,7 @@ Writes (between <!--seo:NAME--> ... <!--/seo:NAME--> markers):
   colleges.html level counts + every program by state, linked to its athletics site (seo:colleges)
   sitemap.xml   core pages + the players/ list pages + every player, each with <lastmod>
   players/      class and position list pages (tools/build_list_pages.py, called from build())
+  rosters/      one page per school roster breakdown + a hub (tools/build_rosters.py, called from build())
 
 Run on its own (python3 tools/build_seo_static.py) or via tools/build_stubs.py, which calls build().
 Data comes from Supabase with the public anon key (published / non-hidden rows only). If a source
@@ -366,11 +367,21 @@ def build(players, verbose=True):
         lists = list(lists) + build_teams.build(players, verbose=False)
     except Exception as ex:
         print("team pages unchanged:", ex, file=sys.stderr)
+    try:  # rosters/ pages, one per school roster breakdown (tools/build_rosters.py), also go in the sitemap
+        import build_rosters
+        lists = list(lists) + build_rosters.build(verbose=False)
+    except Exception as ex:
+        print("roster pages unchanged:", ex, file=sys.stderr)
     s = build_sitemap(players, lists)
     msg = [f"seo: {n} player links on players.html, {s} players and {len(lists)} list pages in sitemap"]
     try:
         programs = rest("programs?select=id,slug,name,level,state,conference,athletics_url,record_status&order=name.asc,id.asc")
         msg.append(f"{build_colleges(programs)} programs on colleges.html")
+        try:  # build_colleges rewrote the program index: put the roster page links back
+            import build_rosters
+            build_rosters.link_colleges(build_rosters.schools())
+        except Exception as ex:
+            print("roster links on colleges.html unchanged:", ex, file=sys.stderr)
         msg.append(f"{build_camps({p['id']: p for p in programs})} camps on camps.html")
     except Exception as ex:  # leave the old blocks as they were
         msg.append(f"camps/colleges unchanged ({ex})")

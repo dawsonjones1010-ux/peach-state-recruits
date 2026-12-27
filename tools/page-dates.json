@@ -28,8 +28,8 @@
 "key": "7b0ed25b7e4a31b1"
 },
 "colleges.html": {
-"date": "2026-12-18",
-"key": "7b5ed7225299eb8f"
+"date": "2026-12-27",
+"key": "dff36c5de4b65ca8"
 },
 "email-coach.html": {
 "date": "2026-12-23",
@@ -470,6 +470,962 @@
 "recruiting-roadmap.html": {
 "date": "2026-12-23",
 "key": "46ec857463b5311e"
+},
+"rosters/abilene-christian-university/index.html": {
+"date": "2026-12-27",
+"key": "ef0a9b6876a5cd15"
+},
+"rosters/alabama-a-and-m-university/index.html": {
+"date": "2026-12-27",
+"key": "729e955efc32fba8"
+},
+"rosters/alcorn-state-university/index.html": {
+"date": "2026-12-27",
+"key": "15bde3ac730f7794"
+},
+"rosters/appalachian-state-university/index.html": {
+"date": "2026-12-27",
+"key": "774fc9ee03c29221"
+},
+"rosters/arkansas-state-university/index.html": {
+"date": "2026-12-27",
+"key": "19355f013c4fe99d"
+},
+"rosters/auburn-university/index.html": {
+"date": "2026-12-27",
+"key": "6bde62ef78a43724"
+},
+"rosters/austin-peay-state-university/index.html": {
+"date": "2026-12-27",
+"key": "d48eb388e845e9be"
+},
+"rosters/ball-state-university/index.html": {
+"date": "2026-12-27",
+"key": "ab9cceac46b043e4"
+},
+"rosters/bellarmine-university/index.html": {
+"date": "2026-12-27",
+"key": "b6ba943a8ccd8d8b"
+},
+"rosters/belmont-university/index.html": {
+"date": "2026-12-27",
+"key": "f282056dad0f511f"
+},
+"rosters/binghamton-university/index.html": {
+"date": "2026-12-27",
+"key": "4ac45455afb69853"
+},
+"rosters/boston-college/index.html": {
+"date": "2026-12-27",
+"key": "d3da1029645d3bae"
+},
+"rosters/brown-university/index.html": {
+"date": "2026-12-27",
+"key": "c87366ca3ceed750"
+},
+"rosters/bryant-university/index.html": {
+"date": "2026-12-27",
+"key": "856761e514f592b9"
+},
+"rosters/butler-university/index.html": {
+"date": "2026-12-27",
+"key": "a82114e2fdd65bac"
+},
+"rosters/cal-poly-san-luis-obispo/index.html": {
+"date": "2026-12-27",
+"key": "bb2c13e6d5c71246"
+},
+"rosters/cal-state-bakersfield/index.html": {
+"date": "2026-12-27",
+"key": "b3e4bc4e5a0ec785"
+},
+"rosters/cal-state-fullerton/index.html": {
+"date": "2026-12-27",
+"key": "8c156bb470b8c64b"
+},
+"rosters/cal-state-northridge/index.html": {
+"date": "2026-12-27",
+"key": "8fc8c92db986fb13"
+},
+"rosters/california-baptist-university/index.html": {
+"date": "2026-12-27",
+"key": "9bbfa20b5f4743f8"
+},
+"rosters/campbell-university/index.html": {
+"date": "2026-12-27",
+"key": "bb5405828a61e53f"
+},
+"rosters/canisius-university/index.html": {
+"date": "2026-12-27",
+"key": "9e1a817ce63b70f8"
+},
+"rosters/central-michigan-university/index.html": {
+"date": "2026-12-27",
+"key": "6e6035976416c606"
+},
+"rosters/charleston-southern-university/index.html": {
+"date": "2026-12-27",
+"key": "b06aa8e093fa6e3c"
+},
+"rosters/clemson-university/index.html": {
+"date": "2026-12-27",
+"key": "ac16206820f48601"
+},
+"rosters/coastal-carolina-university/index.html": {
+"date": "2026-12-27",
+"key": "0ea5119552a417db"
+},
+"rosters/college-of-charleston/index.html": {
+"date": "2026-12-27",
+"key": "26dc1c0e073ef8e1"
+},
+"rosters/creighton-university/index.html": {
+"date": "2026-12-27",
+"key": "7ad38e72d1c18f03"
+},
+"rosters/davidson-college/index.html": {
+"date": "2026-12-27",
+"key": "44463be0792c3e50"
+},
+"rosters/duke-university/index.html": {
+"date": "2026-12-27",
+"key": "f759a45b9e0026b0"
+},
+"rosters/east-carolina-university/index.html": {
+"date": "2026-12-27",
+"key": "e0c247f65b616ab6"
+},
+"rosters/east-tennessee-state-university/index.html": {
+"date": "2026-12-27",
+"key": "268b51fd6d31e5e2"
+},
+"rosters/eastern-illinois-university/index.html": {
+"date": "2026-12-27",
+"key": "27421460e187e4fa"
+},
+"rosters/eastern-kentucky-university/index.html": {
+"date": "2026-12-27",
+"key": "dc60287f7bed0685"
+},
+"rosters/eastern-michigan-university/index.html": {
+"date": "2026-12-27",
+"key": "3b59d36da7bc585c"
+},
+"rosters/elon-university/index.html": {
+"date": "2026-12-27",
+"key": "776b2ee6865fa4ec"
+},
+"rosters/fairfield-university/index.html": {
+"date": "2026-12-27",
+"key": "8dd7a71dc6f8b345"
+},
+"rosters/fairleigh-dickinson-university/index.html": {
+"date": "2026-12-27",
+"key": "58f3883136f57a42"
+},
+"rosters/florida-atlantic-university/index.html": {
+"date": "2026-12-27",
+"key": "0021cf4c5fe6db39"
+},
+"rosters/florida-gulf-coast-university/index.html": {
+"date": "2026-12-27",
+"key": "78cfaeada31b1aff"
+},
+"rosters/florida-international-university/index.html": {
+"date": "2026-12-27",
+"key": "f9a96f461d6d7b00"
+},
+"rosters/florida-state-university/index.html": {
+"date": "2026-12-27",
+"key": "aefac39e065e6445"
+},
+"rosters/fordham-university/index.html": {
+"date": "2026-12-27",
+"key": "fa6a5dbaa50434c4"
+},
+"rosters/fresno-state/index.html": {
+"date": "2026-12-27",
+"key": "2494a2e9f93c9d20"
+},
+"rosters/gardner-webb-university/index.html": {
+"date": "2026-12-27",
+"key": "9c758c0ad0284f87"
+},
+"rosters/georgetown-university/index.html": {
+"date": "2026-12-27",
+"key": "9eca90ca35e9c79f"
+},
+"rosters/georgia-institute-of-technology/index.html": {
+"date": "2026-12-27",
+"key": "c30dff41c919be3b"
+},
+"rosters/georgia-southern-university/index.html": {
+"date": "2026-12-27",
+"key": "71e2b0e304e74afb"
+},
+"rosters/georgia-state-university/index.html": {
+"date": "2026-12-27",
+"key": "cc6f1b94d72436ca"
+},
+"rosters/gonzaga-university/index.html": {
+"date": "2026-12-27",
+"key": "57f1ebf7b4ce0d19"
+},
+"rosters/grand-canyon-university/index.html": {
+"date": "2026-12-27",
+"key": "9aeed616ae338496"
+},
+"rosters/high-point-university/index.html": {
+"date": "2026-12-27",
+"key": "c817a105638b562a"
+},
+"rosters/hofstra-university/index.html": {
+"date": "2026-12-27",
+"key": "c67641522540716b"
+},
+"rosters/houston-christian-university/index.html": {
+"date": "2026-12-27",
+"key": "e26ba3f6c87cb467"
+},
+"rosters/illinois-state-university/index.html": {
+"date": "2026-12-27",
+"key": "66248e5f2be3d1d5"
+},
+"rosters/index.html": {
+"date": "2026-12-27",
+"key": "04064194866d1f85"
+},
+"rosters/indiana-university-bloomington/index.html": {
+"date": "2026-12-27",
+"key": "e4bae8bd7a87ae49"
+},
+"rosters/iona-university/index.html": {
+"date": "2026-12-27",
+"key": "33a6b7d2b0582305"
+},
+"rosters/jacksonville-state-university/index.html": {
+"date": "2026-12-27",
+"key": "0b9db4fed279bdd7"
+},
+"rosters/jacksonville-university/index.html": {
+"date": "2026-12-27",
+"key": "1416ddceb246049a"
+},
+"rosters/james-madison-university/index.html": {
+"date": "2026-12-27",
+"key": "4e2c7c0a6bf72a0b"
+},
+"rosters/kansas-state-university/index.html": {
+"date": "2026-12-27",
+"key": "3304ec226aa49534"
+},
+"rosters/kent-state-university/index.html": {
+"date": "2026-12-27",
+"key": "0063e74e4cef2d27"
+},
+"rosters/lafayette-college/index.html": {
+"date": "2026-12-27",
+"key": "f53f2789b5e14a17"
+},
+"rosters/le-moyne-college/index.html": {
+"date": "2026-12-27",
+"key": "6a2c8c74bba97444"
+},
+"rosters/liberty-university/index.html": {
+"date": "2026-12-27",
+"key": "4e71f5fc98d5022e"
+},
+"rosters/lindenwood-university/index.html": {
+"date": "2026-12-27",
+"key": "0b90cc3efe4cf718"
+},
+"rosters/lipscomb-university/index.html": {
+"date": "2026-12-27",
+"key": "77de547808d92e2d"
+},
+"rosters/longwood-university/index.html": {
+"date": "2026-12-27",
+"key": "34c207887930cbce"
+},
+"rosters/louisiana-state-university/index.html": {
+"date": "2026-12-27",
+"key": "4a04613bdf2416c4"
+},
+"rosters/louisiana-tech-university/index.html": {
+"date": "2026-12-27",
+"key": "2ab2f70fde5bc6c1"
+},
+"rosters/loyola-marymount-university/index.html": {
+"date": "2026-12-27",
+"key": "281cf88f6d762f39"
+},
+"rosters/manhattan-university/index.html": {
+"date": "2026-12-27",
+"key": "efa0d82c394864df"
+},
+"rosters/marist-university/index.html": {
+"date": "2026-12-27",
+"key": "9ad1992c1d23bc0c"
+},
+"rosters/marshall-university/index.html": {
+"date": "2026-12-27",
+"key": "3b85f4532307ceaf"
+},
+"rosters/mcneese-state-university/index.html": {
+"date": "2026-12-27",
+"key": "87f003de8a11d7ee"
+},
+"rosters/mercer-university/index.html": {
+"date": "2026-12-27",
+"key": "c33453fde1061be4"
+},
+"rosters/merrimack-college/index.html": {
+"date": "2026-12-27",
+"key": "5c59298bdae4e520"
+},
+"rosters/miami-university/index.html": {
+"date": "2026-12-27",
+"key": "08230f78bb5af3fe"
+},
+"rosters/michigan-state-university/index.html": {
+"date": "2026-12-27",
+"key": "bdbaf71bc80cee6a"
+},
+"rosters/middle-tennessee-state-university/index.html": {
+"date": "2026-12-27",
+"key": "24dd8c53e2361f24"
+},
+"rosters/mississippi-state-university/index.html": {
+"date": "2026-12-27",
+"key": "2998a650bf11054a"
+},
+"rosters/missouri-state-university/index.html": {
+"date": "2026-12-27",
+"key": "da85172fcbce11e1"
+},
+"rosters/morehead-state-university/index.html": {
+"date": "2026-12-27",
+"key": "32f348a78a45f94e"
+},
+"rosters/mount-st-mary-s-university/index.html": {
+"date": "2026-12-27",
+"key": "f9674733ffc68e74"
+},
+"rosters/murray-state-university/index.html": {
+"date": "2026-12-27",
+"key": "dfd4af1aafe86de5"
+},
+"rosters/new-jersey-institute-of-technology/index.html": {
+"date": "2026-12-27",
+"key": "e338ada4745d7175"
+},
+"rosters/new-mexico-state-university/index.html": {
+"date": "2026-12-27",
+"key": "3800d5654ab23dd1"
+},
+"rosters/niagara-university/index.html": {
+"date": "2026-12-27",
+"key": "49891bf95f880d67"
+},
+"rosters/nicholls-state-university/index.html": {
+"date": "2026-12-27",
+"key": "bfc473878f84968d"
+},
+"rosters/north-carolina-a-and-t-state-university/index.html": {
+"date": "2026-12-27",
+"key": "5e5a0fa9321a449e"
+},
+"rosters/north-carolina-state-university/index.html": {
+"date": "2026-12-27",
+"key": "a2486e2baf218527"
+},
+"rosters/north-dakota-state-university/index.html": {
+"date": "2026-12-27",
+"key": "2b32843d3bd711e5"
+},
+"rosters/northeastern-university/index.html": {
+"date": "2026-12-27",
+"key": "9ffa7ef9b041cbd8"
+},
+"rosters/northern-illinois-university/index.html": {
+"date": "2026-12-27",
+"key": "6d5fb929ef7b22a2"
+},
+"rosters/northern-kentucky-university/index.html": {
+"date": "2026-12-27",
+"key": "bbbc441cde3addeb"
+},
+"rosters/northwestern-university/index.html": {
+"date": "2026-12-27",
+"key": "0e35b3bf76f152d7"
+},
+"rosters/oakland-university/index.html": {
+"date": "2026-12-27",
+"key": "65d2cbe968bae9b1"
+},
+"rosters/ohio-state-university/index.html": {
+"date": "2026-12-27",
+"key": "6befbf4a9bf46bd6"
+},
+"rosters/ohio-university/index.html": {
+"date": "2026-12-27",
+"key": "40c31c882dec619f"
+},
+"rosters/oral-roberts-university/index.html": {
+"date": "2026-12-27",
+"key": "4b116541bffedcb1"
+},
+"rosters/oregon-state-university/index.html": {
+"date": "2026-12-27",
+"key": "e0a28c9357d8f3aa"
+},
+"rosters/penn-state-university/index.html": {
+"date": "2026-12-27",
+"key": "ee86190a08dbc40a"
+},
+"rosters/pepperdine-university/index.html": {
+"date": "2026-12-27",
+"key": "138fddad8b19a18a"
+},
+"rosters/presbyterian-college/index.html": {
+"date": "2026-12-27",
+"key": "9a23a6b1ba6dd1a8"
+},
+"rosters/purdue-university/index.html": {
+"date": "2026-12-27",
+"key": "dc68c90dcdfa50f1"
+},
+"rosters/radford-university/index.html": {
+"date": "2026-12-27",
+"key": "892a990f31491ffc"
+},
+"rosters/rice-university/index.html": {
+"date": "2026-12-27",
+"key": "6c9cc6c146d29a51"
+},
+"rosters/rider-university/index.html": {
+"date": "2026-12-27",
+"key": "fe25c4a11fb94c02"
+},
+"rosters/rutgers-university/index.html": {
+"date": "2026-12-27",
+"key": "4765614f59199a5b"
+},
+"rosters/sacramento-state/index.html": {
+"date": "2026-12-27",
+"key": "24e800f8bf47e9bb"
+},
+"rosters/saint-joseph-s-university/index.html": {
+"date": "2026-12-27",
+"key": "94ec8f4cdc6fd5ae"
+},
+"rosters/saint-louis-university/index.html": {
+"date": "2026-12-27",
+"key": "53d11864008c1e2c"
+},
+"rosters/saint-mary-s-college-of-california/index.html": {
+"date": "2026-12-27",
+"key": "1c5496853df26dd9"
+},
+"rosters/sam-houston-state-university/index.html": {
+"date": "2026-12-27",
+"key": "0f6ea2e037114590"
+},
+"rosters/samford-university/index.html": {
+"date": "2026-12-27",
+"key": "ae9acf30d9105254"
+},
+"rosters/san-diego-state-university/index.html": {
+"date": "2026-12-27",
+"key": "9868e4725cb4cd95"
+},
+"rosters/san-jose-state-university/index.html": {
+"date": "2026-12-27",
+"key": "edf6f9986532f317"
+},
+"rosters/santa-clara-university/index.html": {
+"date": "2026-12-27",
+"key": "9ba79dde603e0892"
+},
+"rosters/seattle-university/index.html": {
+"date": "2026-12-27",
+"key": "b423045784733fe4"
+},
+"rosters/seton-hall-university/index.html": {
+"date": "2026-12-27",
+"key": "607d787e42f5b781"
+},
+"rosters/siena-university/index.html": {
+"date": "2026-12-27",
+"key": "ce50d68829209df9"
+},
+"rosters/south-dakota-state-university/index.html": {
+"date": "2026-12-27",
+"key": "7832ff194ec1d361"
+},
+"rosters/southeast-missouri-state-university/index.html": {
+"date": "2026-12-27",
+"key": "2986b0aa860e87e8"
+},
+"rosters/southeastern-louisiana-university/index.html": {
+"date": "2026-12-27",
+"key": "91acdf7e91b51fcc"
+},
+"rosters/southern-illinois-university-edwardsville/index.html": {
+"date": "2026-12-27",
+"key": "7e357373f3dfffce"
+},
+"rosters/st-bonaventure-university/index.html": {
+"date": "2026-12-27",
+"key": "d99b05beee08ee78"
+},
+"rosters/st-john-s-university/index.html": {
+"date": "2026-12-27",
+"key": "acfa6f941e281ce7"
+},
+"rosters/stanford-university/index.html": {
+"date": "2026-12-27",
+"key": "499eacd84130fa4d"
+},
+"rosters/stetson-university/index.html": {
+"date": "2026-12-27",
+"key": "f0070077bf389c2a"
+},
+"rosters/stony-brook-university/index.html": {
+"date": "2026-12-27",
+"key": "75fa657cb8838666"
+},
+"rosters/tennessee-tech-university/index.html": {
+"date": "2026-12-27",
+"key": "1946d5e1da2a3598"
+},
+"rosters/texas-a-and-m-university-corpus-christi/index.html": {
+"date": "2026-12-27",
+"key": "6f079f3df4f9037f"
+},
+"rosters/texas-christian-university/index.html": {
+"date": "2026-12-27",
+"key": "2e8f05e62d5b933c"
+},
+"rosters/texas-state-university/index.html": {
+"date": "2026-12-27",
+"key": "38c600ae84d3ebb7"
+},
+"rosters/texas-tech-university/index.html": {
+"date": "2026-12-27",
+"key": "61f62c8205cda1da"
+},
+"rosters/the-citadel/index.html": {
+"date": "2026-12-27",
+"key": "6420460e96fdd2c5"
+},
+"rosters/towson-university/index.html": {
+"date": "2026-12-27",
+"key": "e875fe7795ee57a6"
+},
+"rosters/troy-university/index.html": {
+"date": "2026-12-27",
+"key": "c0b875d35f3f7c77"
+},
+"rosters/tulane-university/index.html": {
+"date": "2026-12-27",
+"key": "8ea1fcf2479c5b13"
+},
+"rosters/uc-davis/index.html": {
+"date": "2026-12-27",
+"key": "aff1d9f42401b553"
+},
+"rosters/uc-irvine/index.html": {
+"date": "2026-12-27",
+"key": "ac0f06761bfa8c13"
+},
+"rosters/uc-san-diego/index.html": {
+"date": "2026-12-27",
+"key": "5cef6f8639c3df3c"
+},
+"rosters/uc-santa-barbara/index.html": {
+"date": "2026-12-27",
+"key": "c92f898ae3817be6"
+},
+"rosters/unc-wilmington/index.html": {
+"date": "2026-12-27",
+"key": "a8271987a3185adc"
+},
+"rosters/united-states-military-academy/index.html": {
+"date": "2026-12-27",
+"key": "6f6665d181b3908b"
+},
+"rosters/united-states-naval-academy/index.html": {
+"date": "2026-12-27",
+"key": "065e3aa6982fa3e2"
+},
+"rosters/university-of-akron/index.html": {
+"date": "2026-12-27",
+"key": "2caa29134ab5b212"
+},
+"rosters/university-of-alabama-at-birmingham/index.html": {
+"date": "2026-12-27",
+"key": "3a5156a0963c8271"
+},
+"rosters/university-of-arizona/index.html": {
+"date": "2026-12-27",
+"key": "988b259b9383867c"
+},
+"rosters/university-of-arkansas-at-little-rock/index.html": {
+"date": "2026-12-27",
+"key": "71fa734cc7e09f89"
+},
+"rosters/university-of-california-berkeley/index.html": {
+"date": "2026-12-27",
+"key": "ad8ced1d97886471"
+},
+"rosters/university-of-california-los-angeles/index.html": {
+"date": "2026-12-27",
+"key": "c7202662bc9755d5"
+},
+"rosters/university-of-central-arkansas/index.html": {
+"date": "2026-12-27",
+"key": "c9e6da529c032492"
+},
+"rosters/university-of-central-florida/index.html": {
+"date": "2026-12-27",
+"key": "557b45d928b9d5e7"
+},
+"rosters/university-of-cincinnati/index.html": {
+"date": "2026-12-27",
+"key": "3efbd41fab643986"
+},
+"rosters/university-of-connecticut/index.html": {
+"date": "2026-12-27",
+"key": "39943f6de08ac281"
+},
+"rosters/university-of-dayton/index.html": {
+"date": "2026-12-27",
+"key": "1a04e3239339e191"
+},
+"rosters/university-of-delaware/index.html": {
+"date": "2026-12-27",
+"key": "56dd845e402cd64e"
+},
+"rosters/university-of-evansville/index.html": {
+"date": "2026-12-27",
+"key": "d2a82eaf749002fb"
+},
+"rosters/university-of-florida/index.html": {
+"date": "2026-12-27",
+"key": "ed1902a8817e3b71"
+},
+"rosters/university-of-georgia/index.html": {
+"date": "2026-12-27",
+"key": "367c790f09787245"
+},
+"rosters/university-of-hawaii-at-manoa/index.html": {
+"date": "2026-12-27",
+"key": "5e2818148046dcf9"
+},
+"rosters/university-of-houston/index.html": {
+"date": "2026-12-27",
+"key": "a6c0be5c7b8edc2d"
+},
+"rosters/university-of-illinois-chicago/index.html": {
+"date": "2026-12-27",
+"key": "aa390165a868db61"
+},
+"rosters/university-of-illinois-urbana-champaign/index.html": {
+"date": "2026-12-27",
+"key": "3e5c15d105a3fdf3"
+},
+"rosters/university-of-iowa/index.html": {
+"date": "2026-12-27",
+"key": "da75299e87449cc1"
+},
+"rosters/university-of-kansas/index.html": {
+"date": "2026-12-27",
+"key": "5566b56e0e85f76d"
+},
+"rosters/university-of-kentucky/index.html": {
+"date": "2026-12-27",
+"key": "a51088f6549de9e7"
+},
+"rosters/university-of-louisiana-at-lafayette/index.html": {
+"date": "2026-12-27",
+"key": "afe6310a39d2f98d"
+},
+"rosters/university-of-louisiana-at-monroe/index.html": {
+"date": "2026-12-27",
+"key": "5b664eea9b207c61"
+},
+"rosters/university-of-maine/index.html": {
+"date": "2026-12-27",
+"key": "c53a19404278d541"
+},
+"rosters/university-of-maryland-baltimore-county/index.html": {
+"date": "2026-12-27",
+"key": "0456a25fbe51066e"
+},
+"rosters/university-of-maryland-college-park/index.html": {
+"date": "2026-12-27",
+"key": "9608192ef4809add"
+},
+"rosters/university-of-maryland-eastern-shore/index.html": {
+"date": "2026-12-27",
+"key": "ccafce4cb3baa410"
+},
+"rosters/university-of-massachusetts-amherst/index.html": {
+"date": "2026-12-27",
+"key": "9214c300a1079b36"
+},
+"rosters/university-of-massachusetts-lowell/index.html": {
+"date": "2026-12-27",
+"key": "1a4809c082b8f57e"
+},
+"rosters/university-of-memphis/index.html": {
+"date": "2026-12-27",
+"key": "edf9af855db4bc07"
+},
+"rosters/university-of-miami/index.html": {
+"date": "2026-12-27",
+"key": "d6f7e97c80faf419"
+},
+"rosters/university-of-michigan/index.html": {
+"date": "2026-12-27",
+"key": "14b85479f0357f73"
+},
+"rosters/university-of-minnesota/index.html": {
+"date": "2026-12-27",
+"key": "bf3483e4b1a55a6c"
+},
+"rosters/university-of-mississippi/index.html": {
+"date": "2026-12-27",
+"key": "acd89f48179e4879"
+},
+"rosters/university-of-missouri/index.html": {
+"date": "2026-12-27",
+"key": "e4601a244bfb353d"
+},
+"rosters/university-of-nebraska-lincoln/index.html": {
+"date": "2026-12-27",
+"key": "6371ee99ce26ccce"
+},
+"rosters/university-of-nebraska-omaha/index.html": {
+"date": "2026-12-27",
+"key": "189bf70eaa9e4cf8"
+},
+"rosters/university-of-nevada-las-vegas/index.html": {
+"date": "2026-12-27",
+"key": "0eec18837c789ad5"
+},
+"rosters/university-of-nevada-reno/index.html": {
+"date": "2026-12-27",
+"key": "7996d763920d96a1"
+},
+"rosters/university-of-new-mexico/index.html": {
+"date": "2026-12-27",
+"key": "a9327e656d002047"
+},
+"rosters/university-of-new-orleans/index.html": {
+"date": "2026-12-27",
+"key": "ab5b133f7572f604"
+},
+"rosters/university-of-north-carolina-at-asheville/index.html": {
+"date": "2026-12-27",
+"key": "74819c23fef65904"
+},
+"rosters/university-of-north-carolina-at-chapel-hill/index.html": {
+"date": "2026-12-27",
+"key": "41cda86e9b7c10ce"
+},
+"rosters/university-of-north-carolina-at-charlotte/index.html": {
+"date": "2026-12-27",
+"key": "424e8a85afe41265"
+},
+"rosters/university-of-north-florida/index.html": {
+"date": "2026-12-27",
+"key": "97071725eb555f85"
+},
+"rosters/university-of-oklahoma/index.html": {
+"date": "2026-12-27",
+"key": "cb2935b5ae68b7c8"
+},
+"rosters/university-of-pennsylvania/index.html": {
+"date": "2026-12-27",
+"key": "80aa84bc1946270c"
+},
+"rosters/university-of-pittsburgh/index.html": {
+"date": "2026-12-27",
+"key": "85949275e6f693a7"
+},
+"rosters/university-of-rhode-island/index.html": {
+"date": "2026-12-27",
+"key": "4c26fb7f8838f9bf"
+},
+"rosters/university-of-san-diego/index.html": {
+"date": "2026-12-27",
+"key": "7afaacefc72ccbba"
+},
+"rosters/university-of-san-francisco/index.html": {
+"date": "2026-12-27",
+"key": "bc71674ee7cdafcc"
+},
+"rosters/university-of-south-alabama/index.html": {
+"date": "2026-12-27",
+"key": "802ff9453e9ffe80"
+},
+"rosters/university-of-south-carolina-upstate/index.html": {
+"date": "2026-12-27",
+"key": "8a736da97ccdee84"
+},
+"rosters/university-of-south-carolina/index.html": {
+"date": "2026-12-27",
+"key": "cc1c117e777ad475"
+},
+"rosters/university-of-south-florida/index.html": {
+"date": "2026-12-27",
+"key": "db1da865782a52cb"
+},
+"rosters/university-of-southern-california/index.html": {
+"date": "2026-12-27",
+"key": "1c3b448205f85985"
+},
+"rosters/university-of-southern-indiana/index.html": {
+"date": "2026-12-27",
+"key": "f2c08164c17f2cb0"
+},
+"rosters/university-of-southern-mississippi/index.html": {
+"date": "2026-12-27",
+"key": "15ecafaf1596a93f"
+},
+"rosters/university-of-st-thomas/index.html": {
+"date": "2026-12-27",
+"key": "de63b4fbecce2f47"
+},
+"rosters/university-of-tennessee-at-martin/index.html": {
+"date": "2026-12-27",
+"key": "875fa66dba056c63"
+},
+"rosters/university-of-tennessee/index.html": {
+"date": "2026-12-27",
+"key": "e604ef19c823f935"
+},
+"rosters/university-of-texas-at-arlington/index.html": {
+"date": "2026-12-27",
+"key": "da2239ab430c3c90"
+},
+"rosters/university-of-texas-at-austin/index.html": {
+"date": "2026-12-27",
+"key": "b74ce31334c2220b"
+},
+"rosters/university-of-texas-rio-grande-valley/index.html": {
+"date": "2026-12-27",
+"key": "a541ea5c9389b647"
+},
+"rosters/university-of-the-incarnate-word/index.html": {
+"date": "2026-12-27",
+"key": "e26a07efa4230af5"
+},
+"rosters/university-of-toledo/index.html": {
+"date": "2026-12-27",
+"key": "537e10e2aae4cbfc"
+},
+"rosters/university-of-utah/index.html": {
+"date": "2026-12-27",
+"key": "2f6eeb3764d7f09d"
+},
+"rosters/university-of-virginia/index.html": {
+"date": "2026-12-27",
+"key": "091b282ac099e3cc"
+},
+"rosters/university-of-washington/index.html": {
+"date": "2026-12-27",
+"key": "e79dbfdee98b4703"
+},
+"rosters/university-of-west-florida/index.html": {
+"date": "2026-12-27",
+"key": "0cdfb7f3373fa27e"
+},
+"rosters/university-of-west-georgia/index.html": {
+"date": "2026-12-27",
+"key": "79280d5c19c8dea3"
+},
+"rosters/university-of-wisconsin-milwaukee/index.html": {
+"date": "2026-12-27",
+"key": "83f38c21e567c4d4"
+},
+"rosters/utah-tech-university/index.html": {
+"date": "2026-12-27",
+"key": "0cc9fa79d623cd85"
+},
+"rosters/utah-valley-university/index.html": {
+"date": "2026-12-27",
+"key": "94c0affd39dd1163"
+},
+"rosters/valparaiso-university/index.html": {
+"date": "2026-12-27",
+"key": "dd935a094309ea06"
+},
+"rosters/villanova-university/index.html": {
+"date": "2026-12-27",
+"key": "e1ce0a04f5caed64"
+},
+"rosters/virginia-commonwealth-university/index.html": {
+"date": "2026-12-27",
+"key": "e4d851ee469ea174"
+},
+"rosters/virginia-military-institute/index.html": {
+"date": "2026-12-27",
+"key": "066f6e3a4bbbe6c6"
+},
+"rosters/virginia-tech/index.html": {
+"date": "2026-12-27",
+"key": "4c57bd4127259c6c"
+},
+"rosters/wake-forest-university/index.html": {
+"date": "2026-12-27",
+"key": "904bd853fe1978ce"
+},
+"rosters/west-virginia-university/index.html": {
+"date": "2026-12-27",
+"key": "39d5a6b1db6ae541"
+},
+"rosters/western-carolina-university/index.html": {
+"date": "2026-12-27",
+"key": "12d2201d3a3ab86c"
+},
+"rosters/western-illinois-university/index.html": {
+"date": "2026-12-27",
+"key": "714ce078bfc39c2e"
+},
+"rosters/western-kentucky-university/index.html": {
+"date": "2026-12-27",
+"key": "3640ac667b992ff2"
+},
+"rosters/western-michigan-university/index.html": {
+"date": "2026-12-27",
+"key": "f501019951430b7a"
+},
+"rosters/wichita-state-university/index.html": {
+"date": "2026-12-27",
+"key": "93c7faebaacd15b8"
+},
+"rosters/william-and-mary/index.html": {
+"date": "2026-12-27",
+"key": "7bd53e7dd804ee85"
+},
+"rosters/winthrop-university/index.html": {
+"date": "2026-12-27",
+"key": "574d9521ea111c3f"
+},
+"rosters/wofford-college/index.html": {
+"date": "2026-12-27",
+"key": "408645076a776ebc"
+},
+"rosters/wright-state-university/index.html": {
+"date": "2026-12-27",
+"key": "cefc3ea41c713bb7"
+},
+"rosters/xavier-university/index.html": {
+"date": "2026-12-27",
+"key": "0ed3c6bf51458968"
 },
 "teams/index.html": {
 "date": "2026-12-10",
