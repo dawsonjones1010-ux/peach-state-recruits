@@ -2,7 +2,7 @@
 # Pure Pillow (no browser), so slides render the same on any machine. Fonts (SIL OFL) are in tools/fonts.
 # Used by tools/roster-post/carousel.py and tools/commits-roundup/make_slides.py.
 import math, os, re
-from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
+from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops, ImageOps
 
 W, H = 1080, 1350
 M = 72                      # side margin
@@ -234,3 +234,25 @@ def text_shadow(im, x, y, s, font, radius=16, alpha=170, track=0.0):
     lay = Image.new('L', im.size, 0); text(ImageDraw.Draw(lay), x, y, s, font, 255, track=track)
     lay = lay.filter(ImageFilter.GaussianBlur(radius)).point(lambda v: min(255, int(v * alpha / 255 * 1.6)))
     im.paste(Image.new('RGBA', im.size, NAVY), (0, 0), lay)
+
+def headshot_circle(im, path, cx, cy, d, ring=CREAM, ring_w=10, mode='photo', focus=(0.5, 0.38), accent=None):
+    """Round player photo (or college logo) with a light ring and soft shadow, centered at (cx, cy), diameter d.
+    mode 'photo' fills the circle with the photo; mode 'logo' centers the logo on its own background color."""
+    src = Image.open(path).convert('RGB')
+    if mode == 'photo':
+        face = ImageOps.fit(src, (d, d), Image.LANCZOS, centering=focus)
+    else:
+        bg = src.getpixel((2, 2)); face = Image.new('RGB', (d, d), bg)
+        s = min(d * 0.74 / src.width, d * 0.74 / src.height)
+        lg = src.resize((max(1, int(src.width * s)), max(1, int(src.height * s))), Image.LANCZOS)
+        face.paste(lg, ((d - lg.width) // 2, (d - lg.height) // 2))
+    D = d + 2 * ring_w; pad = 40
+    sh = Image.new('L', (D + 2 * pad, D + 2 * pad), 0); ImageDraw.Draw(sh).ellipse((pad, pad + 10, pad + D, pad + D + 10), fill=170)
+    sh = sh.filter(ImageFilter.GaussianBlur(18))
+    im.paste(Image.new('RGBA', sh.size, NAVY), (cx - D // 2 - pad, cy - D // 2 - pad), sh)
+    lay = Image.new('RGBA', (D, D), (0, 0, 0, 0)); ld = ImageDraw.Draw(lay)
+    if accent: ld.ellipse((0, 0, D - 1, D - 1), fill=accent[:3] + (255,)); ld.ellipse((4, 4, D - 5, D - 5), fill=ring[:3] + (255,))
+    else: ld.ellipse((0, 0, D - 1, D - 1), fill=ring[:3] + (255,))
+    m = Image.new('L', (d * 4, d * 4), 0); ImageDraw.Draw(m).ellipse((0, 0, d * 4 - 1, d * 4 - 1), fill=255)
+    lay.paste(face, (ring_w, ring_w), m.resize((d, d), Image.LANCZOS))
+    im.alpha_composite(lay, (cx - D // 2, cy - D // 2))

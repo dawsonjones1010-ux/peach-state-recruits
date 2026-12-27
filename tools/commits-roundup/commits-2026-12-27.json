@@ -13,7 +13,9 @@
    "hs": "Grayson",
    "date_long": "Dec 21, 2026",
    "source": "Prep Baseball Report profile",
-   "college_color": "#C8102E"
+   "college_color": "#C8102E",
+   "headshot_credit": "Prep Baseball Report",
+   "college_logo": "/mnt/project-files/peach-state/commits-roundup/logos/clark-atlanta.jpg"
   },
   {
    "name": "Brady Fountain",
@@ -26,7 +28,8 @@
    "source": "Prep Baseball Report profile",
    "college_color": "#005DAA",
    "field": "/mnt/project-files/peach-state/commits-roundup/photos/west-georgia-field.jpg",
-   "field_credit": "uwgathletics.com"
+   "field_credit": "uwgathletics.com",
+   "headshot_credit": "Prep Baseball Report"
   },
   {
    "name": "David Pruitt",
@@ -39,7 +42,9 @@
    "source": "Prep Baseball Report profile",
    "college_color": "#FEB81A",
    "field": "/mnt/project-files/peach-state/commits-roundup/photos/kennesaw-state-field.jpg",
-   "field_credit": "ksuowls.com"
+   "field_credit": "ksuowls.com",
+   "headshot_credit": "Prep Baseball Report",
+   "college_logo": "/mnt/project-files/peach-state/commits-roundup/logos/kennesaw-state-logo.png"
   },
   {
    "name": "Braxton Chandler",
@@ -52,7 +57,8 @@
    "source": "Prep Baseball Report profile",
    "college_color": "#043985",
    "field": "/mnt/project-files/peach-state/commits-roundup/photos/shorter-field.jpg",
-   "field_credit": "goshorterhawks.com"
+   "field_credit": "goshorterhawks.com",
+   "headshot_credit": "Prep Baseball Report"
   },
   {
    "name": "Jackson Bryan",
@@ -65,7 +71,8 @@
    "source": "Prep Baseball Report profile",
    "college_color": "#522E90",
    "field": "/mnt/project-files/peach-state/commits-roundup/photos/young-harris-field.jpg",
-   "field_credit": "yhcathletics.com"
+   "field_credit": "yhcathletics.com",
+   "headshot_credit": "Prep Baseball Report"
   },
   {
    "name": "Rhian Moore",
@@ -76,8 +83,11 @@
    "hs": "North Gwinnett",
    "date_long": "Dec 14, 2026",
    "source": "Prep Baseball Report profile",
-   "college_color": "#0039A6"
+   "college_color": "#0039A6",
+   "headshot_credit": "Prep Baseball Report",
+   "college_logo": "/mnt/project-files/peach-state/commits-roundup/logos/albany-state.jpg"
   }
  ],
- "sources_line": "Sources: Prep Baseball Report player profiles (commit dates) and Perfect Game recent commitments. Checked Dec 27, 2026."
+ "sources_line": "Sources: Prep Baseball Report player profiles (commit dates) and Perfect Game recent commitments. Checked Dec 27, 2026.",
+ "photos_dir": "/mnt/project-files/peach-state/commits-roundup/photos/players"
 }

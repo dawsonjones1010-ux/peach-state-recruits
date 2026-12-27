@@ -1,7 +1,12 @@
 # Georgia commits roundup carousel, 1080x1350, in the Peach State house style (tools/design/HOUSE-STYLE.md). Pure Pillow.
 # python3 -I make_slides.py commits.json logo.png outdir  ->  01-cover.png, 02-<slug>.png ..., NN-follow.png
 # commits.json: tag, checked, range, range_note, optional sources_line,
-#   commits[{name, slug, college, grad, pos, hs, date_long, source, optional college_color, field, field_credit, field_focus}]
+#   commits[{name, slug, college, grad, pos, hs, date_long, source, optional college_color, field, field_credit, field_focus,
+#            headshot, headshot_credit, headshot_focus, college_logo}]
+# Round photo at the top right of each commit card: commits[].headshot, else <photos_dir>/<slug>.jpg|.jpeg|.png|.webp
+#   (photos_dir in commits.json, relative to it; default ./photos next to commits.json). Drop a family-sent photo there and re-run.
+#   No photo: the college logo (commits[].college_logo) goes in the circle. Photo credits are NOT drawn on the cards:
+#   they are printed and saved to <outdir>/photo-credits.txt for the caption.
 import json, os, sys
 from PIL import Image, ImageDraw
 here = os.path.dirname(os.path.abspath(__file__))
@@ -9,6 +14,7 @@ for p in (os.environ.get('PSR_TOOLS') and os.path.join(os.environ['PSR_TOOLS'], 
     if p and os.path.exists(os.path.join(p, 'psr_style.py')): sys.path.insert(0, p); break
 from psr_style import *  # noqa
 
+JDIR = os.path.dirname(os.path.abspath(sys.argv[1]))
 data = json.load(open(sys.argv[1])); LOGO = sys.argv[2]; OUT = sys.argv[3]; os.makedirs(OUT, exist_ok=True)
 cs = data['commits']; n = len(cs); TOTAL = n + 2; RIGHT = data.get('tag', 'GA commits roundup')
 def top(f, s='H'): return f.getbbox(s, anchor='ls')[1]
@@ -62,7 +68,14 @@ def college_panel(im, col, h=640):
     lay = Image.alpha_composite(lay, shade); lay.putalpha(keep.resize((W, h)))
     out = im.copy(); out.alpha_composite(lay, (0, 0)); return out
 
-no_photo = []
+PHOTOS = os.path.join(JDIR, data.get('photos_dir') or 'photos')
+def find_headshot(c):
+    if c.get('headshot') and os.path.exists(c['headshot']): return c['headshot']
+    for ext in ('jpg', 'jpeg', 'png', 'webp'):
+        p = os.path.join(PHOTOS, f"{c['slug']}.{ext}")
+        if os.path.exists(p): return p
+    return ''
+no_photo = []; no_head = []; head_credits = []; field_credits = []
 for i, c in enumerate(cs):
     name = f"{i + 2:02d}-{c['slug']}.png"
     col = hexc(c.get('college_color') or '#ff8a4c')
@@ -108,10 +121,23 @@ for i, c in enumerate(cs):
         vf = fit(str(val).upper(), 'num', 56, wfrac * sw - (34 if k else 10))
         text(d, px, sy + 118, str(val).upper(), vf, CREAM)
     y = sy + 136
+    # round player photo (or college logo) at the top right, kept clear of the name
+    name_top = min(yf + top(ff), yl + top(lf)) if first else yl + top(lf)
+    hd = 300; hcy = 150 + hd // 2
+    if hcy + hd // 2 + 10 > name_top - 24: hd = max(200, int(name_top - 24 - 10 - 150)); hcy = 150 + hd // 2
+    hs_path = find_headshot(c)
+    if hs_path:
+        headshot_circle(im, hs_path, W - M - 150, hcy, hd, ring=CREAM, accent=col, focus=tuple(c.get('headshot_focus') or (0.5, 0.38)))
+        if c.get('headshot_credit') and c['headshot_credit'] not in head_credits: head_credits.append(c['headshot_credit'])
+    else:
+        no_head.append(c['name'])
+        if c.get('college_logo') and os.path.exists(c['college_logo']):
+            headshot_circle(im, c['college_logo'], W - M - 150, hcy, hd, ring=CREAM, accent=col, mode='logo')
+    if photo and c.get('field_credit') and c['field_credit'] not in field_credits: field_credits.append(c['field_credit'])
+    d = ImageDraw.Draw(im)
     # bottom lines
     by = FOOT_Y - 26
-    credit = f" · Field photo: {c['field_credit']}" if photo and c.get('field_credit') else ''
-    text(d, x, by, f"Committed {c['date_long']} · per {c['source']}{credit}", fit(f"Committed {c['date_long']} · per {c['source']}{credit}", 'bodym', 22, mw), MU_NAVY)
+    text(d, x, by, f"Committed {c['date_long']} · per {c['source']}", fit(f"Committed {c['date_long']} · per {c['source']}", 'bodym', 22, mw), MU_NAVY)
     text(d, x, by - 44, 'KNOW THIS PLAYER? TAG THEM BELOW.', F('hdx', 40), CREAM)
     footer(im, 'navy'); gaps[name] = int(by - 44 - 36 - y)
     save(finish(im, 'navy'), os.path.join(OUT, name))
@@ -141,5 +167,10 @@ f = F('bodym', 22); ls = wrap(srcs, f, W - 2 * M); sy = FOOT_Y - 22 - (len(ls) -
 for k, l in enumerate(ls): text(d, M, sy + k * 29, l, f, MU_NAVY)
 footer(im, 'navy'); gaps[name] = int(sy - 40 - y)
 save(finish(im, 'navy'), os.path.join(OUT, name))
-print(json.dumps({'slides': sorted(gaps), 'gapAboveFooter': gaps, 'noFieldPhoto': no_photo}))
+parts = []
+if head_credits: parts.append('Photos: ' + ', '.join(head_credits) + '.')
+if field_credits: parts.append('Field photos: ' + ', '.join(field_credits) + '.')
+credit_line = ' '.join(parts)
+open(os.path.join(OUT, 'photo-credits.txt'), 'w').write(credit_line + '\n')
+print(json.dumps({'slides': sorted(gaps), 'gapAboveFooter': gaps, 'noFieldPhoto': no_photo, 'noHeadshot': no_head, 'captionCredit': credit_line}))
 if any(g < 0 for g in gaps.values()): print('OVERFLOW: a slide runs into its footer')
