@@ -26,10 +26,12 @@ field_bg.py crops it to 1080x1350, saves out/<slug>/field.jpg (~150 KB) and adds
 then puts it behind the post with a dark overlay and see-through cards, and credits it in the footer.
 No usable photo: skip it; the post keeps the plain dark background.
 
-Daily carousel (4 slides, 1080x1350, made after post.png):
-    NODE_PATH=/opt/npm-tools/node_modules PSR_LOGO=/home/claude/live/repo/images/logo.png \
-      node /home/claude/rpost/carousel.js out/<slug>/post.json out/<slug>/post.png out/<slug>/carousel
--> slide-1.png cover (school + one hook from the data), slide-2.png the full breakdown (post.png),
-   slide-3.png "Do freshmen actually play?" + class by position, slide-4.png "What it means for Georgia recruits"
-   with the group-chat send ask and DM us LEVEL. carousel.json lists the hook and the numbers used; any
-   gapAboveFooter below 0 means a slide overflows. Optional "hook": {"big": "...", "line": "..."} in post.json overrides the cover.
+Daily carousel (4 slides, 1080x1350, house style in tools/design/HOUSE-STYLE.md; Pillow only, no browser needed):
+    PSR_LOGO=/home/claude/live/repo/images/logo.png node /home/claude/rpost/carousel.js out/<slug>/post.json out/<slug>/post.png out/<slug>/carousel
+carousel.js is a thin wrapper that runs carousel.py from the repo (it finds it next to itself, via PSR_TOOLS, or next to PSR_LOGO's repo).
+Same as: python3 -I tools/roster-post/carousel.py out/<slug>/post.json out/<slug>/carousel
+-> slide-1.png cover (school + one hook from the data; field photo behind it as a navy duotone if post.json has "field"),
+   slide-2.png "Who's on the roster" (players, from Georgia, size, how they got here, by position, home states),
+   slide-3.png "Do freshmen play?" + class by position, slide-4.png "What it means for Georgia recruits" with the
+   group-chat send ask and DM us LEVEL. post.png is no longer copied in as a slide. carousel.json lists the hook and the
+   numbers used; any gapAboveFooter below 0 means a slide overflows. Optional "hook": {"big": "...", "line": "..."} in post.json overrides the cover.

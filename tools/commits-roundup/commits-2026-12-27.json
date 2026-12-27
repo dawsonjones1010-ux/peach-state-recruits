@@ -1,0 +1,69 @@
+{
+ "tag": "GA COMMITS ROUNDUP",
+ "checked": "Dec 27, 2026",
+ "range": "Dec 14-27",
+ "range_note": "Holiday weeks are slow, so this covers 2 weeks",
+ "commits": [
+  {
+   "name": "Michael Hambrick III",
+   "slug": "hambrick",
+   "college": "Clark Atlanta",
+   "grad": "2027",
+   "pos": "OF/LHP",
+   "hs": "Grayson",
+   "date_long": "Dec 21, 2026",
+   "source": "Prep Baseball Report profile"
+  },
+  {
+   "name": "Brady Fountain",
+   "slug": "fountain",
+   "college": "West Georgia",
+   "grad": "2028",
+   "pos": "SS/OF",
+   "hs": "Oconee County",
+   "date_long": "Dec 19, 2026",
+   "source": "Prep Baseball Report profile"
+  },
+  {
+   "name": "David Pruitt",
+   "slug": "pruitt",
+   "college": "Kennesaw State",
+   "grad": "2028",
+   "pos": "1B/RHP",
+   "hs": "Haralson County",
+   "date_long": "Dec 19, 2026",
+   "source": "Prep Baseball Report profile"
+  },
+  {
+   "name": "Braxton Chandler",
+   "slug": "chandler",
+   "college": "Shorter",
+   "grad": "2027",
+   "pos": "RHP/OF",
+   "hs": "South Paulding",
+   "date_long": "Dec 18, 2026",
+   "source": "Prep Baseball Report profile"
+  },
+  {
+   "name": "Jackson Bryan",
+   "slug": "bryan",
+   "college": "Young Harris",
+   "grad": "2027",
+   "pos": "C/SS",
+   "hs": "Denmark",
+   "date_long": "Dec 17, 2026",
+   "source": "Prep Baseball Report profile"
+  },
+  {
+   "name": "Rhian Moore",
+   "slug": "moore",
+   "college": "Albany State",
+   "grad": "2027",
+   "pos": "OF/C",
+   "hs": "North Gwinnett",
+   "date_long": "Dec 14, 2026",
+   "source": "Prep Baseball Report profile"
+  }
+ ],
+ "sources_line": "Sources: Prep Baseball Report player profiles (commit dates) and Perfect Game recent commitments. Checked Dec 27, 2026."
+}
