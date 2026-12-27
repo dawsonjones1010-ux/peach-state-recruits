@@ -16,8 +16,8 @@
 "key": "71a486ad4e48f3a7"
 },
 "camps.html": {
-"date": "2026-12-24",
-"key": "e80528813b9959b4"
+"date": "2026-12-26",
+"key": "24d8e6cb160284ca"
 },
 "college-baseball-pitching-velocity.html": {
 "date": "2026-12-23",
@@ -38,6 +38,10 @@
 "faq/index.html": {
 "date": "2026-12-17",
 "key": "6293aed331724181"
+},
+"features/index.html": {
+"date": "2026-12-26",
+"key": "34c0d9596b2a1909"
 },
 "find-my-level.html": {
 "date": "2026-12-23",
@@ -223,6 +227,10 @@
 "date": "2026-12-23",
 "key": "470a548af4af74bb"
 },
+"player/landen-snyder/index.html": {
+"date": "2026-12-26",
+"key": "f752697c3a675ec6"
+},
 "player/landon-schmeelk/index.html": {
 "date": "2026-12-23",
 "key": "f31d85b73ddf0ed3"
@@ -352,12 +360,12 @@
 "key": "d8eb49d4f17c45e3"
 },
 "players.html": {
-"date": "2026-12-25",
-"key": "20c2746901503206"
+"date": "2026-12-26",
+"key": "3cd62c57652ad311"
 },
 "players/catchers/index.html": {
-"date": "2026-12-25",
-"key": "195f38412b5323d0"
+"date": "2026-12-26",
+"key": "f6e4e5f06f81c8c0"
 },
 "players/class-of-2027/index.html": {
 "date": "2026-12-16",
@@ -404,12 +412,12 @@
 "key": "01cc62c37d397b7e"
 },
 "players/class-of-2030/index.html": {
-"date": "2026-12-25",
-"key": "9ce9f764b733a120"
+"date": "2026-12-26",
+"key": "d39e846f02a1e6a1"
 },
 "players/class-of-2030/infielders/index.html": {
-"date": "2026-12-25",
-"key": "3625ad15d51dc5bf"
+"date": "2026-12-26",
+"key": "92f98f9a7438f4ba"
 },
 "players/class-of-2030/outfielders/index.html": {
 "date": "2026-12-25",
@@ -420,44 +428,44 @@
 "key": "0b5fb73f0b378f3f"
 },
 "players/class-of-2031/catchers/index.html": {
-"date": "2026-12-25",
-"key": "a23a02ca6784be61"
+"date": "2026-12-26",
+"key": "2f80cb0bb7f29da6"
 },
 "players/class-of-2031/index.html": {
-"date": "2026-12-25",
-"key": "9085e366f71a94c6"
+"date": "2026-12-26",
+"key": "2e1bc75675aa9f1d"
 },
 "players/class-of-2031/infielders/index.html": {
-"date": "2026-12-25",
-"key": "0a122cc08a5c9f1c"
+"date": "2026-12-26",
+"key": "e8f52cf9e115cfc1"
 },
 "players/class-of-2031/outfielders/index.html": {
 "date": "2026-12-24",
 "key": "85f1cdb8f780b428"
 },
 "players/class-of-2031/pitchers/index.html": {
-"date": "2026-12-25",
-"key": "5952eb9de5b2ce0f"
+"date": "2026-12-26",
+"key": "74fc9f704b9e056d"
 },
 "players/class-of-2032/index.html": {
 "date": "2026-12-24",
 "key": "3353d99998f878a2"
 },
 "players/index.html": {
-"date": "2026-12-25",
-"key": "edf4d76868b488cc"
+"date": "2026-12-26",
+"key": "371d5884fbc3fe7d"
 },
 "players/infielders/index.html": {
-"date": "2026-12-25",
-"key": "d9f7b38bc6a35373"
+"date": "2026-12-26",
+"key": "dadd6c98d1f32249"
 },
 "players/outfielders/index.html": {
 "date": "2026-12-25",
 "key": "ca0cdfbd442e98a8"
 },
 "players/pitchers/index.html": {
-"date": "2026-12-25",
-"key": "91850b0450e80463"
+"date": "2026-12-26",
+"key": "0788fe2a5ffc3955"
 },
 "recruiting-roadmap.html": {
 "date": "2026-12-23",
