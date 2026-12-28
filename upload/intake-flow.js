@@ -11,11 +11,15 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
 
-  const DETAIL_KEYS = [
+  // Keys save_order_intake_upload accepts in p_details. The live function (and
+  // 20261215_order_intake_save_before_files.sql) stops at source; ref_username is
+  // insert-only and must not be sent on a same-tab retry.
+  const SAVE_DETAIL_KEYS = [
     "package", "buyer_name", "buyer_email", "buyer_phone", "player_name", "grad_year",
     "position", "school", "team", "location", "height", "weight", "player_instagram",
-    "stats", "clip_links", "notes", "parent_ok", "metrics", "additional_info", "source", "ref_username"
+    "stats", "clip_links", "notes", "parent_ok", "metrics", "additional_info", "source"
   ];
+  const DETAIL_KEYS = SAVE_DETAIL_KEYS.concat(["ref_username"]);
 
   // Optional height (feet + inches selects) and weight (lbs) from the upload pages.
   // Returns the strings saved to order_intake ("6'1\"" and "175"), or an error and the field to fix.
@@ -92,12 +96,20 @@
     });
   }
 
-  function detailsFromRow(row) {
+  function pickKeys(row, keys) {
     const out = {};
-    DETAIL_KEYS.forEach(k => {
+    keys.forEach(k => {
       if (row && Object.prototype.hasOwnProperty.call(row, k)) out[k] = row[k];
     });
     return out;
+  }
+
+  function detailsFromRow(row) {
+    return pickKeys(row, DETAIL_KEYS);
+  }
+
+  function saveDetailsFromRow(row) {
+    return pickKeys(row, SAVE_DETAIL_KEYS);
   }
 
   function storageSession(storage, key) {
@@ -127,7 +139,7 @@
     if (patch.files) args.p_files = patch.files;
     if (patch.cover) args.p_cover_file = patch.cover;
     if (patch.upload_state) args.p_upload_state = patch.upload_state;
-    if (patch.details) args.p_details = patch.details;
+    if (patch.details) args.p_details = saveDetailsFromRow(patch.details);
     const { error } = await sb.rpc("save_order_intake_upload", args);
     if (error) {
       const wrapped = new Error(error.message || "Couldn't save your details.");
@@ -141,7 +153,7 @@
     const saved = session.load();
     if (validSaved(saved)) {
       try {
-        await recordProgress(sb, saved, { upload_state: "uploading", details: details });
+        await recordProgress(sb, saved, { upload_state: "uploading", details: saveDetailsFromRow(row) });
         return { id: saved.id, token: saved.token, prefix: saved.prefix, resumed: true };
       } catch (err) {
         if (!isDenied(err)) throw err;
@@ -377,6 +389,8 @@
     createIdentity: createIdentity,
     sha256Hex: sha256Hex,
     detailsFromRow: detailsFromRow,
+    saveDetailsFromRow: saveDetailsFromRow,
+    SAVE_DETAIL_KEYS: SAVE_DETAIL_KEYS,
     submitIntake: submitIntake,
     clearSaved: clearSaved,
     keepalivePartial: keepalivePartial,

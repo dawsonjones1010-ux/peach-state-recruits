@@ -250,11 +250,24 @@
             : `Uploading ${item.n} of ${files.length}: ${item.file.name}… Keep this page open.`);
         },
         putFile: async (path, file) => {
-          const { error } = await sb.storage.from("order-uploads").upload(path, file, { upsert: false, contentType: file.type || undefined });
-          if (error) {
-            const err = new Error(error.message || "upload failed");
-            err.status = Number(error.statusCode || error.status) || 0;
-            if (itemStep(path) === "cover") err.step = "cover";
+          if (!window.PSR_UPLOAD || !window.PSR_UPLOAD.putFile) {
+            throw new Error("The form couldn't load the uploader. Refresh and try again.");
+          }
+          let authToken = key;
+          try {
+            const ss = await sb.auth.getSession();
+            if (ss && ss.data && ss.data.session) authToken = ss.data.session.access_token;
+          } catch (_) {}
+          try {
+            await window.PSR_UPLOAD.putFile({
+              sbUrl, key, token: authToken, path, file,
+              onBytes: n => {
+                const label = itemStep(path) === "cover" ? "your cover photo" : "clip";
+                say(`Uploading ${label}… ${mb(n)} of ${mb(file.size)}. Keep this page open.`);
+              }
+            });
+          } catch (err) {
+            if (itemStep(path) === "cover" && err) err.step = "cover";
             throw err;
           }
         }
@@ -276,7 +289,11 @@
       if (slot) { slot.box.scrollIntoView({ block: "center", behavior: "smooth" }); }
       if (err && err.step === "clip" && !/Couldn't upload/i.test(msg)) msg = `Couldn't upload clip ${slot ? slot.n : err.clipNumber}: ${msg}`;
       const saved = active ? " Your details are saved." : "";
-      say(`${msg}${saved} Try again, or DM @peachstaterecruits on Instagram.`, true);
+      const inApp = window.PSR_UPLOAD && window.PSR_UPLOAD.inAppBrowser && window.PSR_UPLOAD.inAppBrowser();
+      const tip = inApp
+        ? `${saved} Tap the menu (⋯) and open this page in Safari or Chrome, then try again. You can also send your clips in Instagram DMs to @peachstaterecruits.`
+        : `${saved} Try again, or DM @peachstaterecruits on Instagram.`;
+      say(`${msg}${tip}`, true);
     }
   });
   function itemStep(path) { return String(path || "").indexOf("/cover-") !== -1 ? "cover" : "clip"; }
