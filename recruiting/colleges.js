@@ -58,7 +58,43 @@
   async function refreshSaved() {
     user = await api.getUser();
     saved = new Map();
-    if (user) (await api.table("saved_schools").list()).forEach(s => saved.set(s.program_id, s));
+    if (user) {
+      if (window.PSRLocalSave) { try { await window.PSRLocalSave.sync(api); } catch (_) {} }
+      (await api.table("saved_schools").list()).forEach(s => saved.set(s.program_id, s));
+    } else if (window.PSRLocalSave) {
+      window.PSRLocalSave.ids("school").forEach(id => saved.set(id, { id: "local:" + id, program_id: id, local: true, interest: "medium", stage: "researching" }));
+    }
+  }
+  function saveLabel(s, idle) {
+    if (!s) return idle;
+    return (!user && s.local) ? "Saved on this phone" : "Saved";
+  }
+  function keepBannerHost() {
+    return document.getElementById("keepBanner") || (() => {
+      const el = document.createElement("div");
+      el.id = "keepBanner";
+      const host = document.getElementById("results") || document.getElementById("finder");
+      if (host && host.parentNode) host.parentNode.insertBefore(el, host);
+      return el;
+    })();
+  }
+  function paintKeepBanner() {
+    const host = keepBannerHost();
+    if (!host) return;
+    const show = !user && window.PSRLocalSave && window.PSRLocalSave.ids("school").length;
+    host.innerHTML = show ? window.PSRLocalSave.bannerHtml() : "";
+    const btn = host.querySelector("[data-keep-account]");
+    if (btn) btn.onclick = () => openSaveAccount();
+  }
+  function openSaveAccount(after) {
+    const d = U.openDialog(`<div class="rc-dlg-body" id="gateBox"></div>`);
+    U.renderGate($("#gateBox", d), api, {
+      title: "Create a free account to save schools",
+      text: "Free account. Your saved schools stay with you on any phone.",
+      source: "colleges.save",
+      mode: "create",
+      onSignedIn: async () => { d.close(); await refreshSaved(); paintKeepBanner(); renderList(); route(); if (after) await after(); }
+    });
   }
 
   function filtersHtml() {
@@ -138,7 +174,7 @@
       <div class="rc-actions">
         <a class="rc-btn sm" href="#school=${encodeURIComponent(p.slug)}">Details</a>
         <a class="rc-btn sm" href="${emailHref(p)}" data-track="college_email_click">Email coach</a>
-        <button class="rc-btn sm${s ? " dark" : ""}" data-save="${esc(p.id)}" aria-pressed="${s ? "true" : "false"}">${s ? "Saved" : "Save"}</button>
+        <button class="rc-btn sm${s ? " dark" : ""}" data-save="${esc(p.id)}" aria-pressed="${s ? "true" : "false"}">${saveLabel(s, "Save")}</button>
       </div>
     </article>`;
   }
@@ -230,7 +266,7 @@
       ${c ? `<p class="rc-small" style="margin:10px 0 0">Recruiting contact on the roster page: <b>${esc(c.name)}</b>, ${esc(c.title)}.</p>` : ""}
       <p class="rc-small" style="margin:6px 0 0">Source: <a class="rc-link" href="${esc(rec.url)}" target="_blank" rel="noopener">official ${rec.season} roster</a>${checked ? `, checked ${esc(checked)}` : ""}. Counts players listed at more than one position in each.</p>
       <div class="rc-row" style="margin-top:12px">
-        <button class="rc-btn ${saved.get(p.id) ? "dark" : "primary"} sm" data-save="${esc(p.id)}" aria-pressed="${saved.get(p.id) ? "true" : "false"}">${saved.get(p.id) ? "Saved" : "Save school"}</button>
+        <button class="rc-btn ${saved.get(p.id) ? "dark" : "primary"} sm" data-save="${esc(p.id)}" aria-pressed="${saved.get(p.id) ? "true" : "false"}">${saveLabel(saved.get(p.id), "Save school")}</button>
         <a class="rc-btn sm" href="${emailHref(p)}${emailHref(p).includes("?") ? "&" : "?"}fact=1" data-track="evidence_email_click" data-track-detail="${esc(p.slug)}">Email with this fact</a>
       </div>
     </section>`;
@@ -299,7 +335,7 @@
             <h3>Your list</h3>
             ${s ? `<p class="rc-small" style="margin-top:0">Saved. Interest: ${esc(s.interest[0].toUpperCase() + s.interest.slice(1))} · Stage: ${esc((s.stage[0].toUpperCase() + s.stage.slice(1)).replace(/_/g, " "))}</p>` : `<p class="rc-small" style="margin-top:0">Save this school to track emails, notes and follow-ups.</p>`}
             <div class="rc-row">
-              <button class="rc-btn ${s ? "dark" : "primary"}" data-save="${esc(p.id)}" aria-pressed="${s ? "true" : "false"}">${s ? "Saved" : "Save school"}</button>
+              <button class="rc-btn ${s ? "dark" : "primary"}" data-save="${esc(p.id)}" aria-pressed="${s ? "true" : "false"}">${saveLabel(s, "Save school")}</button>
               <a class="rc-btn" href="${emailHref(p)}" data-track="college_email_click">Email this coach</a>
             </div>
           </section>
@@ -329,15 +365,17 @@
       if (!route._keep) window.scrollTo(0, 0);
     } else {
       det.classList.add("rc-hide"); main.classList.remove("rc-hide");
-      document.title = "College Baseball Programs by State: D1, D2, D3, NAIA, JUCO";
+      document.title = "Free College Baseball Finder: 1,600+ Programs by State";
     }
   }
 
   // ------------------------------------------------------------ save
   async function toggleSave(id, btn) {
     if (!user) {
-      const d = U.openDialog(`<div class="rc-dlg-body" id="gateBox"></div>`);
-      U.renderGate($("#gateBox", d), api, { title: "Sign in to save schools", onSignedIn: async () => { d.close(); await refreshSaved(); renderList(); route(); toggleSave(id); } });
+      if (!window.PSRLocalSave) { openSaveAccount(() => toggleSave(id)); return; }
+      if (saved.get(id)) { window.PSRLocalSave.remove("school", id); saved.delete(id); U.toast("Removed from this phone"); }
+      else { window.PSRLocalSave.add("school", id); saved.set(id, { id: "local:" + id, program_id: id, local: true, interest: "medium", stage: "researching" }); U.toast("Saved on this phone"); }
+      paintKeepBanner(); renderList(); route();
       return;
     }
     try {
@@ -360,13 +398,14 @@
     // Next camp per school, from Camp Finder. Loads after the list so it never slows the directory down.
     api.listCamps().then(cs => { nextCamp = L.nextCampByProgram(cs, L.todayET()); if (nextCamp.size) { renderList(); if (/^#school=/.test(location.hash)) route(); } }).catch(() => {});
     try { await refreshSaved(); } catch (e) { U.toast("Your saved schools could not be loaded: " + e.message); }
+    paintKeepBanner();
     $("#total").textContent = programs.length.toLocaleString();
     $("#coverage").innerHTML = `<p class="rc-coverage">Each school links to its official athletics site. Check the current coaching staff and roster there before you reach out or pay for a camp. <a class="rc-link" href="recruiting-roadmap.html#plan">Build your recruiting plan</a>.</p>`;
     renderAll(); route();
     if (state.fromFml) { const jumpToResults = () => { const r = document.getElementById("results"); if (!r || location.hash) return; const hdr = document.querySelector("header"); const y = r.getBoundingClientRect().top + window.scrollY - ((hdr && hdr.offsetHeight) || 0) - 12; window.scrollTo({ top: Math.max(0, y), behavior: "auto" }); }; requestAnimationFrame(jumpToResults); }
     window.addEventListener("hashchange", route);
     document.addEventListener("click", e => { const b = e.target.closest("[data-save]"); if (b) { e.preventDefault(); toggleSave(b.dataset.save, b); } });
-    api.onAuth(async () => { await refreshSaved(); renderList(); route(); });
+    api.onAuth(async () => { await refreshSaved(); paintKeepBanner(); renderList(); route(); });
   }
   start();
 })();

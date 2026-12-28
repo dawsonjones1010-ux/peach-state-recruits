@@ -379,7 +379,7 @@ def build_standards():
     ]
     desc = "Exit velo, 60 time, arm strength and pop time by position for Power 4, mid-major D1, D2, D3, NAIA and JUCO. The same marks Find My Level uses."
     return page("college-baseball-recruiting-standards.html",
-                "College Baseball Recruiting Standards by Position: Exit Velo, 60 Time, Pop Time", desc,
+                "Baseball Recruiting Standards by Position: Exit Velo, 60, Pop Time", desc,
                 "College baseball recruiting standards by position", "Recruiting standards by position", intro, body, faq)
 
 

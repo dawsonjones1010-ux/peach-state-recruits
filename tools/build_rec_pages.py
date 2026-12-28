@@ -8,10 +8,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CSS_V = "101"
 # Cache-bust versions for every asset these pages load: bump here (one place) when the file changes.
 ASSET_V = {
-    "config.js": "49", "shared.js": "61", "recruiting/rec.css": "52", "recruiting/email.css": "42",
-    "recruiting/logic.js": "47", "recruiting/data.js": "49", "recruiting/ui.js": "55",
-    "recruiting/roadmap.js": "39", "recruiting/calendar.js": "39", "recruiting/colleges.js": "54", "recruiting/camps.js": "54",
-    "recruiting/research.js": "40", "recruiting/email.js": "42", "recruiting/email-ui.js": "48", "recruiting/hub.js": "66", "recruiting/weekly-plan.js": "1", "estimator/picks.js": "1",
+    "config.js": "49", "shared.js": "61", "recruiting/rec.css": "65", "recruiting/email.css": "42",
+    "recruiting/logic.js": "47", "recruiting/data.js": "49", "recruiting/ui.js": "56",
+    "recruiting/roadmap.js": "39", "recruiting/calendar.js": "39", "recruiting/colleges.js": "68", "recruiting/camps.js": "58",
+    "recruiting/research.js": "40", "recruiting/email.js": "42", "recruiting/email-ui.js": "48", "recruiting/hub.js": "78", "recruiting/weekly-plan.js": "1", "estimator/picks.js": "1",
     "recruiting/admin.js": "49", "recruiting/coach-links.js": "2", "recruiting/levelsync.js": "3", "recruiting/return-panel.js": "2",
 }
 # Per-page pins where a page intentionally loads a different build.
@@ -211,8 +211,8 @@ TERMS_BODY = r'''  <article class="rc-panel legal-doc">
 
 PAGES = [
     ("colleges.html",
-     "College Baseball Programs by State: D1, D2, D3, NAIA, JUCO",
-     "Browse 1,600+ college baseball programs by state: NCAA D1, D2, D3, NAIA and JUCO. Official athletics links, College Scorecard academics and costs. Free.",
+     "Free College Baseball Finder: 1,600+ Programs by State",
+     "Find college baseball programs by state and level: 1,600+ D1, D2, D3, NAIA and JUCO schools, with athletics links, costs and academics. Free, no sign-up.",
      "College Finder",
      "Search college baseball programs across NCAA D1, D2, D3, NAIA and junior college. Save schools to your list and track every email.",
      """  <div id="finder" class="rc-cols">

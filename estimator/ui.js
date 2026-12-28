@@ -407,20 +407,30 @@
   let SIGNED_IN = false, saveNote = "", savePromptSent = false;
   function saveBtnHtml(p) {
     const on = SAVED.has(p.id);
-    return `<button class="lvl-pick-save${on ? " is-saved" : ""}" type="button" data-save-school="${esc(p.id)}" data-school-name="${esc(p.name)}" aria-pressed="${on}" aria-label="${on ? "Saved: " : "Save "}${esc(p.name)}">${on ? "Saved" : "Save"}</button>`;
+    const label = on ? (SIGNED_IN ? "Saved" : "Saved on this phone") : "Save";
+    return `<button class="lvl-pick-save${on ? " is-saved" : ""}" type="button" data-save-school="${esc(p.id)}" data-school-name="${esc(p.name)}" aria-pressed="${on}" aria-label="${on ? label + ": " : "Save "}${esc(p.name)}">${label}</button>`;
   }
   function saveLineHtml() {
     if (saveNote) return saveNote;
     return SIGNED_IN ? `Tap Save on the schools you like to add them to your plan. They show up in <a href="my-recruiting.html">My Recruiting</a>.`
-      : `Save the schools you like to your plan. Your result stays with you.`;
+      : `Save the schools you like on this phone. Your result stays with you.`;
+  }
+  function paintKeepBanner() {
+    app.querySelectorAll("[data-fml-keep]").forEach(el => {
+      const show = !SIGNED_IN && window.PSRLocalSave && window.PSRLocalSave.ids("school").length;
+      el.hidden = !show;
+      el.innerHTML = show ? `<b>Keep your list on any device</b> <button class="btn btn-peach" type="button" data-fml-keep-account>Create a free account</button>` : "";
+    });
   }
   function paintSaveUi() {
     paintJourney();
+    paintKeepBanner();
     app.querySelectorAll("[data-save-line]").forEach(el => { el.innerHTML = saveLineHtml(); });
     app.querySelectorAll("[data-save-school]").forEach(b => {
       const on = SAVED.has(b.dataset.saveSchool);
-      b.classList.toggle("is-saved", on); b.setAttribute("aria-pressed", String(on)); b.textContent = on ? "Saved" : "Save";
-      b.setAttribute("aria-label", (on ? "Saved: " : "Save ") + (b.dataset.schoolName || ""));
+      const label = on ? (SIGNED_IN ? "Saved" : "Saved on this phone") : "Save";
+      b.classList.toggle("is-saved", on); b.setAttribute("aria-pressed", String(on)); b.textContent = label;
+      b.setAttribute("aria-label", (on ? label + ": " : "Save ") + (b.dataset.schoolName || ""));
     });
   }
   async function trySave(id, name) {
@@ -430,15 +440,19 @@
     return r.ok;
   }
   function onSaveSchool(btn) {
-    if (btn.classList.contains("is-saved") || btn.disabled || !window.PSRLevelSync) return;
+    if (btn.disabled || !window.PSRLevelSync) return;
     const id = btn.dataset.saveSchool, name = btn.dataset.schoolName || "this school";
     window.PSRLevelSync.signedIn().then(async on => {
       try { window.PSR && window.PSR.track && window.PSR.track("fml_save_click", on ? "in" : "out"); } catch (_) {}
       if (!on) {
-        try { sessionStorage.setItem(PENDING_SAVE, JSON.stringify({ id, name, t: Date.now() })); } catch (_) {}
-        location.href = "my-recruiting.html?next=fml#create";
+        if (window.PSRLocalSave) {
+          if (SAVED.has(id)) { window.PSRLocalSave.remove("school", id); SAVED.delete(id); saveNote = ""; }
+          else { window.PSRLocalSave.add("school", id); SAVED.add(id); saveNote = `<b>Saved ${esc(name)} on this phone.</b>`; }
+        }
+        paintSaveUi();
         return;
       }
+      if (btn.classList.contains("is-saved")) return;
       SIGNED_IN = true; btn.disabled = true;
       await trySave(id, name);
       btn.disabled = false; paintSaveUi();
@@ -495,7 +509,7 @@
         <label><span>School size</span><select data-picks-size><option value="">Any size</option>${(Picks.SIZES || []).map(x => `<option value="${esc(x.id)}"${filters.size === x.id ? " selected" : ""}>${esc(x.label)}</option>`).join("")}</select></label>
       </div></details>
       <h4 class="lvl-fit-h">Matched schools${st || filters.state || filters.region ? "" : " (across the country)"}</h4>
-      ${r.list.length ? `<p class="lvl-note-sm lvl-save-line" data-save-line role="status">${saveLineHtml()}</p>` : ""}
+      ${r.list.length ? `<p class="lvl-note-sm lvl-save-line" data-save-line role="status">${saveLineHtml()}</p><p class="lvl-keep-banner no-print" data-fml-keep hidden></p>` : ""}
       ${r.total ? `<p class="lvl-note-sm lvl-picks-count">Showing ${r.list.length} of ${r.total} matching school${r.total === 1 ? "" : "s"}${r.total > r.list.length ? (() => { const nx = Math.min(r.list.length < LIST_COLLEGES_MID ? LIST_COLLEGES_MID : LIST_COLLEGES_MAX, r.total); return `. <button type="button" class="lvl-picks-more" data-picks-more="${nx}">Show ${nx - r.list.length} more</button>`; })() : ""}.</p>` : ""}
       ${colleges}
       ${cite}
@@ -532,8 +546,11 @@
     Promise.all([loadCamps(), loadPrograms().catch(() => null), auth]).then(async ([, , on]) => {
       SIGNED_IN = !!on;
       if (on && PROGRAMS) {
+        if (window.PSRLocalSave && window.PSRData) { try { await window.PSRLocalSave.sync(window.PSRData.init()); } catch (_) {} }
         try { (await window.PSRLevelSync.savedSchoolIds()).forEach(i => SAVED.add(i)); } catch (_) {}
         try { await applyPendingSave(); } catch (_) {}
+      } else if (window.PSRLocalSave) {
+        window.PSRLocalSave.ids("school").forEach(i => SAVED.add(i));
       }
       if (PROGRAMS) return redraw();
       secs.forEach(s => {
@@ -2234,6 +2251,26 @@
       if (k === "email") setJourneyFlag("email");
       if (k === "next") { setJourneyFlag("next"); try { window.PSR.track("fml_retest_reminder", "ics"); } catch (_) {} retestIcs(); paintJourney(); if (window.PSR && window.PSR.toast) window.PSR.toast("Retest reminder added. Open the file to put it on your calendar."); return; }
     }
+    const keep = e.target.closest("[data-fml-keep-account]");
+    if (keep) {
+      const U = window.PSRUI, api = window.PSRData && window.PSRData.init();
+      if (U && api) {
+        const d = U.openDialog(`<div class="rc-dlg-body" id="fmlKeepGate"></div>`);
+        U.renderGate(document.getElementById("fmlKeepGate"), api, {
+          mode: "create", title: "Create a free account to save schools",
+          text: "Free account. Your saved schools stay with you on any phone.",
+          source: "fml.save",
+          onSignedIn: async () => {
+            d.close();
+            SIGNED_IN = true;
+            try { (await window.PSRLevelSync.savedSchoolIds()).forEach(i => SAVED.add(i)); } catch (_) {}
+            paintSaveUi();
+            try { document.dispatchEvent(new CustomEvent("psr:fml-account-saved")); } catch (_) {}
+          }
+        });
+      }
+      return;
+    }
     const sv = e.target.closest("[data-save-school]"); if (sv) { onSaveSchool(sv); return; }
     const eh = e.target.closest("[data-email-handoff]");
     if(eh){if(window.PSR&&window.PSR.track)window.PSR.track("email_handoff",eh.dataset.school?"school":"general");try{sessionStorage.setItem("psr_email_handoff_v2",JSON.stringify(R.handoff(state.input,state.result.reads[+eh.dataset.emailHandoff])));location.href="email-coach.html?from=level"+(eh.dataset.school?"&school="+encodeURIComponent(eh.dataset.school):"");}catch(error){if(window.PSR)window.PSR.toast("This browser cannot transfer your metrics. Open Email Coach and enter them there.");}return;}
@@ -2396,5 +2433,10 @@
     }).catch(() => {});
   }).catch(() => { app.innerHTML = `<p class="lvl-card">The benchmark data couldn't load. Please refresh the page.</p>`; });
 
+  document.addEventListener("psr:fml-account-saved", async () => {
+    SIGNED_IN = true; acctStatus = "saved";
+    try { (await window.PSRLevelSync.savedSchoolIds()).forEach(i => SAVED.add(i)); } catch (_) {}
+    paintSaveUi(); paintAcct();
+  });
   window.PSRLevelUI = { state }; // for tests only; holds nothing outside this page
 })();

@@ -161,7 +161,7 @@ HEADER = r'''<!DOCTYPE html>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Barlow:wght@400;500;600;700&display=swap"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="/styles.css?v=124">
-<link rel="stylesheet" href="/recruiting/rec.css?v=64">
+<link rel="stylesheet" href="/recruiting/rec.css?v=65">
 <link rel="preload" as="image" href="/images/players/cross-rodriguez-640.jpg" fetchpriority="high">
 <link rel="stylesheet" href="/features/features.css?v=5">
 <meta name="twitter:card" content="summary_large_image">
@@ -220,7 +220,7 @@ FOOTER = r'''<footer>
       <a href="/faq/">FAQ</a>
       <a href="/about.html">About us</a>
       <a href="/faq/">How a feature works</a>
-      <a href="/account.html" rel="nofollow">Featured player login</a>
+      <a href="/account.html" rel="nofollow">Log in or create a free account</a>
     </div>
     <div>
       <h2 class=ft-h>Guides</h2>

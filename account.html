@@ -39,7 +39,7 @@
   <section id="signIn" class="panel-box narrow" hidden>
     <h1 class="edge">Log in</h1>
     <p class="muted">One login for everything. Free accounts open My Recruiting (your level, saved schools, coach emails). Featured players also get their profile page to edit.</p>
-    <p class="acct-new"><b>No account yet?</b> <a class="btn btn-line btn-sm" href="my-recruiting.html#create">Create a free account</a></p>
+    <p class="acct-new"><b>No account yet?</b> <a class="btn btn-peach" href="my-recruiting.html?from=account#create">Create a free account</a></p>
     <p class="claim-inline acct-claim"><b>Featured by us before but no login yet?</b> DM <a href="https://ig.me/m/peachstaterecruits" target="_blank" rel="noopener" data-track="account_dm_click" data-track-detail="claim">@peachstaterecruits</a> on Instagram from the player’s or a parent’s account and we’ll set up your login.</p>
     <form id="loginForm" class="form" novalidate>
       <label>Username or email<input type="text" id="email" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" required aria-describedby="emailErr"></label>
@@ -996,6 +996,11 @@
   });
   start();
 })();
+</script>
+<script>
+document.querySelector(".acct-new a") && document.querySelector(".acct-new a").addEventListener("click", function () {
+  try { window.PSR && window.PSR.track && window.PSR.track("signup_start", "account"); } catch (e) {}
+});
 </script>
 <script>try{if(window.PSRReturnPanel)window.PSRReturnPanel.mountBanner(document.getElementById("psrReturnBanner"));}catch(e){}</script>
 </body>

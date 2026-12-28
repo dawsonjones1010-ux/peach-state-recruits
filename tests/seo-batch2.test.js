@@ -16,7 +16,7 @@ const sitemap = read("sitemap.xml");
 const profiles = [...sitemap.matchAll(/\/player\/([\w-]+)\//g)].map(m => m[1]);
 const GUIDES = {
   "baseball-recruiting-email-templates.html": "College Baseball Recruiting Email Templates (Copy and Paste)",
-  "college-baseball-recruiting-standards.html": "College Baseball Recruiting Standards by Position: Exit Velo, 60 Time, Pop Time",
+  "college-baseball-recruiting-standards.html": "Baseball Recruiting Standards by Position: Exit Velo, 60, Pop Time",
   "middle-school-baseball-recruiting.html": "Middle School Baseball Recruiting: What to Do Before High School",
 };
 
