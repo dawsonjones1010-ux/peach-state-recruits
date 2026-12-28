@@ -785,8 +785,10 @@
     if (window.PSR && window.PSR.renderAccountNav) window.PSR.renderAccountNav();
     if (!S.user) {
       const signinMode = /^#signin/.test(location.hash);
-      $("#app").innerHTML = U.demoBanner(api) + (signinMode ? `<div id="gate"></div>${previewDash()}` : `${previewDash()}<div id="gate"></div>`);
-      U.renderGate($("#gate"), api, { mode: signinMode ? "signin" : "create", title: "Sign in or create a free account", text: "Free. Save schools, write coach emails, track replies and get your next steps. Your information is private to your account.", onSignedIn: start });
+      const fromAccount = /[?&]from=account\b/.test(location.search);
+      const source = fromAccount ? "account" : (/[?&]next=fml\b/.test(location.search) ? "my-recruiting.fml" : "my-recruiting");
+      $("#app").innerHTML = U.demoBanner(api) + `<div id="gate"></div>${previewDash()}`;
+      U.renderGate($("#gate"), api, { mode: signinMode ? "signin" : "create", title: signinMode ? "Sign in" : "Create a free account", text: "Free. Save schools, write coach emails, track replies and get your next steps. Your information is private to your account.", source, skipStart: fromAccount, onSignedIn: start });
       return;
     }
     if (/[?&]next=fml\b/.test(location.search)) { location.replace("find-my-level.html?unlocked=1"); return; }

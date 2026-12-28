@@ -50,8 +50,8 @@ test("copy, cover and the $25 Basic checkout step (package_click basic.camp_find
 test("wired into render(), new camps.js and rec.css versions, phone bar steps aside for the Stripe link", () => {
   assert.match(src, /<div class="rc-list">\$\{withFeat\(res\.slice\(0, shown\)\.map\(card\)\)\}/);
   const page = read("camps.html");
-  assert.match(page, /<script src="recruiting\/camps\.js\?v=57"><\/script>/);
-  assert.match(page, /recruiting\/rec\.css\?v=64/);
+  assert.match(page, /<script src="recruiting\/camps\.js\?v=58"><\/script>/);
+  assert.match(page, /recruiting\/rec\.css\?v=65/);
   assert.doesNotMatch(page, /rc-getfeat|Going to a camp\?/, "the static SEO list is unchanged");
   assert.match(read("recruiting/rec.css"), /\.rc-body \.rc-panel\.rc-getfeat\{padding:/);
   assert.ok(read("shared.js").includes("a[href*='buy.stripe.com']"), "the phone bar hides while any Stripe link is on screen");

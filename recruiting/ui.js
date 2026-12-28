@@ -37,12 +37,11 @@
       signin: { btn: "Sign in", body: `
           <label class="rc-field">Email or username<input class="rc-input" type="text" name="identifier" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
           ${pw("current-password", "Password")}`,
-        foot: opts.owner ? `<button class="rc-link" type="button" data-gate="forgot">Forgot password?</button>` : `<b>Forgot your password?</b> DM <a class="rc-link" href="https://instagram.com/peachstaterecruits" target="_blank" rel="noopener">@peachstaterecruits</a> on Instagram and we'll reset it.` },
-      create: { btn: "Create account", body: `
+        foot: (opts.owner ? `<button class="rc-link" type="button" data-gate="forgot">Forgot password?</button>` : `<b>Forgot your password?</b> DM <a class="rc-link" href="https://instagram.com/peachstaterecruits" target="_blank" rel="noopener">@peachstaterecruits</a> on Instagram and we'll reset it.`) + ` <button class="rc-link" type="button" data-gate="create">Create a free account</button>` },
+      create: { btn: "Create a free account", body: `
           <label class="rc-field">Email<input class="rc-input" type="email" name="email" autocomplete="email" required></label>
-          <label class="rc-field"><span>Username <span class="rc-muted">(optional)</span></span><input class="rc-input" type="text" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" pattern="[A-Za-z0-9_.]{3,20}" maxlength="20" aria-describedby="rcUserHint"><span class="rc-small" id="rcUserHint">3 to 20 letters, numbers, dots or underscores. Lets you sign in without typing your email.</span></label>
           ${pw("new-password", "Password <span class=\"rc-muted\">(8+ characters)</span>")}
-          ${terms}`, foot: "" },
+          ${terms}`, foot: `<button class="rc-link" type="button" data-gate="signin">Already have an account? Sign in</button>` },
       forgot: { btn: "Email me a reset link", body: `
           <p class="rc-small" style="margin:0">Enter the email on your account and we'll send a link to set a new password.</p>
           <label class="rc-field">Email<input class="rc-input" type="email" name="email" autocomplete="email" required></label>`,
@@ -53,11 +52,8 @@
       const v = views[mode];
       el.innerHTML = `
       <div class="rc-gate">
-        <h2>${esc(opts.title || "Sign in")}</h2>
+        <h2>${esc(opts.title || (mode === "signin" ? "Sign in" : "Create a free account"))}</h2>
         <p class="rc-muted">${esc(demo ? "Preview uses made-up accounts in this browser. Any password works and nothing is secured." : (opts.text || "Free account. Your saved schools, emails and notes are private to you."))}</p>
-        ${mode === "forgot" ? "" : `<div class="rc-gate-tabs" role="tablist" aria-label="Account">
-          <button type="button" role="tab" aria-selected="${mode === "create"}" data-gate="create">Create account</button>
-          <button type="button" role="tab" aria-selected="${mode === "signin"}" data-gate="signin">Sign in</button></div>`}
         <form id="rcGateForm" class="rc-gate-form" novalidate>
           ${v.body}
           <button class="rc-btn primary" type="submit">${v.btn}</button>
@@ -86,15 +82,19 @@
             msg.textContent = "If that email has an account, a reset link is on its way. Check your inbox and spam folder.";
             return;
           }
-          // Passive signup funnel count: which page or tool showed this form (e.g. my-recruiting.fml). Fire-and-forget.
-          const sig = mode === "create" && window.PSR && window.PSR.track && window.PSR.pageKey ? window.PSR.pageKey() : null;
-          if (sig) { try { window.PSR.track("signup_start", sig); } catch (_) {} }
+          // Passive signup funnel count: which entry point showed this form. Fire-and-forget.
+          const sig = mode === "create" && window.PSR && window.PSR.track
+            ? (opts.source || (window.PSR.pageKey && window.PSR.pageKey()) || "unknown")
+            : null;
+          if (sig && !opts.skipStart) { try { window.PSR.track("signup_start", sig); } catch (_) {} }
           const r = mode === "signin"
             ? await api.signIn({ identifier: val("identifier"), password: val("password") })
-            : await api.signUp({ email: val("email"), username: val("username").trim(), password: val("password"), consent: form.elements.namedItem("consent").checked });
+            : await api.signUp({ email: val("email"), username: "", password: val("password"), consent: form.elements.namedItem("consent").checked });
           if (sig && r && (r.signedIn || /created/i.test(r.message || ""))) { try { window.PSR.track("signup_success", sig); } catch (_) {} }
-          if (r && r.signedIn) { if (opts.onSignedIn) opts.onSignedIn(); }
-          else { mode = "signin"; draw(true); $("#rcGateMsg", el).textContent = (r && r.message) || "Account created. Sign in to continue."; }
+          if (r && r.signedIn) {
+            if (window.PSRLocalSave) { try { await window.PSRLocalSave.sync(api); } catch (_) {} }
+            if (opts.onSignedIn) await opts.onSignedIn();
+          } else { mode = "signin"; draw(true); $("#rcGateMsg", el).textContent = (r && r.message) || "Account created. Sign in to continue."; }
         } catch (err) { msg.textContent = err.message; msg.classList.add("rc-gate-err"); }
         finally { if (button.isConnected) button.disabled = false; }
       });

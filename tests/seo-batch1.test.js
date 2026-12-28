@@ -65,7 +65,7 @@ test("video page: 2 to 5 minutes, best first, tripod about 5 feet, each position
 
 test("features page: first screen offer with the real example, direct Basic order and Send to a parent", () => {
   const html = read("baseball-player-features.html");
-  assert.match(html, /<title>Get Featured \| Baseball Highlight Video Editing &amp; Player Spotlight<\/title>/);
+  assert.match(html, /<title>Get Featured: Baseball Highlight Video &amp; Player Spotlight<\/title>/);
   const hero = html.slice(html.indexOf('<section class="rc-intro lp-hero">'), html.indexOf('<div class="rc-wrap rc-body lp-body">'));
   assert.match(hero, /<h1>Get featured on Peach State Recruits<\/h1>/);
   assert.match(hero, /Your clips, edited and shared\. \$25 once\./);

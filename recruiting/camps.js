@@ -17,7 +17,43 @@
 
   async function refreshSaved() {
     user = await api.getUser(); saved = new Map();
-    if (user) (await api.table("saved_camps").list()).forEach(s => saved.set(s.camp_id, s));
+    if (user) {
+      if (window.PSRLocalSave) { try { await window.PSRLocalSave.sync(api); } catch (_) {} }
+      (await api.table("saved_camps").list()).forEach(s => saved.set(s.camp_id, s));
+    } else if (window.PSRLocalSave) {
+      window.PSRLocalSave.ids("camp").forEach(id => saved.set(id, { id: "local:" + id, camp_id: id, local: true, status: "interested" }));
+    }
+  }
+  function saveLabel(s) {
+    if (!s) return "Save";
+    return (!user && s.local) ? "Saved on this phone" : "Saved";
+  }
+  function keepBannerHost() {
+    return document.getElementById("keepBanner") || (() => {
+      const el = document.createElement("div");
+      el.id = "keepBanner";
+      const host = document.getElementById("results");
+      if (host && host.parentNode) host.parentNode.insertBefore(el, host);
+      return el;
+    })();
+  }
+  function paintKeepBanner() {
+    const host = keepBannerHost();
+    if (!host) return;
+    const show = !user && window.PSRLocalSave && window.PSRLocalSave.ids("camp").length;
+    host.innerHTML = show ? window.PSRLocalSave.bannerHtml() : "";
+    const btn = host.querySelector("[data-keep-account]");
+    if (btn) btn.onclick = () => openSaveAccount();
+  }
+  function openSaveAccount(after) {
+    const d = U.openDialog(`<div class="rc-dlg-body" id="gb"></div>`);
+    U.renderGate($("#gb", d), api, {
+      title: "Create a free account to save camps",
+      text: "Free account. Your saved camps stay with you on any phone.",
+      source: "camps.save",
+      mode: "create",
+      onSignedIn: async () => { d.close(); await refreshSaved(); paintKeepBanner(); render(); if (after) await after(); }
+    });
   }
   function filters() {
     // Current senior class (from August it is next spring's class) through middle school.
@@ -53,7 +89,7 @@
           <h3 style="margin:0;font-family:var(--body);font-weight:800;font-size:18px;text-transform:none;letter-spacing:0;line-height:1.3">${esc(c.title)}</h3>
           <div class="rc-meta">${c.level ? U.levelBadge(c.level === "NCAA D1" && c.band ? L.BAND_LABELS[c.band] : c.level) : ""}<span>${esc(c.program_name || c.host_name || "")}</span><span>${esc([c.city, c.state].filter(Boolean).join(", "))}</span></div>
         </div>
-        <div class="rc-actions"><button class="rc-btn sm${s ? " dark" : ""}" data-save="${esc(c.id)}" aria-pressed="${s ? "true" : "false"}">${s ? "Saved" : "Save"}</button></div>
+        <div class="rc-actions"><button class="rc-btn sm${s ? " dark" : ""}" data-save="${esc(c.id)}" aria-pressed="${s ? "true" : "false"}">${saveLabel(s)}</button></div>
       </div>
       <dl class="rc-dl" style="margin-top:12px;font-size:14px">
         <dt>Dates</dt><dd>${esc(L.fmtDate(c.start_date, { weekday: "short", month: "short", day: "numeric", year: "numeric" }))}${c.end_date && c.end_date !== c.start_date ? ` to ${esc(L.fmtDate(c.end_date, { weekday: "short", month: "short", day: "numeric" }))}` : ""}${c.time_note ? ` · ${esc(c.time_note)}` : ""}</dd>
@@ -134,8 +170,10 @@
   }
   async function toggleSave(id) {
     if (!user) {
-      const d = U.openDialog(`<div class="rc-dlg-body" id="gb"></div>`);
-      U.renderGate($("#gb", d), api, { title: "Sign in to save camps", onSignedIn: async () => { d.close(); await refreshSaved(); toggleSave(id); } });
+      if (!window.PSRLocalSave) { openSaveAccount(() => toggleSave(id)); return; }
+      if (saved.get(id)) { window.PSRLocalSave.remove("camp", id); saved.delete(id); U.toast("Removed from this phone"); }
+      else { window.PSRLocalSave.add("camp", id); saved.set(id, { id: "local:" + id, camp_id: id, local: true, status: "interested" }); U.toast("Saved on this phone"); }
+      paintKeepBanner(); render();
       return;
     }
     try {
@@ -149,6 +187,7 @@
     U.navInit();
     $("#demo").innerHTML = U.demoBanner(api);
     try { camps = await api.listCamps(); await refreshSaved(); } catch (e) { $("#results").innerHTML = `<div class="rc-empty">Could not load camps: ${esc(e.message)}. Reload to try again.</div>`; return; }
+    paintKeepBanner();
     filters(); render();
     if (new URLSearchParams(location.search).get("from") === "fml") { const jumpToResults = () => { const r = document.getElementById("results"); if (!r || location.hash) return; const hdr = document.querySelector("header"); const y = r.getBoundingClientRect().top + window.scrollY - ((hdr && hdr.offsetHeight) || 0) - 12; window.scrollTo({ top: Math.max(0, y), behavior: "auto" }); }; requestAnimationFrame(jumpToResults); }
     document.addEventListener("click", e => {
@@ -156,7 +195,7 @@
       const i = e.target.closest("[data-ics]"); if (i) { const c = camps.find(x => x.id === i.dataset.ics); return U.download(L.slugify(c.title) + ".ics", L.buildICS([c]), "text/calendar"); }
       const t = e.target.closest("[data-est]"); if (t) return estimate(camps.find(x => x.id === t.dataset.est));
     });
-    api.onAuth(async () => { await refreshSaved(); render(); });
+    api.onAuth(async () => { await refreshSaved(); paintKeepBanner(); render(); });
   }
   start();
 })();
