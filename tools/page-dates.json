@@ -17,7 +17,7 @@
 },
 "camps.html": {
 "date": "2026-12-26",
-"key": "24d8e6cb160284ca"
+"key": "18a0e1236dade558"
 },
 "college-baseball-pitching-velocity.html": {
 "date": "2026-12-23",
@@ -114,6 +114,10 @@
 "player/carter-costello/index.html": {
 "date": "2026-12-23",
 "key": "66bb5502b2757aa7"
+},
+"player/carter-wagle/index.html": {
+"date": "2026-12-27",
+"key": "29638ed6d9f1fbcb"
 },
 "player/cavanaugh-bell/index.html": {
 "date": "2026-12-23",
@@ -360,12 +364,12 @@
 "key": "d8eb49d4f17c45e3"
 },
 "players.html": {
-"date": "2026-12-26",
-"key": "3cd62c57652ad311"
+"date": "2026-12-27",
+"key": "22d91d1c5809656f"
 },
 "players/catchers/index.html": {
-"date": "2026-12-26",
-"key": "f6e4e5f06f81c8c0"
+"date": "2026-12-27",
+"key": "dfe4eeabea704deb"
 },
 "players/class-of-2027/index.html": {
 "date": "2026-12-16",
@@ -392,12 +396,12 @@
 "key": "3ec96d138b95dbdd"
 },
 "players/class-of-2029/catchers/index.html": {
-"date": "2026-12-25",
-"key": "2afd742a641aabe4"
+"date": "2026-12-27",
+"key": "094cb76fd7f39eff"
 },
 "players/class-of-2029/index.html": {
-"date": "2026-12-25",
-"key": "ff4ac46ce00d644f"
+"date": "2026-12-27",
+"key": "7cc88807a36bb3db"
 },
 "players/class-of-2029/infielders/index.html": {
 "date": "2026-12-24",
@@ -412,12 +416,12 @@
 "key": "01cc62c37d397b7e"
 },
 "players/class-of-2030/index.html": {
-"date": "2026-12-26",
-"key": "d39e846f02a1e6a1"
+"date": "2026-12-27",
+"key": "10bc1fe222668f46"
 },
 "players/class-of-2030/infielders/index.html": {
-"date": "2026-12-26",
-"key": "92f98f9a7438f4ba"
+"date": "2026-12-27",
+"key": "6432134b9561cb78"
 },
 "players/class-of-2030/outfielders/index.html": {
 "date": "2026-12-25",
@@ -452,12 +456,12 @@
 "key": "3353d99998f878a2"
 },
 "players/index.html": {
-"date": "2026-12-26",
-"key": "371d5884fbc3fe7d"
+"date": "2026-12-27",
+"key": "4c94d049c5c59dc2"
 },
 "players/infielders/index.html": {
-"date": "2026-12-26",
-"key": "dadd6c98d1f32249"
+"date": "2026-12-27",
+"key": "3e6f72ff3d31863e"
 },
 "players/outfielders/index.html": {
 "date": "2026-12-25",

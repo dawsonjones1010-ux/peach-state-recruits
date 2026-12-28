@@ -59,7 +59,7 @@ Every featured player has a public profile with film, metrics and a scouting wri
 
 ## Player profiles
 
-75 profiles, by graduation class.
+76 profiles, by graduation class.
 
 - [Beck Hoover](https://peachstaterecruits.com/player/beck-hoover/): SS / OF, Class of 2027, Myers Park High School
 - [Collin Vaughan](https://peachstaterecruits.com/player/collin-vaughan/): RHP, Class of 2027, Walnut Grove High School
@@ -83,6 +83,7 @@ Every featured player has a public profile with film, metrics and a scouting wri
 - [Beau Bryan](https://peachstaterecruits.com/player/beau-bryan/): SS/1B, Class of 2029, Johnson County High School
 - [Bryce Larimore](https://peachstaterecruits.com/player/bryce-larimore/): MIF/3B, Class of 2029, Gatewood
 - [Cannon Casey](https://peachstaterecruits.com/player/cannon-casey/): LHP/1B, Class of 2029, Archbishop Moeller High School
+- [Carter Wagle](https://peachstaterecruits.com/player/carter-wagle/): C, Class of 2029, Jonesville
 - [Chase Doyle](https://peachstaterecruits.com/player/chase-doyle/): OF / 1B, Class of 2029, Hamden Hall Country Day School
 - [CJ Castillo](https://peachstaterecruits.com/player/cj-castillo/): SS, Class of 2029, East Meadow High School
 - [Dylan Gooch](https://peachstaterecruits.com/player/dylan-gooch/): RHP/1B, Class of 2029, Northview High School
