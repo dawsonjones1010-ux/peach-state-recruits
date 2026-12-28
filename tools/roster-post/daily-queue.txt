@@ -6,7 +6,6 @@ university-of-arkansas
 university-of-alabama
 texas-a-and-m-university
 vanderbilt-university
-duke-university
 stanford-university
 university-of-louisville
 north-carolina-state-university
@@ -35,3 +34,4 @@ wake-forest-university
 university-of-virginia
 florida-state-university
 virginia-tech
+duke-university
