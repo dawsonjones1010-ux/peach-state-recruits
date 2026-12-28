@@ -142,6 +142,55 @@ test("a stopped upload still has the saved details and the files that arrived", 
   assert.ok(saved.done.length >= 1);
 });
 
+test("a same-tab retry never sends ref_username in p_details", async () => {
+  const allowed = [
+    "package", "buyer_name", "buyer_email", "buyer_phone", "player_name", "grad_year",
+    "position", "school", "team", "location", "height", "weight", "player_instagram",
+    "stats", "clip_links", "notes", "parent_ok", "metrics", "additional_info", "source"
+  ];
+  assert.deepEqual(flow.SAVE_DETAIL_KEYS, allowed);
+  const dirty = flow.saveDetailsFromRow({
+    player_name: "Avery Cole",
+    source: "order_form",
+    ref_username: "coachlee",
+    status: "done"
+  });
+  assert.equal(dirty.player_name, "Avery Cole");
+  assert.equal(dirty.source, "order_form");
+  assert.equal(Object.prototype.hasOwnProperty.call(dirty, "ref_username"), false);
+  assert.equal(Object.prototype.hasOwnProperty.call(dirty, "status"), false);
+
+  const sb = fakeSb();
+  const storage = memStorage();
+  const withRef = Object.assign({}, row, { source: "order_form", ref_username: "coachlee" });
+  await flow.submitIntake({
+    sb, storage, sessionKey: "send",
+    row: withRef,
+    coverFile: file("cover.png", 100),
+    clips: [{ file: file("one.mov", 200), n: 1 }],
+    putFile: async () => { throw new Error("the connection dropped"); }
+  }).catch(() => {});
+  const insert = sb.calls.find(c => c.op === "insert");
+  assert.equal(insert.row.ref_username, "coachlee");
+
+  const retrySb = fakeSb();
+  await flow.submitIntake({
+    sb: retrySb, storage, sessionKey: "send",
+    row: withRef,
+    coverFile: file("cover.png", 100),
+    clips: [{ file: file("one.mov", 200), n: 1 }],
+    putFile: async () => {}
+  });
+  const resume = retrySb.calls.find(c => c.op === "rpc" && c.args.p_details);
+  assert.ok(resume, "retry updates details on the existing row");
+  assert.equal(resume.args.p_details.player_name, "Avery Cole");
+  assert.equal(resume.args.p_details.source, "order_form");
+  assert.equal(Object.prototype.hasOwnProperty.call(resume.args.p_details, "ref_username"), false);
+  for (const key of Object.keys(resume.args.p_details)) {
+    assert.ok(allowed.includes(key), key);
+  }
+});
+
 test("a retry reuses the row and folder and treats an already-stored file as success", async () => {
   const sb = fakeSb();
   const firstPrefix = "intake/00000000-0000-4000-8000-000000000001";
@@ -285,7 +334,11 @@ test("both upload pages use the shared flow and do not insert after the files", 
   for (const rel of ["upload/index.html", "upload/pro/index.html", "order-details.html"]) {
     const html = fs.readFileSync(path.join(root, rel), "utf8");
     assert.match(html, /intake-flow\.js/);
+    assert.match(html, /send\.js/);
   }
+  const orderJs = fs.readFileSync(path.join(root, "recruiting/order-details.js"), "utf8");
+  assert.match(orderJs, /PSR_UPLOAD\.putFile/);
+  assert.equal(orderJs.includes('storage.from("order-uploads").upload'), false);
   const admin = fs.readFileSync(path.join(root, "admin.html"), "utf8");
   assert.match(admin, /Upload incomplete/);
   assert.match(admin, /Additional information/);
@@ -414,4 +467,7 @@ test("the order form takes clips one per slot, like the upload pages, with no li
   const js = fs.readFileSync(path.join(root, "recruiting/order-details.js"), "utf8");
   assert.match(js, /CLIP_CAP = \{ basic: 3, pro: 8, elite: 15/);
   assert.doesNotMatch(js, /odFiles|paste a link/);
+  assert.match(html, /upload\/send\.js\?v=/);
+  assert.match(js, /PSR_UPLOAD\.putFile/);
+  assert.match(js, /50 \* 1024 \* 1024/);
 });

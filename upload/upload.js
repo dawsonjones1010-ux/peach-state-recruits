@@ -80,8 +80,9 @@
   const prog = $("upProg"), bar = $("upBar"), fill = $("upBarFill"), pmeta = $("upProgMeta");
   const setBar = pct => { pct = Math.max(0, Math.min(100, Math.round(pct))); fill.style.width = pct + "%"; bar.setAttribute("aria-valuenow", String(pct)); };
   const guard = e => { e.preventDefault(); e.returnValue = ""; return ""; };
-  // Large clips go out in 4 MB resumable chunks (with retries) so a dropped Instagram
-  // in-app connection can resume. Smaller files still use a plain POST, retried on drop.
+  // Large clips go out in resumable chunks (with retries) so a dropped Instagram
+  // in-app connection can resume. In-app browsers use 1 MB chunks. Smaller files
+  // still use a plain POST, retried on drop.
   const putFile = (path, file, token, onBytes) => {
     if (!window.PSR_UPLOAD || !window.PSR_UPLOAD.putFile) return Promise.reject(new Error("The page couldn't load the uploader. Refresh and try again."));
     return window.PSR_UPLOAD.putFile({ sbUrl, key, token, path, file, onBytes });
@@ -197,10 +198,11 @@
         if (slot) { slot.bad = true; renderClips(); slot.box.scrollIntoView({ block: "center", behavior: "smooth" }); }
         say(SIZE_MSG, true);
       } else {
-        const inIg = window.PSR_UPLOAD && window.PSR_UPLOAD.inInstagram && window.PSR_UPLOAD.inInstagram();
+        const inApp = window.PSR_UPLOAD && ((window.PSR_UPLOAD.inAppBrowser && window.PSR_UPLOAD.inAppBrowser())
+          || (window.PSR_UPLOAD.inInstagram && window.PSR_UPLOAD.inInstagram()));
         const saved = active ? " Your details are saved." : "";
-        const tip = inIg
-          ? `${saved} Try again, or open this page in Safari (tap ••• then Open in Safari). If it still fails, DM @peachstaterecruits.`
+        const tip = inApp
+          ? `${saved} Tap the menu (⋯) and open this page in Safari or Chrome, then try again. You can also send your clips in Instagram DMs to @peachstaterecruits.`
           : `${saved} Try the upload again, or DM @peachstaterecruits on Instagram.`;
         let msg = err && err.message || "Something went wrong.";
         if (err && err.step === "cover" && !/photo/i.test(msg)) msg = `Couldn't upload the photo: ${msg}`;

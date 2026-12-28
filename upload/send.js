@@ -1,12 +1,23 @@
-/* Shared upload sender for /upload/ and /upload/pro/.
-   Large clips use TUS (4 MB chunks, retries) so a dropped Instagram in-app
+/* Shared upload sender for /upload/, /upload/pro/, and the order form.
+   Large clips use TUS (chunked, retries) so a dropped Instagram in-app
    connection can resume instead of failing the whole send. Smaller files use
-   a plain POST with retries, the same endpoint as before. */
+   a plain POST with retries, the same endpoint as before. In-app browsers
+   (Instagram, Facebook, TikTok) use 1 MB chunks and extra retries. */
 (function (w) {
   "use strict";
-  const CHUNK = 4 * 1024 * 1024;
-  const TUS_MIN = 4 * 1024 * 1024;
-  const ATTEMPTS = 3;
+  const CHUNK_DEFAULT = 4 * 1024 * 1024;
+  const CHUNK_IN_APP = 1024 * 1024;
+  const TUS_MIN_DEFAULT = 4 * 1024 * 1024;
+  const TUS_MIN_IN_APP = 1024 * 1024;
+  const ATTEMPTS = 6;
+  const IN_APP_UA = /Instagram|FBAN|FBAV|musical_ly|TikTok/i;
+  const IN_APP_VIDEO_MSG = "The video didn't finish uploading. Tap the menu (⋯) and open this page in Safari or Chrome, then try again. You can also send your clips in Instagram DMs to @peachstaterecruits.";
+
+  const ua = () => String(w.navigator && w.navigator.userAgent || "");
+  const inAppBrowser = () => IN_APP_UA.test(ua());
+  const chunkSize = () => inAppBrowser() ? CHUNK_IN_APP : CHUNK_DEFAULT;
+  const tusMin = () => inAppBrowser() ? TUS_MIN_IN_APP : TUS_MIN_DEFAULT;
+  const backoffMs = n => Math.min(4000, 400 * Math.pow(2, Math.max(0, n - 1)));
 
   const b64 = s => btoa(unescape(encodeURIComponent(String(s))));
   const mimeOf = file => {
@@ -24,6 +35,7 @@
     if (/\.heif$/.test(n)) return "image/heif";
     return t || "application/octet-stream";
   };
+  const isVideo = file => /^video\//.test(mimeOf(file)) || /\.(mov|mp4|m4v|webm)$/i.test(String(file && file.name || ""));
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const raceTime = (p, ms, msg) => Promise.race([
     p,
@@ -93,7 +105,7 @@
         last = err;
         if (!isDrop(err) || i === ATTEMPTS - 1) throw err;
         if (onBytes) onBytes(0);
-        await wait(1000 * (i + 1));
+        await wait(backoffMs(i + 1));
       }
     }
     throw last || new Error(dropMsg);
@@ -118,59 +130,66 @@
       "x-upsert": "false",
       "Tus-Resumable": "1.0.0"
     };
-    const created = await xhr({
-      method: "POST",
-      url: endpoint,
-      timeout: 60000,
-      headers: Object.assign({}, auth, {
-        "Upload-Length": String(file.size),
-        "Upload-Metadata": tusMeta(path, file)
-      })
-    });
-    let loc = created.header("Location") || created.header("location");
-    if (!loc) throw new Error("upload failed (no resume URL)");
-    if (loc.startsWith("/")) loc = sbUrl + loc;
-
     let offset = 0;
-    const head = async () => {
-      try {
-        const r = await xhr({
-          method: "HEAD",
-          url: loc,
-          timeout: 30000,
-          headers: auth
-        });
-        const off = parseInt(r.header("Upload-Offset") || r.header("upload-offset") || "0", 10);
-        if (!isNaN(off)) offset = off;
-      } catch (_) {}
-    };
+    try {
+      const created = await xhr({
+        method: "POST",
+        url: endpoint,
+        timeout: 60000,
+        headers: Object.assign({}, auth, {
+          "Upload-Length": String(file.size),
+          "Upload-Metadata": tusMeta(path, file)
+        })
+      });
+      let loc = created.header("Location") || created.header("location");
+      if (!loc) throw new Error("upload failed (no resume URL)");
+      if (loc.startsWith("/")) loc = sbUrl + loc;
 
-    let tries = 0;
-    while (offset < file.size) {
-      const end = Math.min(offset + CHUNK, file.size);
-      const chunk = file.slice(offset, end);
-      try {
-        const r = await xhr({
-          method: "PATCH",
-          url: loc,
-          timeout: xhrTimeout(end - offset),
-          headers: Object.assign({}, auth, {
-            "Content-Type": "application/offset+octet-stream",
-            "Upload-Offset": String(offset)
-          }),
-          body: chunk,
-          onBytes: n => { if (onBytes) onBytes(Math.min(offset + n, file.size)); }
-        });
-        const next = parseInt(r.header("Upload-Offset") || r.header("upload-offset") || String(end), 10);
-        offset = !isNaN(next) ? next : end;
-        tries = 0;
-        if (onBytes) onBytes(offset);
-      } catch (err) {
-        if (!isDrop(err) || ++tries >= ATTEMPTS) throw err;
-        await wait(1000 * tries);
-        await head();
-        if (onBytes) onBytes(offset);
+      const head = async () => {
+        try {
+          const r = await xhr({
+            method: "HEAD",
+            url: loc,
+            timeout: 30000,
+            headers: auth
+          });
+          const off = parseInt(r.header("Upload-Offset") || r.header("upload-offset") || "0", 10);
+          if (!isNaN(off)) offset = off;
+        } catch (_) {}
+      };
+
+      const chunk = chunkSize();
+      let tries = 0;
+      while (offset < file.size) {
+        const end = Math.min(offset + chunk, file.size);
+        const piece = file.slice(offset, end);
+        try {
+          const r = await xhr({
+            method: "PATCH",
+            url: loc,
+            timeout: xhrTimeout(end - offset),
+            headers: Object.assign({}, auth, {
+              "Content-Type": "application/offset+octet-stream",
+              "Upload-Offset": String(offset)
+            }),
+            body: piece,
+            onBytes: n => { if (onBytes) onBytes(Math.min(offset + n, file.size)); }
+          });
+          const next = parseInt(r.header("Upload-Offset") || r.header("upload-offset") || String(end), 10);
+          offset = !isNaN(next) ? next : end;
+          tries = 0;
+          if (onBytes) onBytes(offset);
+        } catch (err) {
+          if (!isDrop(err) || ++tries >= ATTEMPTS) throw err;
+          await wait(backoffMs(tries));
+          await head();
+          if (onBytes) onBytes(offset);
+        }
       }
+      return offset;
+    } catch (err) {
+      if (err && typeof err === "object") err.uploaded = offset;
+      throw err;
     }
   };
 
@@ -183,25 +202,39 @@
     }
   };
 
-  const putFile = async ({ sbUrl, key, token, path, file, onBytes }) => {
-    await ensureReadable(file);
-    if (file.size >= TUS_MIN) {
-      try {
-        await putTus({ sbUrl, key, token, path, file, onBytes });
-        return;
-      } catch (err) {
-        // If resumable upload isn't available, fall back to a retried single POST.
-        if (err && (err.status === 404 || err.status === 405 || /resume URL|not found|method not allowed/.test(String(err.message || "")))) {
-          await putDirect({ sbUrl, key, token, path, file, onBytes });
-          return;
-        }
-        throw err;
-      }
-    }
-    await putDirect({ sbUrl, key, token, path, file, onBytes });
+  const wrapInAppVideo = (file, err) => {
+    if (!(isVideo(file) && inAppBrowser())) return err;
+    const wrapped = new Error(IN_APP_VIDEO_MSG);
+    wrapped.status = err && err.status;
+    wrapped.cause = err;
+    return wrapped;
   };
 
-  const inInstagram = () => /Instagram|FBAN|FBAV|IABMV/i.test(w.navigator && w.navigator.userAgent || "");
+  const putFile = async ({ sbUrl, key, token, path, file, onBytes }) => {
+    try {
+      await ensureReadable(file);
+      if (file.size >= tusMin()) {
+        try {
+          await putTus({ sbUrl, key, token, path, file, onBytes });
+          return;
+        } catch (err) {
+          const uploaded = Number(err && err.uploaded) || 0;
+          const missing = err && (err.status === 404 || err.status === 405 || /resume URL|not found|method not allowed/.test(String(err.message || "")));
+          // If resumable upload never started, or isn't available, fall back once to a retried single POST.
+          if (missing || uploaded === 0) {
+            await putDirect({ sbUrl, key, token, path, file, onBytes });
+            return;
+          }
+          throw err;
+        }
+      }
+      await putDirect({ sbUrl, key, token, path, file, onBytes });
+    } catch (err) {
+      throw wrapInAppVideo(file, err);
+    }
+  };
 
-  w.PSR_UPLOAD = { putFile, mimeOf, inInstagram };
+  const inInstagram = () => inAppBrowser() || /IABMV/i.test(ua());
+
+  w.PSR_UPLOAD = { putFile, mimeOf, inInstagram, inAppBrowser, chunkSize, tusMin };
 })(window);
