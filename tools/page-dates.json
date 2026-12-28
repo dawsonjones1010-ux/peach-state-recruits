@@ -16,8 +16,8 @@
 "key": "71a486ad4e48f3a7"
 },
 "camps.html": {
-"date": "2026-12-27",
-"key": "53a60e1acf47755d"
+"date": "2026-12-28",
+"key": "a246ec201a3b67f0"
 },
 "college-baseball-pitching-velocity.html": {
 "date": "2026-12-27",
@@ -367,13 +367,17 @@
 "date": "2026-12-23",
 "key": "d8eb49d4f17c45e3"
 },
+"player/wyatt-coe/index.html": {
+"date": "2026-12-28",
+"key": "81b31ed22ed98649"
+},
 "players.html": {
 "date": "2026-12-28",
-"key": "c26e28f5d9aa5421"
+"key": "76b59272e5bcfb6f"
 },
 "players/catchers/index.html": {
 "date": "2026-12-28",
-"key": "c568b846466cbdea"
+"key": "cb8e980bfc93fa9a"
 },
 "players/class-of-2027/index.html": {
 "date": "2026-12-16",
@@ -405,27 +409,27 @@
 },
 "players/class-of-2029/index.html": {
 "date": "2026-12-28",
-"key": "88864408bf9c7f94"
+"key": "895d15e0961d2177"
 },
 "players/class-of-2029/infielders/index.html": {
-"date": "2026-12-24",
-"key": "57d032b34b078d5f"
+"date": "2026-12-28",
+"key": "3a5dfeebe8672d8d"
 },
 "players/class-of-2029/outfielders/index.html": {
 "date": "2026-12-25",
 "key": "4f31cfe92706fc00"
 },
 "players/class-of-2029/pitchers/index.html": {
-"date": "2026-12-24",
-"key": "01cc62c37d397b7e"
+"date": "2026-12-28",
+"key": "9a4809d0bab06f3d"
 },
 "players/class-of-2030/catchers/index.html": {
 "date": "2026-12-28",
-"key": "a810b0c30e39ebac"
+"key": "5b7461b6f9e52a86"
 },
 "players/class-of-2030/index.html": {
 "date": "2026-12-28",
-"key": "3b480ef19434dd9a"
+"key": "d0961219a766c312"
 },
 "players/class-of-2030/infielders/index.html": {
 "date": "2026-12-28",
@@ -465,19 +469,19 @@
 },
 "players/index.html": {
 "date": "2026-12-28",
-"key": "3b8075a6b32cf467"
+"key": "f5970e37c57c90ac"
 },
 "players/infielders/index.html": {
-"date": "2026-12-27",
-"key": "3e6f72ff3d31863e"
+"date": "2026-12-28",
+"key": "16dacf03f016e190"
 },
 "players/outfielders/index.html": {
 "date": "2026-12-25",
 "key": "ca0cdfbd442e98a8"
 },
 "players/pitchers/index.html": {
-"date": "2026-12-26",
-"key": "0788fe2a5ffc3955"
+"date": "2026-12-28",
+"key": "01aff8728d163ad6"
 },
 "recruiting-roadmap.html": {
 "date": "2026-12-27",
