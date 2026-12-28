@@ -2,9 +2,9 @@
 # python3 -I carousel.py post.json outdir   ->  outdir/slide-1.png .. slide-4.png and outdir/carousel.json
 #   1 Cover (navy; the school's field photo behind it if post.json has "fieldFull" or "field", else its "logo" big on its color):
 #     school + one big hook, readable in 2 seconds.
-#   2 Who's on the roster (cream): players, from Georgia, size, how they got here, by position, home states.
+#   2 Who's on the roster (cream): players, from the home state, size, how they got here, by position, home states.
 #   3 Do freshmen play? (navy): last season's at-bats and innings by class + class by position (final season highlighted).
-#   4 What it means for Georgia recruits (cream): plain takeaways + send / DM LEVEL asks.
+#   4 What it means for recruits (cream): plain takeaways + send / DM LEVEL asks.
 # Every number comes from post.json (official roster + stats). Optional "hook": {"big": "9", "line": "..."} overrides the cover hook.
 import json, os, re, sys
 from PIL import Image, ImageDraw, ImageEnhance, ImageOps
@@ -36,7 +36,11 @@ topSr = sorted(used, key=lambda x: -tb[x[0]]['SR'])[0]; srN = tb[topSr[0]]['SR']
 frm = {'HS': 0, 'JUCO': 0, '4YR': 0}
 for r in rows: frm[r['frm']] = frm.get(r['frm'], 0) + 1
 tr = frm['4YR'] + frm['JUCO']
-states = sorted((d.get('states') or {}).items(), key=lambda kv: -kv[1]); ga = (d.get('states') or {}).get('GA', 0)
+states = sorted((d.get('states') or {}).items(), key=lambda kv: -kv[1])
+ST = {'AL': 'Alabama', 'AK': 'Alaska', 'AZ': 'Arizona', 'AR': 'Arkansas', 'CA': 'California', 'CO': 'Colorado', 'CT': 'Connecticut', 'DE': 'Delaware', 'FL': 'Florida', 'GA': 'Georgia', 'HI': 'Hawaii', 'ID': 'Idaho', 'IL': 'Illinois', 'IN': 'Indiana', 'IA': 'Iowa', 'KS': 'Kansas', 'KY': 'Kentucky', 'LA': 'Louisiana', 'ME': 'Maine', 'MD': 'Maryland', 'MA': 'Massachusetts', 'MI': 'Michigan', 'MN': 'Minnesota', 'MS': 'Mississippi', 'MO': 'Missouri', 'MT': 'Montana', 'NE': 'Nebraska', 'NV': 'Nevada', 'NH': 'New Hampshire', 'NJ': 'New Jersey', 'NM': 'New Mexico', 'NY': 'New York', 'NC': 'North Carolina', 'ND': 'North Dakota', 'OH': 'Ohio', 'OK': 'Oklahoma', 'OR': 'Oregon', 'PA': 'Pennsylvania', 'RI': 'Rhode Island', 'SC': 'South Carolina', 'SD': 'South Dakota', 'TN': 'Tennessee', 'TX': 'Texas', 'UT': 'Utah', 'VT': 'Vermont', 'VA': 'Virginia', 'WA': 'Washington', 'WV': 'West Virginia', 'WI': 'Wisconsin', 'WY': 'Wyoming', 'DC': 'D.C.', 'PR': 'Puerto Rico'}
+# Home state = the school's own state (post.json homeState, else the state in "place"), never a fixed state: PSR covers recruits from every state.
+home = d.get('homeState') or (re.search(r',\s*([A-Z]{2})$', d.get('place') or '') or [None, None])[1] or (states[0][0] if states else '')
+homeN = (d.get('states') or {}).get(home, 0); homeName = ST.get(home, home)
 cl = d['season']; school = d['school']; SN = school.upper()
 PT = d.get('playtime') if d.get('playtime') and d['playtime'].get('ab') and d['playtime'].get('ip') else None
 def share(k):
@@ -56,7 +60,7 @@ else:
     abH = dict(num=f"{fr('ab') if PT else 0}%", of='', line=f"of {school}'s at-bats went to freshmen last season.")
     ipH = dict(num=f"{fr('ip') if PT else 0}%", of='', line=f"of {school}'s innings were pitched by freshmen last season.")
     hsH = dict(num=str(frm['HS']), of=f'of {n}', line='players came straight from high school. The rest transferred in.')
-    if d.get('states') and ga * 4 >= n: hook = dict(num=str(ga), of=f'of {n}', line=f"players on {school}'s roster are from Georgia.")
+    if d.get('states') and home in ST and homeN * 2 >= n: hook = dict(num=str(homeN), of=f'of {n}', line=f"players on {school}'s roster are from {homeName}.")
     elif frm['HS'] * 100 < n * 35: hook = hsH
     elif PT and (fr('ab') <= 6 or fr('ab') >= 25): hook = abH
     elif PT and fr('ip') >= 25: hook = ipH
@@ -65,7 +69,7 @@ else:
     else: hook = dict(num=str(srT), of='', line=f'players are in their final season, including {srPos}.')
 
 facts = []
-if d.get('states'): facts.append(f'<b>{ga} of {n}</b> players are from Georgia.' if ga else '<b>No Georgia players</b> are on this roster.')
+if d.get('states') and home in ST: facts.append(f'<b>{homeN} of {n}</b> players are from {homeName}.')
 facts.append(f"Only <b>{frm['HS']} of {n}</b> came straight from high school. <b>{tr}</b> transferred in, so most spots went to transfers." if frm['HS'] * 2 < n
              else f"<b>{frm['HS']} of {n}</b> came straight from high school. High school recruits still fill most spots.")
 if PT:
@@ -143,7 +147,7 @@ im = start('cream', 2); dd = head(im, 'cream', 2)
 kicker(dd, M, 236, f'{SN} · {cl}', BURNT)
 hf = fit("WHO'S ON THE ROSTER", 'hd', 132, W - 2 * M); y = 270 - top(hf); text(dd, M, y, "WHO'S ON THE ROSTER", hf, INK)
 trio = [(str(n), 'Players listed', f"D1 roster limit: {d['limit']}" if d.get('limit') else '')]
-if d.get('states'): trio.append((str(ga), 'From Georgia', f'{len(states)} states in all'))
+if d.get('states') and home in ST: trio.append((str(homeN), f'From {home}', f'{len(states)} states in all'))
 if avgH: trio.append((f"{avgH // 12}'{avgH % 12}\"", 'Average height', f'Average weight {avgW} lb' if avgW else ''))
 cw = (W - 2 * M) / len(trio); f150 = F('num', 150); y = y + 56 - top(f150)
 for k, (v, l, s) in enumerate(trio):
@@ -173,7 +177,7 @@ if states:
     y += 60; x = M + label(dd, M, y, 'Most players from', INK) + 22; fb = F('num', 34)
     for k, (s, v) in enumerate(states[:4]):
         if k: x += text(dd, x, y, '·', fb, MU_CREAM) + 16
-        x += text(dd, x, y, f'{s} {v}', fb, BURNT if s == 'GA' else INK) + 16
+        x += text(dd, x, y, f'{s} {v}', fb, BURNT if s == home else INK) + 16
 srct = src_line(dd, 'cream', f"Source: official {host} roster (checked {d.get('checked', '')})" + (f" and {PT['season']} stats" if PT else '') + '. Redshirts counted in their class.' + (' The roster limit applies to D1 schools in the House settlement; some carry exempt players.' if d.get('limit') else ''))
 footer(im, 'cream'); gaps[2] = int(srct - y - 10)
 save(finish(im, 'cream'), os.path.join(OUT, 'slide-2.png'))
@@ -226,8 +230,8 @@ save(finish(im, 'navy'), os.path.join(OUT, 'slide-3.png'))
 # ---------- 4 what it means ----------
 im = start('cream', 4); im = seam(im, 1240, -120, 560, 92, 178, color=BURNT, opacity=0.12); dd = head(im, 'cream', 4)
 kicker(dd, M, 236, f'{SN} · {cl}', BURNT)
-hf = fit('WHAT IT MEANS FOR', 'hd', 120, W - 2 * M); y = 270 - top(hf)
-text(dd, M, y, 'WHAT IT MEANS FOR', hf, INK); y += hf.size * 0.9; text(dd, M, y, 'GEORGIA RECRUITS', hf, BURNT)
+hf = fit('WHAT IT MEANS', 'hd', 120, W - 2 * M); y = 270 - top(hf)
+text(dd, M, y, 'WHAT IT MEANS', hf, INK); y += hf.size * 0.9; text(dd, M, y, 'FOR RECRUITS', hf, BURNT)
 y += 40; f64 = F('num', 64)
 for k, f in enumerate(facts):
     if k: dd.rectangle((M, y, W - M, y + 2), fill=CREAM2)
@@ -245,7 +249,7 @@ text(dd, M + 54, by + bh - 34, lt, fit(lt, 'labb', 27, W - M - (M + 54) - 30, tr
 footer(im, 'cream'); gaps[4] = int(by - y)
 save(finish(im, 'cream'), os.path.join(OUT, 'slide-4.png'))
 
-info = dict(school=school, hook=re.sub(r'\s+', ' ', f"{hook['num']} {hook['of']} {hook['line']}"), georgia=ga if d.get('states') else None, players=n, hs=frm['HS'],
+info = dict(school=school, hook=re.sub(r'\s+', ' ', f"{hook['num']} {hook['of']} {hook['line']}"), homeState=home or None, homeStatePlayers=homeN if d.get('states') else None, players=n, hs=frm['HS'],
             transfers=tr, finalSeason=srT, freshmenAB=fr('ab') if PT else None, freshmenIP=fr('ip') if PT else None, gapAboveFooter=gaps)
 json.dump(info, open(os.path.join(OUT, 'carousel.json'), 'w'), indent=1); print(json.dumps(info))
 if any(g < 0 for g in gaps.values()): print('OVERFLOW: a slide runs into its footer')

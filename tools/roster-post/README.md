@@ -31,7 +31,7 @@ Daily carousel (4 slides, 1080x1350, house style in tools/design/HOUSE-STYLE.md;
 carousel.js is a thin wrapper that runs carousel.py from the repo (it finds it next to itself, via PSR_TOOLS, or next to PSR_LOGO's repo).
 Same as: python3 -I tools/roster-post/carousel.py out/<slug>/post.json out/<slug>/carousel
 -> slide-1.png cover (school + one hook from the data; field photo behind it as a navy duotone if post.json has "field"),
-   slide-2.png "Who's on the roster" (players, from Georgia, size, how they got here, by position, home states),
-   slide-3.png "Do freshmen play?" + class by position, slide-4.png "What it means for Georgia recruits" with the
+   slide-2.png "Who's on the roster" (players, from the home state, size, how they got here, by position, home states),
+   slide-3.png "Do freshmen play?" + class by position, slide-4.png "What it means for recruits" with the
    group-chat send ask and DM us LEVEL. post.png is no longer copied in as a slide. carousel.json lists the hook and the
    numbers used; any gapAboveFooter below 0 means a slide overflows. Optional "hook": {"big": "...", "line": "..."} in post.json overrides the cover.
