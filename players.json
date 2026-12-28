@@ -1,5 +1,68 @@
 [
   {
+    "slug": "maximus-mangan",
+    "active": true,
+    "name": "Maximus Mangan",
+    "sport": "Baseball",
+    "position": "C",
+    "gradYear": 2030,
+    "school": "Windermere High School",
+    "team": "Florida Burn 2030 Scout",
+    "location": "Windermere, Florida",
+    "coverImage": "images/players/maximus-mangan.jpg",
+    "headline": "MAXIMUS MANGAN BRINGS POWER BEHIND THE PLATE💣📈",
+    "playerInstagram": [
+      "maxmangan.28"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "5'10\""
+      },
+      {
+        "label": "Weight",
+        "value": "180 lb"
+      },
+      {
+        "label": "Position",
+        "value": "C"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Maximus Mangan | C | 2030 | 5’10 | 180 | Windermere High School\n\n💪 Maximus Mangan is a 2030 catcher from Florida who plays for Florida Burn 2030 Scout and represents Windermere High School. A strong, physical frame gives him a sturdy look behind the plate.\n\n🚀 The bat has real thump. Mangan has posted a 97 mph max exit velocity and a 72.7 mph bat speed, pairing good barrel control with pull-side power that can turn an at-bat in a hurry.\n\n🎯 From the crouch, his best pop time to second base is 2.03 seconds, a quick exchange that puts pressure on the running game.\n\nA strong catcher’s frame, loud contact and a 2.03 pop time give Mangan a sturdy 2030 profile out of Florida. 🔥",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/maximus-mangan/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/maximus-mangan/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/maximus-mangan/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2030 C from Windermere, Florida. Windermere High School; Florida Burn 2030 Scout. 5'10\", 180 lb.\nHitting: The bat has real thump. Mangan has posted a 97 mph max exit velocity and a 72.7 mph bat speed, pairing good barrel control with pull-side power that can turn an at-bat in a hurry.",
+    "featuredRank": null,
+    "featureDate": "2026-12-28"
+  },
+  {
     "slug": "carter-wagle",
     "active": true,
     "name": "Carter Wagle",
