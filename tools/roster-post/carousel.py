@@ -87,7 +87,7 @@ def start(kind, idx):
     im = canvas(kind); return im
 
 def head(im, kind, idx):
-    dd = ImageDraw.Draw(im, 'RGBA'); stripe(dd, SCHOOL_C); brand(im, kind, LOGO, RIGHT, idx, TOTAL); return dd
+    dd = ImageDraw.Draw(im, 'RGBA'); brand(im, kind, LOGO, RIGHT, idx, TOTAL); return dd
 
 def src_line(dd, kind, s):
     f = F('bodym', 22); ls = wrap(s, f, W - 2 * M); y = FOOT_Y - 22 - (len(ls) - 1) * 29

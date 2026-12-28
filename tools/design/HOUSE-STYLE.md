@@ -13,7 +13,7 @@ headlines, a film grain over everything and a faint baseball seam. No rounded "a
 - Cream paper `#f2e9d8` (light slides), rules `#ddcfb3`
 - Peach `#ff8a4c`: the one accent on navy. On cream use burnt `#b84a14` for accent text (readable on cream).
 - Bat tan `#d6a46b` and slate `#7d879a`: only as chart fills.
-- School color: a 13px stripe across the top of roster slides. Nothing else takes school colors.
+- School color: no stripe across the top of roster slides (removed at Dawson's request, Dec 2026). The school color is used only behind its logo when a cover has no field photo.
 
 ## Type (all SIL Open Font License, files in tools/fonts)
 - Headlines and names: Barlow Condensed Black Italic, all caps, tight lines (0.84-0.9).
