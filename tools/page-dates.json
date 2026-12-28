@@ -4,8 +4,8 @@
 "key": "19811a3430e23d1b"
 },
 "baseball-player-features.html": {
-"date": "2026-12-22",
-"key": "fca9236e16dda766"
+"date": "2026-12-27",
+"key": "f0636f2357cc38b2"
 },
 "baseball-recruiting-email-templates.html": {
 "date": "2026-12-23",
@@ -16,20 +16,20 @@
 "key": "71a486ad4e48f3a7"
 },
 "camps.html": {
-"date": "2026-12-26",
-"key": "18a0e1236dade558"
+"date": "2026-12-27",
+"key": "53a60e1acf47755d"
 },
 "college-baseball-pitching-velocity.html": {
-"date": "2026-12-23",
-"key": "ec43ac1ce793a59a"
+"date": "2026-12-27",
+"key": "d146be1e23225a77"
 },
 "college-baseball-recruiting-standards.html": {
-"date": "2026-12-23",
-"key": "7b0ed25b7e4a31b1"
+"date": "2026-12-27",
+"key": "820513d0321cfdfc"
 },
 "colleges.html": {
 "date": "2026-12-27",
-"key": "dff36c5de4b65ca8"
+"key": "75acc254307b2e66"
 },
 "email-coach.html": {
 "date": "2026-12-23",
@@ -44,8 +44,8 @@
 "key": "34c0d9596b2a1909"
 },
 "find-my-level.html": {
-"date": "2026-12-23",
-"key": "167768cf05b52622"
+"date": "2026-12-27",
+"key": "165c461c43950104"
 },
 "how-to-get-my-son-seen-by-college-baseball-coaches.html": {
 "date": "2026-12-23",
@@ -283,6 +283,10 @@
 "date": "2026-12-24",
 "key": "88e906909411a453"
 },
+"player/maximus-mangan/index.html": {
+"date": "2026-12-28",
+"key": "77d398c6e5accb02"
+},
 "player/michael-coticchio/index.html": {
 "date": "2026-12-23",
 "key": "208302a5f8a4db3a"
@@ -364,12 +368,12 @@
 "key": "d8eb49d4f17c45e3"
 },
 "players.html": {
-"date": "2026-12-27",
-"key": "22d91d1c5809656f"
+"date": "2026-12-28",
+"key": "c26e28f5d9aa5421"
 },
 "players/catchers/index.html": {
-"date": "2026-12-27",
-"key": "dfe4eeabea704deb"
+"date": "2026-12-28",
+"key": "c568b846466cbdea"
 },
 "players/class-of-2027/index.html": {
 "date": "2026-12-16",
@@ -396,12 +400,12 @@
 "key": "3ec96d138b95dbdd"
 },
 "players/class-of-2029/catchers/index.html": {
-"date": "2026-12-27",
-"key": "094cb76fd7f39eff"
+"date": "2026-12-28",
+"key": "65bdf1cf0e7c258d"
 },
 "players/class-of-2029/index.html": {
-"date": "2026-12-27",
-"key": "7cc88807a36bb3db"
+"date": "2026-12-28",
+"key": "88864408bf9c7f94"
 },
 "players/class-of-2029/infielders/index.html": {
 "date": "2026-12-24",
@@ -415,21 +419,25 @@
 "date": "2026-12-24",
 "key": "01cc62c37d397b7e"
 },
+"players/class-of-2030/catchers/index.html": {
+"date": "2026-12-28",
+"key": "a810b0c30e39ebac"
+},
 "players/class-of-2030/index.html": {
-"date": "2026-12-27",
-"key": "10bc1fe222668f46"
+"date": "2026-12-28",
+"key": "3b480ef19434dd9a"
 },
 "players/class-of-2030/infielders/index.html": {
-"date": "2026-12-27",
-"key": "6432134b9561cb78"
+"date": "2026-12-28",
+"key": "f12786d7f51925cc"
 },
 "players/class-of-2030/outfielders/index.html": {
-"date": "2026-12-25",
-"key": "37a03c44b2339854"
+"date": "2026-12-28",
+"key": "89ce71844e5c1f6d"
 },
 "players/class-of-2030/pitchers/index.html": {
-"date": "2026-12-23",
-"key": "0b5fb73f0b378f3f"
+"date": "2026-12-28",
+"key": "0f91497f0139ee4f"
 },
 "players/class-of-2031/catchers/index.html": {
 "date": "2026-12-26",
@@ -456,8 +464,8 @@
 "key": "3353d99998f878a2"
 },
 "players/index.html": {
-"date": "2026-12-27",
-"key": "4c94d049c5c59dc2"
+"date": "2026-12-28",
+"key": "3b8075a6b32cf467"
 },
 "players/infielders/index.html": {
 "date": "2026-12-27",
@@ -472,8 +480,8 @@
 "key": "0788fe2a5ffc3955"
 },
 "recruiting-roadmap.html": {
-"date": "2026-12-23",
-"key": "46ec857463b5311e"
+"date": "2026-12-27",
+"key": "cef9eb2efcb5ed3b"
 },
 "rosters/abilene-christian-university/index.html": {
 "date": "2026-12-27",
