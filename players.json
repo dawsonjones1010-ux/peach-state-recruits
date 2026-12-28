@@ -1,5 +1,68 @@
 [
   {
+    "slug": "wyatt-coe",
+    "active": true,
+    "name": "Wyatt Coe",
+    "sport": "Baseball",
+    "position": "LHP/1B",
+    "gradYear": 2029,
+    "school": "Pike County High School",
+    "team": "5 Star National 18u",
+    "location": "Williamson, Georgia",
+    "coverImage": "images/players/wyatt-coe.jpg",
+    "headline": "WYATT COE IS A TWO WAY THREAT📈",
+    "playerInstagram": [
+      "wycoe51.12"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "6'2\""
+      },
+      {
+        "label": "Weight",
+        "value": "190 lb"
+      },
+      {
+        "label": "Position",
+        "value": "LHP/1B"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Wyatt Coe | LHP/1B | 2029 | 6’2 | 190 | Pike County High School\n\n⚾ Wyatt Coe is a physical 2029 left-hander from Georgia who also plays first base for Pike County High School and 5 Star National 18u. His 6’2, 190-pound frame gives him a strong base on both sides of the ball.\n\n🔥 From the left side, Coe has peaked at 83 mph and sits 76 mph, with a 69 mph curveball, a 70 mph slider and a 70 mph changeup. Late life on the fastball and a curveball with sharp shape and depth give him more than one way to keep hitters off balance.\n\n💥 The right-handed bat drives the ball gap to gap, with strong hands and real strength through contact.\n\n🧤 At first base, he moves well around the bag for his size and makes accurate throws with strength behind them.\n\nA four-pitch left-handed mix and a gap-to-gap bat make Coe a strong 2029 Georgia two-way player. 📈",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/wyatt-coe/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/wyatt-coe/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/wyatt-coe/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2029 LHP/1B from Williamson, Georgia. Pike County High School; 5 Star National 18u. 6'2\", 190 lb.\nPitching: From the left side, Coe has peaked at 83 mph and sits 76 mph, with a 69 mph curveball, a 70 mph slider and a 70 mph changeup. Late life on the fastball and a curveball with sharp shape and depth give him more than one way to keep hitters off balance.\nDefense: At first base, he moves well around the bag for his size and makes accurate throws with strength behind them.",
+    "featuredRank": null,
+    "featureDate": "2026-12-28"
+  },
+  {
     "slug": "maximus-mangan",
     "active": true,
     "name": "Maximus Mangan",
