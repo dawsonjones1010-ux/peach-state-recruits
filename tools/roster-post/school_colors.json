@@ -1,0 +1,15 @@
+{
+  "_note": "Official school colors for the daily roster carousel (carousel.py). primary first, then secondary. carousel.py picks the first that reads well on the navy slides and on the cream slides, and lightens or darkens the primary when neither does. Schools not listed fall back to the color found in their logo (post.json theme.primary).",
+  "university-of-arkansas": ["#9D2235", "#FFFFFF"],
+  "university-of-alabama": ["#9E1B32", "#828A8F"],
+  "texas-a-and-m-university": ["#500000", "#FFFFFF"],
+  "vanderbilt-university": ["#CFAE70", "#000000"],
+  "duke-university": ["#003087", "#FFFFFF"],
+  "stanford-university": ["#8C1515", "#FFFFFF"],
+  "university-of-louisville": ["#AD0000", "#000000"],
+  "north-carolina-state-university": ["#CC0000", "#000000"],
+  "university-of-notre-dame": ["#0C2340", "#C99700"],
+  "boston-college": ["#8A100B", "#BC9B6A"],
+  "university-of-pittsburgh": ["#003594", "#FFB81C"],
+  "university-of-california-berkeley": ["#003262", "#FDB515"]
+}

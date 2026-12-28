@@ -19,6 +19,34 @@ SLOGO = d.get('logo') if d.get('logo') and os.path.exists(d.get('logo')) else ''
 FIELD = next((f for f in (d.get('fieldFull'), d.get('field')) if f and os.path.exists(f)), '')   # fieldFull: the sharp, full-size copy
 SCHOOL_C = hexc((d.get('theme') or {}).get('primary') or '#ff8a4c')
 
+# ---- school colors: the accents (big numbers, kickers, tags, highlights) use the school's own colors, not house peach ----
+import colorsys, psr_style as _PS
+def _lum(c):
+    f = lambda v: v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
+    r, g, b = [f(x / 255) for x in c[:3]]; return 0.2126 * r + 0.7152 * g + 0.0722 * b
+def _con(a, b):
+    la, lb = sorted((_lum(a), _lum(b)), reverse=True); return (la + 0.05) / (lb + 0.05)
+def _shift(c, toward_light):
+    h, l, s = colorsys.rgb_to_hls(*[x / 255 for x in c[:3]])
+    l = min(0.92, l + 0.03) if toward_light else max(0.08, l - 0.03)
+    return tuple(int(round(x * 255)) for x in colorsys.hls_to_rgb(h, l, s)) + (255,)
+def _pick(cands, bg, light, need):
+    for c in cands:
+        if _con(c, bg) >= need and not (light and min(c[:3]) > 235): return c   # pure white is not an accent
+    c = cands[0]
+    for _ in range(40):
+        if _con(c, bg) >= need: break
+        c = _shift(c, light)
+    return c
+try: _SC = json.load(open(os.path.join(here, 'school_colors.json')))
+except Exception: _SC = {}
+_slug = d.get('slug') or re.sub(r'.*/out/([^/]+)/.*', r'\1', os.path.abspath(sys.argv[1]))
+_cands = [hexc(x) for x in _SC.get(_slug, [])] or [SCHOOL_C]
+SCHOOL_C = _cands[0]
+PEACH = _pick(_cands, NAVY, True, 5.0)      # accent on the navy slides (dark text sits on it too)
+BURNT = _pick(_cands, CREAM, False, 4.5)    # accent on the cream slides
+_PS.PEACH, _PS.BURNT = PEACH, BURNT
+
 # ---- numbers (same counting rules as one-page.js, so the slides never disagree with the one-page graphic) ----
 def grp(p):
     t = p.split('/')[0].upper()
@@ -71,6 +99,7 @@ else:
 facts = []
 if d.get('states') and home in ST: facts.append(f'<b>{homeN} of {n}</b> players are from {homeName}.')
 facts.append(f"Only <b>{frm['HS']} of {n}</b> came straight from high school. <b>{tr}</b> transferred in, so most spots went to transfers." if frm['HS'] * 2 < n
+             else f"<b>{frm['HS']} of {n}</b> came straight from high school and <b>{tr}</b> transferred in. It's an even split." if frm['HS'] * 2 == n
              else f"<b>{frm['HS']} of {n}</b> came straight from high school. High school recruits still fill most spots.")
 if PT:
     a, i = fr('ab'), fr('ip')
@@ -103,7 +132,7 @@ elif SLOGO:   # no field photo: the school's own logo, big, on its color
     PH = 780; BANNER = True; im = banner_panel(im, SLOGO, SCHOOL_C, PH, box=(M, 150, W - M, 400))
     FIELD = 'banner'   # lay the text out the same way as over a field photo
 else:
-    im = seam(im, 1330, 1210, 640, 160, 262, opacity=0.12)
+    im = seam(im, 1330, 1210, 640, 160, 262, color=PEACH, opacity=0.12)
 dd = head(im, 'navy', 1)
 lx = M; maxw = W - 2 * M
 nf, nl = fit_lines(SN, 'hd', 300 if not FIELD else 250, maxw, 1, minsize=170 if not FIELD else 150)
@@ -114,7 +143,9 @@ if FIELD: text_shadow(im, M + 60, NY - 40, kick.upper(), F('labb', 28), radius=1
 kicker(dd, M, NY - 40, kick, CREAM if BANNER else PEACH)
 if SLOGO and not BANNER:
     sl = Image.open(SLOGO).convert('RGBA'); sl.thumbnail((150, 150), Image.LANCZOS); im.alpha_composite(sl, (M, int(NY))); lx = M + 176; maxw = W - M - lx
-    nf, nl = fit_lines(SN, 'hd', nf.size, maxw, 2, minsize=90)
+    n0 = len(nl); nf1, nl1 = fit_lines(SN, 'hd', nf.size, maxw, 1, minsize=110)   # beside the logo: stay on one line when it fits
+    if (len(nl1) == 1 and tw(nl1[0], nf1) <= maxw) or n0 > 1: nf, nl = nf1, nl1
+    if len(nl) > n0 or tw(nl[0], nf) > maxw: nf, nl = fit_lines(SN, 'hd', nf.size, maxw, 2, minsize=90)
 y = NY - top(nf)
 for k, l in enumerate(nl):
     if FIELD: text_shadow(im, lx, y + k * nf.size * 0.88, l, nf, radius=22, alpha=200)
@@ -183,11 +214,11 @@ footer(im, 'cream'); gaps[2] = int(srct - y - 10)
 save(finish(im, 'cream'), os.path.join(OUT, 'slide-2.png'))
 
 # ---------- 3 do freshmen play? ----------
-im = start('navy', 3); im = seam(im, -180, 1500, 620, 268, 352, opacity=0.10); dd = head(im, 'navy', 3)
+im = start('navy', 3); im = seam(im, -180, 1500, 620, 268, 352, color=PEACH, opacity=0.10); dd = head(im, 'navy', 3)
 kicker(dd, M, 236, f"{PT['season']} season" + (f" · {PT['record']}" if PT.get('record') else '') if PT else f'{SN} · {cl}', PEACH)
 h3 = 'DO FRESHMEN PLAY?' if PT else "WHO'S IN THEIR FINAL SEASON?"
 hf = fit(h3, 'hd', 150 if PT else 120, W - 2 * M); y = 270 - top(hf); text(dd, M, y, h3, hf, CREAM)
-shade = {'FR': PEACH, 'SO': TAN, 'JR': SLATE, 'SR': NAVY3}; ink3 = {'FR': INK, 'SO': INK, 'JR': INK, 'SR': CREAM}
+shade = {'FR': PEACH, 'SO': TAN if sum((a - b) ** 2 for a, b in zip(PEACH[:3], TAN[:3])) ** 0.5 > 90 else CREAM2, 'JR': SLATE, 'SR': NAVY3}; ink3 = {'FR': INK, 'SO': INK, 'JR': INK, 'SR': CREAM}
 if PT:
     f200 = F('num', 170); y = y + 46 - top(f200); cw = (W - 2 * M) / 2
     for k, (key, l) in enumerate((('ab', 'of at-bats went to freshmen'), ('ip', 'of innings went to freshmen'))):
