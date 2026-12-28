@@ -1,5 +1,68 @@
 [
   {
+    "slug": "carter-wagle",
+    "active": true,
+    "name": "Carter Wagle",
+    "sport": "Baseball",
+    "position": "C",
+    "gradYear": 2029,
+    "school": "Jonesville",
+    "team": "Full Tilt",
+    "location": "Jonesville, Michigan",
+    "coverImage": "images/players/carter-wagle.jpg",
+    "headline": "CARTER WAGLE COMMANDS THE PLATE🧤📈",
+    "playerInstagram": [
+      "the.carter8"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "5'11\""
+      },
+      {
+        "label": "Weight",
+        "value": "151 lb"
+      },
+      {
+        "label": "Position",
+        "value": "C"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Carter Wagle | C | 2029 | 5’11 | 151 | Jonesville\n\n🧤 Carter Wagle is a 2029 catcher from Michigan who plays for Full Tilt and represents Jonesville. He brings a backstop’s presence and a bat that belongs in the conversation.\n\n💣 Swinging it, Wagle is a hitter who can punish a mistake and drive the ball with authority. There is real offensive upside in the bat, and he looks ready to make a pitcher pay when he gets a pitch to handle.\n\n🛡️ Behind the dish, Wagle takes the toughest seat on the field. He works from the crouch with a catcher’s command, staying involved in the pitching staff and the running game.\n\nA bat with bite and a catcher who wants that responsibility give Wagle a strong 2029 profile out of Michigan. 📈",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/carter-wagle/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/carter-wagle/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/carter-wagle/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2029 C from Jonesville, Michigan. Jonesville; Full Tilt. 5'11\", 151 lb.\nHitting: Swinging it, Wagle is a hitter who can punish a mistake and drive the ball with authority. There is real offensive upside in the bat, and he looks ready to make a pitcher pay when he gets a pitch to handle.",
+    "featuredRank": null,
+    "featureDate": "2026-12-27"
+  },
+  {
     "slug": "landen-snyder",
     "active": true,
     "name": "Landen Snyder",
