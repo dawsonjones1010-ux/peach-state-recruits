@@ -1,6 +1,7 @@
 # Daily roster carousel, 4 slides at 1080x1350, in the Peach State house style (tools/design/HOUSE-STYLE.md). Pure Pillow, no browser.
 # python3 -I carousel.py post.json outdir   ->  outdir/slide-1.png .. slide-4.png and outdir/carousel.json
-#   1 Cover (navy; the school's field photo behind it if post.json has "field"): school + one big hook, readable in 2 seconds.
+#   1 Cover (navy; the school's field photo behind it if post.json has "fieldFull" or "field", else its "logo" big on its color):
+#     school + one big hook, readable in 2 seconds.
 #   2 Who's on the roster (cream): players, from Georgia, size, how they got here, by position, home states.
 #   3 Do freshmen play? (navy): last season's at-bats and innings by class + class by position (final season highlighted).
 #   4 What it means for Georgia recruits (cream): plain takeaways + send / DM LEVEL asks.
@@ -15,7 +16,7 @@ from psr_style import *  # noqa
 d = json.load(open(sys.argv[1])); OUT = sys.argv[2]; os.makedirs(OUT, exist_ok=True)
 LOGO = os.environ.get('PSR_LOGO') or os.path.join(TOOLS, '..', 'images', 'logo.png')
 SLOGO = d.get('logo') if d.get('logo') and os.path.exists(d.get('logo')) else ''
-FIELD = d.get('field') if d.get('field') and os.path.exists(d.get('field')) else ''
+FIELD = next((f for f in (d.get('fieldFull'), d.get('field')) if f and os.path.exists(f)), '')   # fieldFull: the sharp, full-size copy
 SCHOOL_C = hexc((d.get('theme') or {}).get('primary') or '#ff8a4c')
 
 # ---- numbers (same counting rules as one-page.js, so the slides never disagree with the one-page graphic) ----
@@ -91,9 +92,12 @@ def src_line(dd, kind, s):
 
 # ---------- 1 cover ----------
 im = start('navy', 1)
-PH = 0
+PH = 0; BANNER = False
 if FIELD:   # the school's own field across the top, in color, fading into navy behind the text
     PH = 780; im = photo_panel(im, FIELD, PH, focus=tuple(d.get('fieldFocus') or (0.5, 0.5)), fade=330)
+elif SLOGO:   # no field photo: the school's own logo, big, on its color
+    PH = 780; BANNER = True; im = banner_panel(im, SLOGO, SCHOOL_C, PH, box=(M, 150, W - M, 400))
+    FIELD = 'banner'   # lay the text out the same way as over a field photo
 else:
     im = seam(im, 1330, 1210, 640, 160, 262, opacity=0.12)
 dd = head(im, 'navy', 1)
@@ -103,8 +107,8 @@ if tw(nl[0], nf) > maxw or len(nl) > 1: nf, nl = fit_lines(SN, 'hd', 230 if not 
 NY = 290 if not FIELD else (PH - 300 - (len(nl) - 1) * nf.size * 0.88 * 0.5)
 kick = f"{d.get('level', '')}{' · ' + d['conf'] if d.get('conf') else ''}"
 if FIELD: text_shadow(im, M + 60, NY - 40, kick.upper(), F('labb', 28), radius=10, track=0.18)
-kicker(dd, M, NY - 40, kick, PEACH)
-if SLOGO:
+kicker(dd, M, NY - 40, kick, CREAM if BANNER else PEACH)
+if SLOGO and not BANNER:
     sl = Image.open(SLOGO).convert('RGBA'); sl.thumbnail((150, 150), Image.LANCZOS); im.alpha_composite(sl, (M, int(NY))); lx = M + 176; maxw = W - M - lx
     nf, nl = fit_lines(SN, 'hd', nf.size, maxw, 2, minsize=90)
 y = NY - top(nf)
@@ -129,7 +133,7 @@ text(dd, M, yn, hook['num'], numf, PEACH)
 if hook['of']:
     of = F('num', int(nsz * 0.4)); x = M + tw(hook['num'], numf) + 26
     outline_text(im, x, yn, hook['of'].upper(), of, CREAM, 4)
-if FIELD and d.get('fieldCredit'):
+if FIELD and not BANNER and d.get('fieldCredit'):
     text(dd, M, tab_y + th / 2 + 8, f"Field photo: {d['fieldCredit']}", F('bodym', 20), MU_NAVY)
 footer(im, 'navy'); gaps[1] = int(yn + top(numf) - name_bottom)
 save(finish(im, 'navy'), os.path.join(OUT, 'slide-1.png'))

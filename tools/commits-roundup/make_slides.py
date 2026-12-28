@@ -53,7 +53,8 @@ save(finish(im, 'cream'), os.path.join(OUT, '01-cover.png'))
 
 # ---------- one card per commit ----------
 # Personal touches: the college's own field photo across the top (official athletics site, "field" + "field_credit"),
-# the college's color ("college_color") on the top stripe and the college band. No usable photo: a college-color panel.
+# the college's color ("college_color") on the top stripe and the college band. No usable photo: the college's logo or athletics
+# banner ("college_banner", else "college_logo") big on its color; with neither, a college-color panel.
 def college_panel(im, col, h=640):
     """Fallback when there is no official field photo: the college color, with slanted pinstripes, fading into navy."""
     lay = Image.new('RGBA', (W, h), col[:3] + (255,)); ld = ImageDraw.Draw(lay)
@@ -81,7 +82,10 @@ for i, c in enumerate(cs):
     col = hexc(c.get('college_color') or '#ff8a4c')
     im = canvas('navy'); PH = 640
     photo = c.get('field') if c.get('field') and os.path.exists(c.get('field')) else ''
-    im = photo_panel(im, photo, PH, focus=tuple(c.get('field_focus') or (0.5, 0.5)), fade=300) if photo else college_panel(im, col, PH)
+    banner = next((b for b in (c.get('college_banner'), c.get('college_logo')) if b and os.path.exists(b)), '')
+    if photo: im = photo_panel(im, photo, PH, focus=tuple(c.get('field_focus') or (0.5, 0.5)), fade=300)
+    elif banner: im = banner_panel(im, banner, col, PH, box=(M, 135, W - M - 350, 345))   # no field: the college's own logo, big
+    else: im = college_panel(im, col, PH)
     if not photo: no_photo.append(c['name'])
     d = ImageDraw.Draw(im); stripe(d, col); brand(im, 'navy', LOGO, RIGHT, i + 2, TOTAL)
     x = M; mw = W - 2 * M

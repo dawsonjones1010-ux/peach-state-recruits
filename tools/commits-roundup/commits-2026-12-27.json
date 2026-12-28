@@ -15,7 +15,8 @@
    "source": "Prep Baseball Report profile",
    "college_color": "#C8102E",
    "headshot_credit": "Prep Baseball Report",
-   "college_logo": "/mnt/project-files/peach-state/commits-roundup/logos/clark-atlanta.jpg"
+   "college_logo": "/mnt/project-files/peach-state/commits-roundup/logos/clark-atlanta.jpg",
+   "college_banner": "/mnt/project-files/peach-state/commits-roundup/logos/banners/clark-atlanta-logo.png"
   },
   {
    "name": "Brady Fountain",
@@ -27,7 +28,7 @@
    "date_long": "Dec 19, 2026",
    "source": "Prep Baseball Report profile",
    "college_color": "#005DAA",
-   "field": "/mnt/project-files/peach-state/commits-roundup/photos/west-georgia-field.jpg",
+   "field": "/mnt/project-files/peach-state/commits-roundup/photos/west-georgia-field.png",
    "field_credit": "uwgathletics.com",
    "headshot_credit": "Prep Baseball Report"
   },
@@ -41,7 +42,7 @@
    "date_long": "Dec 19, 2026",
    "source": "Prep Baseball Report profile",
    "college_color": "#FEB81A",
-   "field": "/mnt/project-files/peach-state/commits-roundup/photos/kennesaw-state-field.jpg",
+   "field": "/mnt/project-files/peach-state/commits-roundup/photos/kennesaw-state-field.png",
    "field_credit": "ksuowls.com",
    "headshot_credit": "Prep Baseball Report",
    "college_logo": "/mnt/project-files/peach-state/commits-roundup/logos/kennesaw-state-logo.png"
@@ -56,7 +57,7 @@
    "date_long": "Dec 18, 2026",
    "source": "Prep Baseball Report profile",
    "college_color": "#043985",
-   "field": "/mnt/project-files/peach-state/commits-roundup/photos/shorter-field.jpg",
+   "field": "/mnt/project-files/peach-state/commits-roundup/photos/shorter-field.png",
    "field_credit": "goshorterhawks.com",
    "headshot_credit": "Prep Baseball Report"
   },
@@ -70,7 +71,7 @@
    "date_long": "Dec 17, 2026",
    "source": "Prep Baseball Report profile",
    "college_color": "#522E90",
-   "field": "/mnt/project-files/peach-state/commits-roundup/photos/young-harris-field.jpg",
+   "field": "/mnt/project-files/peach-state/commits-roundup/photos/young-harris-field.png",
    "field_credit": "yhcathletics.com",
    "headshot_credit": "Prep Baseball Report"
   },
@@ -85,7 +86,8 @@
    "source": "Prep Baseball Report profile",
    "college_color": "#0039A6",
    "headshot_credit": "Prep Baseball Report",
-   "college_logo": "/mnt/project-files/peach-state/commits-roundup/logos/albany-state.jpg"
+   "college_logo": "/mnt/project-files/peach-state/commits-roundup/logos/albany-state.jpg",
+   "college_banner": "/mnt/project-files/peach-state/commits-roundup/logos/banners/albany-state-banner.png"
   }
  ],
  "sources_line": "Sources: Prep Baseball Report player profiles (commit dates) and Perfect Game recent commitments. Checked Dec 27, 2026.",

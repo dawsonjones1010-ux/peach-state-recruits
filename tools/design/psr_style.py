@@ -116,12 +116,23 @@ def label(d, x, y, s, color, size=24, key='labb', anchor='ls', track=0.14):
     return text(d, x, y, s.upper(), F(key, size), color, track=track, anchor=anchor)
 
 # ---------- canvas ----------
+_PROT = None
+
+def protect(mask, box=(0, 0)):
+    """Mark an area (L mask, 255 = photo) so finish() leaves it without grain."""
+    global _PROT
+    if _PROT is None: _PROT = Image.new('L', (W, H), 0)
+    lay = Image.new('L', (W, H), 0); lay.paste(mask, box)
+    _PROT = ImageChops.lighter(_PROT, lay)
+
 def _grain(strength):
     n = Image.effect_noise((540, 675), 64).resize((W, H), Image.BILINEAR)
     return n.point(lambda v: 128 + int((v - 128) * strength))
 
 def canvas(kind):
     """kind 'navy' or 'cream'. Base color + soft vignette + film grain."""
+    global _PROT
+    _PROT = Image.new('L', (W, H), 0)   # where photos sit: finish() keeps the grain off them so faces and fields stay sharp
     base = NAVY if kind == 'navy' else CREAM
     im = Image.new('RGBA', (W, H), base)
     g = Image.new('L', (W, H), 0); gd = ImageDraw.Draw(g)
@@ -138,7 +149,9 @@ def finish(im, kind):
     """Add grain last so it sits over everything, like printed paper or film."""
     rgb = im.convert('RGB'); gr = _grain(0.30 if kind == 'cream' else 0.32).convert('RGB')
     out = ImageChops.overlay(rgb, gr) if kind == 'navy' else ImageChops.soft_light(rgb, gr)
-    return Image.blend(rgb, out, 0.45 if kind == 'cream' else 0.45)
+    out = Image.blend(rgb, out, 0.45 if kind == 'cream' else 0.45)
+    if _PROT is not None and _PROT.getbbox(): out = Image.composite(rgb, out, _PROT)   # no grain over photos
+    return out
 
 def seam(im, cx, cy, r, a0, a1, color=PEACH, opacity=0.15, stroke=7):
     """A baseball seam (arc with V stitches) as a faint decoration."""
@@ -200,26 +213,26 @@ def tab(im, x_right, y, s, size=36):
     return h
 
 def save(im, path):
-    """256-color PNG with dithering: looks the same under the grain, about half the file size."""
-    rgb = im.convert('RGB')
-    try: rgb.quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.FLOYDSTEINBERG).save(path, optimize=True)
-    except AttributeError: rgb.save(path, optimize=True)   # older Pillow: full-color PNG
+    """Full-color PNG. (A 256-color palette made faces and fields look blotchy, so it's gone.)"""
+    im.convert('RGB').save(path, optimize=True, compress_level=9)
 
 def photo_panel(im, path, h, focus=(0.5, 0.5), fade=300, top_shade=230):
     """Color photo across the top h px, lightly graded to sit in the house palette, fading into navy at its bottom
     and darkened at the top so the brand bar stays readable. Returns the new image."""
     from PIL import ImageEnhance, ImageOps
     ph = Image.open(path).convert('RGB')
-    ph = ImageOps.fit(ph, (W, h), Image.LANCZOS, centering=focus)
-    ph = ImageEnhance.Color(ph).enhance(0.82)
-    ph = ImageEnhance.Contrast(ph).enhance(1.06)
-    ph = Image.blend(ph, Image.new('RGB', (W, h), NAVY[:3]), 0.18).convert('RGBA')
+    ph = ImageOps.fit(ph, (W, h), Image.LANCZOS, centering=focus)   # shrinks a big original; never blurred
+    ph = ph.filter(ImageFilter.UnsharpMask(radius=1.4, percent=55, threshold=2))
+    ph = ImageEnhance.Color(ph).enhance(0.93)
+    ph = ImageEnhance.Contrast(ph).enhance(1.05)
+    ph = Image.blend(ph, Image.new('RGB', (W, h), NAVY[:3]), 0.08).convert('RGBA')
     top_a = Image.new('L', (1, h), 0); keep = Image.new('L', (1, h), 255)
     for y in range(h):
         if y < top_shade: top_a.putpixel((0, y), int(215 * (1 - y / top_shade) ** 1.4))
         if y > h - fade: keep.putpixel((0, y), max(0, 255 - min(255, int(255 * ((y - (h - fade)) / (fade - 40)) ** 1.1))))
     shade = Image.new('RGBA', (W, h), NAVY); shade.putalpha(top_a.resize((W, h)))
     ph = Image.alpha_composite(ph, shade); ph.putalpha(keep.resize((W, h)))
+    protect(keep.resize((W, h)).point(lambda v: int(v * 0.9)))
     out = im.copy(); out.alpha_composite(ph, (0, 0)); return out
 
 def lum(c):
@@ -241,6 +254,7 @@ def headshot_circle(im, path, cx, cy, d, ring=CREAM, ring_w=10, mode='photo', fo
     src = Image.open(path).convert('RGB')
     if mode == 'photo':
         face = ImageOps.fit(src, (d, d), Image.LANCZOS, centering=focus)
+        if src.width > d * 1.3: face = face.filter(ImageFilter.UnsharpMask(radius=1.0, percent=45, threshold=2))
     else:
         bg = src.getpixel((2, 2)); face = Image.new('RGB', (d, d), bg)
         s = min(d * 0.74 / src.width, d * 0.74 / src.height)
@@ -256,3 +270,41 @@ def headshot_circle(im, path, cx, cy, d, ring=CREAM, ring_w=10, mode='photo', fo
     m = Image.new('L', (d * 4, d * 4), 0); ImageDraw.Draw(m).ellipse((0, 0, d * 4 - 1, d * 4 - 1), fill=255)
     lay.paste(face, (ring_w, ring_w), m.resize((d, d), Image.LANCZOS))
     im.alpha_composite(lay, (cx - D // 2, cy - D // 2))
+    pm = Image.new('L', (D, D), 0); ImageDraw.Draw(pm).ellipse((0, 0, D - 1, D - 1), fill=255)
+    protect(pm, (cx - D // 2, cy - D // 2))
+
+def logo_cutout(path):
+    """School logo with its plain background removed (only the background touching the edges, so dark parts inside stay)."""
+    src = Image.open(path).convert('RGBA')
+    if src.getextrema()[3][0] < 250: return src.crop(src.getbbox())   # already has transparency
+    rgb = src.convert('RGB'); w, h = rgb.size
+    big = Image.new('RGB', (w + 2, h + 2), rgb.getpixel((1, 1))); big.paste(rgb, (1, 1))
+    ImageDraw.floodfill(big, (0, 0), (255, 0, 255), thresh=60)
+    key = big.crop((1, 1, w + 1, h + 1))
+    a = Image.eval(ImageChops.difference(key, Image.new('RGB', (w, h), (255, 0, 255))).convert('L'), lambda v: 255 if v > 8 else 0)
+    a = a.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.8))   # trim the dark fringe, soft edge
+    src.putalpha(a); return src.crop(a.getbbox())
+
+def banner_panel(im, logo_path, col, h=640, box=None):
+    """When there's no field photo: the school's own logo, big, on its color with slanted pinstripes, fading into navy.
+    box = (x0, y0, x1, y1) where the logo may sit (default: the top area under the brand bar)."""
+    lay = Image.new('RGBA', (W, h), col[:3] + (255,)); ld = ImageDraw.Draw(lay)
+    dark = tuple(int(v * 0.84) for v in col[:3]) + (255,)
+    for x in range(-h, W + h, 46): ld.polygon([(x, h), (x + 12, h), (x + 12 + h * 0.36, 0), (x + h * 0.36, 0)], fill=dark)
+    lg = logo_cutout(logo_path)
+    x0, y0, x1, y1 = box or (M, 140, W - M, h - 230)
+    s = min((x1 - x0) / lg.width, (y1 - y0) / lg.height, 1.6)   # never blow a small logo up past 1.6x
+    lg = lg.resize((max(1, round(lg.width * s)), max(1, round(lg.height * s))), Image.LANCZOS)
+    if s > 1: lg = lg.filter(ImageFilter.UnsharpMask(radius=1.2, percent=60, threshold=2))
+    px, py = x0 + (x1 - x0 - lg.width) // 2, y0 + (y1 - y0 - lg.height) // 2
+    shadow = Image.new('RGBA', lg.size, NAVY[:3] + (0,)); shadow.putalpha(lg.getchannel('A').point(lambda v: v * 0.45))
+    shadow = shadow.filter(ImageFilter.GaussianBlur(14)); lay.alpha_composite(shadow, (px, py + 12)); lay.alpha_composite(lg, (px, py))
+    keep = Image.new('L', (1, h), 255)
+    for y in range(h):
+        if y > h - 300: keep.putpixel((0, y), max(0, 255 - int(255 * ((y - (h - 300)) / 260) ** 1.1)))
+    sh = Image.new('L', (1, h), 0)
+    for y in range(min(170, h)): sh.putpixel((0, y), int(140 * (1 - y / 170) ** 1.6))
+    shade = Image.new('RGBA', (W, h), NAVY); shade.putalpha(sh.resize((W, h)))
+    lay = Image.alpha_composite(lay, shade); lay.putalpha(keep.resize((W, h)))
+    lm = Image.new('L', (W, h), 0); lm.paste(lg.getchannel('A'), (px, py)); protect(lm)
+    out = im.copy(); out.alpha_composite(lay, (0, 0)); return out
