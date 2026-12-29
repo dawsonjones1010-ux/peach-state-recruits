@@ -1,5 +1,68 @@
 [
   {
+    "slug": "tegan-theobald",
+    "active": true,
+    "name": "Tegan Theobald",
+    "sport": "Baseball",
+    "position": "1B/3B/P",
+    "gradYear": 2033,
+    "school": "Valley View Middle School",
+    "team": "",
+    "location": "",
+    "coverImage": "images/players/tegan-theobald.jpg",
+    "headline": "TEGAN THEOBALD IS A YOUNG TWO WAY CORNER📈",
+    "playerInstagram": [
+      "tegan__theo11"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "5'1\""
+      },
+      {
+        "label": "Weight",
+        "value": "100 lb"
+      },
+      {
+        "label": "Position",
+        "value": "1B/3B/P"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Tegan Theobald | 1B/3B/P | 2033 | 5’1 | 100 | Valley View Middle School\n\n⚾ Tegan Theobald is a 2033 two-way player who lines up at first base, third base and on the mound for Valley View Middle School. The young corner infielder brings a bat, a glove and an arm to the same profile.\n\n💣 In the batter’s box, Theobald swings with confidence and looks to drive the baseball. The bat carries promising power, and there is clear offensive upside in his game.\n\n🎯 On the mound, he gives his team another weapon. Theobald competes from the rubber and has the makings of a pitcher who can keep hitters uncomfortable.\n\n🧤 Around the corners, Theobald can settle in at first base or handle third base, a useful pair of spots for a player still building his game.\n\nA corner bat, time on the mound and two infield homes give Theobald a well-rounded 2033 two-way look. 📈",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/tegan-theobald/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/tegan-theobald/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/tegan-theobald/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2033 1B/3B/P. Valley View Middle School. 5'1\", 100 lb.\nHitting: In the batter’s box, Theobald swings with confidence and looks to drive the baseball. The bat carries promising power, and there is clear offensive upside in his game.\nPitching: On the mound, he gives his team another weapon. Theobald competes from the rubber and has the makings of a pitcher who can keep hitters uncomfortable.\nDefense: Around the corners, Theobald can settle in at first base or handle third base, a useful pair of spots for a player still building his game.",
+    "featuredRank": null,
+    "featureDate": "2026-12-29"
+  },
+  {
     "slug": "landon-trout",
     "active": true,
     "name": "Landon Trout",
