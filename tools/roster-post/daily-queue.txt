@@ -6,7 +6,6 @@ university-of-arkansas
 university-of-alabama
 texas-a-and-m-university
 vanderbilt-university
-stanford-university
 university-of-louisville
 university-of-notre-dame
 boston-college
@@ -34,3 +33,4 @@ university-of-virginia
 florida-state-university
 virginia-tech
 north-carolina-state-university
+stanford-university
