@@ -2,7 +2,6 @@ alabama-state-university
 baylor-university
 bethune-cookman-university
 bowling-green-state-university
-college-of-the-holy-cross
 coppin-state-university
 cornell-university
 dallas-baptist-university
@@ -27,7 +26,6 @@ quinnipiac-university
 saint-peter-s-university
 southern-illinois-university-carbondale
 southern-university
-stonehill-college
 tarleton-state-university
 texas-a-and-m-university
 texas-southern-university
