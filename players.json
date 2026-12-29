@@ -1,5 +1,68 @@
 [
   {
+    "slug": "landon-trout",
+    "active": true,
+    "name": "Landon Trout",
+    "sport": "Baseball",
+    "position": "OF/RHP/UTL",
+    "gradYear": 2028,
+    "school": "Pottsville",
+    "team": "RCS Warpath",
+    "location": "Pottsville, Pennsylvania",
+    "coverImage": "images/players/landon-trout.jpg",
+    "headline": "LANDON TROUT BRINGS POWER ON BOTH SIDES💣📈",
+    "playerInstagram": [
+      "landontrout27"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "5'11\""
+      },
+      {
+        "label": "Weight",
+        "value": "190 lb"
+      },
+      {
+        "label": "Position",
+        "value": "OF/RHP/UTL"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Landon Trout | OF/RHP/UTL | 2028 | 5’11 | 190 | Pottsville\n\n⚾ Landon Trout is a strong, physical 2028 two-way player from Pennsylvania who lines up in the outfield, on the mound and at utility for Pottsville and RCS Warpath.\n\n💣 In the batter’s box, the right-handed hitter produces loud contact, with a 101 mph exit velocity that shows real power in the swing. A 6.96-second 60 time adds speed once he gets moving.\n\n🔥 On the mound, Trout works his fastball at 87-89 mph and has touched 90. He mixes in a slider, a changeup and a curveball to disrupt hitters’ timing.\n\n🧤 From the outfield, he shows a big arm and can cover ground, and his utility work lets him help in more than one spot.\n\nLoud contact, a fastball up to 90 and a strong outfield arm give Trout a physical 2028 Pennsylvania two-way profile. 📈",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/landon-trout/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/landon-trout/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/landon-trout/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2028 OF/RHP/UTL from Pottsville, Pennsylvania. Pottsville; RCS Warpath. 5'11\", 190 lb.\nHitting: In the batter’s box, the right-handed hitter produces loud contact, with a 101 mph exit velocity that shows real power in the swing. A 6.96-second 60 time adds speed once he gets moving.\nPitching: On the mound, Trout works his fastball at 87-89 mph and has touched 90. He mixes in a slider, a changeup and a curveball to disrupt hitters’ timing.",
+    "featuredRank": null,
+    "featureDate": "2026-12-28"
+  },
+  {
     "slug": "wyatt-coe",
     "active": true,
     "name": "Wyatt Coe",
