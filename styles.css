@@ -2787,6 +2787,8 @@ footer .ft-legal a,footer a[href*="privacy"],footer a[href*="terms"]{display:inl
 .pk-note{margin:-4px 0 0;font-size:12.5px;color:var(--text-3)}
 .pk--lead .pk-note{color:#c9cfdc}
 .pk-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:6px}
+.pk>.pk-head:first-child{margin-top:0}
+.pk-media{display:grid;gap:10px;margin-top:4px}
 .pk h3{margin:0;font-family:var(--display);font-weight:800;font-style:italic;text-transform:uppercase;font-size:26px;line-height:1;color:var(--text)}
 .pk--lead h3{color:var(--on-ink)}
 .pk-flag{font-size:13px;font-weight:600;color:var(--on-ink);white-space:nowrap}

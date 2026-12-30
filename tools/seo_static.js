@@ -88,9 +88,9 @@ const pictureCards = (variant) => C.packages.map(p => {
   const label = paid ? `Order ${esc(p.name.split(" ")[0])}, $${p.price}` : esc(dmLabel);
   const chev = '<svg class="plan-more-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>';
   return `<article class="pk${p.highlight ? " pk--lead" : ""}" id="plan-${esc(p.id)}" aria-labelledby="plan-${esc(p.id)}-t">
-  ${sh.lead ? `<p class="pk-plus">${esc(sh.lead)}</p>` : ""}<ul class="pk-shots" aria-label="What you get">${sh.items.map(x => shotHtml(x, variant)).join("")}</ul>${sh.note ? `<p class="pk-note">${esc(sh.note)}</p>` : ""}
   <div class="pk-head"><h3 id="plan-${esc(p.id)}-t">${esc(p.name)}</h3>${p.highlight ? '<span class="pk-flag">Most complete</span>' : ""}</div>
   <p class="pk-price">$${p.price}<small>${esc(p.unit)}</small></p>${best ? `<p class="pk-best">Best for ${esc(best.charAt(0).toLowerCase() + best.slice(1))}</p>` : ""}
+  <div class="pk-media">${sh.lead ? `<p class="pk-plus">${esc(sh.lead)}</p>` : ""}<ul class="pk-shots" aria-label="What you get">${sh.items.map(x => shotHtml(x, variant)).join("")}</ul>${sh.note ? `<p class="pk-note">${esc(sh.note)}</p>` : ""}</div>
   <a class="${btnCls}" href="${esc(href)}" data-pkg="${esc(p.id)}" rel="noopener"${paid ? "" : ' target="_blank"'}>${label}</a>
   <details class="plan-more"><summary>What’s included${chev}</summary><ul>${lines}</ul></details>
 </article>`;

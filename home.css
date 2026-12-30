@@ -771,6 +771,10 @@ html.buy-step-open{overflow:hidden}
 .pk-note { font-size: 0.8125rem; color: var(--color-muted); margin-top: -4px; }
 .pk--lead .pk-note { color: var(--color-on-navy-2); }
 .pk-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-sm); margin-top: var(--space-xs); }
+/* Dec 30: name and price open each card; that package's sample pictures sit under them, so on a phone they never read as part of the card above. */
+.pk > .pk-head:first-child { margin-top: 0; }
+.pk-media { display: grid; gap: var(--space-sm); margin-top: var(--space-xs); }
+.pk-media .pk-note { margin-top: -4px; }
 .pk h3 { font-size: 1.875rem; }
 .pk--lead h3 { color: var(--color-on-navy); }
 .pk-flag { font-size: 0.875rem; font-weight: 600; color: var(--color-on-navy); white-space: nowrap; }
