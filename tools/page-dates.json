@@ -52,8 +52,8 @@
 "key": "37f4beda40503b2b"
 },
 "index.html": {
-"date": "2026-12-23",
-"key": "b800ab0d01274d95"
+"date": "2026-12-30",
+"key": "7677df8b98600b9c"
 },
 "middle-school-baseball-recruiting.html": {
 "date": "2026-12-23",
@@ -315,6 +315,10 @@
 "date": "2026-12-23",
 "key": "901a2b469048f703"
 },
+"player/miles-skaggs/index.html": {
+"date": "2026-12-30",
+"key": "89c5bbc8a974538e"
+},
 "player/noah-baskin/index.html": {
 "date": "2026-12-23",
 "key": "3bfd762e4c261bf8"
@@ -389,7 +393,7 @@
 },
 "players.html": {
 "date": "2026-12-30",
-"key": "0830fd49a9d0bb6c"
+"key": "743230a0922b751a"
 },
 "players/catchers/index.html": {
 "date": "2026-12-28",
@@ -444,20 +448,20 @@
 "key": "5b7461b6f9e52a86"
 },
 "players/class-of-2030/index.html": {
-"date": "2026-12-28",
-"key": "d0961219a766c312"
+"date": "2026-12-30",
+"key": "9a43e6a20678d9e7"
 },
 "players/class-of-2030/infielders/index.html": {
-"date": "2026-12-28",
-"key": "f12786d7f51925cc"
+"date": "2026-12-30",
+"key": "a800aee2ad5f18e8"
 },
 "players/class-of-2030/outfielders/index.html": {
 "date": "2026-12-28",
 "key": "89ce71844e5c1f6d"
 },
 "players/class-of-2030/pitchers/index.html": {
-"date": "2026-12-28",
-"key": "0f91497f0139ee4f"
+"date": "2026-12-30",
+"key": "e57e498d03813f08"
 },
 "players/class-of-2031/catchers/index.html": {
 "date": "2026-12-26",
@@ -485,11 +489,11 @@
 },
 "players/index.html": {
 "date": "2026-12-30",
-"key": "25e0494fd6024d3a"
+"key": "94766c8a4b03e7ae"
 },
 "players/infielders/index.html": {
 "date": "2026-12-30",
-"key": "6c07df4e1968ea5f"
+"key": "4fb1a0df70e7d250"
 },
 "players/outfielders/index.html": {
 "date": "2026-12-29",
@@ -497,7 +501,7 @@
 },
 "players/pitchers/index.html": {
 "date": "2026-12-30",
-"key": "6f073ae58afa3ab3"
+"key": "82e83d7a7bdeca66"
 },
 "recruiting-roadmap.html": {
 "date": "2026-12-27",
