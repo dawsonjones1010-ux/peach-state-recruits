@@ -75,6 +75,10 @@
 "date": "2026-12-23",
 "key": "c6a3274161eff477"
 },
+"player/austin-emmerman/index.html": {
+"date": "2026-12-29",
+"key": "5dadec97decadbb6"
+},
 "player/austin-moore/index.html": {
 "date": "2026-12-23",
 "key": "e199645c205791ac"
@@ -381,7 +385,7 @@
 },
 "players.html": {
 "date": "2026-12-29",
-"key": "6470a2e7008e26d3"
+"key": "c2fb080cf78f1166"
 },
 "players/catchers/index.html": {
 "date": "2026-12-28",
@@ -416,20 +420,20 @@
 "key": "65bdf1cf0e7c258d"
 },
 "players/class-of-2029/index.html": {
-"date": "2026-12-28",
-"key": "36cc25d67cf2f3e7"
+"date": "2026-12-29",
+"key": "7b36073d7c9a08b2"
 },
 "players/class-of-2029/infielders/index.html": {
-"date": "2026-12-28",
-"key": "0f7ec49e88044ede"
+"date": "2026-12-29",
+"key": "bbf2141cb460e185"
 },
 "players/class-of-2029/outfielders/index.html": {
 "date": "2026-12-25",
 "key": "4f31cfe92706fc00"
 },
 "players/class-of-2029/pitchers/index.html": {
-"date": "2026-12-28",
-"key": "b93d37e02a1ad717"
+"date": "2026-12-29",
+"key": "077e07d56f4f697c"
 },
 "players/class-of-2030/catchers/index.html": {
 "date": "2026-12-28",
@@ -477,11 +481,11 @@
 },
 "players/index.html": {
 "date": "2026-12-29",
-"key": "e04379ca81a86ba6"
+"key": "3e5cadc516cd4cad"
 },
 "players/infielders/index.html": {
 "date": "2026-12-29",
-"key": "7a138ded82bbba4a"
+"key": "2f8b60c36ab11642"
 },
 "players/outfielders/index.html": {
 "date": "2026-12-29",
@@ -489,7 +493,7 @@
 },
 "players/pitchers/index.html": {
 "date": "2026-12-29",
-"key": "3138dd0720e348fa"
+"key": "4a96a2ba24382999"
 },
 "recruiting-roadmap.html": {
 "date": "2026-12-27",
