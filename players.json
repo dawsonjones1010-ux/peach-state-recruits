@@ -1,5 +1,68 @@
 [
   {
+    "slug": "hudson-phillips",
+    "active": true,
+    "name": "Hudson Phillips",
+    "sport": "Baseball",
+    "position": "RHP/3B",
+    "gradYear": 2028,
+    "school": "Hebron Christian Academy",
+    "team": "",
+    "location": "Georgia",
+    "coverImage": "images/players/hudson-phillips.jpg",
+    "headline": "HUDSON PHILLIPS WORKS THE MOUND AND THIRD BASE📈",
+    "playerInstagram": [
+      "huddyphillips29"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "5'10\""
+      },
+      {
+        "label": "Weight",
+        "value": "180 lb"
+      },
+      {
+        "label": "Position",
+        "value": "RHP/3B"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Hudson Phillips | RHP/3B | 2028 | 5’10 | 180 | Hebron Christian Academy\n\n🎯 Hudson Phillips is a 2028 right-handed pitcher and third baseman for Hebron Christian Academy in Georgia. As a freshman he won the Lion Award, an early mark of the competitor he brings to the field.\n\n🔥 On the mound, Phillips has a strong 5’10, 180-pound frame and a right-handed arm with a real presence on the rubber. He works with purpose and has a solid base to keep developing as a pitcher.\n\n💥 In the batter’s box, Phillips swings with confidence and looks to pressure the defense. The bat carries promising power, with more punch as he keeps facing quality pitching.\n\n🧤 At third base, he handles the hot corner and gives his team a steady option on the left side.\n\nA right-handed arm, a confident bat and work at third base make Phillips a useful 2028 two-way player out of Georgia. 📈",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/hudson-phillips/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/hudson-phillips/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/hudson-phillips/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2028 RHP/3B from Georgia. Hebron Christian Academy. 5'10\", 180 lb.\nPitching: On the mound, Phillips has a strong 5’10, 180-pound frame and a right-handed arm with a real presence on the rubber. He works with purpose and has a solid base to keep developing as a pitcher.\nHitting: In the batter’s box, Phillips swings with confidence and looks to pressure the defense. The bat carries promising power, with more punch as he keeps facing quality pitching.\nDefense: At third base, he handles the hot corner and gives his team a steady option on the left side.",
+    "featuredRank": null,
+    "featureDate": "2026-12-30"
+  },
+  {
     "slug": "austin-emmerman",
     "active": true,
     "name": "Austin Emmerman",
