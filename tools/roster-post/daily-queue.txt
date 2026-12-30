@@ -7,7 +7,6 @@ university-of-alabama
 texas-a-and-m-university
 vanderbilt-university
 university-of-louisville
-university-of-notre-dame
 boston-college
 university-of-pittsburgh
 university-of-california-berkeley
@@ -34,3 +33,4 @@ florida-state-university
 virginia-tech
 north-carolina-state-university
 stanford-university
+university-of-notre-dame
