@@ -1,5 +1,68 @@
 [
   {
+    "slug": "austin-emmerman",
+    "active": true,
+    "name": "Austin Emmerman",
+    "sport": "Baseball",
+    "position": "SS/2B/RHP",
+    "gradYear": 2029,
+    "school": "Nature Coast Technical High School",
+    "team": "",
+    "location": "Florida",
+    "coverImage": "images/players/austin-emmerman.jpg",
+    "headline": "AUSTIN EMMERMAN PLAYS BOTH SIDES OF THE MIDDLE📈",
+    "playerInstagram": [
+      "austin.emmerman"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "5'5\""
+      },
+      {
+        "label": "Weight",
+        "value": "156 lb"
+      },
+      {
+        "label": "Position",
+        "value": "SS/2B/RHP"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Austin Emmerman | SS/2B/RHP | 2029 | 5’5 | 156 | Nature Coast Technical High School\n\n⚡ Austin Emmerman is a 2029 middle infielder from Florida who also pitches right-handed for Nature Coast Technical High School. Shortstop, second base and the mound give him more than one way to help his team.\n\n💣 In the box, Emmerman swings with intent and looks to square the baseball up. His right-handed bat shows promising contact ability, with offensive upside as he keeps facing better pitching.\n\n🎯 On the mound, the right-hander adds a second skill set and gives his team another arm to turn to when the game calls for it.\n\n🧤 Up the middle, Emmerman handles shortstop and second base, two spots that ask for quick reactions and steady hands on every ground ball.\n\nA middle-infield glove paired with a right-handed arm makes Emmerman a useful 2029 two-way player out of Florida. 📈",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/austin-emmerman/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/austin-emmerman/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/austin-emmerman/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2029 SS/2B/RHP from Florida. Nature Coast Technical High School. 5'5\", 156 lb.\nHitting: In the box, Emmerman swings with intent and looks to square the baseball up. His right-handed bat shows promising contact ability, with offensive upside as he keeps facing better pitching.\nPitching: On the mound, the right-hander adds a second skill set and gives his team another arm to turn to when the game calls for it.\nDefense: A middle-infield glove paired with a right-handed arm makes Emmerman a useful 2029 two-way player out of Florida.",
+    "featuredRank": null,
+    "featureDate": "2026-12-29"
+  },
+  {
     "slug": "tegan-theobald",
     "active": true,
     "name": "Tegan Theobald",
