@@ -1,5 +1,68 @@
 [
   {
+    "slug": "miles-skaggs",
+    "active": true,
+    "name": "Miles Skaggs",
+    "sport": "Baseball",
+    "position": "3B/1B/RHP",
+    "gradYear": 2030,
+    "school": "Muhlenberg County",
+    "team": "",
+    "location": "Kentucky",
+    "coverImage": "images/players/miles-skaggs.jpg",
+    "headline": "MILES SKAGGS BRINGS A PHYSICAL CORNER GAME💪📈",
+    "playerInstagram": [
+      "milesskaggs30"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "6'0\""
+      },
+      {
+        "label": "Weight",
+        "value": "205 lb"
+      },
+      {
+        "label": "Position",
+        "value": "3B/1B/RHP"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Miles Skaggs | 3B/1B/RHP | 2030 | 6’0 | 205 | Muhlenberg County\n\n💪 Miles Skaggs is a physical 2030 corner infielder and right-handed pitcher from Kentucky who plays for Muhlenberg County. At 6’0 and 205 pounds, he brings a strong frame to the batter’s box and the mound.\n\n⚾ Skaggs swings with power and intent, looking to drive the baseball and make pitchers pay for mistakes. That strength gives his bat real offensive upside from the corners.\n\n🎯 On the mound, the right-hander gives his team another way to compete. His size works in his favor on the rubber, and he attacks hitters with a competitive edge.\n\n🧤 In the field, Skaggs can handle third base and first base, a useful pair of corner spots for a player who also takes the ball.\n\nPower at the plate, a right-handed arm and corner-infield work give Skaggs a strong 2030 two-way profile out of Kentucky. 📈",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/miles-skaggs/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/miles-skaggs/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/miles-skaggs/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2030 3B/1B/RHP from Kentucky. Muhlenberg County. 6'0\", 205 lb.\nHitting: Skaggs swings with power and intent, looking to drive the baseball and make pitchers pay for mistakes. That strength gives his bat real offensive upside from the corners.\nPitching: On the mound, the right-hander gives his team another way to compete. His size works in his favor on the rubber, and he attacks hitters with a competitive edge.",
+    "featuredRank": null,
+    "featureDate": "2026-12-30"
+  },
+  {
     "slug": "hudson-phillips",
     "active": true,
     "name": "Hudson Phillips",
