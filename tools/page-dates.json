@@ -63,6 +63,10 @@
 "date": "2026-12-23",
 "key": "63d063b2ebc7036b"
 },
+"player/alexander-reyes/index.html": {
+"date": "2026-12-30",
+"key": "ac60582533d962c2"
+},
 "player/andrew-campon/index.html": {
 "date": "2026-12-23",
 "key": "39efcf7046ef165f"
@@ -393,7 +397,7 @@
 },
 "players.html": {
 "date": "2026-12-30",
-"key": "743230a0922b751a"
+"key": "e2c0536e097d3577"
 },
 "players/catchers/index.html": {
 "date": "2026-12-28",
@@ -428,12 +432,12 @@
 "key": "65bdf1cf0e7c258d"
 },
 "players/class-of-2029/index.html": {
-"date": "2026-12-29",
-"key": "7b36073d7c9a08b2"
+"date": "2026-12-30",
+"key": "a64740d507b0315b"
 },
 "players/class-of-2029/infielders/index.html": {
-"date": "2026-12-29",
-"key": "bbf2141cb460e185"
+"date": "2026-12-30",
+"key": "96168a8dcde6d218"
 },
 "players/class-of-2029/outfielders/index.html": {
 "date": "2026-12-25",
@@ -489,11 +493,11 @@
 },
 "players/index.html": {
 "date": "2026-12-30",
-"key": "94766c8a4b03e7ae"
+"key": "f570f5b5f7ac99f9"
 },
 "players/infielders/index.html": {
 "date": "2026-12-30",
-"key": "4fb1a0df70e7d250"
+"key": "475c34382871ed84"
 },
 "players/outfielders/index.html": {
 "date": "2026-12-29",
