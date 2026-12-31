@@ -59,7 +59,7 @@ Every featured player has a public profile with film, metrics and a scouting wri
 
 ## Player profiles
 
-83 profiles, by graduation class.
+84 profiles, by graduation class.
 
 - [Beck Hoover](https://peachstaterecruits.com/player/beck-hoover/): SS / OF, Class of 2027, Myers Park High School
 - [Collin Vaughan](https://peachstaterecruits.com/player/collin-vaughan/): RHP, Class of 2027, Walnut Grove High School
@@ -79,6 +79,7 @@ Every featured player has a public profile with film, metrics and a scouting wri
 - [Peike Franco Diaz](https://peachstaterecruits.com/player/peike-franco-diaz/): OF, Class of 2028, Fannie Lou Hamer Freedom High School
 - [Romeo Briones](https://peachstaterecruits.com/player/romeo-briones/): 1B/OF/LHP, Class of 2028, Helix High School
 - [Shaun Munger](https://peachstaterecruits.com/player/shaun-munger/): SS / 2B / 3B, Class of 2028, King School
+- [Alexander Reyes](https://peachstaterecruits.com/player/alexander-reyes/): 3B, Class of 2029, Don Bosco Prep
 - [Andrew Campon](https://peachstaterecruits.com/player/andrew-campon/): MIF / 1B / 3B / RHP, Class of 2029, Chaminade High School
 - [Ashton Martin](https://peachstaterecruits.com/player/ashton-martin/): LF/2B, Class of 2029, Cox Mill High School
 - [Austin Emmerman](https://peachstaterecruits.com/player/austin-emmerman/): SS/2B/RHP, Class of 2029, Nature Coast Technical High School
