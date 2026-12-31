@@ -1,5 +1,68 @@
 [
   {
+    "slug": "alexander-reyes",
+    "active": true,
+    "name": "Alexander Reyes",
+    "sport": "Baseball",
+    "position": "3B",
+    "gradYear": 2029,
+    "school": "Don Bosco Prep",
+    "team": "Jersey Storm",
+    "location": "New Jersey",
+    "coverImage": "images/players/alexander-reyes.jpg",
+    "headline": "ALEXANDER REYES BRINGS BIG POWER TO THE HOT CORNER💣📈",
+    "playerInstagram": [
+      "a_rey_20"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "6'3\""
+      },
+      {
+        "label": "Weight",
+        "value": "215 lb"
+      },
+      {
+        "label": "Position",
+        "value": "3B"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Alexander Reyes | 3B | 2029 | 6’3 | 215 | Don Bosco Prep\n\n💥 Alexander Reyes is a 2029 third baseman from New Jersey who plays for Don Bosco Prep and Jersey Storm. Ranked the No. 1 third baseman in New Jersey and No. 12 in the country, he has a big, strong frame built for the middle of a lineup.\n\n🔥 Reyes generates easy juice from the right side, with loose, fast hands and the bat speed to drive the ball hard and with carry into the alleys. He has a long history of producing in games, and the offensive upside in that bat is easy to see.\n\n🎯 The hot corner is his primary home. Reyes gets to the baseball with clean glove work and steady actions, and arm strength is the defensive tool that stands out most at third base.\n\nA power bat and a strong arm at third base make Reyes a 2029 New Jersey prospect with real impact potential. 📈",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/alexander-reyes/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/alexander-reyes/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/alexander-reyes/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2029 3B from New Jersey. Don Bosco Prep; Jersey Storm. 6'3\", 215 lb.\nDefense: The hot corner is his primary home. Reyes gets to the baseball with clean glove work and steady actions, and arm strength is the defensive tool that stands out most at third base.",
+    "featuredRank": null,
+    "featureDate": "2026-12-30"
+  },
+  {
     "slug": "miles-skaggs",
     "active": true,
     "name": "Miles Skaggs",
