@@ -616,7 +616,7 @@
       page.classList.toggle("is-result", state.step === 4);
     }
     const sample = document.getElementById("lvlSample");
-    if (sample) sample.hidden = state.step !== 1 || !!state.result;
+    if (sample) sample.hidden = state.step !== 1 || !!state.result || !!document.querySelector(".lvl-welcome");
     const path = document.querySelector(".tool-path");
     if (path) path.hidden = state.step !== 4;
     const learn = document.querySelector(".lvl-learn");
