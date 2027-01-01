@@ -187,11 +187,12 @@ row.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd)
     </div>
     <div class="footer-legal">
       <p>We make player content and recruiting tools. We are not a recruiting agency and don’t guarantee college interest, offers or scholarships. School and camp details change, so confirm on the official page.</p>
-      <p>&copy; 2026 Peach State Recruits &nbsp; <a href="privacy.html">Privacy</a> &nbsp; <a href="terms.html">Terms</a></p>
+      <p>&copy; <span data-year>2027</span> Peach State Recruits &nbsp; <a href="privacy.html">Privacy</a> &nbsp; <a href="terms.html">Terms</a></p>
     </div>
   </div>
 </footer>
 <script>
+{document.querySelectorAll('[data-year]').forEach(e=>{e.textContent=new Date().getFullYear();});}
 {document.querySelectorAll('img').forEach(i=>i.addEventListener('error',()=>i.remove(),{once:true}));}
 </script>
 <script src="config.js?v=56"></script>
