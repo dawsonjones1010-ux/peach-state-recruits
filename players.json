@@ -1,5 +1,63 @@
 [
   {
+    "slug": "porter-gee",
+    "active": true,
+    "name": "Porter Gee",
+    "sport": "Baseball",
+    "position": "SS/RHP",
+    "gradYear": 2030,
+    "school": "Edmond Memorial",
+    "team": "",
+    "location": "Oklahoma",
+    "coverImage": "images/players/porter-gee.jpg",
+    "headline": "PORTER GEE PAIRS SHORTSTOP WITH A RIGHT-HANDED ARM⚾📈",
+    "playerInstagram": [
+      "porter_14k"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "6'1\""
+      },
+      {
+        "label": "Weight",
+        "value": "150 lb"
+      },
+      {
+        "label": "Position",
+        "value": "SS/RHP"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Porter Gee | SS/RHP | 2030 | 6’1 | 150 | Edmond Memorial\n\n⚾ Porter Gee is a 2030 shortstop and right-handed pitcher from Oklahoma who plays for Edmond Memorial. He brings a two-way game, with the chance to help his team in the middle infield and on the mound.\n\n🔥 Gee swings with intent and looks to drive the baseball with authority when he gets a pitch to hit. That aggressive, confident approach gives his bat real offensive upside.\n\n🎯 The right-hander gives Edmond Memorial another option on the mound. Gee competes from the rubber and adds a pitching dimension to a profile built around shortstop.\n\n🧤 Up the middle, Gee works at shortstop, a premium position that asks for quick reactions, clean hands and a reliable arm.\n\nShortstop defense and a right-handed arm give Gee a useful two-way mix for the 2030 class in Oklahoma. 📈",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/porter-gee/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/porter-gee/clip2.mp4",
+        "title": "Highlight clip 2"
+      }
+    ],
+    "coachReport": "Profile: 2030 SS/RHP from Oklahoma. Edmond Memorial. 6'1\", 150 lb.\nHitting: Gee swings with intent and looks to drive the baseball with authority when he gets a pitch to hit. That aggressive, confident approach gives his bat real offensive upside.\nPitching: The right-hander gives Edmond Memorial another option on the mound. Gee competes from the rubber and adds a pitching dimension to a profile built around shortstop.\nDefense: Up the middle, Gee works at shortstop, a premium position that asks for quick reactions, clean hands and a reliable arm.",
+    "featuredRank": null,
+    "featureDate": "2027-01-01"
+  },
+  {
     "slug": "alexander-reyes",
     "active": true,
     "name": "Alexander Reyes",
