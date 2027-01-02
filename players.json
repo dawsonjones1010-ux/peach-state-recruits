@@ -1,5 +1,68 @@
 [
   {
+    "slug": "brodgrick-golden",
+    "active": true,
+    "name": "Brodgrick Golden",
+    "sport": "Baseball",
+    "position": "IF/OF/RHP",
+    "gradYear": 2032,
+    "school": "Bethany",
+    "team": "Mojo Black 13U",
+    "location": "Oklahoma",
+    "coverImage": "images/players/brodgrick-golden.jpg",
+    "headline": "BRODGRICK GOLDEN BRINGS HOME RUN POWER AND A RIGHT-HANDED ARM💣⚾",
+    "playerInstagram": [
+      "brodgrick_golden"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "5'10\""
+      },
+      {
+        "label": "Weight",
+        "value": "150 lb"
+      },
+      {
+        "label": "Position",
+        "value": "IF/OF/RHP"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Brodgrick Golden | IF/OF/RHP | 2032 | 5’10 | 150 | Bethany\n\n⚾ Brodgrick Golden is a 2032 prospect out of Oklahoma with Mojo Black 13U who can help in the infield, in the outfield and on the mound. The right-hander pairs that range with a bat that has already shown home-run power.\n\n💥 In the batter’s box, Golden swings with authority and has the strength to drive the ball out of the park. Those home-run cuts put real juice behind his offense.\n\n🎯 On the mound, Golden throws from the right side and has run his fastball up to 74 mph, adding a legitimate pitching piece to go with the bat.\n\n🧤 Around the diamond, Golden handles the infield and the outfield, giving his team another place to use him.\n\nHome-run power, a 74 mph right-handed fastball and work in the infield and outfield give Golden a strong 2032 profile from Oklahoma. 📈",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/brodgrick-golden/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/brodgrick-golden/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/brodgrick-golden/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2032 IF/OF/RHP from Oklahoma. Bethany; Mojo Black 13U. 5'10\", 150 lb.\nHitting: In the batter’s box, Golden swings with authority and has the strength to drive the ball out of the park. Those home-run cuts put real juice behind his offense.\nPitching: On the mound, Golden throws from the right side and has run his fastball up to 74 mph, adding a legitimate pitching piece to go with the bat.",
+    "featuredRank": null,
+    "featureDate": "2027-01-01"
+  },
+  {
     "slug": "david-orellano-ortiz",
     "active": true,
     "name": "David Orellano Ortiz",
