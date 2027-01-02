@@ -42,7 +42,16 @@
   const slots = Array.from(form.querySelectorAll(".up-slot")).slice(0, MAX_SLOTS).map((box, i) => ({
     n: i + 1, file: null, bad: false, box, input: box.querySelector("input[type=file]"),
     t: box.querySelector(".up-drop-t"), s: box.querySelector(".up-drop-s"), rm: box.querySelector(".up-rm") }));
-  const countEl = $("upClipCount"), linksEl = $("upLinks"), addBtn = $("upAddClip");
+  const countEl = $("upClipCount"), linksEl = $("upLinks"), extraEl = $("upExtraDrive"), addBtn = $("upAddClip");
+  const looksLikeUrl = raw => {
+    const s = String(raw || "").trim();
+    if (!s || /\s/.test(s)) return false;
+    try {
+      const u = new URL(/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(s) ? s : "https://" + s);
+      return (u.protocol === "http:" || u.protocol === "https:") && !!u.hostname && u.hostname.indexOf(".") !== -1;
+    } catch (_) { return false; }
+  };
+  const joinClipLinks = (extra, backup) => [extra, backup].filter(Boolean).join("\n").slice(0, 3000);
   const showNext = () => {
     const next = slots.find(x => x.box.hidden);
     if (next) { next.box.hidden = false; next.input.focus(); }
@@ -109,11 +118,18 @@
     e.preventDefault();
     if (!form.reportValidity()) return;
     const photo = photoIn.files && photoIn.files[0], picked = chosenSlots(), clips = picked.map(x => x.file);
-    const links = (linksEl ? linksEl.value : "").trim().slice(0, 2000);
+    const backupLinks = (linksEl ? linksEl.value : "").trim().slice(0, 2000);
+    const extraLink = (extraEl ? extraEl.value : "").trim().slice(0, 2000);
+    if (extraLink && !looksLikeUrl(extraLink)) {
+      if (extraEl) { extraEl.setAttribute("aria-invalid", "true"); extraEl.focus(); }
+      return say("Paste a link that looks like a URL, such as a Google Drive folder link.", true);
+    }
+    if (extraEl) extraEl.removeAttribute("aria-invalid");
+    const links = joinClipLinks(extraLink, backupLinks);
     if (!photo) return say("Add a photo of the player.", true);
     if (!isImage(photo)) return say("The photo must be a JPG, PNG, HEIC or WebP image.", true);
     if (photo.size > MAX_PHOTO) return say("The photo is over 15 MB. Pick a smaller one.", true);
-    if (clips.length < MIN_CLIPS && !links) {
+    if (clips.length < MIN_CLIPS && !backupLinks) {
       const empty = slots.find(x => !x.file && !x.box.hidden); if (empty) empty.box.scrollIntoView({ block: "center", behavior: "smooth" });
       if (MIN_CLIPS < MAX_SLOTS) return say("Add at least one clip, or paste a link in the backup box.", true);
       return say(clips.length ? `Add Clip ${empty.n}, or paste a link to it in the backup box.` : "Add your three clips, one in each slot.", true);
