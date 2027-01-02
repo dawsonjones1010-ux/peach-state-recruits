@@ -396,6 +396,27 @@ test("the Pro upload page saves an optional extra-clips Drive link in clip_links
   assert.match(basic, /upload\/upload\.js\?v=15/);
 });
 
+test("the Pro upload page shows all 8 clip slots up front and keeps Basic at 3", () => {
+  const root = path.join(__dirname, "..");
+  const pro = fs.readFileSync(path.join(root, "upload/pro/index.html"), "utf8");
+  const basic = fs.readFileSync(path.join(root, "upload/index.html"), "utf8");
+  for (let n = 1; n <= 8; n++) {
+    assert.match(pro, new RegExp(`id="upSlot${n}"`), `Pro slot ${n}`);
+    assert.doesNotMatch(pro, new RegExp(`id="upSlot${n}" hidden`), `Pro slot ${n} starts visible`);
+  }
+  assert.doesNotMatch(pro, /Add another clip|id="upAddClip"/);
+  assert.match(pro, /data-min-clips="1"/);
+  assert.match(pro, /data-max-clips="8"/);
+  const slot8 = pro.indexOf('id="upSlot8"');
+  const drive = pro.indexOf('id="upExtraDrive"');
+  const count = pro.indexOf('id="upClipCount"');
+  const backup = pro.indexOf('id="upLinks"');
+  assert.ok(slot8 !== -1 && drive > slot8 && count > drive && backup > count);
+  assert.equal((basic.match(/class="up-slot"/g) || []).length, 3);
+  assert.doesNotMatch(basic, /Add another clip|id="upAddClip"|id="upSlot4"/);
+  assert.match(basic, /data-min-clips="3"/);
+});
+
 test("a draft is kept on the device, expires after its age, and stops saving after a send", () => {
   const els = [
     { name: "player_name", type: "text", tagName: "INPUT", value: "" },
