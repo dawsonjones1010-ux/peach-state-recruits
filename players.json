@@ -1,5 +1,68 @@
 [
   {
+    "slug": "marcus-whysong-garner",
+    "active": true,
+    "name": "Marcus Whysong-Garner",
+    "sport": "Baseball",
+    "position": "OF",
+    "gradYear": 2028,
+    "school": "Estero High School",
+    "team": "Turn 2",
+    "location": "Fort Myers, Florida",
+    "coverImage": "images/players/marcus-whysong-garner.jpg",
+    "headline": "MARCUS WHYSONG-GARNER BRINGS 97 MPH EXIT VELO POWER TO THE OUTFIELD💣⚡",
+    "playerInstagram": [
+      "mwg_27"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "6'2\""
+      },
+      {
+        "label": "Weight",
+        "value": "180 lb"
+      },
+      {
+        "label": "Position",
+        "value": "OF"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Marcus Whysong-Garner | OF | 2028 | 6’2 | 180 | Estero High School\n\n💣 Marcus Whysong-Garner is a 6’2, 180-pound outfielder from Florida, and the Turn 2 standout brings serious thump to the 2028 class. His 97 mph max exit velocity and 69 mph bat speed show a bat that can do real damage.\n\n🔥 As a hitter, Whysong-Garner swings with authority and has the strength to drive the ball into the gaps and beyond. A Perfect Game scout highlighted him sending a ball into deep center for a double in October 2026, a look at the carry in his bat.\n\n⚡ Out in the grass, Whysong-Garner covers ground with 7.03-second 60-yard dash speed and backs it with an 82 mph outfield throw, tools that let him run balls down and challenge runners.\n\nExit velocity, bat speed and outfield arm strength give Whysong-Garner a loud 2028 Florida profile. 📈",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/marcus-whysong-garner/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/marcus-whysong-garner/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/marcus-whysong-garner/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2028 OF from Fort Myers, Florida. Estero High School; Turn 2. 6'2\", 180 lb.\nHitting: As a hitter, Whysong-Garner swings with authority and has the strength to drive the ball into the gaps and beyond. A Perfect Game scout highlighted him sending a ball into deep center for a double in October 2026, a look at the carry in his bat.",
+    "featuredRank": null,
+    "featureDate": "2027-01-02"
+  },
+  {
     "slug": "hunter-moon",
     "active": true,
     "name": "Hunter Moon",
