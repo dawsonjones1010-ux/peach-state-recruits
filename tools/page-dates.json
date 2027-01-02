@@ -207,6 +207,10 @@
 "date": "2026-12-30",
 "key": "0562566e4259d788"
 },
+"player/hunter-moon/index.html": {
+"date": "2027-01-02",
+"key": "309e17213c6d92c3"
+},
 "player/jackson-banks/index.html": {
 "date": "2026-12-23",
 "key": "57dec976dc67e889"
@@ -412,8 +416,8 @@
 "key": "81b31ed22ed98649"
 },
 "players.html": {
-"date": "2027-01-01",
-"key": "7b9ae69cfebaa669"
+"date": "2027-01-02",
+"key": "f23fcd98dc104315"
 },
 "players/catchers/index.html": {
 "date": "2027-01-01",
@@ -472,20 +476,20 @@
 "key": "5b7461b6f9e52a86"
 },
 "players/class-of-2030/index.html": {
-"date": "2027-01-01",
-"key": "5f3950887fcf5802"
+"date": "2027-01-02",
+"key": "20976b5cb905fe6a"
 },
 "players/class-of-2030/infielders/index.html": {
-"date": "2027-01-01",
-"key": "e6a808b4cfc87ccb"
+"date": "2027-01-02",
+"key": "ee2ef9eaae359c3c"
 },
 "players/class-of-2030/outfielders/index.html": {
 "date": "2026-12-28",
 "key": "89ce71844e5c1f6d"
 },
 "players/class-of-2030/pitchers/index.html": {
-"date": "2027-01-01",
-"key": "d281bb96ff8997b1"
+"date": "2027-01-02",
+"key": "bcffb75cf6c87072"
 },
 "players/class-of-2031/catchers/index.html": {
 "date": "2026-12-26",
@@ -520,20 +524,20 @@
 "key": "d226e51e21a885ce"
 },
 "players/index.html": {
-"date": "2027-01-01",
-"key": "f8988bfdc28deca6"
+"date": "2027-01-02",
+"key": "ceade339a200b8f9"
 },
 "players/infielders/index.html": {
-"date": "2027-01-01",
-"key": "b4d7a54434421c41"
+"date": "2027-01-02",
+"key": "d666148d57b36d50"
 },
 "players/outfielders/index.html": {
 "date": "2027-01-01",
 "key": "95ee2e80689703a7"
 },
 "players/pitchers/index.html": {
-"date": "2027-01-01",
-"key": "c0673e58eca94650"
+"date": "2027-01-02",
+"key": "f9db4891a0a8f061"
 },
 "recruiting-roadmap.html": {
 "date": "2026-12-27",
