@@ -1,5 +1,68 @@
 [
   {
+    "slug": "david-orellano-ortiz",
+    "active": true,
+    "name": "David Orellano Ortiz",
+    "sport": "Baseball",
+    "position": "SS/OF",
+    "gradYear": 2027,
+    "school": "PRBAHS",
+    "team": "",
+    "location": "Puerto Rico",
+    "coverImage": "images/players/david-orellano-ortiz.jpg",
+    "headline": "DAVID ORELLANO ORTIZ BRINGS A SURE FEEL AT SHORTSTOP🧤📈",
+    "playerInstagram": [
+      "la_jcd"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "5'6\""
+      },
+      {
+        "label": "Weight",
+        "value": "160 lb"
+      },
+      {
+        "label": "Position",
+        "value": "SS/OF"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "David Orellano Ortiz | SS/OF | 2027 | 5’6 | 160 | PRBAHS\n\n⚾ David Orellano Ortiz is a 2027 shortstop and outfielder from Puerto Rico who suits up for PRBAHS. He plays the middle infield with a real feel for shortstop and brings a contact-oriented bat to go with it.\n\n💥 From the batter’s box, Orellano Ortiz shows solid hand-eye coordination and a contact-first approach that keeps putting the barrel on the ball. That knack for squaring up pitches makes him a tough at-bat for any pitcher.\n\n🧤 At shortstop, he fields the ball cleanly and gets rid of it quickly, playing with steady effort on every chance. His time in the outfield gives him another spot to help his team.\n\nA contact bat and a sure feel at shortstop give Orellano Ortiz a steady 2027 profile from Puerto Rico. 📈",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/david-orellano-ortiz/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/david-orellano-ortiz/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/david-orellano-ortiz/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2027 SS/OF from Puerto Rico. PRBAHS. 5'6\", 160 lb.\nHitting: From the batter’s box, Orellano Ortiz shows solid hand-eye coordination and a contact-first approach that keeps putting the barrel on the ball. That knack for squaring up pitches makes him a tough at-bat for any pitcher.\nDefense: At shortstop, he fields the ball cleanly and gets rid of it quickly, playing with steady effort on every chance. His time in the outfield gives him another spot to help his team.",
+    "featuredRank": null,
+    "featureDate": "2027-01-01"
+  },
+  {
     "slug": "adan-jacobs",
     "active": true,
     "name": "Adan Jacobs",

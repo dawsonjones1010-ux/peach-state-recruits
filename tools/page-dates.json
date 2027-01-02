@@ -167,6 +167,10 @@
 "date": "2026-12-23",
 "key": "ee7f67ce68969236"
 },
+"player/david-orellano-ortiz/index.html": {
+"date": "2027-01-01",
+"key": "18a91440c6944d9d"
+},
 "player/dominic-musico/index.html": {
 "date": "2026-12-23",
 "key": "1ac1ade622804bab"
@@ -405,19 +409,23 @@
 },
 "players.html": {
 "date": "2027-01-01",
-"key": "2f124ab7a6177186"
+"key": "84c4ce75da85d2b5"
 },
 "players/catchers/index.html": {
 "date": "2027-01-01",
 "key": "339dc944c3497742"
 },
 "players/class-of-2027/index.html": {
-"date": "2026-12-16",
-"key": "37780b4729512df2"
+"date": "2027-01-01",
+"key": "a686db61f4203911"
+},
+"players/class-of-2027/infielders/index.html": {
+"date": "2027-01-01",
+"key": "1fb28ee86ecbbbaa"
 },
 "players/class-of-2027/pitchers/index.html": {
-"date": "2026-12-16",
-"key": "4afb689da5551307"
+"date": "2027-01-01",
+"key": "e20d0dcc9301065c"
 },
 "players/class-of-2028/index.html": {
 "date": "2027-01-01",
@@ -501,15 +509,15 @@
 },
 "players/index.html": {
 "date": "2027-01-01",
-"key": "352047191160f7e3"
+"key": "f6e40ce780a39776"
 },
 "players/infielders/index.html": {
 "date": "2027-01-01",
-"key": "95e854a83b7f9d18"
+"key": "d5f7a6107ab54095"
 },
 "players/outfielders/index.html": {
 "date": "2027-01-01",
-"key": "ad27f5e2f441f6f4"
+"key": "c2bb85ac906f1cb1"
 },
 "players/pitchers/index.html": {
 "date": "2027-01-01",
