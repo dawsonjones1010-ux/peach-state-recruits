@@ -1,5 +1,68 @@
 [
   {
+    "slug": "hunter-moon",
+    "active": true,
+    "name": "Hunter Moon",
+    "sport": "Baseball",
+    "position": "RHP/3B",
+    "gradYear": 2030,
+    "school": "St Johns High School",
+    "team": "",
+    "location": "Texas",
+    "coverImage": "images/players/hunter-moon.jpg",
+    "headline": "HUNTER MOON IS TEXAS’ NO. 7 RHP IN THE 2030 CLASS🎯⚾",
+    "playerInstagram": [
+      "huntermoon12"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "6'3\""
+      },
+      {
+        "label": "Weight",
+        "value": "178 lb"
+      },
+      {
+        "label": "Position",
+        "value": "RHP/3B"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Hunter Moon | RHP/3B | 2030 | 6’3 | 178 | St Johns High School\n\n🎯 A 6’3 right-hander from Texas, Hunter Moon is ranked the #7 RHP in the state for the class of 2030. The St Johns High School arm also plays third base.\n\n⚾ Moon has topped 86 mph off the mound, and in 2026 he posted a 1.58 ERA across 44.1 innings. That velocity and run prevention show a pitcher who can keep hitters uncomfortable over a full workload.\n\n💥 In the batter’s box, Moon brings a physical presence and the strength to punish mistakes with hard contact. His size gives the bat real power upside.\n\n🧤 At third base, Moon works the hot corner, where a strong arm and quick reactions help him handle tough chances.\n\nA top-ranked Texas arm with a bat and glove to back it up, Moon is a 2030 name that demands attention. 🔥",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/hunter-moon/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/hunter-moon/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/hunter-moon/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2030 RHP/3B from Texas. St Johns High School. 6'3\", 178 lb.\nPitching: Moon has topped 86 mph off the mound, and in 2026 he posted a 1.58 ERA across 44.1 innings. That velocity and run prevention show a pitcher who can keep hitters uncomfortable over a full workload.\nDefense: At third base, Moon works the hot corner, where a strong arm and quick reactions help him handle tough chances.",
+    "featuredRank": null,
+    "featureDate": "2027-01-02"
+  },
+  {
     "slug": "brodgrick-golden",
     "active": true,
     "name": "Brodgrick Golden",
