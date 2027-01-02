@@ -61,7 +61,7 @@
     </fieldset>
     <fieldset><legend>3. Clips</legend>
       <p class="od-hint">Up to 8 clips, one in each slot. Choose the original videos, not ones saved from a message or app, so the quality stays full. Each clip up to 50 MB.</p>
-      <p class="od-hint">Have more than 8 clips? Upload your best 8 here, then drop the rest in a Google Drive folder and send us the link in Instagram DM.</p>
+      <p class="od-hint">Have more than 8 clips? Upload your best 8 here, then drop the rest in a Google Drive folder and paste the link below.</p>
       <div class="up-slots">
         <div class="up-slot" id="upSlot1">
           <input type="file" class="up-hide" id="upClip1" accept="video/mp4,video/quicktime,video/x-m4v,video/webm" aria-describedby="upClipCount">
@@ -104,6 +104,7 @@
           <button type="button" class="up-rm" hidden>Remove</button>
         </div>
       </div>
+      <label>Google Drive link for extra clips (optional)<input name="extra_clip_link" id="upExtraDrive" type="url" inputmode="url" maxlength="2000" placeholder="https://drive.google.com/..." autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="upExtraDriveHint"><span class="od-hint" id="upExtraDriveHint">Set the folder to 'Anyone with the link can view' so we can open it.</span></label>
       <button type="button" class="btn btn-line btn-block up-add" id="upAddClip">Add another clip</button>
       <p class="up-count" id="upClipCount" aria-live="polite">No clips chosen yet.</p>
       <label>Clip links (backup)<textarea name="clip_links" id="upLinks" rows="2" maxlength="2000" placeholder="Paste a Google Drive, YouTube, Hudl or Instagram link" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><span class="od-hint">Only if a clip won't upload. Paste a link to it here instead.</span></label>
@@ -139,7 +140,7 @@
 <script src="/shared.js?v=83"></script>
 <script src="/upload/send.js?v=2"></script>
 <script src="/upload/intake-flow.js?v=6"></script>
-<script src="/upload/upload.js?v=14"></script>
+<script src="/upload/upload.js?v=15"></script>
 <script>document.getElementById("copy").textContent = "\u00a9 " + new Date().getFullYear() + " Peach State Recruits";</script>
 </body>
 </html>

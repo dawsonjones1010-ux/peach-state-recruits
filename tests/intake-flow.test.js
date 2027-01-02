@@ -377,6 +377,24 @@ test("both upload pages ask for optional height and weight and send them", () =>
   assert.match(src, /height: size\.height, weight: size\.weight/);
 });
 
+test("the Pro upload page saves an optional extra-clips Drive link in clip_links", () => {
+  const root = path.join(__dirname, "..");
+  const pro = fs.readFileSync(path.join(root, "upload/pro/index.html"), "utf8");
+  const basic = fs.readFileSync(path.join(root, "upload/index.html"), "utf8");
+  const src = fs.readFileSync(path.join(root, "upload/upload.js"), "utf8");
+  assert.match(pro, /Have more than 8 clips\? Upload your best 8 here, then drop the rest in a Google Drive folder and paste the link below\./);
+  assert.match(pro, /Google Drive link for extra clips \(optional\)/);
+  assert.match(pro, /id="upExtraDrive"/);
+  assert.match(pro, /Set the folder to 'Anyone with the link can view' so we can open it\./);
+  assert.doesNotMatch(basic, /upExtraDrive|Google Drive link for extra clips|Have more than 8 clips/);
+  assert.match(src, /looksLikeUrl/);
+  assert.match(src, /joinClipLinks\(extraLink, backupLinks\)/);
+  assert.match(src, /clip_links: links \|\| null/);
+  assert.match(src, /clips\.length < MIN_CLIPS && !backupLinks/);
+  assert.match(pro, /upload\/upload\.js\?v=15/);
+  assert.match(basic, /upload\/upload\.js\?v=15/);
+});
+
 test("a draft is kept on the device, expires after its age, and stops saving after a send", () => {
   const els = [
     { name: "player_name", type: "text", tagName: "INPUT", value: "" },
