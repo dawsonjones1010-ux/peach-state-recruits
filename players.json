@@ -1,5 +1,68 @@
 [
   {
+    "slug": "keane-lonergan",
+    "active": true,
+    "name": "Keane Lonergan",
+    "sport": "Baseball",
+    "position": "RHP/OF",
+    "gradYear": 2030,
+    "school": "St. Patrick Catholic School",
+    "team": "Leaside Leafs Elite",
+    "location": "Toronto, Ontario",
+    "coverImage": "images/players/keane-lonergan.jpg",
+    "headline": "KEANE LONERGAN BRINGS A DEEP RIGHT-HANDED ARSENAL🔥📈",
+    "playerInstagram": [
+      "keanelonergan"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "6'3\""
+      },
+      {
+        "label": "Weight",
+        "value": "180 lb"
+      },
+      {
+        "label": "Position",
+        "value": "RHP/OF"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Keane Lonergan | RHP/OF | 2030 | 6’3 | 180 | St. Patrick Catholic School\n\n⚾ Keane Lonergan is a tall 2030 right-hander and outfielder from Ontario with Leaside Leafs Elite, looking toward a big year with the Leaside Leafs 15U Elite.\n\n🔥 On the mound, his fastball peaks at 80 mph and sits at 78 mph. He adds a sinker/2-seam in the high 70s, touching 80 with 20+ inches of horizontal movement, a 70 mph slider, a gyro slider in the high 60s to low 70s, and a sweeper with -20 inches of horizontal break at 2600-2800 rpm. Breaking ball spin reaches 2800 rpm.\n\n💥 In the box, Lonergan takes an aggressive approach and has the strength to drive the baseball with authority.\n\n🎯 In the outfield, his arm registers 82 mph, helping him make plays and hold runners.\n\nA deep pitch mix and an 82 mph outfield arm give Lonergan a strong 2030 profile out of Ontario. 📈",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/keane-lonergan/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/keane-lonergan/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/keane-lonergan/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2030 RHP/OF from Toronto, Ontario. St. Patrick Catholic School; Leaside Leafs Elite. 6'3\", 180 lb.\nPitching: On the mound, his fastball peaks at 80 mph and sits at 78 mph. He adds a sinker/2-seam in the high 70s, touching 80 with 20+ inches of horizontal movement, a 70 mph slider, a gyro slider in the high 60s to low 70s, and a sweeper with -20 inches of horizontal break at 2600-2800 rpm. Breaking ball spin reaches 2800 rpm.\nHitting: In the box, Lonergan takes an aggressive approach and has the strength to drive the baseball with authority.\nDefense: In the outfield, his arm registers 82 mph, helping him make plays and hold runners.",
+    "featuredRank": null,
+    "featureDate": "2027-01-02"
+  },
+  {
     "slug": "marcus-whysong-garner",
     "active": true,
     "name": "Marcus Whysong-Garner",
