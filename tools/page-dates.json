@@ -259,6 +259,10 @@
 "date": "2026-12-23",
 "key": "470a548af4af74bb"
 },
+"player/keane-lonergan/index.html": {
+"date": "2027-01-02",
+"key": "920011011ce73055"
+},
 "player/landen-snyder/index.html": {
 "date": "2026-12-26",
 "key": "f752697c3a675ec6"
@@ -421,7 +425,7 @@
 },
 "players.html": {
 "date": "2027-01-02",
-"key": "606f1d62df793ed4"
+"key": "264bd6b71b69422f"
 },
 "players/catchers/index.html": {
 "date": "2027-01-01",
@@ -481,19 +485,19 @@
 },
 "players/class-of-2030/index.html": {
 "date": "2027-01-02",
-"key": "20976b5cb905fe6a"
+"key": "d31a8a5f59edec10"
 },
 "players/class-of-2030/infielders/index.html": {
 "date": "2027-01-02",
 "key": "ee2ef9eaae359c3c"
 },
 "players/class-of-2030/outfielders/index.html": {
-"date": "2026-12-28",
-"key": "89ce71844e5c1f6d"
+"date": "2027-01-02",
+"key": "1bdc0e275e4dc22c"
 },
 "players/class-of-2030/pitchers/index.html": {
 "date": "2027-01-02",
-"key": "bcffb75cf6c87072"
+"key": "f1e07d959b90c4ca"
 },
 "players/class-of-2031/catchers/index.html": {
 "date": "2026-12-26",
@@ -529,7 +533,7 @@
 },
 "players/index.html": {
 "date": "2027-01-02",
-"key": "84351802919e6f50"
+"key": "cdb4264961b1d9c2"
 },
 "players/infielders/index.html": {
 "date": "2027-01-02",
@@ -537,11 +541,11 @@
 },
 "players/outfielders/index.html": {
 "date": "2027-01-02",
-"key": "5984047e75355701"
+"key": "48807c74a6fbf6a8"
 },
 "players/pitchers/index.html": {
 "date": "2027-01-02",
-"key": "f9db4891a0a8f061"
+"key": "5f537729e7f25195"
 },
 "recruiting-roadmap.html": {
 "date": "2026-12-27",
