@@ -107,6 +107,10 @@
 "date": "2026-12-23",
 "key": "ee0873665d3b84a4"
 },
+"player/brodgrick-golden/index.html": {
+"date": "2027-01-01",
+"key": "a97fe09fe0f65862"
+},
 "player/brooks-gunter/index.html": {
 "date": "2026-12-23",
 "key": "02d2e720bc24939f"
@@ -409,7 +413,7 @@
 },
 "players.html": {
 "date": "2027-01-01",
-"key": "84c4ce75da85d2b5"
+"key": "7b9ae69cfebaa669"
 },
 "players/catchers/index.html": {
 "date": "2027-01-01",
@@ -504,24 +508,32 @@
 "key": "74fc9f704b9e056d"
 },
 "players/class-of-2032/index.html": {
-"date": "2026-12-24",
-"key": "3353d99998f878a2"
+"date": "2027-01-01",
+"key": "525b82c3965d8d22"
+},
+"players/class-of-2032/infielders/index.html": {
+"date": "2027-01-01",
+"key": "a96153f94b4b4491"
+},
+"players/class-of-2032/outfielders/index.html": {
+"date": "2027-01-01",
+"key": "d226e51e21a885ce"
 },
 "players/index.html": {
 "date": "2027-01-01",
-"key": "f6e40ce780a39776"
+"key": "f8988bfdc28deca6"
 },
 "players/infielders/index.html": {
 "date": "2027-01-01",
-"key": "d5f7a6107ab54095"
+"key": "b4d7a54434421c41"
 },
 "players/outfielders/index.html": {
 "date": "2027-01-01",
-"key": "c2bb85ac906f1cb1"
+"key": "95ee2e80689703a7"
 },
 "players/pitchers/index.html": {
 "date": "2027-01-01",
-"key": "405eb90c614a6439"
+"key": "c0673e58eca94650"
 },
 "recruiting-roadmap.html": {
 "date": "2026-12-27",
