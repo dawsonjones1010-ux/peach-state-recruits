@@ -1,5 +1,68 @@
 [
   {
+    "slug": "adan-jacobs",
+    "active": true,
+    "name": "Adan Jacobs",
+    "sport": "Baseball",
+    "position": "C/RF",
+    "gradYear": 2028,
+    "school": "San Marcos High School",
+    "team": "San Diego Ghost",
+    "location": "California",
+    "coverImage": "images/players/adan-jacobs.jpg",
+    "headline": "ADAN JACOBS BRINGS PHYSICAL STRENGTH AND GAP POWER💪⚾",
+    "playerInstagram": [
+      "_.adanjacobs._"
+    ],
+    "measurables": [
+      {
+        "label": "Height",
+        "value": "6'3\""
+      },
+      {
+        "label": "Weight",
+        "value": "225 lb"
+      },
+      {
+        "label": "Position",
+        "value": "C/RF"
+      }
+    ],
+    "video": {
+      "youtube": "",
+      "file": ""
+    },
+    "highlights": [],
+    "report": "Adan Jacobs | C/RF | 2028 | 6’3 | 225 | San Marcos High School\n\n💪 A strong 6’3, 225-pound frame gives Adan Jacobs a powerful base as a 2028 catcher and right fielder out of California. Playing with San Diego Ghost, he pairs that physical build with solid bat speed.\n\n⚾ In the batter’s box, Jacobs can punish mistakes and drive the baseball hard into the gaps. The strength in his swing gives the bat real offensive juice.\n\n🧤 Behind the plate, Jacobs works from a premium spot, and he also lines up in right field. That combination lets him contribute as both a catcher and an outfielder.\n\nPhysical strength, solid bat speed and gap power give Jacobs a 2028 profile from California built around a strong bat. 🔥",
+    "stats": null,
+    "academics": [],
+    "links": [],
+    "contactInstagram": "peachstaterecruits",
+    "postUrl": "",
+    "account": "peachstaterecruits",
+    "showOnHome": true,
+    "videos": [
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/adan-jacobs/clip1.mp4",
+        "title": "Highlight clip 1"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/adan-jacobs/clip2.mp4",
+        "title": "Highlight clip 2"
+      },
+      {
+        "kind": "file",
+        "url": "https://peachstaterecruits.com/videos/adan-jacobs/clip3.mp4",
+        "title": "Highlight clip 3"
+      }
+    ],
+    "coachReport": "Profile: 2028 C/RF from California. San Marcos High School; San Diego Ghost. 6'3\", 225 lb.\nHitting: In the batter’s box, Jacobs can punish mistakes and drive the baseball hard into the gaps. The strength in his swing gives the bat real offensive juice.\nDefense: Behind the plate, Jacobs works from a premium spot, and he also lines up in right field. That combination lets him contribute as both a catcher and an outfielder.",
+    "featuredRank": null,
+    "featureDate": "2027-01-01"
+  },
+  {
     "slug": "porter-gee",
     "active": true,
     "name": "Porter Gee",
