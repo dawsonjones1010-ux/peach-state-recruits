@@ -59,11 +59,12 @@ Every featured player has a public profile with film, metrics and a scouting wri
 
 ## Player profiles
 
-86 profiles, by graduation class.
+87 profiles, by graduation class.
 
 - [Beck Hoover](https://peachstaterecruits.com/player/beck-hoover/): SS / OF, Class of 2027, Myers Park High School
 - [Collin Vaughan](https://peachstaterecruits.com/player/collin-vaughan/): RHP, Class of 2027, Walnut Grove High School
 - [Cross Rodriguez](https://peachstaterecruits.com/player/cross-rodriguez/): RHP, Class of 2027, Panther Creek High School
+- [David Orellano Ortiz](https://peachstaterecruits.com/player/david-orellano-ortiz/): SS/OF, Class of 2027, PRBAHS
 - [Jud Witt](https://peachstaterecruits.com/player/jud-witt/): C, Class of 2027, Hurricane High School
 - [Teagan Leach](https://peachstaterecruits.com/player/teagan-leach/): 1B/LHP, Class of 2027, PDG Academy
 - [Adan Jacobs](https://peachstaterecruits.com/player/adan-jacobs/): C/RF, Class of 2028, San Marcos High School
